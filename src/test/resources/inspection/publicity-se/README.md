@@ -159,6 +159,15 @@ The amplified TRI at coefficients 0, 0.4 and 1 produces neutral, reference
 and 2.5× displacement respectively. The extreme geometry is a diagnostic input
 for this scene.
 
+### Female breast candidate
+
+Stage the depth-biased TRI from the silhouette comparison and the current
+`MorphLinks.xml`. Use `PublicityBreastCandidate(session, appearance, coat)`
+with `run_series('cbbe')` to capture zero, moderate and high human breast
+morphs. At a human `Breasts` value of 0.4 the candidate produces 0.7098077 on
+the wolf. The 0.11 matrix produced 0.638826928 at the same human input.
+The high input reaches the shared evaluator limit of 1.0.
+
 ## Execution
 
 Use a disposable TEST SE Autotest session with the exact CLAW 0.11.0 release

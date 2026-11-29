@@ -31,7 +31,7 @@ class PublicityMorphSeries(PublicityScene):
         human, wolf = (tag(index, role) for role in ROLES)
         original = {actor: self.spec(actor) for actor in (human, wolf)}
         for level, values in self.levels(family, base):
-            self.session.phase(f'Photograph {family} source morphs at {level} percent', 100)
+            self.session.phase(f'Photograph {family} morph stage {level}', 100)
             pair = dict(base, morphs=values, name=f'{family}-{level}')
             if level != '00':
                 self.return_to_human(wolf, pair)
@@ -55,20 +55,33 @@ class PublicityMorphSeries(PublicityScene):
         return self.run(f'{family}-baseline')
 
 
-class PublicityBreastAmplification(PublicityMorphSeries):
-    """Isolate the CBBE breast input with a 2.5× breast-only trial TRI installed."""
+class PublicityBreastSeries(PublicityMorphSeries):
+    """Isolate the CBBE breast input and photograph the wolf up close."""
 
     def __init__(self, session, appearance, coat, scene_path=SCENE):
         super().__init__(session, appearance, coat, scene_path)
         stage = json.loads(scene_path.read_bytes())['stage']
         self.camera_drive.update(x=stage['cameraX'] - 110., y=stage['wolfY'], z=stage['cameraZ'] + 27.)
-        self.data['trialTriFactor'] = 2.5
+        self.data['trialTriFactor'] = self.tri_factor
 
     def levels(self, family, base):
-        require(family == 'cbbe', 'The amplification trial requires the CBBE matrix')
-        gain = 1.59706732
-        for label, coefficient in (('00', 0.), ('reference', .4), ('250', 1.)):
+        require(family == 'cbbe', 'The breast comparison requires the CBBE matrix')
+        for label, source, coefficient in self.samples:
             values = {side: base['morphs'][side].copy() for side in ('human', 'wolf')}
-            values['human']['Breasts'] = coefficient / gain
+            values['human']['Breasts'] = source
             values['wolf']['CLAWTorsoBreastSize'] = coefficient
             yield label, values
+
+
+class PublicityBreastAmplification(PublicityBreastSeries):
+    """Use the released CBBE matrix with the 2.5× diagnostic TRI."""
+
+    tri_factor = 2.5
+    samples = (('00', 0., 0.), ('reference', .4 / 1.59706732, .4), ('250', 1. / 1.59706732, 1.))
+
+
+class PublicityBreastCandidate(PublicityBreastSeries):
+    """Use the 0.12 candidate CBBE matrix with the depth-biased TRI."""
+
+    tri_factor = 1.
+    samples = (('00', 0., 0.), ('40', .4, .7098077), ('80', .8, 1.))

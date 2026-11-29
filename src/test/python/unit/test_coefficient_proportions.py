@@ -79,8 +79,8 @@ class ProportionsTests(unittest.TestCase):
    profile=catalog.find(f'Profile[@id="{profile_id}"]')
    rows=[r.attrib for r in profile.findall('Rule') if r.get('target')==target]
    # 0.40 is the existing neutral BHUNP coefficient on the same wolf morph.
-   # Weight-only inputs scale up to that reference with the 12.5% increase.
-   self.assertEqual(rows,[{'source':'$actor.weight','target':target,'gain':'0.45','cap':'1'}])
+   # Weight-only inputs scale up to that reference with the 25% increase.
+   self.assertEqual(rows,[{'source':'$actor.weight','target':target,'gain':'0.50','cap':'1'}])
   for profile in catalog.findall('Profile[@sex="male"]'):
    self.assertFalse(any(r.get('target')==target for r in profile))
 
@@ -89,8 +89,14 @@ class ProportionsTests(unittest.TestCase):
   # v3 field produces more breadth/downward growth at these lower coefficients.
   mira=compose('3BA',{'Breasts':.15})['CLAWTorsoBreastSize']
   runa=compose('3BA',{'Breasts':.28})['CLAWTorsoBreastSize']
-  self.assertAlmostEqual(mira,.333898875)
-  self.assertAlmostEqual(compose('3BA',{'Breasts':.03})['CLAWTorsoBreastSize'],.066779775)
+  self.assertAlmostEqual(mira,.37099875)
+  self.assertAlmostEqual(compose('3BA',{'Breasts':.03})['CLAWTorsoBreastSize'],.07419975)
+  self.assertAlmostEqual(compose('CBBE',{'Breasts':.4})['CLAWTorsoBreastSize'],.7098077)
+  self.assertEqual(compose('CBBE',{'Breasts':.8})['CLAWTorsoBreastSize'],1)
+  self.assertAlmostEqual(compose('BHUNP',{'BreastWidth':.2})['CLAWTorsoBreastSize'],.117102273)
+  profile=ET.parse(ROOT/'src/main/resources/profiles/MorphLinks.xml').getroot().find('Profile[@family="BHUNP"]')
+  neutral=profile.find('Rule[@target="CLAWTorsoBreastSize"][@function="constant"]')
+  self.assertEqual(float(neutral.get('gain')),.4)
   self.assertEqual(compose('3BA',{'Breasts':.5})['CLAWTorsoBreastSize'],1)
   self.assertGreater(runa,mira);self.assertLess(runa,.7)
   for family in ['HIMBO','3BA','CBBE']:
