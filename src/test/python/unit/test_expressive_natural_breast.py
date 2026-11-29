@@ -52,6 +52,19 @@ class NaturalBreastTests(unittest.TestCase):
                            [9., 26., 82.], [30., 26., 99.], [9., 48., 99.]])
         np.testing.assert_array_equal(body.breast_field(points, self.rule), np.zeros_like(points))
 
+    def test_fur_card_attaches_at_each_close_vertex_and_preserves_free_tip(self):
+        from body_weight import Projector
+
+        skin = np.array([[0., 0., 0.], [4., 0., 0.], [0., 4., 0.]])
+        faces = np.array([[0, 1, 2]])
+        displacement = np.array([[0., 0., 0.], [0., 0., 2.], [0., 0., 0.]])
+        fur = np.array([[0., 0., .1], [3., 0., .3], [3., 0., 1.625], [3., 0., 3.]])
+        rigid = np.zeros_like(fur)
+        changed = body.fit_breast_coat(fur, rigid, skin, faces, displacement, Projector(skin, faces))
+        self.assertEqual(changed, 2)
+        np.testing.assert_allclose(rigid[:, 2], [0., 1.5, .75, 0.], atol=1e-12)
+        np.testing.assert_array_equal(rigid[:, :2], 0.)
+
     def test_existing_recipes_and_male_inventory_keep_breast_protected(self):
         self.assertNotIn(body.BREAST, body.authored_names(self.recipe, 'male'))
         self.assertIn(body.BREAST, body.authored_names(self.recipe, 'female'))

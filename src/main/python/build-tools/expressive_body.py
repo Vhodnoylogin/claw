@@ -263,7 +263,28 @@ def authored_output(path, inputs=()):
     return out
 
 
-def coat_followers(geometry, faces, generated, morph_names=NAMES, belly_follow=False):
+def fit_breast_coat(vertices, rigid_delta, skin, skin_faces, skin_delta, project):
+    """Keep every close-set coat vertex attached to its own neutral skin triangle.
+
+    The long free ends of fur cards still follow the card's root. Fade the
+    correction with rest distance to leave those ends and the coat outside
+    the breast support alone. Never shrink an authored neutral clearance.
+    """
+    close_distance, free_distance = 0.75, 2.5
+    active = skin[np.any(skin_delta != 0, axis=1)]
+    if not len(active):
+        return 0
+    near = ((vertices >= active.min(0) - free_distance) &
+            (vertices <= active.max(0) + free_distance)).all(axis=1)
+    indices = np.flatnonzero(near)
+    binding = surface.Bindings(vertices[indices], skin, skin_faces, project)
+    influence = 1 - smooth((binding.distances - close_distance) / (free_distance - close_distance))
+    correction = (binding.evaluate(skin_delta) - rigid_delta[indices]) * influence[:, None]
+    rigid_delta[indices] += correction
+    return int(np.count_nonzero(np.any(correction != 0, axis=1)))
+
+
+def coat_followers(geometry, faces, generated, morph_names=NAMES, belly_follow=False, breast_fit=False):
     """Rigid per-card followers with explicit frozen skin-triangle bindings.
 
     A KD-tree proposes root candidates; exact point/triangle projection chooses
@@ -279,6 +300,10 @@ def coat_followers(geometry, faces, generated, morph_names=NAMES, belly_follow=F
     skin_faces = np.r_[faces['body'], faces['head']+len(geometry['body'])]
     tree = cKDTree(skin)
     skin_delta = {m: np.r_[generated['body'][m], generated['head'][m]] for m in morph_names}
+    breast_project = None
+    if breast_fit and BREAST in skin_delta:
+        from body_weight import Projector
+        breast_project = Projector(skin, skin_faces)
     incident = [[] for _ in skin]
     for index, face in enumerate(skin_faces):
         for vertex in face:
@@ -317,6 +342,9 @@ def coat_followers(geometry, faces, generated, morph_names=NAMES, belly_follow=F
         report[name] = {'groups': len(groups), 'largestGroup': max(map(len, groups)),
                         'rootDistanceMax': max(root_distances), 'rootDistanceP95': float(np.quantile(root_distances, .95)),
                         'idealRootFollowerErrorMax': max(root_errors)}
+        if breast_project is not None and name in ('fur_back', 'fur_belly', 'fur_chest', 'fur_shoulders'):
+            report[name]['breastLocallyFittedVertices'] = fit_breast_coat(
+                v, generated[name][BREAST], skin, skin_faces, skin_delta[BREAST], breast_project)
     return report
 
 
@@ -521,7 +549,8 @@ def build(base, recipe_path, out, pynifly=None, vectors=None, breast_profile=Non
         for morph in morph_names:
             generated['head'][morph] = collar.reconcile(generated['body'][morph], generated['head'][morph])
         coat_bindings = coat_followers(geometry, faces, generated, morph_names,
-                                      belly_follow='bellyAnatomy' in recipe['parameters'])
+                                      belly_follow='bellyAnatomy' in recipe['parameters'],
+                                      breast_fit=profile_sha is not None)
         by_shape = {n: rows for n, rows in records}
         for shape in geometry:
             rows = by_shape.setdefault(shape, [])
