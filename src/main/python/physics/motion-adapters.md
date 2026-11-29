@@ -10,13 +10,17 @@ CBPC generator remains offline research tooling, not a released runtime option.
 
 ## Optional integration in one CLAW installer
 
-The source packager accepts `--fsmp-motion-build <fsmp-motion-build.json>` alone,
-or no motion receipt. This is an unpacked builder output, not a ZIP input.
-With no receipt, the existing core-only installer and 20 family/OBody selections
-are preserved. An FSMP receipt adds a default-None, mutually exclusive
-None/Faster HDT-SMP choice and 40 selection plans. `--cbpc-motion-build` is
-explicitly rejected by the working packager. Packaging does not establish
-runtime qualification.
+Pass the unpacked builder receipt as `--fsmp-motion-build <fsmp-motion-build.json>`.
+With no receipt the installer has 20 family/OBody selections and includes no motion.
+The receipt alone supplies the existing tail option and 40 selection plans.
+Also passing `--fsmp-breast-xml <CLAWMotionFemale.xml>` gives separate tail and breast
+settings and 80 selection plans. Both settings default to off. Tail affects both
+sexes and breast motion applies to the female body. Breast motion can be selected
+independently. Tail motion uses a separately installed runtime-matched Faster
+HDT-SMP. The experimental breast option additionally requires a provider
+qualified for local P1 writeback during ordinary animation. Omit its XML
+from a release until that provider is available to its intended users.
+The packager rejects `--cbpc-motion-build`.
 
 Build the FSMP adapter from the exact four core body inputs and pinned skeleton,
 with female P1 motion included. Each endpoint needs an explicit path even when
@@ -25,21 +29,24 @@ and output hashes, permits only the eight FSMP NIF routes plus two XMLs, and
 discards the separate adapter README. Any
 unlisted payload fails. Source/recipe pins remain external provenance; no builder,
 provider DLL, skeleton, collider host, anatomy or VR component is installed.
-The core installer derives a tail-only system for both sexes from the reviewed
-source receipt. The five tail drivers retain their authored parameters, parent
-bindings and pivots. Ear and breast drivers and their dedicated anchors are
-omitted. The FSMP hook still uses the same sex-specific XML path. Ear and breast
-TRI deformation and independent contact colliders do not depend on these XMLs.
+The packager derives the tail-only rig from the receipt and retains its authored
+parameters, parent bindings and pivots. The explicit breast input may contain just
+the two breast branches or include the identical tail branch. The packager reads
+back the resulting breast-only and combined profiles and checks that their shared
+branches match. It selects ordinary unhooked NIFs for each sex with no active
+motion and the same sex-specific NIF/XML link whenever either effect applies.
+Ear animation, TRI deformation and independent contact colliders remain available.
+Packaging records the routing of these options. Runtime verification is separate.
 
-### Optional female breast gravity overlay
+### Female breast gravity trial
 
 `breast_gravity.py` takes the existing female tail-only XML, both matching
 female FSMP NIF endpoints, the active female TRI and PyNifly. It builds a
 standalone `gravity/` Mod Organizer 2 overlay and a `control/` XML for testing.
-Enable the overlay after a CLAW installation that has the Faster HDT-SMP option.
-Disable the overlay to return to tail-only motion. The overlay contains only
-the female FSMP XML. It retains both ears as animation-driven, and the original
-male and female tail settings remain in effect.
+For the standalone trial, enable the overlay after a CLAW installation with tail
+motion to compare it with the existing tail-only configuration. For an installer
+with separate settings, use the XML under `gravity/` as the breast input after
+verifying it with the selected body geometry and game runtime.
 
 Both trial configurations enable the same existing pair of Breast P1 bones
 from the female mesh. The offset of the center of mass lets world gravity
@@ -65,6 +72,13 @@ using each of the tail-only, zero-gravity and gravity configurations. Let the
 actor turn into profile before holding its pose for the samples. Morphbench
 reads the joint frames and settings, and supplies the deformed mesh for skinning
 replay. The motion sample comes from the running game.
+
+Stock FSMP 4.1.1 writes the simulated transform to WORLD. A later animated
+hierarchy update composes WORLD from the parent and the unchanged LOCAL pose.
+Its public XML and callbacks cannot request preservation at that boundary.
+The separate [private writeback trial](../../../test/cpp/fsmp_breast_writeback/README.md)
+adds parent-relative publication for the two existing female CLAW P1 bones.
+That experimental provider stays outside the working installer.
 
 The existing lightweight SSE reader independently checks the FSMP output against
 the final material-adapted core: unchanged original non-root blocks and strings,

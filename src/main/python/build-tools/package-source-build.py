@@ -47,6 +47,12 @@ MESH = "Meshes/Actors/WerewolfBeast/Character Assets"
 MOTION_PREFIX = "40 Motion/"
 FSMP_PREFIX = MOTION_PREFIX + "FSMP/"
 MOTION_XML = "SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWMotion"
+FEMALE_MOTION_XML = MOTION_XML + "Female.xml"
+MALE_MOTION_XML = MOTION_XML + "Male.xml"
+BREAST_MOTION_PREFIXES = {
+    'fsmp-breast': MOTION_PREFIX + 'FSMP Breast/',
+    'fsmp-tail-breast': MOTION_PREFIX + 'FSMP Tail and Breast/',
+}
 FSMP_HOOK = b'HDT Skinned Mesh Physics Object'
 FSMP_RIG_SOURCE = Path("src/main/python/physics/fsmp_rig.py")
 CBPC_FILES = {"SKSE/Plugins/" + prefix + suffix + ".txt"
@@ -432,6 +438,56 @@ def _tail_only_fsmp_rig(payload, rig, chains):
     return result
 
 
+def _breast_rig_variants(payload, tail_payload, rig, female_chains):
+    """Admit a breast-only rig or a combined rig with the exact selected tail."""
+    tail = _tail_chains(female_chains)
+    breast = tuple(chain for chain in female_chains if chain[2] == 'frameInA')
+    breast_drivers = tuple(node for _, drivers, _ in breast for node in drivers)
+    try:
+        rig.validate_core(payload, breast, center_of_mass=breast_drivers)
+    except ValueError:
+        rig.validate_core(payload, tail + breast, center_of_mass=breast_drivers)
+        combined = ET.fromstring(payload)
+        retained = {name for anchor, drivers, _ in breast for name in (anchor, *drivers)}
+        breast_root, provided_tail = ET.Element('system'), ET.Element('system')
+        for item in combined:
+            target = breast_root if item.get('name', item.get('bodyB')) in retained else provided_tail
+            target.append(item)
+        if rig.signature(provided_tail) != rig.signature(ET.fromstring(tail_payload)):
+            raise ValueError('Combined breast rig must preserve the exact selected female tail')
+    else:
+        breast_root = ET.fromstring(payload)
+
+    for driver in breast_drivers:
+        gravity = float(breast_root.findtext(f"bone[@name='{driver}']/gravity-factor"))
+        if not 0.0 < gravity <= 1.0:
+            raise ValueError('Breast motion requires positive native gravity for ' + driver)
+
+    combined = ET.fromstring(tail_payload)
+    combined.extend(breast_root)
+    results = {}
+    for mode, root, chains in (('fsmp-breast', breast_root, breast),
+                               ('fsmp-tail-breast', combined, tail + breast)):
+        ET.indent(root)
+        result = ET.tostring(root, encoding='utf-8', xml_declaration=True) + b'\n'
+        rig.validate_core(result, chains, center_of_mass=breast_drivers)
+        results[BREAST_MOTION_PREFIXES[mode] + FEMALE_MOTION_XML] = result
+    return results
+
+
+def _motion_sources(mode):
+    male = mode in ('fsmp', 'fsmp-tail-breast')
+    female = mode != 'none'
+    models = {'male': FSMP_PREFIX if male else '00 Base/',
+              'female': FSMP_PREFIX if female else '00 Base/'}
+    xml = {}
+    if male:
+        xml[MALE_MOTION_XML] = FSMP_PREFIX + MALE_MOTION_XML
+    if female:
+        xml[FEMALE_MOTION_XML] = BREAST_MOTION_PREFIXES.get(mode, FSMP_PREFIX) + FEMALE_MOTION_XML
+    return models, xml
+
+
 def _validate_fsmp_rigs(files, inputs, prefix='', *, tail_only=False):
     rig, chains_by_sex = _fsmp_core_chains(inputs)
     for sex, chains in chains_by_sex.items():
@@ -504,7 +560,7 @@ def _motion_payload(inputs, receipt_path, provider, core_inputs, core_bodies, ma
                    'runtimeQualified': False, 'sharedTriSha256': {sex: sha(core_inputs[sex + 'Tri']) for sex in ('male', 'female')}}
 
 
-def installer(template, entries, motion=False):
+def installer(template, entries, motion=False, breast_motion=False):
     config = ET.fromstring(template)
     config.find("moduleName").text = NAME
     required = config.find("requiredInstallFiles")
@@ -601,27 +657,47 @@ def installer(template, entries, motion=False):
         bodies = [node for node in required if node.get('destination', '').endswith('.nif')]
         for node in bodies: required.remove(node)
         step = ET.SubElement(steps, 'installStep', name='Werewolf motion')
-        group = ET.SubElement(ET.SubElement(step, 'optionalFileGroups', order='Explicit'), 'group',
-                              name='One werewolf motion provider', type='SelectExactlyOne')
-        options = ET.SubElement(group, 'plugins', order='Explicit')
-        for mode, name in (('none', 'None'), ('fsmp', 'Faster HDT-SMP')):
-            option = ET.SubElement(options, 'plugin', name=name)
-            provider_url = 'https://www.nexusmods.com/skyrimspecialedition/mods/57339'
-            ET.SubElement(option, 'description').text = ('No CLAW werewolf motion configuration.' if mode == 'none' else
-                'Requires ' + name + ': ' + provider_url +
-                '. Choose None if the provider is missing. Adds motion to the tail.')
-            ET.SubElement(ET.SubElement(option, 'conditionFlags'), 'flag', name='physicsMode').text = mode
-            ET.SubElement(ET.SubElement(option, 'typeDescriptor'), 'type', name='Recommended' if mode == 'none' else 'Optional')
+        motion_groups = ET.SubElement(step, 'optionalFileGroups', order='Explicit')
+        provider = 'Requires a runtime-matched Faster HDT-SMP installation: https://www.nexusmods.com/skyrimspecialedition/mods/57339.'
+        settings = (
+            ('tailMotion', 'Tail motion', ('Disable tail motion', 'Enable tail motion'),
+             ('off', 'on'), 'Adds tail motion to both sexes.'),
+            ('breastMotion', 'Breast motion', ('Disable breast motion', 'Enable breast motion'),
+             ('off', 'on'), 'Experimental female werewolf motion. Use a provider build qualified for breast bone writeback.'),
+        ) if breast_motion else (
+            ('physicsMode', 'One werewolf motion provider', ('None', 'Faster HDT-SMP'), ('none', 'fsmp'),
+             'Adds tail motion to both sexes.'),
+        )
+        for flag, group_name, names, values, description in settings:
+            group = ET.SubElement(motion_groups, 'group', name=group_name, type='SelectExactlyOne')
+            options = ET.SubElement(group, 'plugins', order='Explicit')
+            for enabled, (value, name) in enumerate(zip(values, names, strict=True)):
+                option = ET.SubElement(options, 'plugin', name=name)
+                ET.SubElement(option, 'description').text = description + ' ' + provider if enabled else (
+                    'Leave this motion effect disabled.' if breast_motion else 'No CLAW werewolf motion configuration.')
+                ET.SubElement(ET.SubElement(option, 'conditionFlags'), 'flag', name=flag).text = value
+                ET.SubElement(ET.SubElement(option, 'typeDescriptor'), 'type',
+                              name='Optional' if enabled else 'Recommended')
+        modes = ('none', 'fsmp', *BREAST_MOTION_PREFIXES) if breast_motion else ('none', 'fsmp')
+        for mode in modes:
             pattern = ET.SubElement(patterns, 'pattern')
-            ET.SubElement(ET.SubElement(pattern, 'dependencies', operator='And'), 'flagDependency', flag='physicsMode', value=mode)
+            dependencies = ET.SubElement(pattern, 'dependencies', operator='And')
+            if breast_motion:
+                ET.SubElement(dependencies, 'flagDependency', flag='tailMotion',
+                              value='on' if mode in ('fsmp', 'fsmp-tail-breast') else 'off')
+                ET.SubElement(dependencies, 'flagDependency', flag='breastMotion',
+                              value='on' if mode in BREAST_MOTION_PREFIXES else 'off')
+            else:
+                ET.SubElement(dependencies, 'flagDependency', flag='physicsMode', value=mode)
             files = ET.SubElement(pattern, 'files')
+            models, xml = _motion_sources(mode)
             for body in bodies:
                 source, destination = body.get('source'), body.get('destination')
-                if mode == 'fsmp': source = source.replace('00 Base/', FSMP_PREFIX, 1)
+                sex = 'female' if PurePosixPath(destination).name.startswith('female') else 'male'
+                source = models[sex] + source.removeprefix('00 Base/')
                 ET.SubElement(files, 'file', source=source, destination=destination)
-            extra = {MOTION_XML + sex + '.xml' for sex in ('Male', 'Female')} if mode == 'fsmp' else set()
-            for destination in sorted(extra):
-                ET.SubElement(files, 'file', source=MOTION_PREFIX + mode.upper() + '/' + destination, destination=destination)
+            for destination, source in sorted(xml.items()):
+                ET.SubElement(files, 'file', source=source, destination=destination)
     if not any(name.startswith("30 OBody Source/") for name in entries):
         for step in list(steps):
             if any(row.get("source") == "30 OBody Source" for row in step.findall(".//files/folder")):
@@ -718,6 +794,47 @@ def audit_external_coats(entries):
         raise ValueError("Unsupported coat mapping schema")
 
 
+def _audit_motion_modes(config, entries, inputs, allow_legacy_full_motion):
+    flag_names = {'physicsMode', 'tailMotion', 'breastMotion'}
+    groups = [group for group in config.findall('.//group')
+              if any(flag.get('name') in flag_names for flag in group.findall('plugins/plugin/conditionFlags/flag'))]
+    if not groups:
+        return (None,)
+    settings = {}
+    for group in groups:
+        options = group.findall('plugins/plugin')
+        flags = [option.findall('conditionFlags/flag') for option in options]
+        if (group.get('type') != 'SelectExactlyOne' or len(flags) != 2 or any(len(flag) != 1 for flag in flags) or
+                flags[0][0].get('name') != flags[1][0].get('name') or flags[0][0].get('name') in settings):
+            raise ValueError('Each motion setting requires one mutually exclusive pair')
+        settings[flags[0][0].get('name')] = {
+            flag[0].text: option.find('typeDescriptor/type').get('name')
+            for flag, option in zip(flags, options, strict=True) if option.find('typeDescriptor/type') is not None}
+    separate = set(settings) == {'tailMotion', 'breastMotion'}
+    defaults = {'off': 'Recommended', 'on': 'Optional'}
+    expected = ({flag: defaults for flag in ('tailMotion', 'breastMotion')} if separate else
+                {'physicsMode': {'none': 'Recommended', 'fsmp': 'Optional'}})
+    if settings != expected:
+        raise ValueError('Motion must be opt-in and each disabled option must be the default')
+    try:
+        _validate_fsmp_rigs(entries, inputs, FSMP_PREFIX, tail_only=True)
+    except ValueError:
+        if separate or not allow_legacy_full_motion:
+            raise
+        # Compatibility for tools that inspect pinned historical archives.
+        _validate_fsmp_rigs(entries, inputs, FSMP_PREFIX)
+    if separate:
+        rig, chains = _fsmp_core_chains(inputs)
+        combined = BREAST_MOTION_PREFIXES['fsmp-tail-breast'] + FEMALE_MOTION_XML
+        if combined not in entries:
+            raise ValueError('Missing combined breast and tail FSMP configuration')
+        expected_rigs = _breast_rig_variants(entries[combined], entries[FSMP_PREFIX + FEMALE_MOTION_XML],
+                                            rig, chains['Female'])
+        if any(entries.get(name) != payload for name, payload in expected_rigs.items()):
+            raise ValueError('Breast-only and combined FSMP configurations must share the same breast rig')
+    return ('none', 'fsmp', *BREAST_MOTION_PREFIXES) if separate else ('none', 'fsmp')
+
+
 def selection_audit(entries, *, inputs=None, allow_legacy_full_motion=True):
     spec = importlib.util.spec_from_file_location("claw_source_fomod_reader", ROOT / "src/main/python/build-tools/build-unified-release.py")
     reader = importlib.util.module_from_spec(spec)
@@ -733,27 +850,9 @@ def selection_audit(entries, *, inputs=None, allow_legacy_full_motion=True):
     fixed_base = extra_base | {path for path in reader.BASE_RUNTIME if not path.endswith('.nif')}
     player_models = {MESH + "/" + sex + "PlayerWerewolf" + ending
         for sex in ("male", "female") for ending in ("_0.nif", "_1.nif")}
-    motion = bool(config.findall(".//conditionFlags/flag[@name='physicsMode']"))
-    if motion:
-        groups = [group for group in config.findall('.//group') if group.findall("plugins/plugin/conditionFlags/flag[@name='physicsMode']")]
-        flags = groups[0].findall("plugins/plugin/conditionFlags/flag[@name='physicsMode']") if len(groups) == 1 else []
-        if (len(groups) != 1 or groups[0].get('type') != 'SelectExactlyOne' or len(flags) != 2 or
-                {flag.text for flag in flags} != {'none', 'fsmp'}):
-            raise ValueError('Motion requires one mutually exclusive None/Faster HDT-SMP group')
-        options = groups[0].findall('plugins/plugin')
-        mode_defaults = {option.findtext("conditionFlags/flag[@name='physicsMode']"):
-                         option.find('typeDescriptor/type').get('name')
-                         for option in options if option.find('typeDescriptor/type') is not None}
-        if len(options) != 2 or mode_defaults != {'none': 'Recommended', 'fsmp': 'Optional'}:
-            raise ValueError('None must be the default and Faster HDT-SMP must be opt-in')
-        motion_inputs = inputs if inputs is not None else Inputs()
-        try:
-            _validate_fsmp_rigs(entries, motion_inputs, FSMP_PREFIX, tail_only=True)
-        except ValueError:
-            if not allow_legacy_full_motion:
-                raise
-            # Compatibility for tools that inspect pinned historical archives.
-            _validate_fsmp_rigs(entries, motion_inputs, FSMP_PREFIX)
+    modes = _audit_motion_modes(config, entries, inputs if inputs is not None else Inputs(),
+                                allow_legacy_full_motion)
+    motion = modes != (None,)
     if json.loads(entries["00 Base/" + MODEL_SWAP_OVERRIDE]) != []:
         raise ValueError("Elegant model-swap compatibility override must be an empty JSON array")
     audit_external_coats(entries)
@@ -787,7 +886,7 @@ def selection_audit(entries, *, inputs=None, allow_legacy_full_motion=True):
         raise ValueError("Literal serialized FOMOD must contain body/base mappings, four PlayerOnly model aliases and all coat resources")
     rows = []
     for male, family in ((male, female) for male in MALE_FAMILIES for female in FEMALE_FAMILIES):
-        for host, physics in ((host, mode) for host in (False, True) for mode in (('none', 'fsmp') if motion else (None,))):
+        for host, physics in ((host, mode) for host in (False, True) for mode in modes):
             if host and not any(name.startswith("30 OBody Source/") for name in entries):
                 continue
             active = ({"HIMBO.esp"} if male == "HIMBO" else set())
@@ -802,9 +901,9 @@ def selection_audit(entries, *, inputs=None, allow_legacy_full_motion=True):
                     raise ValueError("Missing source or duplicate required destination")
                 installed[destination] = source
             expected = reader.BASE_RUNTIME | reader.NATIVE_RUNTIME | {reader.FAMILY_DEST} | extra_base | player_models | (reader.HOST_RUNTIME if host else set())
-            extra_motion = {MOTION_XML + sex + '.xml' for sex in ('Male', 'Female')} if physics == 'fsmp' else set()
-            expected |= extra_motion
-            if set(installed) != expected or len(installed) != (12 if host else 10) + len(extra_base) + len(player_models) + len(extra_motion):
+            models, motion_xml = _motion_sources(physics or 'none')
+            expected |= motion_xml.keys()
+            if set(installed) != expected or len(installed) != (12 if host else 10) + len(extra_base) + len(player_models) + len(motion_xml):
                 raise ValueError("Nonminimal/incomplete selected runtime")
             for path in sorted(fixed_base):
                 if installed[path] != '00 Base/' + path:
@@ -820,19 +919,17 @@ def selection_audit(entries, *, inputs=None, allow_legacy_full_motion=True):
             if (selected != {("male", male), ("female", family)} or len(matrix.findall("Profile")) != 2 or
                     defaults is None or defaults.get("male") != ids["male"] or defaults.get("female") != ids["female"]):
                 raise ValueError("Selected body matrices/defaults differ from the independent choices")
-            if physics == 'fsmp' and any(not source.startswith(FSMP_PREFIX) for name, source in installed.items() if name.endswith('.nif')):
-                raise ValueError('FSMP selection retained an unhooked core model')
-            if any(installed[name] != FSMP_PREFIX + name for name in extra_motion):
+            if any(installed[name] != source for name, source in motion_xml.items()):
                 raise ValueError('FSMP selection must install each sex-specific XML at its own path')
-            if physics != 'fsmp' and any(not source.startswith('00 Base/') for name, source in installed.items() if name.endswith('.nif')):
-                raise ValueError('Motion-disabled selection must use the base models')
-            if physics != 'fsmp' and any(source.startswith(FSMP_PREFIX) for source in installed.values()):
-                raise ValueError('Unselected FSMP payload installed')
-            model_prefix = FSMP_PREFIX if physics == 'fsmp' else '00 Base/'
             for name, source in installed.items():
                 if not name.endswith('.nif'):
                     continue
                 standard = name.replace('PlayerWerewolf', 'bodywerewolf')
+                sex = 'female' if PurePosixPath(standard).name.startswith('female') else 'male'
+                model_prefix = models[sex]
+                if not source.startswith(model_prefix):
+                    raise ValueError('Motion-disabled selection must use the base models' if model_prefix == '00 Base/'
+                                     else 'FSMP selection retained an unhooked core model')
                 expected_model = model_prefix + standard
                 if expected_model not in entries and '00 Base/' + standard not in entries:
                     expected_model = expected_model.replace('bodywerewolf_1.nif', 'bodywerewolf_0.nif')
@@ -902,7 +999,7 @@ def runtime_notices(licenses, review):
 
 def build(*, native_dll, bodies_dir, game_esp, native_pex, source_companion_dir,
           commonlib_commit, out, obody_esp=None, obody_pex=None, version=VERSION, source_commit=None,
-          cbpc_motion_build=None, fsmp_motion_build=None):
+          cbpc_motion_build=None, fsmp_motion_build=None, fsmp_breast_xml=None):
     original_output = Path(out).absolute()
     if any(part.exists() and (part.is_symlink() or part.is_junction()) for part in (original_output, *original_output.parents)):
         raise ValueError("Linked output ancestry refused")
@@ -917,6 +1014,9 @@ def build(*, native_dll, bodies_dir, game_esp, native_pex, source_companion_dir,
     if cbpc_motion_build is not None:
         raise ValueError('CBPC motion remains research-only and cannot be included in the working installer; supply --fsmp-motion-build alone')
     motion = fsmp_motion_build is not None
+    breast_motion = fsmp_breast_xml is not None
+    if breast_motion and not motion:
+        raise ValueError('Breast motion requires --fsmp-motion-build for the exact body bindings')
     inputs = Inputs()
     inputs.read(ROOT / "src/main/python/build-tools/player_only_materials.py")
     materials = _material_adapter()
@@ -941,13 +1041,19 @@ def build(*, native_dll, bodies_dir, game_esp, native_pex, source_companion_dir,
             entries["00 Base/" + MESH + "/" + sex + "bodywerewolf" + ending] = data
     motion_review = {}
     if motion:
-        for provider, receipt in (('fsmp', fsmp_motion_build),):
-            files, motion_review[provider] = _motion_payload(inputs, receipt, provider, core_inputs, core_bodies, materials)
-            for name, data in files.items():
-                if name.endswith('.nif'):
-                    if 'PlayerWerewolf' in name: continue
-                    if name.endswith('_1.nif') and data == files[name.replace('_1.nif', '_0.nif')]: continue
-                entries[MOTION_PREFIX + provider.upper() + '/' + name] = data
+        files, motion_review['fsmp'] = _motion_payload(inputs, fsmp_motion_build, 'fsmp', core_inputs, core_bodies, materials)
+        for name, data in files.items():
+            if name.endswith('.nif'):
+                if 'PlayerWerewolf' in name: continue
+                if name.endswith('_1.nif') and data == files[name.replace('_1.nif', '_0.nif')]: continue
+            entries[FSMP_PREFIX + name] = data
+        if breast_motion:
+            breast_input = inputs.read(fsmp_breast_xml)
+            rig, chains = _fsmp_core_chains(inputs)
+            variants = _breast_rig_variants(breast_input, files[FEMALE_MOTION_XML], rig, chains['Female'])
+            entries.update(variants)
+            motion_review['fsmp']['breastProfiles'] = {
+                'inputSha256': sha(breast_input), 'payloadSha256': {name: sha(data) for name, data in variants.items()}}
     anatomy_visibility = _hide_optional_anatomy(inputs, entries)
     if obody_esp is not None:
         entries["30 OBody Source/CLAW - OBody Integration.esp"] = inputs.runtime(obody_esp, b"TES4", "OBody ESP")
@@ -960,7 +1066,8 @@ def build(*, native_dll, bodies_dir, game_esp, native_pex, source_companion_dir,
         entries["00 Base/" + APPEARANCE_PATH + name] = inputs.read(ROOT / "src/main/resources/appearance" / name)
     entries["00 Base/" + MODEL_SWAP_OVERRIDE] = inputs.read(ROOT / MODEL_SWAP_SOURCE)
     template = ROOT / "src/main/resources/publication/unified-installer"
-    entries["fomod/ModuleConfig.xml"] = installer(inputs.read(template / "ModuleConfig.xml"), entries, motion=motion)
+    entries["fomod/ModuleConfig.xml"] = installer(inputs.read(template / "ModuleConfig.xml"), entries, motion=motion,
+                                                  breast_motion=breast_motion)
     info = ET.fromstring(inputs.read(template / "info.xml"))
     info.find("Name").text = NAME
     info.find("Version").text = version
@@ -972,13 +1079,19 @@ def build(*, native_dll, bodies_dir, game_esp, native_pex, source_companion_dir,
     reference = source_reference(own, source_commit)
     notices, notice_selection = runtime_notices(licenses, review)
     entries.update(notices)
+    motion_instructions = b'This core archive does not include motion physics.'
+    if motion:
+        motion_instructions = (b'Choose the tail and breast settings independently on the Werewolf motion page. '
+            b'Both default to Off. Tail motion applies to both sexes and breast motion to female werewolves. '
+            if breast_motion else
+            b'Choose None or Faster HDT-SMP on the Werewolf motion page. None is the default. FSMP adds tail motion. ')
+        motion_instructions += (
+            b'Install the matching [Faster HDT-SMP](https://www.nexusmods.com/skyrimspecialedition/mods/57339) provider separately '
+            b'before enabling either effect. Replace the previous CLAW installation when switching options, and disable older CLAW '
+            b'motion mods. Contact colliders, VR body and the optional anatomy add-on are separate.')
     entries["README.md"] = inputs.read(ROOT / RUNTIME_README).replace(
         b"@SOURCE_URL@", reference["url"].encode("ascii")).replace(b"@VERSION@", version.encode("ascii")).replace(
-        b'@MOTION_INSTRUCTIONS@', (b'Choose None or Faster HDT-SMP on the Werewolf motion page. None is the default. '
-        b'Install the matching [Faster HDT-SMP](https://www.nexusmods.com/skyrimspecialedition/mods/57339) provider separately. '
-        b'FSMP adds motion to the tail. Replace the previous CLAW installation when switching options, '
-        b'and disable older CLAW motion mods. Contact colliders, VR body and the optional anatomy add-on are separate.'
-        if motion else b'This core archive does not include motion physics.'))
+        b'@MOTION_INSTRUCTIONS@', motion_instructions)
     validate_no_nested_archives(entries)
     packed = zip_bytes(entries)
     readback = read_zip(packed)
@@ -1027,6 +1140,8 @@ def main(argv=None):
     parser.add_argument("--obody-pex", type=Path)
     parser.add_argument('--cbpc-motion-build', type=Path, help='Rejected: CBPC authoring remains research-only, outside the working installer')
     parser.add_argument('--fsmp-motion-build', type=Path, help='Explicit fsmp-motion-build.json adds the None/Faster HDT-SMP installer choice')
+    parser.add_argument('--fsmp-breast-xml', type=Path,
+                        help='Explicit breast-only or matching tail-and-breast XML enables independent FSMP settings')
     parser.add_argument("--version", default=VERSION)
     parser.add_argument("--source-commit", help="Optional exact local commit matching reviewed source; verify public availability before publishing")
     args = parser.parse_args(argv)

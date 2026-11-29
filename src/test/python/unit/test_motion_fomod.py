@@ -13,6 +13,7 @@ import test_source_package as base
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / 'src/main/python/physics'))
 import fsmp_motion
+import breast_gravity
 
 
 def body_fixture(sex, marker=b'', geometry_tri=False, optional_shape=False):
@@ -152,6 +153,68 @@ class MotionFomodTests(unittest.TestCase):
         self.assertFalse(result['motionProviders']['fsmp']['runtimeQualified'])
         self.assertEqual(set(result['motionProviders']['fsmp']['sharedTriSha256']), {'male', 'female'})
         self.assertFalse(any(name.startswith('40 Motion/CBPC/') for name in entries))
+
+    def test_tail_and_breasts_are_independent_and_share_core_assets(self):
+        rig, chains = self.package._fsmp_core_chains(self.package.Inputs())
+        tail = self.package._tail_only_fsmp_rig(fsmp_motion.render_xml(True), rig, chains['Female'])
+        centers = {name: (0, 1.33, 1.49) for name in breast_gravity.P1_BONES}
+        combined = breast_gravity.render_trial(tail, breast_gravity.GRAVITY_FACTOR, centers)
+        rig_path = self.f.write('target/breast-gravity.xml', combined)
+        result = self.package.build(**self.arguments(), fsmp_breast_xml=rig_path)
+        entries = self.package.read_zip(Path(result['archive']).read_bytes())
+        self.assertEqual(len(result['selections']), 80)
+        config = ET.fromstring(entries['fomod/ModuleConfig.xml'])
+        groups = config.findall("installSteps/installStep[@name='Werewolf motion']/optionalFileGroups/group")
+        self.assertEqual([group.get('name') for group in groups], ['Tail motion', 'Breast motion'])
+        for group in groups:
+            self.assertEqual(group.get('type'), 'SelectExactlyOne')
+            self.assertEqual([el.get('name') for el in group.findall('plugins/plugin/typeDescriptor/type')],
+                             ['Recommended', 'Optional'])
+
+        physics_states = {'none': (False, False), 'fsmp': (True, False),
+                          'fsmp-breast': (False, True), 'fsmp-tail-breast': (True, True)}
+        for row in result['selections']:
+            selected = {entry['path']: entry['source'] for entry in row['files']}
+            tail_enabled, breast_enabled = physics_states[row['physics']]
+            self.assertEqual(self.package.MALE_MOTION_XML in selected, tail_enabled)
+            self.assertEqual(self.package.FEMALE_MOTION_XML in selected, tail_enabled or breast_enabled)
+            for name, source in selected.items():
+                if name.endswith('.nif'):
+                    female = Path(name).name.startswith('female')
+                    self.assertEqual(source.startswith(self.package.FSMP_PREFIX),
+                                     tail_enabled or female and breast_enabled)
+            if self.package.FEMALE_MOTION_XML in selected:
+                female = ET.fromstring(entries[selected[self.package.FEMALE_MOTION_XML]])
+                self.assertEqual(female.find("bone[@name='Tails']") is not None, tail_enabled)
+                for name in breast_gravity.P1_BONES:
+                    self.assertEqual(female.find(f"bone[@name='{name}']") is not None, breast_enabled)
+        self.assertEqual(sum(name.endswith('.nif') for name in entries), 4)
+
+        # A stale or swapped profile must fail even if the installer still resolves.
+        only = self.package.BREAST_MOTION_PREFIXES['fsmp-breast'] + self.package.FEMALE_MOTION_XML
+        both = self.package.BREAST_MOTION_PREFIXES['fsmp-tail-breast'] + self.package.FEMALE_MOTION_XML
+        with self.assertRaisesRegex(ValueError, 'must share the same breast rig'):
+            self.package.selection_audit(entries | {only: entries[both]})
+
+        only_path = self.f.write('target/breast-gravity-only.xml', entries[only])
+        repeat = self.package.build(**self.arguments('breast-only-input'), fsmp_breast_xml=only_path)
+        self.assertEqual(repeat['sha256'], result['sha256'])
+
+    def test_breast_option_rejects_missing_bindings_and_wrong_tail(self):
+        rig, chains = self.package._fsmp_core_chains(self.package.Inputs())
+        tail = self.package._tail_only_fsmp_rig(fsmp_motion.render_xml(True), rig, chains['Female'])
+        centers = {name: (0, 1.33, 1.49) for name in breast_gravity.P1_BONES}
+        with self.assertRaisesRegex(ValueError, 'requires --fsmp-motion-build'):
+            self.package.build(**self.f.arguments(), fsmp_breast_xml=Path('unused'))
+        control = breast_gravity.render_trial(tail, 0, centers)
+        control_path = self.f.write('target/breast-control.xml', control)
+        with self.assertRaisesRegex(ValueError, 'positive native gravity'):
+            self.package.build(**self.arguments(), fsmp_breast_xml=control_path)
+        combined = ET.fromstring(breast_gravity.render_trial(tail, .25, centers))
+        combined.find("bone[@name='Tails']/mass").text = '0.0'
+        with self.assertRaisesRegex(ValueError, 'exact selected female tail'):
+            path = self.f.write('target/changed-female-tail.xml', ET.tostring(combined))
+            self.package.build(**self.arguments(), fsmp_breast_xml=path)
 
     def test_mutual_exclusion_is_read_from_xml_not_payload_priority(self):
         result = self.package.build(**self.arguments())

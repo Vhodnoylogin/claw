@@ -95,10 +95,13 @@ def resolve_selection(config, archive_paths, game_version="1.7.104.0", racemenu=
     """
     active = ({"RaceMenu.esp"} if racemenu else set()) | ({"OBody.esp"} if obody else set()) | set(additional_active)
     independent_families = config.find("conditionalFileInstalls") is not None
-    motion_options = config.findall(".//conditionFlags/flag[@name='physicsMode']")
+    separate_motion = bool(config.findall(".//conditionFlags/flag[@name='tailMotion']") or
+                           config.findall(".//conditionFlags/flag[@name='breastMotion']"))
+    motion_options = separate_motion or bool(config.findall(".//conditionFlags/flag[@name='physicsMode']"))
     if motion_options:
-        if not native or physics not in {None, "none", "fsmp"}:
-            raise ValueError("Motion selection requires native linkage and one known provider")
+        modes = (None, "none", "fsmp", "fsmp-breast", "fsmp-tail-breast") if separate_motion else (None, "none", "fsmp")
+        if not native or physics not in modes:
+            raise ValueError("Motion selection requires native linkage and one known provider combination")
         physics = physics or "none"
     elif physics is not None:
         raise ValueError("This installer has no motion selection")
@@ -118,7 +121,11 @@ def resolve_selection(config, archive_paths, game_version="1.7.104.0", racemenu=
             choices.update("@"+name+"="+value for name, value in requested_flags.items())
         else: choices.add("20 Human Family/HIMBO-and-"+family)
     if host: choices.add("30 OBody Source")
-    if motion_options: choices.add("@physicsMode=" + physics)
+    if separate_motion:
+        choices.add("@tailMotion=" + ("on" if physics in ("fsmp", "fsmp-tail-breast") else "off"))
+        choices.add("@breastMotion=" + ("on" if physics in ("fsmp-breast", "fsmp-tail-breast") else "off"))
+    elif motion_options:
+        choices.add("@physicsMode=" + physics)
     folders = list(config.findall("requiredInstallFiles/folder")); flags = {}; selected = set()
     direct_files = []
     module = config.find("moduleDependencies")
@@ -133,7 +140,8 @@ def resolve_selection(config, archive_paths, game_version="1.7.104.0", racemenu=
                 files = plugin.find("files")
                 declared_flags = plugin.findall("conditionFlags/flag")
                 if files is None and independent_families:
-                    if len(declared_flags) != 1 or declared_flags[0].get("name") not in {"maleFamily", "femaleFamily", "physicsMode"}:
+                    if len(declared_flags) != 1 or declared_flags[0].get("name") not in {
+                            "maleFamily", "femaleFamily", "physicsMode", "tailMotion", "breastMotion"}:
                         raise ValueError("Unreviewed flag-only FOMOD option")
                     flag = declared_flags[0]
                     source = "@"+flag.get("name")+"="+(flag.text or "")
