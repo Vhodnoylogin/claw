@@ -45,7 +45,25 @@ The unmodified FSMP paired runs `20261129-200039-8f71d3` and
 Replaying those transforms over the candidate TRI and skin weights yields
 0.181 and 0.208 GU P90 below the gravity-off state on the mobile skin. All
 three runs restored the disposable TEST SE environment. The gravity tests
-cover a held pose. Locomotion and release packaging remain separate checks.
+cover a held pose.
+
+The locomotion comparison `20261129-204903-bf7324` and
+`20261129-205026-dbbad0` used the same stock FSMP 4.1.1 DLL and abdomen NIF/TRI
+with only the XML gravity factor changed. Both sexes completed verified walking
+and running in third person after direct race changes. Median world-Z responses
+relative to the animated spine differed by at most 0.00012 GU across the four
+comparisons. Both sessions restored TEST SE.
+
+Ordinary Beast Form then bound the intended gravity-on XML in
+`20261129-205824-0c9a77` (male) and `20261129-210039-edb39f` (female).
+The median relative response remained below 0.0001 GU in all four gait
+windows. The female driver dropped 1.249 GU as a tutorial paused the game.
+The following samples had identical root positions. That held response is
+consistent with the stationary NPC evidence. Qualification remains limited
+to held poses, and the source of the difference in motion is still open.
+Both test profiles restored after subsequent failures. The male run's second
+power cast did not settle and the female run encountered a modal during return.
+The optional abdomen installer route remains experimental.
 
 The bounded hip correction suppresses BellyRound on thigh-weighted skin, using
 a smooth transition between 0.02 and 0.65 total thigh weight. It also retains

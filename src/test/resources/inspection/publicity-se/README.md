@@ -199,7 +199,7 @@ Pin the reviewed Elegant mapping and original DDS, the current native DLL and
 matrix, and the female TRI with the corrected fur attachment.
 
 - `PublicitySilhouetteSeries(session, appearance).run('coat')` uses the
-  `body_pairs()` roster. It reuses one pair per family, HIMBO and CBBE, and
+  `body_pairs()` roster. It reuses one pair per family, high-poly HIMBO and 3BA, and
   records front and profile of slim, muscular and heavy builds. All wolves
   use Timber. Both twins receive the same sliders, including zeroes to clear
   the previous build. The runner checks the actual wolf coefficients and
@@ -211,9 +211,13 @@ matrix, and the female TRI with the corrected fur attachment.
   variants are automatic. The fixed input colour holds across each group,
   while distinct actor seeds can select different patterns in the same pool.
 
-Use a separate disposable session for each series. Admit the corresponding
-roster's exact bases and races and the WerewolfBeast race. Keep the initial
-screenshots and their readbacks together outside Git.
+Use the authored `HIMBO Body - Vanilla High Poly Nevernude` and `CBBE 3BBB Amazing
+NeverNude` BodySlide projects with Build Morphs and the zeroed presets. Admit the
+winning body NIF/TRI for both weights and the expected underwear materials on
+the live human. If using TNG, apply the test profile's local stock-race exclusion
+to prevent extra body attachments on photographed actors. Use a separate
+disposable session for each series. Admit the roster's exact bases and races
+and the WerewolfBeast race. Keep screenshots and their readbacks outside Git.
 
 ## Execution
 

@@ -8,6 +8,7 @@ from publicity_automatic_palette import PublicityAutomaticPalette
 from publicity_elegant_review import REVIEW, fixture_inventories
 from publicity_morph_series import PublicityMorphSeries
 from publicity_se_scene import SCENE, load_scene
+from torso_shape_scene import HUMAN_SHAPES, TNG_TORSO
 
 
 PRESETS = SCENE.parents[2] / 'fixtures/CLAW-Human-Contrast.xml'
@@ -20,7 +21,20 @@ PROFILE_NAMES = {'thin': 'Slim', 'athletic': 'Muscular', 'heavy': 'Heavy'}
 MORPH_KEYS = ('CLAWTorsoWaistNarrow', 'CLAWArmLean', 'CLAWArmBiceps', 'CLAWArmTriceps',
               'CLAWTorsoShoulderGirth', 'CLAWTorsoChestSize', 'CLAWLegThighGirth',
               'CLAWLegThighLean', 'CLAWTorsoBellyRound', 'CLAWTorsoBreastSize')
-HUMAN_SURFACE = {'male': 'HIMBO - Body HP', 'female': 'CBBE'}
+NEVERNUDE = {'male': ({'HIMBO - Boxers'}, '/clothes/prisoner/m/clothes.dds'),
+             'female': ({'Bra', 'Panty'}, '/actors/character/female/femaleunderwear.dds')}
+
+
+def verify_nevernude(audit, sex, actor):
+    names, diffuse = NEVERNUDE[sex]
+    rows = audit['surfaces']
+    shape = HUMAN_SHAPES[sex]
+    require(any(row['feature'] == 5 and (row['name'] == shape or (sex == 'male'
+                and TNG_TORSO.fullmatch(row['name']) and row['diffusePath'].replace('\\', '/').casefold()
+                .endswith('/male/malebody_1.dds'))) for row in rows), f'Expected live {shape} skin on {actor}')
+    garments = [row for row in rows if (row.get('diffusePath') or '').replace('\\', '/').casefold().endswith(diffuse)]
+    require(names.issubset(row['name'] for row in garments) or len(garments) == len(names),
+            f'Expected live {sex} NeverNude garments on {actor}')
 
 
 def body_pairs():
@@ -64,15 +78,16 @@ class PublicitySilhouetteSeries(PublicityMorphSeries):
         super().__init__(session, appearance, 'elegant-2k-2.1/timber', subjects=BODY_CASES)
         self.builds = {sex: body_builds(sex) for sex in ('male', 'female')}
         for pair in self.pairs:
-            pair['morphs'] = {'human': self.builds[pair['sex']]['thin']}
+            sex = pair['sex']
+            if sex == 'female':
+                pair['profile'] = 'CLAW.3BA.2.48.Geometry1'
+            pair['morphs'] = {'human': self.builds[sex]['thin']}
 
     def levels(self, family, base):
         return [(build, {'human': values}) for build, values in self.builds[base['sex']].items()]
 
     def prepare_human(self, pair, actor, audit):
-        shape = HUMAN_SURFACE[pair['sex']]
-        require(any(row['name'] == shape and row['feature'] == 5 for row in audit['surfaces']),
-                f'Expected live {shape} skin on {actor}')
+        verify_nevernude(audit, pair['sex'], actor)
         return super().prepare_human(pair, actor, audit)
 
     def verify_morphs(self, actor, pair):
@@ -117,6 +132,10 @@ class PublicitySilhouetteSeries(PublicityMorphSeries):
 class PublicityCoatControls(PublicityAutomaticPalette):
     def __init__(self, session, appearance):
         super().__init__(session, appearance, pairs=colour_pairs(), groups=COAT_GROUPS)
+
+    def prepare_human(self, pair, actor, audit):
+        verify_nevernude(audit, pair['sex'], actor)
+        return super().prepare_human(pair, actor, audit)
 
     def photograph(self):
         refs = self.lighting_refs()
