@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "family": "CLAW.HIMBO.5.8.Geometry1",
+  "race": "0x00013746",
+  "weight": 75,
+  "slots": {
+    "light": {
+      "label": "Light skin, blond hair, neutral build",
+      "skin": {"form": "0x000E6E17", "rgb": [198, 176, 168]},
+      "hair": {"form": "0x000A0439", "rgb": [92, 88, 80]},
+      "morphs": {"TorsoShoulderInc": 0, "ArmsShoulders": 0, "ArmsBiceps": 0, "ArmsBicepsBack": 0, "LegsThigh": 0},
+      "expectedWolf": {"CLAWTorsoShoulderGirth": 0, "CLAWArmBiceps": 0, "CLAWArmTriceps": 0, "CLAWLegThighGirth": 0}
+    },
+    "athletic": {
+      "label": "Warm skin, auburn hair, athletic build",
+      "skin": {"form": "0x000E6E08", "rgb": [167, 134, 122]},
+      "hair": {"form": "0x000A0431", "rgb": [48, 35, 33]},
+      "morphs": {"TorsoShoulderInc": 0.9, "ArmsShoulders": 0.8, "ArmsBiceps": 0.95, "ArmsBicepsBack": 0.9, "LegsThigh": 0.85},
+      "expectedWolf": {"CLAWTorsoShoulderGirth": 0.544251043, "CLAWArmBiceps": 0.4914399799, "CLAWArmTriceps": 0.4303833192, "CLAWLegThighGirth": 0.407706495}
+    },
+    "dark": {
+      "label": "Dark skin, black hair, intermediate build",
+      "skin": {"form": "0x00099D16", "rgb": [82, 61, 48]},
+      "hair": {"form": "0x000A0434", "rgb": [26, 28, 28]},
+      "morphs": {"TorsoShoulderInc": 0.35, "ArmsShoulders": 0.25, "ArmsBiceps": 0.4, "ArmsBicepsBack": 0.35, "LegsThigh": 0.3},
+      "expectedWolf": {"CLAWTorsoShoulderGirth": 0.1961835155, "CLAWArmBiceps": 0.2069220968, "CLAWArmTriceps": 0.1673712908, "CLAWLegThighGirth": 0.14389641}
+    }
+  }
+}

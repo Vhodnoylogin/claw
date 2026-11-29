@@ -14,7 +14,7 @@ STATIONS = {
 COLLIDER_WOLF = [-2697.9448, 1646., 6976.0991]
 
 
-def position_player(session, station):
+def position_player(session, station, *, manual=False):
     from skyrim_autotest import actor_domain, native
     from skyrim_autotest.platform import Backend
     from skyrim_autotest.runner import atomic_json
@@ -23,18 +23,24 @@ def position_player(session, station):
     game = state['game']
     generation = state['ownedWorldGeneration']
     path = session.dir / 'claw-qasmoke-room.json'
-    if (state['configuration']['game_edition'] != 'vr' or not state.get('testProfile')
-            or state['configuration']['reuse_test_profile'] or not state['gameplayBootstrap']['completed']
-            or path.exists()):
+    if manual:
+        session.verify_manual()
+    elif (state['configuration']['game_edition'] != 'vr' or not state.get('testProfile')
+          or state['configuration']['reuse_test_profile'] or not state['gameplayBootstrap']['completed']):
         raise ValueError('The test-room station requires a fresh owned VR run')
+    if path.exists():
+        raise ValueError('This review already used the test-room transfer')
     destination, heading = STATIONS[station]
     end = time.monotonic() + 35
     backend = Backend(session, end)
 
     def check_run():
-        if (native.identity(game['pid']) != game or state['ownedWorldGeneration'] != generation
-                or not any(row['role'] == 'game' and row['identity'] == game for row in state['owned'])):
-            raise ValueError('The owned QASmoke game changed')
+        if native.identity(game['pid']) != game or state['ownedWorldGeneration'] != generation:
+            raise ValueError('The QASmoke game changed')
+        if manual:
+            session.verify_manual()
+        elif not any(row['role'] == 'game' and row['identity'] == game for row in state['owned']):
+            raise ValueError('The runner no longer owns the QASmoke game')
 
     def read():
         check_run()
