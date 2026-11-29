@@ -45,7 +45,7 @@ def body_pairs():
 def colour_pairs():
     _, scene = load_scene(REVIEW)
     inventories = fixture_inventories()
-    return [dict(pair, inventory=inventories[pair['base']]) for pair in scene['pairs']
+    return [dict(pair, sex='female', inventory=inventories[pair['base']]) for pair in scene['pairs']
             if pair['id'] in COAT_GROUPS]
 
 
