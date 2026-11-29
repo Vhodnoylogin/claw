@@ -15,11 +15,17 @@ PARENT, DRIVER = 'NPC Spine [Spn0]', 'CLAW Belly Motion'
 MORPH = 'CLAWTorsoBellyRound'
 CONTROL = 'SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWAbdomenTrial.xml'
 GRAVITY = 'SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWAbdomenTrialGravity.xml'
+SUBJECTS = {
+    'male': ('himbo-baseline', 'CLAW.HIMBO.5.8.Geometry1', {'TorsoBelly': 1., 'BellyPot': 1.}),
+    'female': ('cbbe-baseline', 'CLAW.3BA.2.48.Geometry1', {'Belly': 1., 'BigBelly': 1.}),
+}
 
 
 class AbdomenGravityScene(PublicityScene):
-    def __init__(self, session, appearance):
-        super().__init__(session, appearance, subjects=('cbbe-baseline',))
+    def __init__(self, session, appearance, *, sex='female'):
+        subject, self.profile, self.inputs = SUBJECTS[sex]
+        super().__init__(session, appearance, subjects=(subject,))
+        self.sex = sex
         self.preselected = True
         self.morph['coat'] = 'elegant-2k-2.1/timber'
 
@@ -28,8 +34,8 @@ class AbdomenGravityScene(PublicityScene):
 
     def run(self):
         pair, = self.pairs
-        pair['morphs'] = {'human': {'Belly': 1., 'BigBelly': 1.}}
-        self.session.phase('Prepare female 3BA abdomen FSMP control', 110)
+        pair['morphs'] = {'human': self.inputs}
+        self.session.phase('Prepare ' + self.sex + ' abdomen FSMP control', 110)
         self.create_pair(0, pair)
         fsmp_log = Path(self.session.state['configuration']['skse_logs'])/'hdtsmp64.log'
         offset = fsmp_log.stat().st_size if fsmp_log.is_file() else 0
@@ -38,7 +44,7 @@ class AbdomenGravityScene(PublicityScene):
         spec = self.spec(wolf)
         ref = spec['reference']
         selector = [{'form': ref}, {'form': '0x000CDD87'}]
-        require(self.claw(wolf, 'GetMorphFamily') == 'CLAW.3BA.2.48.Geometry1', 'Expected 3BA matrix')
+        require(self.claw(wolf, 'GetMorphFamily') == self.profile, 'Unexpected body matrix')
         require(abs(self.claw(wolf, 'GetOwnMorph', 'float', MORPH) - 1.) < 1e-5, 'Full abdomen morph unavailable')
 
         def binding():
@@ -72,7 +78,7 @@ class AbdomenGravityScene(PublicityScene):
                 raw = self.tool('inspect', packet)
                 samples['frames'].append(raw)
                 self.save()
-                pose = observe(raw, ref, spec['base'], names, (MORPH,), weight=pair['weight'])
+                pose = observe(raw, ref, spec['base'], names, (MORPH,), weight=pair['weight'], sex=int(self.sex == 'female'))
                 require(raw['refs'][0]['cellForm'] == CELL and pose['morphs'][MORPH] == 1.,
                         'Actor left the test room or lost the abdomen morph')
                 if last:

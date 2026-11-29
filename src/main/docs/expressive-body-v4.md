@@ -39,13 +39,13 @@ its own controlled gravity-off/on run.
 
 On 2026-11-29, `20261129-195708-bd26e2` verified the independent HIMBO and
 3BA rib, abdomen and breast coefficients through live RaceMenu readback.
-The unmodified FSMP paired run `20261129-200039-8f71d3` measured a 0.818 GU
-drop of the isolated abdomen driver on one held female wolf at full belly
-morph. Replaying that measured transform over the candidate TRI and skin
-weights yields 0.181 GU P90 below the gravity-off state on the mobile skin.
-Both runs restored the disposable TEST SE environment. The gravity result
-covers a held pose. Locomotion, male gameplay, and release packaging remain
-separate checks.
+The unmodified FSMP paired runs `20261129-200039-8f71d3` and
+`20261129-200414-b1d126` measured isolated abdomen driver drops of 0.818 and
+0.925 GU on a held female and male wolf respectively at full belly morph.
+Replaying those transforms over the candidate TRI and skin weights yields
+0.181 and 0.208 GU P90 below the gravity-off state on the mobile skin. All
+three runs restored the disposable TEST SE environment. The gravity tests
+cover a held pose. Locomotion and release packaging remain separate checks.
 
 The bounded hip correction suppresses BellyRound on thigh-weighted skin, using
 a smooth transition between 0.02 and 0.65 total thigh weight. It also retains

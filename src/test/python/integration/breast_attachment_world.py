@@ -36,7 +36,7 @@ def request(reference, names, morphs, *, actor_role="disposable-npc"):
             "skee": {"refs": [ref], "morphs": list(morphs)}}
 
 
-def observe(raw, reference, base, names, morphs, *, weight=100, actor_role="disposable-npc"):
+def observe(raw, reference, base, names, morphs, *, weight=100, actor_role="disposable-npc", sex=1):
     validate_selection(names, morphs)
     ref = probe.actor_reference(reference, actor_role)
     probe.require(int(ref, 16) >> 24 == 0xFF or
@@ -61,7 +61,7 @@ def observe(raw, reference, base, names, morphs, *, weight=100, actor_role="disp
                   and type(root.get("sampledRootToken")) is int and root["sampledRootToken"] > 0
                   and subject.get("status") == actor.get("status") == actor.get("raceStatus") == "available"
                   and subject.get("loaded3D") is True and subject.get("deleted") is False
-                  and subject.get("disabled") is False and type(actor.get("sex")) is int and actor["sex"] == 1
+                  and subject.get("disabled") is False and type(actor.get("sex")) is int and actor["sex"] == sex
                   and probe.form(subject["baseForm"]) == probe.form(actor["baseForm"]) == probe.form(base)
                   and probe.form(actor["race"]) == "0x000CDD84" and actor["weight"].get("status") == "available"
                   and actor["weight"]["rawNPCWeight"] == weight, "Wrong fixture or unavailable actor/root")
