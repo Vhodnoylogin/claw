@@ -397,7 +397,8 @@ inline void Runtime::clearPattern(RE::Actor* actor) {
     }
 }
 inline CoatDecision Runtime::decision(const Entry& entry) const {
-    if (mapping_) return mapping_->selectForAppearance(entry.explicitPattern, entry.coatOutputs, entry.colours);
+    if (mapping_) return mapping_->selectForAppearance(entry.explicitPattern, entry.coatOutputs, entry.colours, false,
+        entry.automatic.seed);
     return policy_.select(library_, entry.explicitPattern,
         entry.colours.hasHair ? std::optional{entry.colours.hair} : std::nullopt,
         entry.automatic.seed, entry.automatic);
@@ -914,7 +915,7 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     const auto dyes = mapping_ ? coatDyes(entry.coatOutputs, entry.colours) : CoatDyes{};
     const bool discreteRegions = mapping_ && mapping_->hasRegionalPalettes();
     const auto hairChoice = discreteRegions && entry.explicitPattern.empty() && entry.colours.hasSkin && entry.colours.hasHair ?
-        mapping_->selectForAppearance({}, entry.coatOutputs, entry.colours, true) : CoatDecision{};
+        mapping_->selectForAppearance({}, entry.coatOutputs, entry.colours, true, entry.automatic.seed) : CoatDecision{};
     const auto hairResource = mapping_ && !hairChoice.pattern.empty() ? mapping_->material(hairChoice.pattern) : std::string_view{};
     const bool continuous = !discreteRegions && dyes.active();
     if (mapping_ && (resource.empty() || (resource == installedCoatMaterial && !continuous))) {

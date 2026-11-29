@@ -25,6 +25,81 @@ std::string colourManifest(std::string_view groups, std::string_view weights = {
         std::string(weights) + R"(><Range min="0" max=".5" id="test/a" material="installed"/>)" +
         R"(<Range min=".5" max="1" id="test/b" material="installed"/>)" + std::string(groups) + "</CoatMapping>";
 }
+void verifyReviewedProfile(const CoatMatrix& matrix, const char* mappingPath, const char* libraryPath) {
+    const auto read = [](const char* path) {
+        std::ifstream in(path, std::ios::binary);
+        require(in.good(), "reviewed profile file unreadable");
+        return std::string((std::istreambuf_iterator<char>(in)), {});
+    };
+    const auto mapping = CoatMapping::parse(read(mappingPath));
+    const auto library = CoatLibrary::parse(read(libraryPath));
+    mapping.checkOutputs(matrix.evaluate({}, 0));
+    mapping.checkMaterials(library);
+    const auto rgb = [](float r, float g, float b) -> RGB { return {r / 255, g / 255, b / 255}; };
+    const auto darkHair = rgb(20, 20, 24);
+    constexpr std::string_view base = "elegant-2k-2.1/";
+    const auto select = [&](const Colours& colours, std::uint64_t seed, bool hair) {
+        return mapping.selectForAppearance({}, matrix.evaluate(colours, seed), colours, hair, seed);
+    };
+    struct Case {
+        Colours colours;
+        bool hair;
+        std::string_view group;
+        std::set<std::string, std::less<>> candidates;
+    };
+    const Case cases[]{
+        {{rgb(221, 221, 221), darkHair, true, true}, false, "pale", {"valley-white", "timber-pebble", "white", "timber-sand", "timber"}},
+        {{rgb(185, 179, 170), darkHair, true, true}, false, "medium", {"valley-grey", "dust", "timber-sand", "timber", "timber-pebble"}},
+        {{rgb(143, 114, 101), rgb(92, 88, 80), true, true}, false, "warm", {"dust", "shepherd", "himalayan", "khajiit"}},
+        {{rgb(143, 114, 101), darkHair, true, true}, false, "warm", {"dust", "shepherd", "himalayan", "khajiit"}},
+        {{rgb(113, 87, 68), darkHair, true, true}, false, "tan", {"coal", "khajiit", "himalayan", "shepherd", "maned"}},
+        {{rgb(67, 44, 33), darkHair, true, true}, false, "deep", {"black", "timber-dark", "umber", "bean", "silver"}},
+        {{rgb(67, 44, 33), rgb(140, 33, 43), true, true}, false, "deep", {"timber-dark", "umber", "bean", "silver"}},
+        {{rgb(185, 179, 170), darkHair, true, true}, true, "black", {"ashen", "coal", "shepherd"}},
+        {{rgb(185, 179, 170), rgb(48, 35, 33), true, true}, true, "auburn", {"auburn-maned", "auburn-bean"}},
+        {{rgb(185, 179, 170), rgb(81, 77, 57), true, true}, true, "gold", {"timber-sand", "amber", "swamp", "timber"}},
+        {{rgb(206, 205, 204), rgb(92, 88, 80), true, true}, true, "ash", {"timber", "timber-sand"}},
+        {{rgb(206, 205, 204), rgb(90, 95, 105), true, true}, true, "grey", {"grey", "timber-pebble", "valley-grey", "valley-white", "white"}},
+        {{rgb(67, 44, 33), rgb(140, 33, 43), true, true}, true, "red", {"brown"}},
+    };
+    constexpr unsigned samples = 32768;
+    for (const auto& test : cases) {
+        std::map<std::string, unsigned> frequencies;
+        for (unsigned identity = 1; identity <= samples; ++identity) {
+            const auto seed = coatSeed(42, identity);
+            const auto choice = select(test.colours, seed, test.hair);
+            require(choice.pool == test.group && choice.pattern.starts_with(base), "wrong reviewed colour group");
+            const auto candidate = choice.pattern.substr(base.size());
+            require(test.candidates.contains(candidate), "reviewed palette chose an unexpected texture");
+            if (identity == 1) require(select(test.colours, seed, test.hair).pattern == choice.pattern, "reference choice is unstable");
+            ++frequencies[candidate];
+        }
+        require(frequencies.size() == test.candidates.size(), "reviewed variant is unreachable");
+        const auto expected = double(samples) / test.candidates.size();
+        std::cout << (test.hair ? "hair " : "skin ") << test.group;
+        for (const auto& [variant, count] : frequencies) {
+            require(std::abs(count - expected) <= expected * .055, "reference seed variant frequencies deviate from uniformity");
+            std::cout << ' ' << variant << '=' << count;
+        }
+        std::cout << '\n';
+    }
+    const Colours aia{rgb(143, 114, 101), darkHair, true, true};
+    bool compatibleDust{};
+    for (unsigned identity = 1; identity <= 1024; ++identity) {
+        const auto seed = coatSeed(42, identity);
+        if (select(aia, seed, false).pattern != "elegant-2k-2.1/dust") continue;
+        require(select(aia, seed, true).pattern != "elegant-2k-2.1/ashen", "rejected Dust/Ashen pair resurfaced");
+        compatibleDust = true;
+    }
+    require(compatibleDust, "pair filter removed every occurrence of Dust");
+    for (const auto name : {"elegant-2k-2.1/auburn-maned", "elegant-2k-2.1/auburn-bean"}) {
+        const auto* variant = library.find(name);
+        const auto* head = library.find("elegant-2k-2.1/brown-alt");
+        require(variant && head && variant->textures.at("head.dds").path == head->textures.at("head.dds").path &&
+            variant->textures.at("furback.dds").path != head->textures.at("furback.dds").path,
+            "Brown ALT was not confined to the head");
+    }
+}
 }
 int main(int argc, char** argv) {
     try {
@@ -88,10 +163,11 @@ int main(int argc, char** argv) {
         rejectsXml(colourManifest(R"(<Group id="first"><Anchor red="0" green="0" blue="0"/></Group>)"));
         rejectsXml(colourManifest(groups + R"(<Group id="third"><Anchor red="0" green="0" blue="0"/><Variant id="test/a"/></Group>)"));
         rejectsXml(colourManifest(R"(<Group id="first"><Anchor red="0" green="0" blue="0"/><Variant id="test/unknown"/></Group>)"));
-        require(argc == 4, "supply the shipped mapping, matrix and external resource catalog");
+        require(argc == 4 || argc == 6, "supply the shipped coat files, plus optional reviewed mapping and library");
         std::ifstream matrixFile(argv[2], std::ios::binary);
         require(matrixFile.good(), "shipped coat matrix unreadable");
         const auto matrix = CoatMatrix::parse(std::string((std::istreambuf_iterator<char>(matrixFile)), {}));
+        if (argc == 6) verifyReviewedProfile(matrix, argv[4], argv[5]);
         require(!matrix.evaluate({}, 0).contains("COAT.SELECTOR"), "morph identity policy leaked into numeric coat channels");
         bool unknownChannel{};
         try { (void)CoatMatrix::parse(R"(<CoatMatrix schemaVersion="1"><Rule source="HAIR.RED" target="coat.selector" gain="1" cap="1"/></CoatMatrix>)"); }

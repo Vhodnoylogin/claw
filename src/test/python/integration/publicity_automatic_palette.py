@@ -1,0 +1,81 @@
+"""Observe the reviewed palette's automatic choices in the SE photo room."""
+
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from coat_regional_readback import expected_paths, inspect_discrete_regions, verify_human
+from coat_regional_scene import require, tag
+from publicity_elegant_review import REVIEW, fixture_inventories
+from publicity_red_hair_review import red_hair_pair
+from publicity_se_scene import PublicityScene, load_scene
+
+
+GROUPS = {'aia': ('warm', 'black'), 'ysolda': ('medium', 'auburn'), 'anwen': ('deep', 'red')}
+
+
+def automatic_pairs():
+    _, palette = load_scene(REVIEW)
+    inventories = fixture_inventories()
+    return [red_hair_pair() if pair['id'] == 'anwen' else dict(pair, inventory=inventories[pair['base']])
+            for pair in palette['pairs'] if pair['id'] in GROUPS]
+
+
+class PublicityAutomaticPalette(PublicityScene):
+    def __init__(self, session, appearance):
+        targets = {pair['id']: pair for pair in automatic_pairs()}
+        super().__init__(session, appearance, REVIEW, subjects=[pair['name'] for pair in targets.values()])
+        mapping = ET.parse(Path(appearance) / 'CoatMapping.xml').getroot()
+        require(mapping.get('regionalSeed') == 'reference', 'Expected the reviewed automatic palette')
+        self.options = {}
+        for pair in self.pairs:
+            pair.update(targets[pair['id']])
+            self.options[pair['id']] = {tag_name: {choice.get('id'): expected_paths(appearance, choice.get('id'))
+                for choice in mapping.findall(f'{tag_name}[@id="{group}"]/Variant')}
+                for tag_name, group in zip(('SkinGroup', 'HairGroup'), GROUPS[pair['id']], strict=True)}
+        self.data['automaticPalette'] = {}
+
+    def inspect_coat(self, audit, pair, pattern):
+        options = self.options[pair['id']]
+        if pair['id'] == 'anwen':
+            require(not pattern.endswith('/black'), 'Anwen has red hair and must not draw a Black body')
+        require(pattern in options['SkinGroup'], 'Body texture is outside its reviewed skin group')
+        observed = {row['name'].casefold(): row['diffuseResource'].replace('\\', '/').lower()
+                    for row in audit['surfaces'] if row['managed'] and row['diffuseResource']}
+        hair = [choice for choice, paths in options['HairGroup'].items()
+                if all(observed.get(name) == path.lower() for name, path in paths.items() if name != 'body')]
+        require(len(hair) == 1, 'Expected one reviewed original hair material across all non-body surfaces')
+        require(pair['id'] != 'aia' or not (pattern.endswith('/dust') and hair[0].endswith('/ashen')),
+                'The rejected Dust/Ashen combination resurfaced')
+        paths = inspect_discrete_regions(audit, pair, options['SkinGroup'][pattern], options['HairGroup'][hair[0]])
+        return {'body': pattern, 'hair': hair[0], 'paths': paths}
+
+    def photograph(self):
+        refs = self.lighting_refs()
+        original = self.lights_disabled(refs)
+        desired = [local not in self.lighting['modes']['single-fill'] for local in refs]
+        try:
+            self.set_lights_disabled(refs, desired)
+            for index, pair in enumerate(self.pairs):
+                self.session.phase('Read automatic original materials for ' + pair['name'], 135)
+                self.create_pair(index, pair)
+                wolf = tag(index, 'Wolf')
+                first = None
+                for suffix in ('first', 'repeat'):
+                    if first is not None:
+                        self.return_to_human(wolf, pair)
+                        verify_human(self.audit(wolf), pair)
+                    self.transform(index, pair)
+                    label = f'{pair["id"]}-{suffix}'
+                    materials = self.frame(label, pair, index, 90.)
+                    model = self.data['rawAudits'][wolf][label]['before']['modelGeneration']
+                    require(self.lights_disabled(refs) == desired and
+                            (first is None or (materials == first['materials'] and model != first['modelGeneration'])),
+                            'The automatic choice changed or the model was not recreated')
+                    outcome = dict(materials=materials, modelGeneration=model)
+                    self.data['automaticPalette'][label] = outcome
+                    first = outcome
+                    self.save()
+                self.hide_pair(index)
+        finally:
+            if not self.data['unknownMutation']:
+                self.set_lights_disabled(refs, original)

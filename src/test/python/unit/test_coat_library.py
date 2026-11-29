@@ -8,6 +8,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "src/main/python/build-tools"))
@@ -36,9 +37,30 @@ class CoatLibraryTests(unittest.TestCase):
 
     def manifest(self):
         records = {path: {**entry, "gamePath": c.game_path(slug, entry["name"]),
-                          "sha256": "a" * 64, "dds": {"width": 1024, "height": 1024, "mipLevels": 1, "fourCC": "DX10", "dxgiFormat": 98}}
+                          "sha256": hashlib.sha256(path.encode()).hexdigest(),
+                          "dds": {"width": 1024, "height": 1024, "mipLevels": 1, "fourCC": "DX10", "dxgiFormat": 98}}
                    for path, (slug, entry) in c.source_entries(self.inventory).items()}
         return c.make_manifest(self.inventory, records, Path("D:/user-download.7z"))
+
+    def test_reviewed_profile_uses_the_agreed_donors_and_original_paths(self):
+        manifest = self.manifest()
+        profile = c.reviewed_profile(manifest, self.inventory)
+        mapping = ET.fromstring(profile[c.MAPPING_XML_PATH])
+        catalog = ET.fromstring(profile[c.RUNTIME_XML_PATH])
+        self.assertEqual(mapping.get("regionalSeed"), "reference")
+        originals = {row["gamePath"]: row["sha256"] for pattern in manifest["patterns"] for row in pattern["files"]}
+        self.assertEqual({node.get("path"): node.get("sha256") for node in catalog.findall("Patterns/Pattern/Texture")}, originals)
+        fixture = c.read_json(INDEX.parents[3] / "test/resources/inspection/publicity-se/elegant-review.json")
+        groups = {"SkinGroup": {"idgrod": "pale", "olda": "medium", "aia": "warm", "seren": "tan", "anwen": "deep"},
+                  "HairGroup": {"olda": "black", "ysolda": "auburn", "argi": "gold", "gisli": "ash", "sorli": "grey"}}
+        for tag, subjects in groups.items():
+            for subject, group in subjects.items():
+                expected = fixture[("skin" if tag == "SkinGroup" else "hair") + "Choices"][subject]
+                if group == "auburn":
+                    expected = ["auburn-" + value for value in expected]
+                self.assertEqual([node.get("id").split("/")[1] for node in mapping.findall(f"{tag}[@id='{group}']/Variant")], expected)
+        self.assertEqual(mapping.find("AvoidPair").attrib, {"skinGroup": "warm", "body": f"{c.LIBRARY_ID}/dust",
+                                                             "hair": f"{c.LIBRARY_ID}/ashen"})
 
     def test_complete_pinned_inventory_has_only_34_coherent_nine_diffuse_patterns(self):
         c.validate_inventory(self.inventory)

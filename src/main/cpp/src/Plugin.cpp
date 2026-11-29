@@ -3016,10 +3016,10 @@ void message(SKSE::MessagingInterface::Message* event) {
             auto& appearance = claw::appearance::runtime;
             coatMatrix.reset();
             try {
-                const auto readXml = [&](const std::filesystem::path& relative) {
+                const auto readXml = [&](const std::filesystem::path& relative, std::uintmax_t limit = 65536) {
                     const auto path = dataRoot / relative;
                     const auto size = std::filesystem::file_size(path);
-                    if (!size || size > 65536) throw std::runtime_error("Invalid coat configuration size");
+                    if (!size || size > limit) throw std::runtime_error("Invalid coat configuration size");
                     std::ifstream stream(path, std::ios::binary);
                     std::string text(static_cast<std::size_t>(size), '\\0');
                     if (!stream.read(text.data(), static_cast<std::streamsize>(size)) ||
@@ -3032,7 +3032,7 @@ void message(SKSE::MessagingInterface::Message* event) {
                 mapping.checkOutputs(matrix.evaluate({}, 0));
                 claw::appearance::CoatLibrary materials;
                 if (mapping.usesExternalMaterials())
-                    materials = claw::appearance::CoatLibrary::parse(readXml(claw::appearance::coatLibraryRelativePath));
+                    materials = claw::appearance::CoatLibrary::parse(readXml(claw::appearance::coatLibraryRelativePath, 131072));
                 appearance.setLibrary(std::move(materials), dataRoot);
                 appearance.setCoatMapping(std::move(mapping));
                 coatMatrix = std::move(matrix);

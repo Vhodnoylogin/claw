@@ -1,0 +1,21 @@
+{
+  "skin": {
+    "pale": {"anchors": [[221, 221, 221], [206, 205, 204], [245, 241, 235], [253, 253, 253]], "variants": ["valley-white", "timber-pebble", "white", "timber-sand", "timber"]},
+    "medium": {"anchors": [[185, 179, 170]], "variants": ["valley-grey", "dust", "timber-sand", "timber", "timber-pebble"]},
+    "warm": {"anchors": [[143, 114, 101], [145, 119, 111]], "variants": ["dust", "shepherd", "himalayan", "khajiit"]},
+    "tan": {"anchors": [[113, 87, 68]], "variants": ["coal", "khajiit", "himalayan", "shepherd", "maned"]},
+    "dark": {"anchors": [[79, 69, 64]], "variants": ["black", "timber-dark", "umber", "bean", "silver"]},
+    "deep": {"anchors": [[67, 44, 33], [32, 14, 11]], "variants": ["black", "timber-dark", "umber", "bean", "silver"]},
+    "grey-neutral": {"anchors": [[133, 133, 133]], "variants": ["grey"]}
+  },
+  "hair": {
+    "black": {"anchors": [[16, 18, 18], [20, 20, 24], [26, 28, 28]], "variants": ["ashen", "coal", "shepherd"]},
+    "auburn": {"anchors": [[48, 35, 33]], "variants": ["maned", "bean"], "head": "brown-alt"},
+    "brown": {"anchors": [[66, 53, 45]], "variants": ["brown"]},
+    "red": {"anchors": [[140, 33, 43]], "variants": ["brown"]},
+    "gold": {"anchors": [[57, 55, 40], [67, 61, 46], [81, 77, 57], [56, 59, 44]], "variants": ["timber-sand", "amber", "swamp", "timber"]},
+    "ash": {"anchors": [[92, 88, 80]], "variants": ["timber", "timber-sand"]},
+    "grey": {"anchors": [[43, 49, 51], [70, 75, 85], [90, 95, 105], [160, 160, 160], [253, 253, 253]], "variants": ["grey", "timber-pebble", "valley-grey", "valley-white", "white"]}
+  },
+  "avoidPairs": [{"skinGroup": "warm", "body": "dust", "hair": "ashen"}]
+}

@@ -7,6 +7,7 @@ only writes stdout: archive paths are never passed to a filesystem extractor.
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import hashlib
 import json
 import math
@@ -32,6 +33,8 @@ SURFACES = {"body": "body.dds", "head": "head.dds", "fur_arms": "furarms.dds",
             "FurfaceBlend": "furface.dds", "fur_shoulders": "furshoulders.dds", "fur_tailtip": "furtail.dds"}
 MANIFEST_PATH = f"SKSE/Plugins/CLAW/CoatLibraries/{LIBRARY_ID}.json"
 RUNTIME_XML_PATH = "SKSE/Plugins/CLAW/CoatLibrary.xml"
+MAPPING_XML_PATH = "SKSE/Plugins/CLAW/CoatMapping.xml"
+APPEARANCE = Path(__file__).resolve().parents[2] / "resources/appearance"
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _HEX8 = re.compile(r"[0-9a-f]{8}\Z")
 _SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -452,6 +455,62 @@ def verify(library, inventory):
     return manifest
 
 
+def reviewed_profile(manifest, inventory, appearance=APPEARANCE):
+    """Use reviewed regions with the original full library and no additional DDS."""
+    palette = read_json(appearance / "elegant-regional-palette.json")
+    catalog = ET.fromstring(runtime_xml(manifest, inventory))
+    # Schema 2 permits a composite to refer to existing original texture paths.
+    catalog.set("schemaVersion", "2")
+    patterns = catalog.find("Patterns")
+    originals = {node.get("id"): node for node in patterns}
+    mapping = ET.parse(appearance / "CoatMapping.xml").getroot()
+    mapping.set("regionalSeed", "reference")
+    for node in list(mapping):
+        if node.tag in ("SkinGroup", "HairGroup", "Alias"):
+            mapping.remove(node)
+    def qualified(slug):
+        return f"{LIBRARY_ID}/{slug}"
+
+    ranged = {node.get("id") for node in mapping.findall("Range")}
+    require(ranged <= {qualified(slug) for slug in originals}, "Reviewed library lacks a baseline coat")
+    for node in mapping.findall("Range"):
+        node.set("material", node.get("id"))
+    for role, tag in (("skin", "SkinGroup"), ("hair", "HairGroup")):
+        for group, row in palette[role].items():
+            node = ET.SubElement(mapping, tag, id=group)
+            for rgb in row["anchors"]:
+                ET.SubElement(node, "Anchor", dict(zip(("red", "green", "blue"), (format(v / 255, ".9f") for v in rgb))))
+            eligible_payloads = set()
+            for slug in row["variants"]:
+                donor = originals[slug]
+                if "head" in row:
+                    donor = deepcopy(donor)
+                    slug = f"{group}-{slug}"
+                    donor.set("id", slug)
+                    donor.set("label", f"{donor.get('label')} with {originals[row['head']].get('label')} head")
+                    donor.remove(donor.find("Texture[@name='head.dds']"))
+                    donor.append(deepcopy(originals[row["head"]].find("Texture[@name='head.dds']")))
+                    patterns.append(donor)
+                payload = tuple((item.get("name"), item.get("sha256")) for item in donor
+                                if (item.get("name") == "body.dds") == (role == "skin"))
+                require(payload not in eligible_payloads, f"Duplicate {role} texture in {group}")
+                eligible_payloads.add(payload)
+                ET.SubElement(node, "Variant", id=qualified(slug))
+    for node in patterns:
+        pattern = qualified(node.get("id"))
+        if pattern not in ranged:
+            mapping.insert(0, ET.Element("Manual", id=pattern, material=pattern))
+    for row in palette["avoidPairs"]:
+        ET.SubElement(mapping, "AvoidPair", skinGroup=row["skinGroup"], body=qualified(row["body"]), hair=qualified(row["hair"]))
+    outputs = {}
+    for path, root, limit in ((RUNTIME_XML_PATH, catalog, 131072), (MAPPING_XML_PATH, mapping, 65536)):
+        ET.indent(root, space="  ")
+        data = ET.tostring(root, encoding="us-ascii", xml_declaration=False) + b"\n"
+        require(len(data) <= limit, f"Reviewed coat XML exceeds its runtime limit: {path}")
+        outputs[path] = data
+    return outputs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -463,10 +522,25 @@ def main():
     v = sub.add_parser("verify", help="Read-only check every prepared DDS against manifest hashes")
     v.add_argument("--library", required=True, type=Path)
     v.add_argument("--inventory", required=True, type=Path)
+    profile = sub.add_parser("reviewed-profile", help="Write a new two-XML mod over a verified original library")
+    profile.add_argument("--library", required=True, type=Path)
+    profile.add_argument("--inventory", required=True, type=Path)
+    profile.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     inventory = validate_inventory(read_json(args.inventory))
     result = (prepare(args.archive, inventory, args.seven_zip, args.output) if args.command == "prepare"
               else verify(args.library, inventory))
+    if args.command == "reviewed-profile":
+        output = new_destination(args.output, (args.library, APPEARANCE))
+        sources = reviewed_profile(result, inventory)
+        with tempfile.TemporaryDirectory(prefix=".claw-coat-profile-", dir=output.parent) as temporary:
+            stage = Path(temporary) / "profile"
+            for path, data in sources.items():
+                target = stage / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            require(new_destination(output, (args.library, APPEARANCE)) == output, "Profile destination changed")
+            stage.rename(output)
     print(json.dumps({"libraryId": result["libraryId"], "patterns": len(result["patterns"]),
                       "files": sum(len(p["files"]) for p in result["patterns"]),
                       "sourceArchiveSha256": result["source"]["archiveSha256"],

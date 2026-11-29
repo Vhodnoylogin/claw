@@ -134,6 +134,37 @@ Earlier catalog and palette tools document the withdrawn release. See its
 for its original tool usage and observations. Install artwork through the
 original author's normal mod-manager distribution.
 
+### Reviewed original Elegant palette
+
+The extended automatic palette uses the real original materials in the
+34-pattern Elegant Replacer 2K 2.1 library. The standard FOMOD still works
+with Elegant Randomized's ten sets. Its aliases cannot supply the additional
+original colours, and the CLAW archive contains no DDS from either provider.
+
+Prepare the original archive with `coat_library.py prepare`. Run the same
+tool with `reviewed-profile --library <prepared folder> --inventory
+<elegant-2k-2.1.inventory.json> --output <new folder>` to verify the original
+files and generate a two-XML override. Enable both folders in MO2. The
+two-XML override must win over CLAW and the original library. Keep the default
+CLAW `CoatMatrix.xml` active. Disabling the override returns to the normal
+Randomized configuration. The extended palette needs the CLAW native build
+that supports `regionalSeed="reference"`.
+
+The [authored palette](../resources/appearance/elegant-regional-palette.json)
+sets the skin groups for the body and the hair groups for the head and fur.
+Auburn uses Brown ALT on the head and Maned or Bean on the fur. The generated
+composites reference those installed paths directly. No texture is copied into
+the override. Black is eligible only when both the skin and hair groups qualify.
+For warm skin, Dust and Ashen cannot appear together. When both donors are in
+the eligible pools, the selection balances the remaining pairs so each body
+donor and each hair donor keeps the same overall chance within its group.
+
+`regionalSeed="reference"` draws from the existing saved 64-bit seed with
+separate body and hair domains. Rejection sampling avoids modulo bias in the
+individual draws. The original `variation` field still exposes the normalized
+seed for diagnostics. This mode allows the same original donor to appear in
+different regional groups. Within a group, each material has one entry.
+
 ### Original-colour review and earlier tint experiment
 
 The default `CoatMatrix.xml` emits only texture-selection inputs. The discrete

@@ -45,6 +45,20 @@ inline std::uint64_t coatScore(std::uint64_t seed, std::string_view pool, std::s
     auto hash = coatHashText(14695981039346656037ULL, "CLAW.coat.choice.1");
     return coatHashText(coatHashText(coatHashWord(hash, seed, 8), pool), pattern);
 }
+// SplitMix64 supplies deterministic words from a saved reference. Discard the
+// incomplete residue cycle so every index has the same number of accepted words.
+inline std::size_t coatVariantIndex(std::uint64_t state, std::size_t count) {
+    if (count <= 1) return 0;
+    const auto bound = static_cast<std::uint64_t>(count);
+    const auto minimum = (std::uint64_t{0} - bound) % bound;
+    for (;;) {
+        auto word = (state += 0x9E3779B97F4A7C15ULL);
+        word = (word ^ (word >> 30)) * 0xBF58476D1CE4E5B9ULL;
+        word = (word ^ (word >> 27)) * 0x94D049BB133111EBULL;
+        word ^= word >> 31;
+        if (word >= minimum) return static_cast<std::size_t>(word % bound);
+    }
+}
 inline bool coatXmlAttributes(pugi::xml_node node, std::initializer_list<std::string_view> required,
     std::initializer_list<std::string_view> optional = {}) {
     std::set<std::string_view> found;
