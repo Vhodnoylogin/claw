@@ -167,7 +167,7 @@ with `run_series('cbbe')` to capture zero, moderate and high human breast
 morphs. At a human `Breasts` value of 0.4 the candidate produces 0.7098077 on
 the wolf. The 0.11 matrix produced 0.638826928 at the same human input.
 The high input reaches the shared evaluator limit of 1.0.
-The current depth-biased TRI adds 33% forward displacement relative to the
+The current depth-biased TRI adds 75% forward displacement relative to the
 first +25% response candidate, with the same lateral and downward shape fields.
 Compare equal slider values with the same coat and camera and with physics off.
 
