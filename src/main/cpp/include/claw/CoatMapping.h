@@ -301,38 +301,49 @@ private:
         const auto decision = [&](const Group& group, std::string_view pattern) -> CoatDecision {
             return {std::string(pattern), group.id, CoatOrigin::colourPool, {}, input};
         };
-        const auto hairOptions = candidates(hair, true);
+        auto hairOptions = candidates(hair, true);
+        auto bodyOptions = candidates(skin, false);
+        const auto excluded = skin ? avoidPairs_.find(skin->id) : avoidPairs_.end();
+        std::size_t blockedHair{};
+        std::vector<std::string_view> blockedBodies;
+        if (excluded != avoidPairs_.end()) {
+            const auto& [bodies, hairs] = excluded->second;
+            for (const auto body : bodyOptions) if (bodies.contains(body)) blockedBodies.push_back(body);
+            blockedHair = static_cast<std::size_t>(std::count_if(hairOptions.begin(), hairOptions.end(),
+                [&](std::string_view candidate) { return hairs.contains(candidate); }));
+            const auto m = bodyOptions.size(), n = hairOptions.size();
+            // The two uniform distributions are infeasible if the excluded
+            // block takes more than one whole marginal when its sides are added.
+            // Preserve the body pool and omit the conflicting mane family here.
+            if (blockedHair < n && blockedBodies.size() * n > m * (n - blockedHair)) {
+                std::erase_if(hairOptions, [&](std::string_view candidate) { return hairs.contains(candidate); });
+                blockedHair = 0;
+            }
+        }
         const auto hairState = coatHashText(seed, "CLAW.coat.regional.hair.1");
         const auto chosenHair = hairOptions.empty() ? std::string_view{} : hairOptions[coatVariantIndex(hairState, hairOptions.size())];
         if (useHair) return hair ? decision(*hair, chosenHair) : CoatDecision{};
         if (!skin) return {};
-        auto bodyOptions = candidates(skin, false);
         const auto bodyState = coatHashText(seed, "CLAW.coat.regional.skin.1");
-        if (const auto excluded = avoidPairs_.find(skin->id); excluded != avoidPairs_.end()) {
+        if (blockedHair && !blockedBodies.empty()) {
             const auto& [bodies, hairs] = excluded->second;
             const auto m = bodyOptions.size(), n = hairOptions.size();
-            const auto blockedHair = static_cast<std::size_t>(std::count_if(hairOptions.begin(), hairOptions.end(),
-                [&](std::string_view hair) { return hairs.contains(hair); }));
-            if (blockedHair) {
-                if (hairs.contains(chosenHair)) {
-                    std::erase_if(bodyOptions, [&](std::string_view body) { return bodies.contains(body); });
-                } else {
-                    std::vector<std::string_view> blockedBodies;
-                    for (const auto body : bodyOptions) if (bodies.contains(body)) blockedBodies.push_back(body);
-                    const auto a = blockedBodies.size();
-                    const auto regular = m - a;
-                    const auto bodyTickets = n * regular;
-                    const auto regularHair = n - blockedHair;
-                    if (a && bodyTickets >= m * blockedHair) {
-                        // A blocked body still gets 1/m overall. A regular body
-                        // already gets 1/regular on every blocked hair outcome.
-                        const auto ticket = coatVariantIndex(bodyState, m * regularHair * regular);
-                        const auto blockedTickets = a * bodyTickets;
-                        if (ticket < blockedTickets) return decision(*skin, blockedBodies[ticket / bodyTickets]);
-                        std::erase_if(bodyOptions, [&](std::string_view body) { return bodies.contains(body); });
-                        return decision(*skin, bodyOptions[(ticket - blockedTickets) / (bodyTickets - m * blockedHair)]);
-                    }
-                }
+            const auto regular = m - blockedBodies.size();
+            const auto removeBlockedBodies = [&] {
+                std::erase_if(bodyOptions, [&](std::string_view body) { return bodies.contains(body); });
+            };
+            if (hairs.contains(chosenHair)) {
+                removeBlockedBodies();
+            } else {
+                // Each blocked body still gets 1/m overall. Regular bodies
+                // already share all the tickets on a conflicting mane.
+                const auto bodyTickets = n * regular;
+                const auto blockedTickets = blockedBodies.size() * bodyTickets;
+                const auto regularTickets = bodyTickets - m * blockedHair;
+                const auto ticket = coatVariantIndex(bodyState, m * (n - blockedHair) * regular);
+                if (ticket < blockedTickets) return decision(*skin, blockedBodies[ticket / bodyTickets]);
+                removeBlockedBodies();
+                return decision(*skin, bodyOptions[(ticket - blockedTickets) / regularTickets]);
             }
         }
         if (bodyOptions.empty()) return {{}, skin->id, CoatOrigin::none, "no compatible regional coat", input};

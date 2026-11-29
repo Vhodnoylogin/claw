@@ -63,8 +63,8 @@ class CoatLibraryTests(unittest.TestCase):
         self.assertEqual({row.get("skinGroup"): ([item.split("/")[1] for item in row.get("body").split()],
                                                  [item.split("/")[1] for item in row.get("hair").split()])
                           for row in mapping.findall("AvoidPair")},
-                         {"medium": (["dust"], ["ashen"]), "warm": (["dust", "himalayan"], ["ashen"]),
-                          "tan": (["himalayan"], ["ashen"])})
+                         {"medium": (["dust"], ["ashen"]), "warm": (["dust", "himalayan", "shepherd"], ["ashen"]),
+                          "tan": (["himalayan", "shepherd"], ["ashen"])})
 
     def test_tone_restriction_uses_the_composite_mane_id(self):
         palette = c.read_json(INDEX.with_name("elegant-regional-palette.json"))

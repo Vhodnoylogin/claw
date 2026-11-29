@@ -18,7 +18,7 @@
     "grey": {"anchors": [[43, 49, 51], [70, 75, 85], [90, 95, 105], [160, 160, 160], [253, 253, 253]], "variants": ["grey", "timber-pebble", "valley-grey", "valley-white", "white"]}
   },
   "incompatibleTones": {
-    "ochreBody": ["dust", "himalayan"],
+    "ochreBody": ["dust", "himalayan", "shepherd"],
     "coolManeWithPaleChest": ["ashen"]
   }
 }

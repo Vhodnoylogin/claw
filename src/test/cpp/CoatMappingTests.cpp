@@ -53,6 +53,7 @@ void verifyReviewedProfile(const CoatMatrix& matrix, const char* mappingPath, co
         {{rgb(185, 179, 170), darkHair, true, true}, false, "medium", {"valley-grey", "dust", "timber-sand", "timber", "timber-pebble"}},
         {{rgb(143, 114, 101), rgb(92, 88, 80), true, true}, false, "warm", {"dust", "shepherd", "himalayan", "khajiit"}},
         {{rgb(143, 114, 101), darkHair, true, true}, false, "warm", {"dust", "shepherd", "himalayan", "khajiit"}},
+        {{rgb(143, 114, 101), darkHair, true, true}, true, "black", {"coal", "shepherd"}},
         {{rgb(113, 87, 68), darkHair, true, true}, false, "tan", {"coal", "khajiit", "himalayan", "shepherd", "maned"}},
         {{rgb(67, 44, 33), darkHair, true, true}, false, "deep", {"black", "timber-dark", "umber", "bean", "silver"}},
         {{rgb(67, 44, 33), rgb(140, 33, 43), true, true}, false, "deep", {"timber-dark", "umber", "bean", "silver"}},
@@ -84,11 +85,11 @@ void verifyReviewedProfile(const CoatMatrix& matrix, const char* mappingPath, co
         }
         std::cout << '\n';
     }
-    for (const auto& [skin, blocked, expectedPairs] : {
-        std::tuple{rgb(221, 221, 221), std::set<std::string>{}, 15U},
-        std::tuple{rgb(185, 179, 170), std::set<std::string>{"dust"}, 14U},
-        std::tuple{rgb(143, 114, 101), std::set<std::string>{"dust", "himalayan"}, 10U},
-        std::tuple{rgb(113, 87, 68), std::set<std::string>{"himalayan"}, 14U},
+    for (const auto& [skin, blocked, expectedPairs, expectedManes] : {
+        std::tuple{rgb(221, 221, 221), std::set<std::string>{}, 15U, 3U},
+        std::tuple{rgb(185, 179, 170), std::set<std::string>{"dust"}, 14U, 3U},
+        std::tuple{rgb(143, 114, 101), std::set<std::string>{"dust", "himalayan", "shepherd"}, 8U, 2U},
+        std::tuple{rgb(113, 87, 68), std::set<std::string>{"himalayan", "shepherd"}, 13U, 3U},
     }) {
         const Colours colours{skin, darkHair, true, true};
         std::set<std::pair<std::string, std::string>> combinations;
@@ -102,9 +103,10 @@ void verifyReviewedProfile(const CoatMatrix& matrix, const char* mappingPath, co
             ++manes[mane];
         }
         require(combinations.size() == expectedPairs, "a compatible reviewed pair was lost");
-        require(manes.size() == 3, "a compatible black hair variant was lost");
+        require(manes.size() == expectedManes, "wrong eligible black hair pool after tone matching");
         for (const auto& [mane, count] : manes)
-            require(std::abs(count - double(samples) / 3) < samples * .02, "a coat compatibility rule biased the hair group");
+            require(std::abs(count - double(samples) / expectedManes) < samples * .02,
+                "a coat compatibility rule biased the hair group");
     }
     for (const auto name : {"elegant-2k-2.1/auburn-maned", "elegant-2k-2.1/auburn-bean"}) {
         const auto* variant = library.find(name);
