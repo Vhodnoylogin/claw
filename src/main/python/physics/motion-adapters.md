@@ -54,7 +54,7 @@ pitch the surface down around the PreBreast anchors. Larger morphs extend
 that surface in front of the joint, so a shared rotation can produce more
 vertical motion with the larger shape. The two configurations isolate
 gravity by keeping every other stiffness, travel and damping field equal.
-The optional candidate applies a gravity factor of 0.25 to both breast bones.
+The current experimental candidate applies full gravity to both breast bones.
 Use [`breast_gravity_scene.py`](../../../test/python/integration/breast_gravity_scene.py)
 for the SE profile comparison and the accompanying
 [`breast_gravity_readback.py`](../../../test/python/integration/breast_gravity_readback.py)

@@ -18,7 +18,7 @@ from breast_rig import matrix
 P1_BONES = fsmp.common.source.BREAST_NODES
 XML_PATH = fsmp.XML_ROOT + "CLAWMotionFemale.xml"
 BREAST_MORPH = "CLAWTorsoBreastSize"
-GRAVITY_FACTOR = 0.25
+GRAVITY_FACTOR = 1.0
 FORWARD_CENTER_OF_MASS = (0.0, 2.0, 0.0)
 
 

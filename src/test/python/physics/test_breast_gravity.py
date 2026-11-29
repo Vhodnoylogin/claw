@@ -33,7 +33,7 @@ class BreastGravityTest(unittest.TestCase):
                          [self.rig.signature(c) for c in list(candidate)[:len(tail)]])
         for bone in trial.P1_BONES:
             candidate_bone = candidate.find(f"bone[@name='{bone}']")
-            self.assertEqual(candidate_bone.findtext("gravity-factor"), "0.25")
+            self.assertEqual(candidate_bone.findtext("gravity-factor"), "1")
             self.assertEqual(candidate_bone.find("centerOfMassTransform/origin").get("y"), "1.3292")
             joint = candidate.find(f"generic-constraint[@bodyB='{bone}']")
             self.assertEqual(joint.get("bodyA"), bone.replace("Breast P1", "PreBreast P1"))

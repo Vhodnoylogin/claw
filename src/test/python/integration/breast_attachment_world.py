@@ -28,18 +28,20 @@ def validate_selection(names, morphs):
                   "Expected distinct observed nodes and morphs")
 
 
-def request(reference, names, morphs):
+def request(reference, names, morphs, *, actor_role="disposable-npc"):
     validate_selection(names, morphs)
-    ref = probe.form(reference)
+    ref = probe.actor_reference(reference, actor_role)
     return {"kind": "world_observer", "refs": [ref], "actors": True,
             "nodes": [{"ref": ref, "name": name, "firstPerson": False} for name in names],
             "skee": {"refs": [ref], "morphs": list(morphs)}}
 
 
-def observe(raw, reference, base, names, morphs, *, weight=100):
+def observe(raw, reference, base, names, morphs, *, weight=100, actor_role="disposable-npc"):
     validate_selection(names, morphs)
-    ref = probe.form(reference)
-    probe.require(int(ref, 16) >> 24 == 0xFF, "Expected a disposable owned actor")
+    ref = probe.actor_reference(reference, actor_role)
+    probe.require(int(ref, 16) >> 24 == 0xFF or
+                  (actor_role == "owned-player" and probe.form(base) == "0x00000007"),
+                  "Expected a disposable owned actor")
     probe.require(raw.get("ok") is True and raw.get("quality") == "complete" and raw.get("schemaVersion") == 1
                   and raw.get("phase") == "skse_main_thread_task" and raw.get("space") == "world"
                   and raw.get("units") == "skyrim_engine_units" and raw.get("coherence") == probe.OBSERVATION
@@ -51,7 +53,8 @@ def observe(raw, reference, base, names, morphs, *, weight=100):
     probe.require(isinstance(refs, list) and len(refs) == 1, "Expected one owned actor")
     subject = refs[0]
     identity, root, actor = (subject[key] for key in ("identity", "rootIdentity", "actor"))
-    probe.require(probe.form(identity["form"]) == ref and identity.get("loadGeneration") == raw["loadGeneration"]
+    probe.require(probe.actor_reference(identity["form"], actor_role) == ref
+                  and identity.get("loadGeneration") == raw["loadGeneration"]
                   and type(identity.get("runtimeHandle")) is int and identity["runtimeHandle"] > 0
                   and root.get("firstPerson") is False and root.get("identityBasis") ==
                   "sampled_pointer_and_handle_changes_no_object_retention"
