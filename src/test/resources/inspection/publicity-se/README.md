@@ -192,6 +192,29 @@ to the animation's rest-relative joint values in both cases. This record
 qualifies the held-profile comparison. Rendered motion during ordinary
 gameplay remains open.
 
+## 0.12 publication comparisons
+
+Use the existing wall marks, one neutral fill and fresh TEST SE profiles.
+Pin the reviewed Elegant mapping and original DDS, the current native DLL and
+matrix, and the female TRI with the corrected fur attachment.
+
+- `PublicitySilhouetteSeries(session, appearance).run('coat')` uses the
+  `body_pairs()` roster. It reuses one pair per family, HIMBO and CBBE, and
+  records front and profile of slim, muscular and heavy builds. All wolves
+  use Timber. Both twins receive the same sliders, including zeroes to clear
+  the previous build. The runner checks the actual wolf coefficients and
+  requires different arm, thigh, shoulder and abdomen responses.
+- `PublicityCoatControls(session, appearance).run('coat')` uses the
+  `colour_pairs()` roster. Idgrod, Olda, Seren and Anwen share black hair.
+  Olda, Ysolda and Argi share the same skin colour. This run checks live
+  RGB and all 12 bound original texture paths for each wolf. Regional
+  variants are automatic. The fixed input colour holds across each group,
+  while distinct actor seeds can select different patterns in the same pool.
+
+Use a separate disposable session for each series. Admit the corresponding
+roster's exact bases and races and the WerewolfBeast race. Keep the initial
+screenshots and their readbacks together outside Git.
+
 ## Execution
 
 Use a disposable TEST SE Autotest session with the exact CLAW 0.11.0 release

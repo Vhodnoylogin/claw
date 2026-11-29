@@ -13,6 +13,30 @@ current matrix partitions actual muscle and fat sources into these channels;
 coefficient and function evaluation remains in the shared native evaluator.
 This is an implemented distinction between input mechanisms, not visual acceptance.
 
+## 0.12 rib-cage and abdomen candidate
+
+`src/main/python/build-tools/torso_shape.py --input <current body directory>
+--output <new directory>` stages equal model endpoints and the paired TRIs.
+Use the current female breast-profile TRI with its fur-fit correction. The
+tool narrows the neutral rib cage along X for both sexes. It retains the
+female breast TRI and adds `CLAWTorsoRibcageWidth` independently of depth.
+HIMBO pectoral controls and the CBBE, 3BA and BHUNP chest-width sliders map to
+the new channel. Vanilla and classic UNP still provide weight-only inputs.
+
+The abdominal triangle fields taper from model Z78 to Z96. BellyRound and
+TorsoGirth leave skin above that boundary fixed. Fur follows the same frozen
+skin attachments. The coordinate boundary is an authored exterior contour,
+not a measurement of an internal diaphragm. Pair the generated TRIs with
+the current `MorphLinks.xml`. This is an explicit staging step for the
+candidate and preserves the default v4 reproduction path.
+
+Measure the same NIF and TRI in Morphbench at neutral, isolated rib width,
+and combined abdomen and girth before using the runtime fixture. Retain
+surface, seam and posed clearance checks. The independent FSMP abdomen
+trial uses a wolf-only skin driver. Morphbench verifies authored weights,
+the motion configuration and geometry replay. Engine-side motion requires
+its own controlled gravity-off/on run.
+
 The bounded hip correction suppresses BellyRound on thigh-weighted skin, using
 a smooth transition between 0.02 and 0.65 total thigh weight. It also retains
 the already-authored upper abdominal dome, hip crease and upper-thigh forward

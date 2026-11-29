@@ -21,9 +21,10 @@ def automatic_pairs():
 
 
 class PublicityAutomaticPalette(PublicityScene):
-    def __init__(self, session, appearance):
-        targets = {pair['id']: pair for pair in automatic_pairs()}
+    def __init__(self, session, appearance, *, pairs=None, groups=None):
+        targets = {pair['id']: pair for pair in (automatic_pairs() if pairs is None else pairs)}
         super().__init__(session, appearance, REVIEW, subjects=[pair['name'] for pair in targets.values()])
+        self.groups = GROUPS if groups is None else groups
         mapping = ET.parse(Path(appearance) / 'CoatMapping.xml').getroot()
         require(mapping.get('regionalSeed') == 'reference', 'Expected the reviewed automatic palette')
         self.incompatible = {row.get('skinGroup'): (row.get('body').split(), row.get('hair').split())
@@ -33,20 +34,21 @@ class PublicityAutomaticPalette(PublicityScene):
             pair.update(targets[pair['id']])
             self.options[pair['id']] = {tag_name: {choice.get('id'): expected_paths(appearance, choice.get('id'))
                 for choice in mapping.findall(f'{tag_name}[@id="{group}"]/Variant')}
-                for tag_name, group in zip(('SkinGroup', 'HairGroup'), GROUPS[pair['id']], strict=True)}
+                for tag_name, group in zip(('SkinGroup', 'HairGroup'), self.groups[pair['id']], strict=True)}
         self.data['automaticPalette'] = {}
 
     def inspect_coat(self, audit, pair, pattern):
         options = self.options[pair['id']]
-        if pair['id'] == 'anwen':
-            require(not pattern.endswith('/black'), 'Anwen has red hair and must not draw a Black body')
+        skin_group, hair_group = self.groups[pair['id']]
+        if skin_group not in ('dark', 'deep') or hair_group != 'black':
+            require(not pattern.endswith(('/black', '/valley-black')), 'Automatic black failed its skin/hair gate')
         require(pattern in options['SkinGroup'], 'Body texture is outside its reviewed skin group')
         observed = {row['name'].casefold(): row['diffuseResource'].replace('\\', '/').lower()
                     for row in audit['surfaces'] if row['managed'] and row['diffuseResource']}
         hair = [choice for choice, paths in options['HairGroup'].items()
                 if all(observed.get(name) == path.lower() for name, path in paths.items() if name != 'body')]
         require(len(hair) == 1, 'Expected one reviewed original hair material across all non-body surfaces')
-        blocked_bodies, blocked_hair = self.incompatible.get(GROUPS[pair['id']][0], ((), ()))
+        blocked_bodies, blocked_hair = self.incompatible.get(skin_group, ((), ()))
         require(pattern not in blocked_bodies or hair[0] not in blocked_hair,
                 'A rejected regional texture combination resurfaced')
         paths = inspect_discrete_regions(audit, pair, options['SkinGroup'][pattern], options['HairGroup'][hair[0]])

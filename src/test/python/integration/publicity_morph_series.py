@@ -8,8 +8,8 @@ from publicity_se_scene import PublicityScene, SCENE
 
 
 class PublicityMorphSeries(PublicityScene):
-    def __init__(self, session, appearance, coat, scene_path=SCENE):
-        super().__init__(session, appearance, scene_path)
+    def __init__(self, session, appearance, coat, scene_path=SCENE, *, subjects=None):
+        super().__init__(session, appearance, scene_path, subjects=subjects)
         expected_paths(appearance, coat)
         self.morph['coat'] = coat
         self.data['seriesCoat'] = coat
@@ -30,10 +30,10 @@ class PublicityMorphSeries(PublicityScene):
         self.create_pair(index, base)
         human, wolf = (tag(index, role) for role in ROLES)
         original = {actor: self.spec(actor) for actor in (human, wolf)}
-        for level, values in self.levels(family, base):
+        for stage, (level, values) in enumerate(self.levels(family, base)):
             self.session.phase(f'Photograph {family} morph stage {level}', 100)
             pair = dict(base, morphs=values, name=f'{family}-{level}')
-            if level != '00':
+            if stage:
                 self.return_to_human(wolf, pair)
                 inputs = {actor: self.write_morph_sources(pair, actor) for actor in (human, wolf)}
             else:
