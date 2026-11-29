@@ -43,6 +43,9 @@ class NaturalBreastTests(unittest.TestCase):
         self.assertTrue(np.all((0 < tuned[:, 0]) & (tuned[:, 0] < previous[:, 0])))
         self.assertTrue(np.all(tuned[:, 1] > previous[:, 1]))
         np.testing.assert_array_equal(tuned[:, 2], previous[:, 2])
+        previous_review = body.breast_field(points, {**current, **profile, 'forward': 2.5})
+        np.testing.assert_allclose(tuned[:, 1], previous_review[:, 1]*1.33)
+        np.testing.assert_array_equal(tuned[:, [0, 2]], previous_review[:, [0, 2]])
 
     def test_face_back_feet_and_support_boundaries_are_fixed(self):
         points = np.array([[0., 65., 120.], [9., -5., 99.], [9., 26., 0.],
