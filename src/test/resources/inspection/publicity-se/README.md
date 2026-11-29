@@ -143,6 +143,22 @@ Compare matching front and profile frames at 0%, 50%, and 100%. Keep the
 same NIFs, coat, light, human body and matrix. The profile is an explicit
 build option. The standard v4 pipeline still reproduces the pinned carrier.
 
+### Female breast amplification
+
+Starting with the depth-biased TRI from the previous section, run
+`python src/test/python/photo_comparison/amplify_breast_trial.py <source-tri> <new-tri>`.
+Stage the result in the disposable profile. This multiplies the stored
+`CLAWTorsoBreastSize` displacement by 2.5 on the existing `head`, `body` and
+fur shapes and preserves the other morph records. The release carrier and
+matrix remain the scene inputs.
+
+Invoke `PublicityBreastAmplification(session, appearance, coat).run_series('cbbe')`.
+Keep Timber and the same camera for each frame. Vary only the human `Breasts`
+slider and read the corresponding wolf coefficient from CLAW and RaceMenu.
+The amplified TRI at coefficients 0, 0.4 and 1 produces neutral, reference
+and 2.5× displacement respectively. The extreme geometry is a diagnostic input
+for this scene.
+
 ## Execution
 
 Use a disposable TEST SE Autotest session with the exact CLAW 0.11.0 release
