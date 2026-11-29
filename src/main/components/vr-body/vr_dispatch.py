@@ -27,6 +27,8 @@ STOCK_FIRST_PERSON = {
 }
 LEGACY_ALIAS = "Meshes/Actors/character/character assets/1stperson_werewolf_hands.nif"
 FIXED_PROFILE_NAME = "CLAW VR Body - Fixed Profile Diagnostic"
+TAIL_REVIEW_NAME = "CLAW VR Body 0.5.0 - Inherited Tail Review"
+CORE_0110_SHA256 = "1bfbe17b1b3836dbdd6bfa7db98d26141165c3d92ca75c22d48f999e67e3a7eb"
 COLLISION_BLOCKS = {"NiCollisionData", "NiCollisionObject", "NiCollisionSwitch", "RootCollisionNode"}
 FSMP_HOOK = b"hdt skinned mesh physics object"
 
@@ -102,7 +104,7 @@ def require_static_nif(data, *, expected_sex=None, expected_tri=None):
                 raise ValueError("First-person shape must link exactly one same-sex BODYTRI block")
 
 
-def fixed_profile_xml(shared, alternatives):
+def fixed_profile_xml(shared, alternatives, tail_alternatives=None):
     def encode(root):
         ET.indent(root)
         return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
@@ -111,7 +113,8 @@ def fixed_profile_xml(shared, alternatives):
         "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
         "xsi:noNamespaceSchemaLocation": "http://qconsulting.ca/fo3/ModConfig5.0.xsd",
     })
-    ET.SubElement(config, "moduleName").text = FIXED_PROFILE_NAME
+    name = FIXED_PROFILE_NAME if tail_alternatives is None else TAIL_REVIEW_NAME
+    ET.SubElement(config, "moduleName").text = name
     dependencies = ET.SubElement(config, "moduleDependencies", operator="And")
     ET.SubElement(dependencies, "fileDependency", file="CLAW.esp", state="Active")
     ET.SubElement(dependencies, "fileDependency", file="vrik.esp", state="Active")
@@ -129,21 +132,85 @@ def fixed_profile_xml(shared, alternatives):
             f"Close Skyrim VR first. Use the fixed {sex} player mesh in a disposable MO2 test profile. "
             "Reinstall and restart to switch."
         )
-        files = ET.SubElement(plugin, "files")
-        ET.SubElement(files, "file", source=source, destination=LEGACY_ALIAS, priority="0")
+        if tail_alternatives is None:
+            files = ET.SubElement(plugin, "files")
+            ET.SubElement(files, "file", source=source, destination=LEGACY_ALIAS, priority="0")
+        else:
+            flags = ET.SubElement(plugin, "conditionFlags")
+            ET.SubElement(flags, "flag", name="playerSex").text = sex
         descriptor = ET.SubElement(plugin, "typeDescriptor")
         ET.SubElement(descriptor, "type", name="Optional")
 
+    if tail_alternatives is not None:
+        add_tail_choice(config, groups, alternatives, tail_alternatives)
+
     info = ET.Element("fomod")
-    ET.SubElement(info, "Name").text = FIXED_PROFILE_NAME
-    ET.SubElement(info, "Version").text = "Diagnostic"
-    ET.SubElement(info, "Description").text = "Private CLAW diagnostic for a disposable MO2 Skyrim VR profile."
+    ET.SubElement(info, "Name").text = name
+    if tail_alternatives is None:
+        ET.SubElement(info, "Version").text = "Diagnostic"
+        ET.SubElement(info, "Description").text = "Private CLAW diagnostic for a disposable MO2 Skyrim VR profile."
+    else:
+        ET.SubElement(info, "Version").text = "0.5.0"
+        ET.SubElement(info, "Description").text = (
+            "VR body review with an experimental tail option for the Faster HDT-SMP selection in CLAW 0.11.0."
+        )
     return {"fomod/ModuleConfig.xml": encode(config), "fomod/info.xml": encode(info)}
 
 
-def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False):
+def add_tail_choice(config, groups, static, tail):
+    group = ET.SubElement(groups, "group", name="VR player tail motion", type="SelectExactlyOne")
+    plugins = ET.SubElement(group, "plugins", order="Explicit")
+    patterns = ET.SubElement(ET.SubElement(config, "conditionalFileInstalls"), "patterns")
+    for mode, label, description, alternatives, choice_type in (
+        ("static", "Static VR player tail", "No Faster HDT-SMP attachment on the VR player mesh.",
+         static, "Recommended"),
+        ("inherited", "Inherit CLAW 0.11.0 tail motion (experimental)",
+         "Install Faster HDT-SMP for Skyrim VR and select Faster HDT-SMP in the original CLAW 0.11.0 installer. "
+         "Use the static option with any other core selection or version. This option has not passed the paired "
+         "in-game motion test.", tail, "Optional"),
+    ):
+        plugin = ET.SubElement(plugins, "plugin", name=label)
+        ET.SubElement(plugin, "description").text = description
+        flags = ET.SubElement(plugin, "conditionFlags")
+        ET.SubElement(flags, "flag", name="playerTail").text = mode
+        ET.SubElement(ET.SubElement(plugin, "typeDescriptor"), "type", name=choice_type)
+        for sex, source in alternatives.items():
+            pattern = ET.SubElement(patterns, "pattern")
+            dependencies = ET.SubElement(pattern, "dependencies", operator="And")
+            ET.SubElement(dependencies, "flagDependency", flag="playerSex", value=sex)
+            ET.SubElement(dependencies, "flagDependency", flag="playerTail", value=mode)
+            files = ET.SubElement(pattern, "files")
+            ET.SubElement(files, "file", source=source, destination=LEGACY_ALIAS, priority="0")
+
+
+def certified_tail_xml(core_archive):
+    """Admit the released 0.11.0 Faster HDT-SMP tail paths."""
+    from body_resource import sha256
+
+    with core_archive.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != CORE_0110_SHA256:
+            raise ValueError("Inherited tail requires the exact released CLAW 0.11.0 archive")
+        with zipfile.ZipFile(stream) as core:
+            routes = {}
+            expected = [f"TailBone{index:02d}" for index in range(1, 6)]
+            for sex in SEXES:
+                xml = f"SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWMotion{sex.title()}.xml"
+                rig = ET.fromstring(core.read(f"40 Motion/FSMP/{xml}"))
+                if ([bone.get("bodyB") for bone in rig.findall("generic-constraint")] != expected
+                        or any(node.tag not in {"bone", "generic-constraint"} for node in rig)):
+                    raise ValueError("Expected only the five released CLAW tail constraints")
+                routes[sex] = xml
+    if sha256(core_archive) != digest:
+        raise ValueError("CLAW 0.11.0 archive changed during validation")
+    return routes
+
+
+def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inherit_tail_from=None):
     from body_resource import read_json, sha256
 
+    if inherit_tail_from is not None and not fixed_profile_fomod:
+        raise ValueError("--inherit-tail-from-claw-0110 requires --fixed-profile-fomod")
     candidate = Path(resource_candidate).resolve(strict=True)
     manifest = candidate / "install-manifest.json"
     manifest_sha = sha256(manifest)
@@ -159,24 +226,40 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False):
         if source.suffix == ".nif":
             require_static_nif(data, expected_sex=source.parent.name)
         assets[relative] = (source, digest)
-    metadata = {}
+    generated = {}
+    tail_receipt = {}
     if fixed_profile_fomod:
         shared = {destination: f"shared/{destination}" for destination in assets}
-        alternatives = {sex: f"profiles/{sex}/{Path(LEGACY_ALIAS).name}" for sex in SEXES}
         members = {source: assets[destination] for destination, source in shared.items()}
-        members.update({source: assets[resource_paths(sex, 1)] for sex, source in alternatives.items()})
-        metadata = fixed_profile_xml(shared, alternatives)
+        if inherit_tail_from is None:
+            alternatives = {sex: f"profiles/{sex}/{Path(LEGACY_ALIAS).name}" for sex in SEXES}
+            members.update({source: assets[resource_paths(sex, 1)] for sex, source in alternatives.items()})
+            generated = fixed_profile_xml(shared, alternatives)
+        else:
+            routes = certified_tail_xml(Path(inherit_tail_from))
+            sys.path.insert(0, str(ROOT / "src/main/python/physics"))
+            from fsmp_motion import bind_nif
+
+            alternatives = {sex: shared[resource_paths(sex, 1)] for sex in SEXES}
+            tail = {sex: f"profiles/{sex}/inherited-tail/{Path(LEGACY_ALIAS).name}" for sex in SEXES}
+            for sex, member in tail.items():
+                source, _ = assets[resource_paths(sex, 1)]
+                generated[member], _ = bind_nif(source.read_bytes(), routes[sex])
+            generated.update(fixed_profile_xml(shared, alternatives, tail))
+            tail_receipt = {"inheritedTail": {"coreVersion": "0.11.0", "coreArchiveSha256": CORE_0110_SHA256,
+                                             "coreInstallerChoice": "Faster HDT-SMP", "xmlPaths": routes,
+                                             "default": "static", "runtimeQualified": False}}
     else:
         members = assets
     payload = {name: digest for name, (_, digest) in members.items()}
-    payload.update({name: hashlib.sha256(raw).hexdigest() for name, raw in metadata.items()})
+    payload.update({name: hashlib.sha256(raw).hexdigest() for name, raw in generated.items()})
     with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED) as writer:
         for relative, (source, _) in members.items():
             entry = zipfile.ZipInfo(relative)
             entry.compress_type = zipfile.ZIP_DEFLATED
             with source.open("rb") as content, writer.open(entry, "w") as target:
                 shutil.copyfileobj(content, target)
-        for relative, raw in metadata.items():
+        for relative, raw in generated.items():
             entry = zipfile.ZipInfo(relative)
             entry.compress_type = zipfile.ZIP_DEFLATED
             writer.writestr(entry, raw)
@@ -187,7 +270,7 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False):
     if sha256(manifest) != manifest_sha:
         raise ValueError("First-person manifest changed during assembly")
     return {"archive": archive.name, "archiveSha256": sha256(archive),
-            "resourceManifestSha256": manifest_sha, "payloadSha256": payload}
+            "resourceManifestSha256": manifest_sha, "payloadSha256": payload, **tail_receipt}
 
 
 def replace_once(text, pattern, replacement, description):
@@ -257,17 +340,21 @@ def verify_record(esp, disabled, *, keep_stock_first_person=False):
 
 
 def build(output, disabled, *, compiler=None, resource_candidate=None, fixed_profile_fomod=False,
-          keep_stock_first_person=False):
+          keep_stock_first_person=False, inherit_tail_from=None):
     disabled = frozenset(disabled)
     if keep_stock_first_person and resource_candidate is not None:
         raise ValueError("--keep-stock-first-person requires a loose override without --resources")
     if fixed_profile_fomod and (disabled != frozenset(SEXES) or resource_candidate is None):
         raise ValueError("--fixed-profile-fomod requires both sexes range-disabled and --resources")
+    if inherit_tail_from is not None and not fixed_profile_fomod:
+        raise ValueError("--inherit-tail-from-claw-0110 requires --fixed-profile-fomod")
     from body_resource import safe_output, sha256
     from plugin import Spriggit, WRAPPER
 
     inputs = [BASE/"ArmorAddons"/ARMATURE, BASE/"RecordData.yaml", BASE/"spriggit-meta.json"]
     resource_inputs = [Path(resource_candidate) / "install-manifest.json"] if resource_candidate is not None else []
+    if inherit_tail_from is not None:
+        resource_inputs.append(Path(inherit_tail_from))
     output = safe_output(output, [*inputs, *resource_inputs])
     originals = [p.read_text(encoding="utf-8-sig") for p in inputs]
     source = armor_source(originals[0], disabled, keep_stock_first_person=keep_stock_first_person)
@@ -295,8 +382,10 @@ def build(output, disabled, *, compiler=None, resource_candidate=None, fixed_pro
                "bytes":esp.stat().st_size, "runtimeQualified":False, **result}
     if resource_candidate is not None:
         archive_name = FIXED_PROFILE_NAME if fixed_profile_fomod else Path(ADDON).stem
+        if inherit_tail_from is not None:
+            archive_name = TAIL_REVIEW_NAME
         receipt.update(assemble(esp, resource_candidate, output / (archive_name + ".zip"),
-                                fixed_profile_fomod=fixed_profile_fomod))
+                                fixed_profile_fomod=fixed_profile_fomod, inherit_tail_from=inherit_tail_from))
     if fixed_profile_fomod:
         receipt.update({"archiveMode": "fixed-profile-fomod", "legacyAlias": LEGACY_ALIAS})
     (output/"dispatch-build.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
@@ -310,13 +399,16 @@ def main():
     parser.add_argument("--resources", type=Path, help="Body candidate directory with install-manifest.json")
     parser.add_argument("--fixed-profile-fomod", action="store_true",
                         help="Private MO2 diagnostic with a fixed male or female legacy mesh selection")
+    parser.add_argument("--inherit-tail-from-claw-0110", type=Path,
+                        help="Exact CLAW 0.11.0 ZIP for an experimental inherited-tail FOMOD choice")
     parser.add_argument("--keep-stock-first-person", action="store_true",
                         help="Change only the world body weight-range flags and retain the base first-person paths")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     print(json.dumps(build(args.out, args.disable_range, compiler=args.spriggit, resource_candidate=args.resources,
                            fixed_profile_fomod=args.fixed_profile_fomod,
-                           keep_stock_first_person=args.keep_stock_first_person)))
+                           keep_stock_first_person=args.keep_stock_first_person,
+                           inherit_tail_from=args.inherit_tail_from_claw_0110)))
 
 
 if __name__ == "__main__":

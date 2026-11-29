@@ -5,9 +5,10 @@ declares `CLAW.esp` as a master. The fixed-profile installer checks that both
 `CLAW.esp` and `vrik.esp` are active. The archive supplies the VR armor override
 and its VR meshes and morph data. CLAW's morph engine, conversion matrices,
 ordinary werewolf models and coat dependencies come from the original install.
-Install CBPC for the optional werewolf hand-contact colliders. Its Skyrim VR
-configuration uses the stock left and right controller nodes. HIGGS is an
-optional companion for its own VR interaction features.
+The separate hand-contact test uses CBPC for Skyrim VR with its stock left
+and right controller nodes. HIGGS is an optional companion for its own VR
+interaction features. The body review archive leaves CBPC configuration to
+the installed provider.
 
 Develop the optional VR body in this directory of the CLAW repository. Keep its
 component-specific C++, authoring tools and resources here; put corresponding
@@ -25,6 +26,30 @@ The VR add-on release design uses optional FSMP motion for the tail only.
 Preserve contact colliders for ears, tail and chest and verify them separately
 against the morphed shapes. The sections below retain earlier diagnostic
 overlays and their test history, including the older ear and chest motion trials.
+
+### Optional hand-contact qualification
+
+The [collider showcase](../../../test/resources/inspection/vr-addon/collider-showcase/README.md)
+uses 120 capsules on 25 nodes from the original CLAW 0.11.0 male world mesh,
+weight 50 and neutral morphs. This includes both ears, muzzle, chest and tail.
+Run `20261124-194925-c9fb09` verified equipping, removing and re-equipping the
+outlines. Run `20261124-200801-c8c90d` repeated the showcase with stock VR CBPC
+1.7.2 and HIGGS absent. It restored the profile after a shutdown exception.
+The [historical contact runs](../../../test/docs/vr-readiness-20261119.md)
+measured CBPC callbacks for one left-ear slot and one tail slot with the
+virtual controller. Headset visibility and the full bank's contact behavior
+still need their own checks.
+
+Keep the showcase in TEST VR. Its master, collision and event files replace
+the provider's default configurations and restrict the receivers to the one
+test NPC. In stock CBPC, extra master mappings and their conditions are
+global per bone name. A second master that changes shared pelvis or chest
+nodes can change human physics too. CBPC writes affected bones' local
+transforms during simulation, so the showcase uses core motion **None**.
+Qualify a separately scoped contact route before adding it to the installer.
+Test its exact male and female body routes, transformed and human return,
+morphed capsule fit and both controller hands. Test FSMP tail ownership in
+the combined choice.
 
 The current [resource candidate](IMPLEMENTATION.md) rebuilds the complete current
 male/female body and TRI family in an independent first-person namespace. It
@@ -142,6 +167,21 @@ dispatch and is intended for an isolated motion check. The stock-body coat
 and posed contact gates still require their own in-game fixtures.
 
 ### Optional world-body motion trial
+
+To build the review installer with a separate experimental tail choice, add
+`--inherit-tail-from-claw-0110 <released CLAW 0.11.0 ZIP>` to the
+`vr_dispatch.py --fixed-profile-fomod` build. The static player mesh remains
+the default. For the inherited option, install Faster HDT-SMP for Skyrim VR
+and choose **Faster HDT-SMP** in the original CLAW 0.11.0 installer. The add-on
+adds one hook to the selected sex's legacy player mesh. It uses the base
+installer's matching tail-only XML. The namespaced first-person files stay
+static. Use the static choice with other core versions or installer choices.
+It controls the add-on's player body. NPC motion is controlled by the core
+installer. TEST VR run `20261129-173151-e181ea` used the original core archive
+and the installed male inherited-tail selection. During a regular transformation,
+FSMP reported the wolf tail attachment and the scene read all five tail nodes.
+The run restored the test environment. Solved tail motion and the female route
+still need live checks.
 
 `world_motion.py` builds one detached FSMP overlay for each fixed-profile sex.
 For a current core candidate, use its ZIP as `--core-release` and its

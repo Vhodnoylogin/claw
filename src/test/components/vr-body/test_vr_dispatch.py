@@ -6,6 +6,7 @@ import struct
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -167,6 +168,8 @@ class DispatchControls(unittest.TestCase):
                     self.assertEqual(alias.attrib["destination"], dispatch.LEGACY_ALIAS)
                     self.assertEqual(archive.read(alias.attrib["source"]), assets[dispatch.resource_paths(sex, 1)])
 
+            self.check_inherited_tail(root, esp, assets)
+
             target = dispatch.resource_paths("male", 1)
             manifest = root / "install-manifest.json"
             initial = json.loads(manifest.read_bytes())
@@ -187,3 +190,63 @@ class DispatchControls(unittest.TestCase):
                     with self.subTest(fixed_profile=fixed_profile, error=error), self.assertRaisesRegex(ValueError, error):
                         dispatch.assemble(esp, root, rejected, fixed_profile_fomod=fixed_profile)
                     self.assertFalse(rejected.exists())
+
+    def check_inherited_tail(self, root, esp, assets):
+        core = root / "claw-0.11.0.zip"
+        routes = {}
+        with ZipFile(core, "x") as archive:
+            for sex in dispatch.SEXES:
+                routes[sex] = f"SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWMotion{sex.title()}.xml"
+                rig = ET.Element("system")
+                for index in range(1, 6):
+                    ET.SubElement(rig, "generic-constraint", bodyB=f"TailBone{index:02d}")
+                archive.writestr(f"40 Motion/FSMP/{routes[sex]}", ET.tostring(rig))
+        output = root / "tail.zip"
+        with self.assertRaisesRegex(ValueError, "requires --fixed-profile-fomod"):
+            dispatch.assemble(esp, root, output, inherit_tail_from=core)
+        with self.assertRaisesRegex(ValueError, "exact released CLAW 0.11.0 archive"):
+            dispatch.assemble(esp, root, output, fixed_profile_fomod=True, inherit_tail_from=core)
+        self.assertFalse(output.exists())
+
+        digest = hashlib.sha256(core.read_bytes()).hexdigest()
+        with patch.object(dispatch, "CORE_0110_SHA256", digest):
+            receipt = dispatch.assemble(esp, root, output, fixed_profile_fomod=True, inherit_tail_from=core)
+        self.assertEqual(receipt["inheritedTail"]["xmlPaths"], routes)
+        self.assertFalse(receipt["inheritedTail"]["runtimeQualified"])
+        with ZipFile(output) as archive:
+            self.assertEqual(set(archive.namelist()), {
+                *(f"shared/{asset}" for asset in assets),
+                *(f"profiles/{sex}/inherited-tail/{Path(dispatch.LEGACY_ALIAS).name}" for sex in dispatch.SEXES),
+                "fomod/ModuleConfig.xml", "fomod/info.xml",
+            })
+            config = ET.fromstring(archive.read("fomod/ModuleConfig.xml"))
+            groups = config.findall(".//optionalFileGroups/group")
+            self.assertEqual([group.get("type") for group in groups], ["SelectExactlyOne"] * 2)
+            sex_choices, tail_choices = (group.findall("plugins/plugin") for group in groups)
+            self.assertEqual([option.find("typeDescriptor/type").get("name") for option in tail_choices],
+                             ["Recommended", "Optional"])
+            self.assertFalse(config.findall(".//plugin/files/file"))
+            required = config.findall("requiredInstallFiles/file")
+            self.assertEqual({row.get("destination"): archive.read(row.get("source")) for row in required}, assets)
+            patterns = config.findall("conditionalFileInstalls/patterns/pattern")
+            for sex, sex_choice in zip(dispatch.SEXES, sex_choices, strict=True):
+                for tail_choice in tail_choices:
+                    flags = {flag.get("name"): flag.text for option in (sex_choice, tail_choice)
+                             for flag in option.findall("conditionFlags/flag")}
+                    selected, = [item for item in patterns
+                                 if all(flags.get(dep.get("flag")) == dep.get("value")
+                                        for dep in item.findall("dependencies/flagDependency"))]
+                    alias, = selected.findall("files/file")
+                    self.assertEqual(alias.get("destination"), dispatch.LEGACY_ALIAS)
+                    payload = archive.read(alias.get("source"))
+                    if flags["playerTail"] == "static":
+                        self.assertEqual(payload, assets[dispatch.resource_paths(sex, 1)])
+                    else:
+                        from fsmp_motion import HOOK, Nif
+
+                        nif = Nif(payload)
+                        hook = nif.blocks[-1]
+                        name, value = struct.unpack("<II", hook)
+                        self.assertEqual(nif.kind(len(nif.blocks) - 1), "NiStringExtraData")
+                        self.assertEqual((nif.strings[name], nif.strings[value]),
+                                         (HOOK.encode(), routes[sex].encode()))
