@@ -36,7 +36,7 @@ def request(reference, names, morphs):
             "skee": {"refs": [ref], "morphs": list(morphs)}}
 
 
-def observe(raw, reference, base, names, morphs):
+def observe(raw, reference, base, names, morphs, *, weight=100):
     validate_selection(names, morphs)
     ref = probe.form(reference)
     probe.require(int(ref, 16) >> 24 == 0xFF, "Expected a disposable owned actor")
@@ -61,7 +61,7 @@ def observe(raw, reference, base, names, morphs):
                   and subject.get("disabled") is False and type(actor.get("sex")) is int and actor["sex"] == 1
                   and probe.form(subject["baseForm"]) == probe.form(actor["baseForm"]) == probe.form(base)
                   and probe.form(actor["race"]) == "0x000CDD84" and actor["weight"].get("status") == "available"
-                  and actor["weight"]["rawNPCWeight"] == 100, "Wrong fixture or unavailable actor/root")
+                  and actor["weight"]["rawNPCWeight"] == weight, "Wrong fixture or unavailable actor/root")
     rows = raw.get("nodes")
     probe.require(isinstance(rows, list) and len(rows) == len(names), "Missing or extra observed node")
     nodes = {}

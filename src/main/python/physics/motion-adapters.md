@@ -31,6 +31,41 @@ bindings and pivots. Ear and breast drivers and their dedicated anchors are
 omitted. The FSMP hook still uses the same sex-specific XML path. Ear and breast
 TRI deformation and independent contact colliders do not depend on these XMLs.
 
+### Optional female breast gravity overlay
+
+`breast_gravity.py` takes the existing female tail-only XML, both matching
+female FSMP NIF endpoints, the active female TRI and PyNifly. It builds a
+standalone `gravity/` Mod Organizer 2 overlay and a `control/` XML for testing.
+Enable the overlay after a CLAW installation that has the Faster HDT-SMP option.
+Disable the overlay to return to tail-only motion. The overlay contains only
+the female FSMP XML. It retains both ears as animation-driven, and the original
+male and female tail settings remain in effect.
+
+Both trial configurations enable the same existing pair of Breast P1 bones
+from the female mesh. The offset of the center of mass lets world gravity
+pitch the surface down around the PreBreast anchors. Larger morphs extend
+that surface in front of the joint, so a shared rotation can produce more
+vertical motion with the larger shape. The two configurations isolate
+gravity by keeping every other stiffness, travel and damping field equal.
+The optional candidate applies a gravity factor of 0.25 to both breast bones.
+Use [`breast_gravity_scene.py`](../../../test/python/integration/breast_gravity_scene.py)
+for the SE profile comparison and the accompanying
+[`breast_gravity_readback.py`](../../../test/python/integration/breast_gravity_readback.py)
+for the bone and skinning measurements.
+
+```text
+python src/main/python/physics/breast_gravity.py --female-xml <CLAWMotionFemale.xml>
+    --female0 <femalebodywerewolf_0.nif> --female1 <femalebodywerewolf_1.nif>
+    --tri <femalebodywerewolf.tri> --pynifly <io_scene_nifly> --out <new-build-directory>
+```
+
+Run the comparison in the isolated SE publicity fixture with one pinned coat and
+the candidate CBBE matrix. Capture the two morph levels at the same camera marks
+using each of the tail-only, zero-gravity and gravity configurations. Let the
+actor turn into profile before holding its pose for the samples. Morphbench
+reads the joint frames and settings, and supplies the deformed mesh for skinning
+replay. The motion sample comes from the running game.
+
 The existing lightweight SSE reader independently checks the FSMP output against
 the final material-adapted core: unchanged original non-root blocks and strings,
 one appended root hook, and the exact sex-specific XML. Both armor routes must

@@ -9,6 +9,7 @@ VECTORS = {'inertia', 'linearLowerLimit', 'linearUpperLimit', 'angularLowerLimit
            'angularUpperLimit', 'linearStiffness', 'angularStiffness', 'linearDamping',
            'angularDamping', 'linearEquilibrium', 'angularEquilibrium'}
 BONE = {'mass', 'inertia', 'linearDamping', 'angularDamping', 'gravity-factor', 'wind-factor'}
+COM = 'centerOfMassTransform'
 JOINT = VECTORS - {'inertia'} | {'frameInA', 'frameInB', 'useLinearReferenceFrameA'}
 DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
@@ -37,10 +38,10 @@ def _properties(node, allowed):
             raise ValueError('Unknown or duplicate motion parameter: '+str(item.tag))
         if (item.tail or '').strip(): raise ValueError('Unexpected motion parameter text')
         seen.add(item.tag)
-        if item.tag in ('frameInA', 'frameInB'):
+        if item.tag in ('frameInA', 'frameInB', COM):
             if item.attrib or (item.text or '').strip():
                 raise ValueError('Only original explicit or identity frames admitted')
-            if len(item):
+            if len(item) or item.tag == COM:
                 if [x.tag for x in item] != ['basis', 'origin']:
                     raise ValueError('Unknown frame layout')
                 for part, keys in zip(item, ({'x','y','z','w'}, {'x','y','z'})):
@@ -63,10 +64,12 @@ def _properties(node, allowed):
     return seen
 
 
-def inspect_xml(payload, drivers, anchors):
+def inspect_xml(payload, drivers, anchors, *, center_of_mass=()):
     """Bounded motion-only graph; reject implicit bodies, collisions and globals."""
     if len(drivers) != len(set(drivers)) or len(anchors) != len(set(anchors)) or set(drivers) & set(anchors):
         raise ValueError('Unique disjoint driver and anchor catalogs required')
+    if not set(center_of_mass) <= set(drivers):
+        raise ValueError('Center-of-mass transforms require an explicit dynamic driver')
     if not isinstance(payload, bytes) or len(payload) > 100000:
         raise ValueError('Bounded XML without DTD/entities required')
     try:
@@ -89,7 +92,7 @@ def inspect_xml(payload, drivers, anchors):
             if set(item.attrib) != {'name'} or not name or name.casefold() in folded or (item.text or '').strip():
                 raise ValueError('Missing or duplicate bone identity')
             folded.add(name.casefold())
-            props = _properties(item, BONE)
+            props = _properties(item, BONE | {COM} if name in center_of_mass else BONE)
             if 'mass' not in props: raise ValueError('Missing explicit bone mass')
             mass = _finite(item.findtext('mass'))
             if mass < 0: raise ValueError('Negative bone mass')
@@ -132,7 +135,7 @@ def core_chains(nodes, breast_nodes=()):
     return chains
 
 
-def validate_core(payload, chains):
+def validate_core(payload, chains, *, center_of_mass=()):
     """Check the packaged core rig while allowing explicit numeric tuning."""
     links = {}
     for anchor, nodes, frame in chains:
@@ -140,9 +143,11 @@ def validate_core(payload, chains):
             links[node] = (parent, frame)
     anchors = {anchor for anchor, _, _ in chains}
     try:
-        root, bones = inspect_xml(payload, tuple(links), tuple(anchors))
+        root, bones = inspect_xml(payload, tuple(links), tuple(anchors), center_of_mass=center_of_mass)
         for name, bone in bones.items():
             fields = BONE if name in links else {"mass"}
+            if name in center_of_mass:
+                fields = fields | {COM}
             if {item.tag for item in bone} != fields:
                 raise ValueError(f"Incomplete core bone parameters for {name}")
         for joint in root.findall("generic-constraint"):

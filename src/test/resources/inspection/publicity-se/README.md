@@ -171,6 +171,27 @@ The current depth-biased TRI adds 75% forward displacement relative to the
 first +25% response candidate, with the same lateral and downward shape fields.
 Compare equal slider values with the same coat and camera and with physics off.
 
+### Female breast gravity comparison
+
+Use `BreastGravityScene` with the same TRI, Timber coat and CBBE matrix. The
+two human `Breasts` inputs are 0 and 0.8 at actor weight 50. Confirm the two
+wolf outputs of 0 and 1, verify the active Body32 XML and sample both P1 joints
+after the profile pose is held. Run the tail-only installer plus the two
+XMLs produced by `breast_gravity.py`. The two gravity-test XMLs differ only
+at the breast gravity factors. Capture images with the same camera and keep
+the original images and World Observer responses.
+
+The held Skyrim SE comparison on 2026-11-29 closed and restored all three
+selected runs (`20261129-143727-d19850`, `20261129-144209-f0d5fb`,
+`20261129-144418-35f914`). The exact Morphbench XML export matched the input.
+The 90th-percentile downward contribution replayed on the P1-weighted `head`
+surface was 0.503 game units at morph 0 and 0.674 at morph 1. This combines
+engine bone observations with the matching offline morphed geometry and skin
+weights. After reenabling the actor's AI, the asynchronous observer returned
+to the animation's rest-relative joint values in both cases. This record
+qualifies the held-profile comparison. Rendered motion during ordinary
+gameplay remains open.
+
 ## Execution
 
 Use a disposable TEST SE Autotest session with the exact CLAW 0.11.0 release

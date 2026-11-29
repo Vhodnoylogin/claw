@@ -144,7 +144,7 @@ class PublicityScene(RegionalScene):
                 'Camera moved from the fixed comparison position')
         return {key: actual[key] for key in keys}
 
-    def frame(self, label, pair, index, heading):
+    def frame(self, label, pair, index, heading, *, prepare_capture=None):
         names = [tag(index, role) for role in ROLES]
         references = [self.spec(name)['reference'] for name in names]
         positions = [(WALL_X, pair[role.lower() + 'Y'], FLOOR_Z) for role in ROLES]
@@ -166,6 +166,10 @@ class PublicityScene(RegionalScene):
                        for ref, pos in zip([PLAYER, *references], [self.camera, *positions], strict=True))
 
         observations = self.poll(lambda: self.view([PLAYER, *references]), settled, 8, 'Subjects left the photo marks')
+        if prepare_capture is not None:
+            prepare_capture()
+            observations = self.poll(lambda: self.view([PLAYER, *references]), settled, 8,
+                                     'Subjects left the photo marks during preparation')
         require(self.read_hud() is False, 'HUD is visible before capture')
         camera = self.read_camera()
         self.data['frames'][label] = capture_game_frame(self.native, self.game, self.session.dir / (label + '.png'))
