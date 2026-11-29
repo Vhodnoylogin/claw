@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <tuple>
 
 namespace {
 using namespace claw::appearance;
@@ -83,15 +84,28 @@ void verifyReviewedProfile(const CoatMatrix& matrix, const char* mappingPath, co
         }
         std::cout << '\n';
     }
-    const Colours aia{rgb(143, 114, 101), darkHair, true, true};
-    bool compatibleDust{};
-    for (unsigned identity = 1; identity <= 1024; ++identity) {
-        const auto seed = coatSeed(42, identity);
-        if (select(aia, seed, false).pattern != "elegant-2k-2.1/dust") continue;
-        require(select(aia, seed, true).pattern != "elegant-2k-2.1/ashen", "rejected Dust/Ashen pair resurfaced");
-        compatibleDust = true;
+    for (const auto& [skin, blocked, expectedPairs] : {
+        std::tuple{rgb(221, 221, 221), std::set<std::string>{}, 15U},
+        std::tuple{rgb(185, 179, 170), std::set<std::string>{"dust"}, 14U},
+        std::tuple{rgb(143, 114, 101), std::set<std::string>{"dust", "himalayan"}, 10U},
+        std::tuple{rgb(113, 87, 68), std::set<std::string>{"himalayan"}, 14U},
+    }) {
+        const Colours colours{skin, darkHair, true, true};
+        std::set<std::pair<std::string, std::string>> combinations;
+        std::map<std::string, unsigned> manes;
+        for (unsigned identity = 1; identity <= samples; ++identity) {
+            const auto seed = coatSeed(42, identity);
+            const auto body = select(colours, seed, false).pattern.substr(base.size());
+            const auto mane = select(colours, seed, true).pattern.substr(base.size());
+            require(mane != "ashen" || !blocked.contains(body), "Ashen was combined with an ochre body");
+            combinations.emplace(body, mane);
+            ++manes[mane];
+        }
+        require(combinations.size() == expectedPairs, "a compatible reviewed pair was lost");
+        require(manes.size() == 3, "a compatible black hair variant was lost");
+        for (const auto& [mane, count] : manes)
+            require(std::abs(count - double(samples) / 3) < samples * .02, "a coat compatibility rule biased the hair group");
     }
-    require(compatibleDust, "pair filter removed every occurrence of Dust");
     for (const auto name : {"elegant-2k-2.1/auburn-maned", "elegant-2k-2.1/auburn-bean"}) {
         const auto* variant = library.find(name);
         const auto* head = library.find("elegant-2k-2.1/brown-alt");

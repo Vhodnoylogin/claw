@@ -141,15 +141,21 @@ public:
             }
             for (const auto node : root.children("AvoidPair")) {
                 const std::string group = node.attribute("skinGroup").value();
-                const std::string body = node.attribute("body").value(), hair = node.attribute("hair").value();
                 const auto skin = std::find_if(result.skinGroups_.begin(), result.skinGroups_.end(),
                     [&](const Group& row) { return row.id == group; });
                 if (node.first_child() || !coatXmlAttributes(node, {"skinGroup", "body", "hair"}) ||
-                    skin == result.skinGroups_.end() || skin->variants.size() < 2 ||
-                    std::find(skin->variants.begin(), skin->variants.end(), body) == skin->variants.end() ||
-                    std::none_of(result.hairGroups_.begin(), result.hairGroups_.end(), [&](const Group& row) {
-                        return std::find(row.variants.begin(), row.variants.end(), hair) != row.variants.end();
-                    }) || !result.avoidPairs_.emplace(group, AvoidPair{body, hair}).second)
+                    skin == result.skinGroups_.end())
+                    throw std::invalid_argument("Invalid excluded regional pair");
+                auto bodies = pairNames(node.attribute("body").value(), [&](const std::string& name) {
+                    return std::find(skin->variants.begin(), skin->variants.end(), name) != skin->variants.end();
+                });
+                auto hairs = pairNames(node.attribute("hair").value(), [&](const std::string& name) {
+                    return std::any_of(result.hairGroups_.begin(), result.hairGroups_.end(), [&](const Group& row) {
+                        return std::find(row.variants.begin(), row.variants.end(), name) != row.variants.end();
+                    });
+                });
+                if (bodies.size() >= skin->variants.size() ||
+                    !result.avoidPairs_.emplace(group, AvoidPair{std::move(bodies), std::move(hairs)}).second)
                     throw std::invalid_argument("Invalid excluded regional pair");
             }
         }
@@ -254,7 +260,7 @@ private:
         NameSet skinGroups, hairGroups, materials;
         std::string bodyFallback, hairFallback;
     };
-    struct AvoidPair { std::string body, hair; };
+    struct AvoidPair { NameSet bodies, hairs; };
     [[nodiscard]] std::optional<float> variation(const CoatValues& values) const {
         if (channels_.empty()) return {};
         const auto seed = values.find(channels_.back());
@@ -303,37 +309,49 @@ private:
         auto bodyOptions = candidates(skin, false);
         const auto bodyState = coatHashText(seed, "CLAW.coat.regional.skin.1");
         if (const auto excluded = avoidPairs_.find(skin->id); excluded != avoidPairs_.end()) {
-            const auto body = std::find(bodyOptions.begin(), bodyOptions.end(), excluded->second.body);
-            const auto hairIsEligible = std::find(hairOptions.begin(), hairOptions.end(), excluded->second.hair) != hairOptions.end();
-            if (body != bodyOptions.end() && hairIsEligible) {
-                const auto m = bodyOptions.size(), n = hairOptions.size();
-                const auto avoidedBody = *body;
-                bodyOptions.erase(body);
-                if (chosenHair != excluded->second.hair) {
-                    // Hair is already uniform. Compensate the body variant for
-                    // its exclusion on one hair outcome to keep its overall
-                    // chance at 1/m. All other bodies share the remaining tickets.
-                    const auto total = m * (m - 1) * (n - 1);
-                    const auto extra = n * (m - 1);
-                    const auto ticket = coatVariantIndex(bodyState, total);
-                    if (m == 1 || ticket < extra) return decision(*skin, avoidedBody);
-                    return decision(*skin, bodyOptions[(ticket - extra) / (m * (n - 1) - n)]);
+            const auto& [bodies, hairs] = excluded->second;
+            const auto m = bodyOptions.size(), n = hairOptions.size();
+            const auto blockedHair = static_cast<std::size_t>(std::count_if(hairOptions.begin(), hairOptions.end(),
+                [&](std::string_view hair) { return hairs.contains(hair); }));
+            if (blockedHair) {
+                if (hairs.contains(chosenHair)) {
+                    std::erase_if(bodyOptions, [&](std::string_view body) { return bodies.contains(body); });
+                } else {
+                    std::vector<std::string_view> blockedBodies;
+                    for (const auto body : bodyOptions) if (bodies.contains(body)) blockedBodies.push_back(body);
+                    const auto a = blockedBodies.size();
+                    const auto regular = m - a;
+                    const auto bodyTickets = n * regular;
+                    const auto regularHair = n - blockedHair;
+                    if (a && bodyTickets >= m * blockedHair) {
+                        // A blocked body still gets 1/m overall. A regular body
+                        // already gets 1/regular on every blocked hair outcome.
+                        const auto ticket = coatVariantIndex(bodyState, m * regularHair * regular);
+                        const auto blockedTickets = a * bodyTickets;
+                        if (ticket < blockedTickets) return decision(*skin, blockedBodies[ticket / bodyTickets]);
+                        std::erase_if(bodyOptions, [&](std::string_view body) { return bodies.contains(body); });
+                        return decision(*skin, bodyOptions[(ticket - blockedTickets) / (bodyTickets - m * blockedHair)]);
+                    }
                 }
             }
         }
         if (bodyOptions.empty()) return {{}, skin->id, CoatOrigin::none, "no compatible regional coat", input};
         return decision(*skin, bodyOptions[coatVariantIndex(bodyState, bodyOptions.size())]);
     }
-    static NameSet pairGroups(const char* list, const std::vector<Group>& palette) {
+    static NameSet pairNames(const char* list, auto allowed) {
         std::istringstream input{list};
         NameSet result;
         for (std::string id; input >> id;) {
-            if (std::none_of(palette.begin(), palette.end(), [&](const Group& group) { return group.id == id; }) ||
-                !result.insert(id).second)
-                throw std::invalid_argument("Unknown or duplicate coat pair group");
+            if (!allowed(id) || !result.insert(id).second)
+                throw std::invalid_argument("Unknown or duplicate coat pair entry");
         }
-        if (result.empty()) throw std::invalid_argument("Empty coat pair group list");
+        if (result.empty()) throw std::invalid_argument("Empty coat pair list");
         return result;
+    }
+    static NameSet pairGroups(const char* list, const std::vector<Group>& palette) {
+        return pairNames(list, [&](const std::string& id) {
+            return std::any_of(palette.begin(), palette.end(), [&](const Group& group) { return group.id == id; });
+        });
     }
     static constexpr std::array<std::string_view, 3> skinChannels{"dye.body.red", "dye.body.green", "dye.body.blue"};
     static constexpr std::array<std::string_view, 3> hairChannels{"dye.hair.red", "dye.hair.green", "dye.hair.blue"};

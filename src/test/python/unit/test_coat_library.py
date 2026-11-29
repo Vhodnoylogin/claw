@@ -8,6 +8,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 import zlib
 
@@ -59,8 +60,21 @@ class CoatLibraryTests(unittest.TestCase):
                 if group == "auburn":
                     expected = ["auburn-" + value for value in expected]
                 self.assertEqual([node.get("id").split("/")[1] for node in mapping.findall(f"{tag}[@id='{group}']/Variant")], expected)
-        self.assertEqual(mapping.find("AvoidPair").attrib, {"skinGroup": "warm", "body": f"{c.LIBRARY_ID}/dust",
-                                                             "hair": f"{c.LIBRARY_ID}/ashen"})
+        self.assertEqual({row.get("skinGroup"): ([item.split("/")[1] for item in row.get("body").split()],
+                                                 [item.split("/")[1] for item in row.get("hair").split()])
+                          for row in mapping.findall("AvoidPair")},
+                         {"medium": (["dust"], ["ashen"]), "warm": (["dust", "himalayan"], ["ashen"]),
+                          "tan": (["himalayan"], ["ashen"])})
+
+    def test_tone_restriction_uses_the_composite_mane_id(self):
+        palette = c.read_json(INDEX.with_name("elegant-regional-palette.json"))
+        palette["incompatibleTones"]["coolManeWithPaleChest"] = ["maned"]
+        manifest = self.manifest()
+        with patch.object(c, "read_json", return_value=palette):
+            outputs = c.reviewed_profile(manifest, self.inventory)
+        mapping = ET.fromstring(outputs[c.MAPPING_XML_PATH])
+        self.assertEqual({row.get("hair") for row in mapping.findall("AvoidPair")},
+                         {f"{c.LIBRARY_ID}/auburn-maned"})
 
     def test_complete_pinned_inventory_has_only_34_coherent_nine_diffuse_patterns(self):
         c.validate_inventory(self.inventory)

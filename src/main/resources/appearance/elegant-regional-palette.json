@@ -17,5 +17,8 @@
     "ash": {"anchors": [[92, 88, 80]], "variants": ["timber", "timber-sand"]},
     "grey": {"anchors": [[43, 49, 51], [70, 75, 85], [90, 95, 105], [160, 160, 160], [253, 253, 253]], "variants": ["grey", "timber-pebble", "valley-grey", "valley-white", "white"]}
   },
-  "avoidPairs": [{"skinGroup": "warm", "body": "dust", "hair": "ashen"}]
+  "incompatibleTones": {
+    "ochreBody": ["dust", "himalayan"],
+    "coolManeWithPaleChest": ["ashen"]
+  }
 }

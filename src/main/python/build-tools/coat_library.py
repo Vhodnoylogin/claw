@@ -475,6 +475,11 @@ def reviewed_profile(manifest, inventory, appearance=APPEARANCE):
     require(ranged <= {qualified(slug) for slug in originals}, "Reviewed library lacks a baseline coat")
     for node in mapping.findall("Range"):
         node.set("material", node.get("id"))
+    tones = palette["incompatibleTones"]
+    for variants in tones.values():
+        require(variants and len(set(variants)) == len(variants) and set(variants) <= originals.keys(),
+                "Unknown or duplicate variant in a coat tone group")
+    cool_manes = set()
     for role, tag in (("skin", "SkinGroup"), ("hair", "HairGroup")):
         for group, row in palette[role].items():
             node = ET.SubElement(mapping, tag, id=group)
@@ -482,6 +487,7 @@ def reviewed_profile(manifest, inventory, appearance=APPEARANCE):
                 ET.SubElement(node, "Anchor", dict(zip(("red", "green", "blue"), (format(v / 255, ".9f") for v in rgb))))
             eligible_payloads = set()
             for slug in row["variants"]:
+                mane_is_cool = role == "hair" and slug in tones["coolManeWithPaleChest"]
                 donor = originals[slug]
                 if "head" in row:
                     donor = deepcopy(donor)
@@ -496,12 +502,19 @@ def reviewed_profile(manifest, inventory, appearance=APPEARANCE):
                 require(payload not in eligible_payloads, f"Duplicate {role} texture in {group}")
                 eligible_payloads.add(payload)
                 ET.SubElement(node, "Variant", id=qualified(slug))
+                if mane_is_cool:
+                    cool_manes.add(qualified(slug))
     for node in patterns:
         pattern = qualified(node.get("id"))
         if pattern not in ranged:
             mapping.insert(0, ET.Element("Manual", id=pattern, material=pattern))
-    for row in palette["avoidPairs"]:
-        ET.SubElement(mapping, "AvoidPair", skinGroup=row["skinGroup"], body=qualified(row["body"]), hair=qualified(row["hair"]))
+    require(cool_manes, "No hair variants matched the incompatible mane group")
+    for group in mapping.findall("SkinGroup"):
+        variants = {node.get("id") for node in group.findall("Variant")}
+        bodies = [qualified(slug) for slug in tones["ochreBody"] if qualified(slug) in variants]
+        if bodies:
+            ET.SubElement(mapping, "AvoidPair", skinGroup=group.get("id"), body=" ".join(bodies),
+                          hair=" ".join(sorted(cool_manes)))
     outputs = {}
     for path, root, limit in ((RUNTIME_XML_PATH, catalog, 131072), (MAPPING_XML_PATH, mapping, 65536)):
         ET.indent(root, space="  ")

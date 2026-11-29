@@ -26,6 +26,8 @@ class PublicityAutomaticPalette(PublicityScene):
         super().__init__(session, appearance, REVIEW, subjects=[pair['name'] for pair in targets.values()])
         mapping = ET.parse(Path(appearance) / 'CoatMapping.xml').getroot()
         require(mapping.get('regionalSeed') == 'reference', 'Expected the reviewed automatic palette')
+        self.incompatible = {row.get('skinGroup'): (row.get('body').split(), row.get('hair').split())
+                             for row in mapping.findall('AvoidPair')}
         self.options = {}
         for pair in self.pairs:
             pair.update(targets[pair['id']])
@@ -44,8 +46,9 @@ class PublicityAutomaticPalette(PublicityScene):
         hair = [choice for choice, paths in options['HairGroup'].items()
                 if all(observed.get(name) == path.lower() for name, path in paths.items() if name != 'body')]
         require(len(hair) == 1, 'Expected one reviewed original hair material across all non-body surfaces')
-        require(pair['id'] != 'aia' or not (pattern.endswith('/dust') and hair[0].endswith('/ashen')),
-                'The rejected Dust/Ashen combination resurfaced')
+        blocked_bodies, blocked_hair = self.incompatible.get(GROUPS[pair['id']][0], ((), ()))
+        require(pattern not in blocked_bodies or hair[0] not in blocked_hair,
+                'A rejected regional texture combination resurfaced')
         paths = inspect_discrete_regions(audit, pair, options['SkinGroup'][pattern], options['HairGroup'][hair[0]])
         return {'body': pattern, 'hair': hair[0], 'paths': paths}
 

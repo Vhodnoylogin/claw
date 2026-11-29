@@ -155,9 +155,19 @@ sets the skin groups for the body and the hair groups for the head and fur.
 Auburn uses Brown ALT on the head and Maned or Bean on the fur. The generated
 composites reference those installed paths directly. No texture is copied into
 the override. Black is eligible only when both the skin and hair groups qualify.
-For warm skin, Dust and Ashen cannot appear together. When both donors are in
-the eligible pools, the selection balances the remaining pairs so each body
-donor and each hair donor keeps the same overall chance within its group.
+The palette marks Dust and Himalayan as ochre body textures and Ashen as a
+cool mane with a pale chest. The generator turns the single tone incompatibility
+into an `AvoidPair` rule for each affected skin group. Its `body` and `hair`
+attributes list one or more logical IDs separated by spaces. A warm torso and a
+cool mane can still be paired elsewhere in the palette, including the approved
+Timber Sand and Ashen combination. Manual choices keep their usual precedence.
+
+The reference seed gives equal overall odds to each eligible body and hair
+variant for the reviewed groups. With Ashen selected, it draws from the body
+variants compatible with Ashen. Other mane outcomes compensate the excluded
+bodies. A custom profile whose excluded body and hair fractions sum to more
+than one cannot keep both distributions uniform. For such a profile the
+selector keeps the hair draw and chooses among compatible bodies.
 
 `regionalSeed="reference"` draws from the existing saved 64-bit seed with
 separate body and hair domains. Rejection sampling avoids modulo bias in the
