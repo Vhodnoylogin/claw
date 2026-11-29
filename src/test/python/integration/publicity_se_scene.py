@@ -12,6 +12,8 @@ from coat_scene_capture import capture_game_frame
 
 SCENE = Path(__file__).resolve().parents[2] / 'resources/inspection/publicity-se/scene.json'
 HUD = {'menu': 'HUD Menu', 'path': '_root._visible'}
+LEGACY_WOLF_PLUGIN = 'test_CLAWExternalCoats.esp'
+LEGACY_WOLF_REFS = ((0x900, 0x800), (0x901, 0x801))
 
 
 def load_scene(path=SCENE, *, black_gate=False):
@@ -279,12 +281,70 @@ class PublicityScene(RegionalScene):
         self.hide_pair(index)
         self.save()
 
+    def prepare_photo_room(self):
+        """Hide the two original caged wolves inside this disposable QASmoke world."""
+        config = self.session.state['configuration']
+        require(config.get('game_edition') == 'se' and not config.get('reuse_test_profile')
+                and not config.get('interactive_session'), 'Caged wolves may only be hidden in a disposable SE scene')
+        view = self.view([PLAYER])
+        require(view.get('ok') is True and any(row.get('cellForm') == CELL and
+                row.get('identity', {}).get('form') == PLAYER for row in view.get('refs', ())),
+                'Player is outside the disposable QASmoke scene')
+        plugin = LEGACY_WOLF_PLUGIN
+        index = self.papyrus('Game', 'GetModByName', [plugin], 'int')
+        require(type(index) is int and 0 < index <= 0xFF, 'Legacy fixture load index is unavailable')
+        if index == 0xFF:
+            self.data['legacyCagedWolves'] = {'plugin': plugin, 'status': 'plugin-absent'}
+            self.save()
+            return
+        require(index < 0xFE and self.papyrus('Game', 'GetModName', [index], 'string').casefold() == plugin.casefold(),
+                'Expected the original full legacy wolf fixture plugin')
+
+        def resolve(local):
+            record = self.papyrus('Game', 'GetFormFromFile', [local, plugin], 'form')
+            expected = f'0x{(index << 24) | local:08X}'
+            require(record.get('formId') == expected, 'Legacy fixture form does not match its plugin/local ID')
+            return expected
+
+        expected = {resolve(local): (local, resolve(base)) for local, base in LEGACY_WOLF_REFS}
+
+        def inspect():
+            raw = self.view([PLAYER, *expected])
+            require(raw.get('ok') is True and raw.get('quality') == 'complete', 'Legacy fixture observation is incomplete')
+            rows = {row['identity']['form']: row for row in raw.get('refs', ())}
+            require(len(raw.get('refs', ())) == len(rows) and set(rows) == {PLAYER, *expected}
+                    and rows[PLAYER].get('cellForm') == CELL, 'Legacy fixture census differs in QASmoke')
+            for ref, (local, base) in expected.items():
+                row = rows[ref]
+                identity = row['identity']
+                actor = row.get('actor', {})
+                require(row.get('status') == 'available' and row.get('deleted') is False
+                        and type(row.get('disabled')) is bool and row.get('cellForm') == CELL
+                        and row.get('baseForm') == base and actor.get('baseForm') == base
+                        and identity.get('sourcePlugin', '').casefold() == plugin.casefold()
+                        and identity.get('localFormId') == f'0x{local:08X}'
+                        and type(identity.get('runtimeHandle')) is int and identity['runtimeHandle'] > 0,
+                        'Unexpected original reference, cell or base for a caged wolf')
+            return rows
+
+        before = inspect()
+        for ref in expected:
+            if not before[ref]['disabled']:
+                self.papyrus('ObjectReference', 'DisableNoWait', [False], 'none', ref, write=True)
+        after = self.poll(inspect, lambda rows: all(rows[ref]['disabled'] for ref in expected), 5.,
+                          'Legacy caged wolves did not become disabled')
+        require(all(after[ref]['identity']['runtimeHandle'] == before[ref]['identity']['runtimeHandle']
+                    for ref in expected), 'A legacy wolf changed identity during suppression')
+        self.data['legacyCagedWolves'] = {'plugin': plugin, 'status': 'disabled',
+            'refs': {ref: {'base': base, 'wasDisabled': before[ref]['disabled']} for ref, (_, base) in expected.items()}}
+        self.save()
+
     def run(self, case):
         coat_case = 'black-gate' if self.black_gate else 'coat'
         require(case == coat_case or any(case == pair['name'] and 'morphs' in pair for pair in self.pairs),
                 'Unknown photo case: ' + case)
         self.data['case'] = case
-        require(self.view([PLAYER]).get('ok') is True, 'QASmoke view unavailable')
+        self.prepare_photo_room()
         require(self.tool('camera', {'action': 'get'}).get('freeCam') is False, 'Foreign free camera is active')
         self.pose(PLAYER, self.camera, 270.)
         original_hud = self.read_hud()

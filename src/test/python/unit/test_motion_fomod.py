@@ -41,6 +41,44 @@ def body_fixture(sex, marker=b'', geometry_tri=False, optional_shape=False):
             + struct.pack('<I', 0) + b''.join(blocks) + struct.pack('<II', 1, 0))
 
 
+def abdomen_body_fixture(sex, *, motion=False, marker=b''):
+    """Synthetic body metadata matching the reviewed NIF parent and skin routes."""
+    nif = fsmp_motion.Nif(body_fixture(sex))
+    nif.type_names.extend(('BSDismemberSkinInstance',))
+    spine = len(nif.blocks)
+    driver = spine + 1
+    children = struct.pack('<III', 1, driver, 0) if motion else bytes(8)
+    nif.append('NiNode', struct.pack('<II', nif.name('NPC Spine [Spn0]'), 0) + bytes(64) + children)
+    if motion:
+        nif.append('NiNode', struct.pack('<II', nif.name('CLAW Belly Motion'), 0) + bytes(72))
+    for shape in ('body', 'fur_belly'):
+        bones = (spine, driver) if motion else (spine,)
+        skin = nif.append('BSDismemberSkinInstance', struct.pack('<4I', 0, 0, 0, len(bones))
+                          + struct.pack(f'<{len(bones)}I', *bones))
+        model = struct.pack('<I', nif.name(shape)) + bytes(84) + struct.pack('<I', skin) + marker
+        if shape == 'body':
+            nif.blocks[2] = model
+        else:
+            nif.append('BSTriShape', model)
+    return nif.bytes()
+
+
+def abdomen_rig_fixture():
+    root = ET.fromstring(fsmp_motion.render_xml())
+    for item in list(root):
+        if item.get('name', item.get('bodyB')) not in ('Tails', 'TailBone01'):
+            root.remove(item)
+    parent = root.find("bone[@name='Tails']")
+    driver = root.find("bone[@name='TailBone01']")
+    joint = root.find('generic-constraint')
+    parent.set('name', 'NPC Spine [Spn0]')
+    driver.set('name', 'CLAW Belly Motion')
+    joint.set('bodyA', 'NPC Spine [Spn0]')
+    joint.set('bodyB', 'CLAW Belly Motion')
+    driver.find('gravity-factor').text = '1'
+    return ET.tostring(root, encoding='utf-8')
+
+
 class MotionFomodTests(unittest.TestCase):
     def setUp(self):
         # Reuse the existing packaging fixture without inheriting/rerunning its suites.
@@ -58,7 +96,7 @@ class MotionFomodTests(unittest.TestCase):
         data = Path(path).read_bytes()
         return {'path': str(path), 'bytes': len(data), 'sha256': self.package.sha(data)}
 
-    def prepare_motion(self):
+    def prepare_motion(self, *, breast=True):
         resources = {sex + str(weight): self.pin(self.f.bodies / (sex + 'bodywerewolf_' + str(weight) + '.nif'))
                      for sex in ('male', 'female') for weight in (0, 1)}
         skeleton = self.f.write('target/motion-input/skeleton.nif', b'Synthetic pinned XP32 input, not an actual skeleton')
@@ -74,7 +112,7 @@ class MotionFomodTests(unittest.TestCase):
             if provider == 'fsmp':
                 for sex in ('male', 'female'):
                     xml = self.package.MOTION_XML + sex.title() + '.xml'
-                    files[xml] = fsmp_motion.render_xml(sex == 'female')
+                    files[xml] = fsmp_motion.render_xml(breast and sex == 'female')
                     for weight in (0, 1):
                         raw = (self.f.bodies / (sex + 'bodywerewolf_' + str(weight) + '.nif')).read_bytes()
                         adapted, _ = fsmp_motion.materials.adapt_nif(raw)
@@ -96,6 +134,82 @@ class MotionFomodTests(unittest.TestCase):
     def mutate_report(self, provider, callback):
         path = self.receipts[provider]; report = json.loads(path.read_bytes()); callback(report)
         path.write_bytes(self.package.encoded(report))
+
+    def prepare_abdomen(self):
+        self.f.write(self.package.ABDOMEN_BUILD_SOURCE, (ROOT / self.package.ABDOMEN_BUILD_SOURCE).read_bytes())
+        subprocess.run(['git', '-C', str(self.f.root), 'add', self.package.ABDOMEN_BUILD_SOURCE], check=True)
+        folder = 'target/abdomen-test-input/'
+        xml = abdomen_rig_fixture()
+        self.f.write(folder + 'gravity/' + self.package.ABDOMEN_XML, xml)
+        report = {'schema': 'claw-abdomen-gravity-trial/1', 'endpoints': {}, 'overlays': {'gravity': {
+            'destination': self.package.ABDOMEN_XML, 'sha256': self.package.sha(xml)}}}
+        for sex in ('male', 'female'):
+            tri_name = f'{sex}bodywerewolf.tri'
+            tri = (self.f.bodies / tri_name).read_bytes()
+            self.f.write(folder + 'shared/' + self.package.MESH + '/' + tri_name, tri)
+            for weight in (0, 1):
+                name = f'{sex}bodywerewolf_{weight}.nif'
+                marker = b'weight endpoint 1' if sex == 'male' and weight == 1 else b''
+                original = abdomen_body_fixture(sex, marker=marker)
+                self.f.write('target/bodies/' + name, original)
+                hooked, _ = fsmp_motion.bind_nif(abdomen_body_fixture(sex, motion=True, marker=marker),
+                                                  self.package.ABDOMEN_XML)
+                self.f.write(folder + 'shared/' + self.package.MESH + '/' + name, hooked)
+                report['endpoints'][name] = {'sourceSha256': self.package.sha(original),
+                                               'nifSha256': self.package.sha(hooked),
+                                               'triSha256': self.package.sha(tri)}
+        self.receipts = self.prepare_motion(breast=False)
+        return self.f.write(folder + 'trial.json', self.package.encoded(report))
+
+    def test_tail_and_abdomen_select_independent_verified_model_and_xml_routes(self):
+        abdomen = self.prepare_abdomen()
+        result = self.package.build(**self.arguments(), fsmp_abdomen_build=abdomen)
+        entries = self.package.read_zip(Path(result['archive']).read_bytes())
+        self.assertEqual(len(result['selections']), 80)
+        self.assertEqual({row['physics'] for row in result['selections']},
+                         {'none', 'fsmp', 'fsmp-abdomen', 'fsmp-tail-abdomen'})
+        config = ET.fromstring(entries['fomod/ModuleConfig.xml'])
+        groups = config.findall("installSteps/installStep[@name='Werewolf motion']/optionalFileGroups/group")
+        self.assertEqual([group.get('name') for group in groups], ['Tail motion', 'Abdomen motion'])
+        for row in result['selections']:
+            planned = {item['path']: item['source'] for item in row['files']}
+            mode = row['physics']
+            expected_prefix = ('00 Base/' if mode == 'none' else self.package.FSMP_PREFIX
+                               if mode == 'fsmp' else self.package.ABDOMEN_PREFIX)
+            for sex in ('male', 'female'):
+                for weight in (0, 1):
+                    actual = planned[f'{self.package.MESH}/{sex}bodywerewolf_{weight}.nif']
+                    selected_weight = weight if sex == 'male' else 0
+                    self.assertEqual(actual, f'{expected_prefix}{self.package.MESH}/{sex}bodywerewolf_{selected_weight}.nif')
+                    self.assertEqual(actual, planned[f'{self.package.MESH}/{sex}PlayerWerewolf_{weight}.nif'])
+            self.assertEqual((self.package.MALE_MOTION_XML in planned, self.package.FEMALE_MOTION_XML in planned),
+                             (mode == 'fsmp',) * 2)
+            self.assertEqual(self.package.ABDOMEN_XML in planned, mode in self.package.ABDOMEN_MOTION_PREFIXES)
+            if self.package.ABDOMEN_XML in planned:
+                xml = ET.fromstring(entries[planned[self.package.ABDOMEN_XML]])
+                self.assertIsNotNone(xml.find("bone[@name='CLAW Belly Motion']"))
+                self.assertEqual(xml.find("bone[@name='TailBone05']") is not None, mode == 'fsmp-tail-abdomen')
+                self.assertFalse(any('Breast' in bone.get('name', '') for bone in xml.findall('bone')))
+        self.assertEqual(sum(name.endswith('.nif') for name in entries), 9)
+        self.assertFalse(result['motionProviders']['fsmp']['abdomenProfiles']['runtimeQualified'])
+        both = self.package.ABDOMEN_MOTION_PREFIXES['fsmp-tail-abdomen'] + self.package.ABDOMEN_XML
+        with self.assertRaisesRegex(ValueError, 'Combined FSMP configuration'):
+            self.package.selection_audit(entries | {both: abdomen_rig_fixture()})
+
+    def test_abdomen_rejects_changed_source_or_resealed_wrong_attachment(self):
+        receipt = self.prepare_abdomen()
+        report = json.loads(receipt.read_bytes())
+        name = 'femalebodywerewolf_0.nif'
+        model = receipt.parent / 'shared' / self.package.MESH / name
+        changed = model.read_bytes().replace(b'CLAW Belly Motion', b'CLAW Belly MotioX')
+        self.assertNotEqual(model.read_bytes(), changed)
+        model.write_bytes(changed)
+        with self.assertRaisesRegex(ValueError, 'does not match its source receipt'):
+            self.package.build(**self.arguments(), fsmp_abdomen_build=receipt)
+        report['endpoints'][name]['nifSha256'] = self.package.sha(changed)
+        receipt.write_bytes(self.package.encoded(report))
+        with self.assertRaisesRegex(ValueError, 'source shapes, skeleton and materials'):
+            self.package.build(**self.arguments(), fsmp_abdomen_build=receipt)
 
     def test_core_hides_anatomy_in_both_motion_options_and_both_armor_routes(self):
         male = body_fixture('male', optional_shape=True)

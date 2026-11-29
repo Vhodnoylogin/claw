@@ -111,7 +111,7 @@ class PublicityHumanPalette(PublicityScene):
         require(len(set(self.fill_refs)) == len(light_ids), 'Expected distinct inspection fills')
         original_lights = self.lights_disabled()
         flags = [local not in self.lighting['modes'][self.mode] for local in light_ids]
-        require(self.view([PLAYER]).get('ok') is True, 'QASmoke view unavailable')
+        self.prepare_photo_room()
         require(self.tool('camera', {'action': 'get'}).get('freeCam') is False, 'Foreign free camera is active')
         self.pose(PLAYER, self.camera, 270.)
         original_hud = self.read_hud()
