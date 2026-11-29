@@ -814,7 +814,7 @@ def installer(template, entries, motion=False, breast_motion=False, *, abdomen_m
              ('off', 'on'), 'Adds tail motion to both sexes.'),
             (extra_effect + 'Motion', extra_effect.title() + ' motion',
              ('Disable ' + extra_effect + ' motion', 'Enable ' + extra_effect + ' motion'), ('off', 'on'),
-             'Adds abdomen motion to both sexes.' if abdomen_motion else
+             'Adds experimental abdomen motion to both sexes.' if abdomen_motion else
              'Experimental female werewolf motion. Use a provider build qualified for breast bone writeback.'),
         ) if independent else (
             ('physicsMode', 'One werewolf motion provider', ('None', 'Faster HDT-SMP'), ('none', 'fsmp'),
@@ -825,7 +825,11 @@ def installer(template, entries, motion=False, breast_motion=False, *, abdomen_m
             options = ET.SubElement(group, 'plugins', order='Explicit')
             for enabled, (value, name) in enumerate(zip(values, names, strict=True)):
                 option = ET.SubElement(options, 'plugin', name=name)
-                ET.SubElement(option, 'description').text = description + ' ' + provider if enabled else (
+                requirement = provider
+                if flag == 'abdomenMotion':
+                    requirement = ('Requires a runtime-matched Faster HDT-SMP build with parent-relative '
+                                   'writeback for the CLAW abdomen driver.')
+                ET.SubElement(option, 'description').text = description + ' ' + requirement if enabled else (
                     'Leave this motion effect disabled.' if independent else 'No CLAW werewolf motion configuration.')
                 ET.SubElement(ET.SubElement(option, 'conditionFlags'), 'flag', name=flag).text = value
                 ET.SubElement(ET.SubElement(option, 'typeDescriptor'), 'type',
@@ -1260,7 +1264,9 @@ def build(*, native_dll, bodies_dir, game_esp, native_pex, source_companion_dir,
     if motion:
         if abdomen_motion:
             motion_instructions = (b'Choose tail and abdomen motion independently on the Werewolf motion page. '
-                                   b'Both default to Off and apply to both sexes. ')
+                                   b'Both default to Off and apply to both sexes. '
+                                   b'Experimental abdomen motion requires a Faster HDT-SMP build with '
+                                   b'parent-relative writeback for the CLAW abdomen driver. ')
         elif breast_motion:
             motion_instructions = (b'Choose the tail and breast settings independently on the Werewolf motion page. '
                                    b'Both default to Off. Tail motion applies to both sexes and breast motion to female werewolves. ')

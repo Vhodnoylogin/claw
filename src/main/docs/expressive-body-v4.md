@@ -112,3 +112,43 @@ has 31 global morph names and the male 30. The separate current-TRI P1 profile
 uses the exact v4 TRI while preserving the v3 profile and old artifacts. Final
 `runtime/` carriers include named-morph and nominal motion bounds; their scope
 and assumptions remain in their separate reports. They do not solve self-contact.
+
+## Runtime physics budget
+
+The optional abdomen rig has one dynamic bone and one constraint on a
+kinematic spine anchor. The physics configuration defines no collision
+shapes for the abdomen. The original optional FSMP tail has five dynamic
+bones. Keep each effect independently selectable, with both off by default.
+Breast motion remains off in the core 0.12 installer. In any future optional
+breast-motion route, keep only the minimum drivers needed to preserve
+left/right deformation. Do not add decorative chains.
+
+FSMP time steps, solver iterations, distance culling and skeleton limits
+are shared provider settings. CLAW does not overwrite them. In VR, spend
+additional work first on fit and hand contact at nearby tail, ears, muzzle
+and chest. Keep the FSMP chain lean. Before increasing the active collision
+set or its update rate, benchmark the same pose and scene with the selected
+options off and on. Record actual frame cost separately from the number of
+authored bones or colliders.
+
+## Abdomen writeback in ordinary Skyrim SE
+
+The player trace in `20261129-213342-373c38` bracketed the stock FSMP
+assignment and subsequent engine read. During a walk the median WORLD
+write was 0.875 GU below the animated rest position. During a run it
+was 0.361 GU below rest. LOCAL remained at rest and the next read
+returned to the animated pose. Pausing prevents that recomposition
+from immediately replacing the physics result.
+
+A private provider build preserves the actual simulated position
+relative to the animated spine for the one CLAW abdomen driver. It
+restores its own last published LOCAL when the body resets or detaches.
+Using the same provider, model, TRI, and movement conditions, gravity
+on versus off displaced the full abdomen lower by a median 1.023 GU
+walking and 0.196 GU running on the male, and 0.807 GU walking and
+0.315 GU running on the female. Runs 213530/213727 and 213857/214026
+used ordinary Beast Form, completed, and restored TEST SE.
+
+The experimental abdomen option requires that provider behavior. Use
+the supported Faster HDT-SMP installation for tail motion. The
+provider and the CLAW archive stay separate.
