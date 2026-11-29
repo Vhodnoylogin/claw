@@ -1,0 +1,110 @@
+--- a/src/hdtSkyrimBone.h
++++ b/src/hdtSkyrimBone.h
+@@ -10,6 +10,9 @@
+ 	public:
+ 		SkyrimBone(const RE::BSFixedString& name, RE::NiNode* node, RE::NiNode* skeleton, btRigidBody::btRigidBodyConstructionInfo& ci);
+ 
++		~SkyrimBone() override;
++		void enableClawLocalWriteback();
++
+ 		void readTransform(float timeStep) override;
+ 		void writeTransform() override;
+ 
+@@ -19,5 +22,12 @@
+ 
+ 	private:
+ 		int m_forceUpdateType;
++		bool m_clawOwnsLocal = false;
++		bool m_clawAppliedLocal = false;
++		RE::NiTransform m_clawRestLocal{};
++		RE::NiTransform m_clawLastLocal{};
++
++		bool restoreClawLocal();
++
+ 	};
+ }
+--- a/src/hdtSkyrimBone.cpp
++++ b/src/hdtSkyrimBone.cpp
+@@ -20,9 +20,35 @@
+ 		this->m_forceUpdateType = GetForceUpdateTypeFromName(m_name);
+ 	}
+ 
++	void SkyrimBone::enableClawLocalWriteback()
++    {
++        m_clawOwnsLocal = true;
++        m_clawRestLocal = m_node->local;
++    }
++
++	SkyrimBone::~SkyrimBone()
++	{
++		restoreClawLocal();
++	}
++
++	bool SkyrimBone::restoreClawLocal()
++	{
++		if (!m_clawAppliedLocal)
++			return false;
++		m_clawAppliedLocal = false;
++		if (m_node->local != m_clawLastLocal)
++			return false;
++		m_node->local = m_clawRestLocal;
++		return true;
++	}
++
+ 	void SkyrimBone::readTransform(float timeStep)
+ 	{
+-		auto oldScale = m_currentTransform.getScale();
++		if ((timeStep <= RESET_PHYSICS || m_rig.isStaticOrKinematicObject()) &&
++		    restoreClawLocal() && m_node->parent) {
++			m_node->world = m_node->parent->world * m_node->local;
++		}
++        auto oldScale = m_currentTransform.getScale();
+ 
+ 		m_currentTransform = convertNi(m_node->world);
+ 
+@@ -102,7 +128,18 @@
+ 		// Todo: Look into why the hell we're doing this lol?
+ 		m_node->world = m_node->world;
+ 
+-		if (m_forceUpdateType == 1) {
++		if (m_clawOwnsLocal && !m_rig.isStaticOrKinematicObject() && m_node->parent) {
++			const auto& parent = m_node->parent->world;
++			const bool localUnchanged = m_node->local == m_clawRestLocal ||
++			    (m_clawAppliedLocal && m_node->local == m_clawLastLocal);
++			if (localUnchanged && std::isfinite(parent.scale) && parent.scale > 1e-5f) {
++				m_clawLastLocal = parent.Invert() * m_node->world;
++				m_node->local = m_clawLastLocal;
++				m_clawAppliedLocal = true;
++			}
++		}
++
++        if (m_forceUpdateType == 1) {
+ 			updateTransformUpDown(m_node.get(), false);
+ 		} else if (m_forceUpdateType == 2) {
+ 			const auto& children = m_node->GetChildren();
+--- a/src/hdtSkyrimSystem.cpp
++++ b/src/hdtSkyrimSystem.cpp
+@@ -686,6 +686,23 @@
+ 			if (readTemplate)
+ 				readBoneTemplate(boneTemplate);
+ 			auto bone = new SkyrimBone(node->name.c_str(), node, this->m_skeleton, boneTemplate);
++			std::string path = m_filePath;
++			std::replace(path.begin(), path.end(), '\\', '/');
++			const auto name = std::string_view(bodyName.c_str());
++            std::string_view localPath(path);
++            if (localPath.starts_with("Data/") || localPath.starts_with("data/"))
++                localPath.remove_prefix(5);
++            const bool ownAbdomenSystem =
++                localPath == "SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWAbdomenTrial.xml";
++            constexpr std::string_view prefix = "hdtSSEPhysics_AutoRename_Armor_";
++            constexpr std::string_view suffix = " CLAW Belly Motion";
++            if (ownAbdomenSystem && name.starts_with(prefix) && name.ends_with(suffix) &&
++                name.size() == prefix.size() + 8 + suffix.size() &&
++                name.substr(prefix.size(), 8).find_first_not_of("0123456789ABCDEF") == std::string_view::npos &&
++                node->parent && node->parent->name == "NPC Spine [Spn0]") {
++                bone->enableClawLocalWriteback();
++                logger::info("[CLAW abdomen] Local writeback enabled for {}", path);
++            }
+ 			bone->m_localToRig = boneTemplate.m_centerOfMassTransform;
+ 			bone->m_rigToLocal = boneTemplate.m_centerOfMassTransform.inverse();
+ 			bone->m_marginMultipler = boneTemplate.m_marginMultipler;
