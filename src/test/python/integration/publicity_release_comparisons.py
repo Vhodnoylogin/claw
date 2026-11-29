@@ -135,7 +135,12 @@ class PublicityCoatControls(PublicityAutomaticPalette):
 
     def prepare_human(self, pair, actor, audit):
         verify_nevernude(audit, pair['sex'], actor)
-        return super().prepare_human(pair, actor, audit)
+        skin = 'actors/character/female/femalebody_1.dds'
+        # The covered 3BA accessory meshes use the skin shader with their own
+        # neutral tint. The visible torso is the reference for the skin control.
+        visible = [row for row in audit['surfaces'] if row['feature'] != 5
+                   or (row.get('diffusePath') or '').replace('\\', '/').casefold().endswith(skin)]
+        return super().prepare_human(pair, actor, {**audit, 'surfaces': visible})
 
     def photograph(self):
         refs = self.lighting_refs()
