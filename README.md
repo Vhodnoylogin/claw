@@ -1,6 +1,13 @@
 # CLAW human/wolf comparison — Morphbench plugin
 
-This development branch builds **0.4.0-dev.12**, the sparse-matrix, actor-weight and human-trait candidate.
+This development branch builds **0.4.0-dev.13** with the CLAW 0.12.5 RC1 morph matrices,
+including the separate rib-cage width mapping. Select wolf NIF/TRI assets from this
+CLAW release when opening a pair. Earlier assets may lack new wolf morph targets.
+The local Morphbench 0.9.0 candidate at `d9c951bc3343cefb2cf5a110421d50b13350c3c8`
+was checked with a real browser and the archived HIMBO and 3BA test assets. A
+human slider changed both meshes. A gain edit changed the wolf mesh and retained
+the human vertex positions. Importing the exported matrix reproduced the same
+wolf vertex positions and the resulting coefficients matched the native evaluator.
 The published 0.3.0 source baseline remains on `main`. Dev.12 puts human sliders,
 the immediately editable matrix and Export/Import matrix in that order. Resource
 configuration and diagnostics are collapsed; valid edits immediately update both
@@ -12,7 +19,7 @@ This candidate also adds
 model-validated custom targets, near-zero edge omission, Vanilla weight-only
 profiles for both sexes and independently selected male/female game XML;
 it now reads explicit human FaceGen/stature observations separately from body TRI
-coefficients. The development build pins CLAW commit `8dc9aae4a73ac4787cb5d716b63ae39b69119014` and its seven-profile catalog, including
+coefficients. The development build pins CLAW commit `0bf871f514cb26f5370014669971403f63034672` and its seven-profile catalog, including
 BHUNP 3.34 Advanced Ver4 and classic UNP Renewal 4.6. The native/WASM kernel shares reserved
 source validation and unavailable-input neutrals, and every family includes the
 authored head/ear/tail/claw links. No model assets, colour renderer or physics
@@ -125,7 +132,7 @@ Production source is under `src/main/morphbench-plugin`, tests under
    **Load and enable** accepts a package at another path. Updating the same ID
    requires disabling it, using the manager's update operation, and enabling it
    again. The shared-kernel plugin
-   retains the existing ID `claw-human-link-dev-001`; this branch uses `0.4.0-dev.12`.
+   retains the existing ID `claw-human-link-dev-001`; this branch uses `0.4.0-dev.13`.
 2. Declare the actual human resources: **HIMBO 5.8 male**, **CBBE 2.0.3 female** or
    **3BA 2.48 female**, **BHUNP 3.34 Advanced Ver4 female**, **classic UNP Renewal 4.6 female**, or **Vanilla male/female**. Select the exact human and wolf catalog entries and click
    **Open comparison pair**. The plugin opens no models automatically.

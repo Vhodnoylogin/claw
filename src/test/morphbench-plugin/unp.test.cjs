@@ -12,9 +12,10 @@ const bits=value=>{const buffer=Buffer.alloc(4);buffer.writeFloatLE(value);retur
 
 test("classic UNP Renewal 4.6 is a separate female weight/trait profile with no invented body sources",()=>{
   assert.ok(unp);assert.equal(unp.id,"CLAW.UNP.4.6.Weight1");assert.equal(unp.version,"4.6");assert.equal(unp.sex,"female");
-  assert.equal(unp.calibration,"vanilla-female-weight-contract1");assert.equal(unp.rules.length,41);
+  assert.equal(unp.calibration,"vanilla-female-weight-contract1");
   assert.deepEqual(unp.rules,vanilla.rules);
   assert.ok(unp.rules.every(rule=>!rule.source||core.sourceKind(rule.source)>0));
+  assert.equal(core.evaluateMatrix(unp,{},.5).values.CLAWTorsoBreastSize, .25);
   assert.throws(()=>core.validateMatrix({...unp,sex:"male"}),/profile metadata/);
   assert.throws(()=>core.evaluateMatrix(unp,{}),/explicit normalized actor weight/);
   for(const weight of [0,.125,.5,.875,1])for(const values of Object.values(observations)){

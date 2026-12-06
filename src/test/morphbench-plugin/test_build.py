@@ -27,6 +27,15 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(catalog["profiles"][0]["rules"][4]["source"], "Arms")
         self.assertGreater(sum(len(profile["rules"]) for profile in catalog["profiles"]), 200)
 
+    def test_current_catalog_contains_the_separate_rib_cage_mapping(self):
+        profiles = builder.catalog_from_bytes(self.source)["profiles"]
+        for family, source, gain in (("HIMBO", "PecsSize", "0.7"), ("3BA", "ChestWidth", "0.74")):
+            with self.subTest(family=family):
+                profile = next(profile for profile in profiles if profile["family"] == family)
+                self.assertIn({"source": source, "target": "CLAWTorsoRibcageWidth",
+                               "gain": builder.float32(gain), "cap": 1.0, "function": "positive"},
+                              profile["rules"])
+
     def test_invalid_target_sex_family_and_duplicate_profile_are_rejected(self):
         mutations = [
             self.source.replace(b'family="HIMBO"', b'family="Unknown"', 1),
@@ -194,8 +203,9 @@ class BuildTests(unittest.TestCase):
         profiles = builder.catalog_from_bytes(self.source)["profiles"]
         unp = next(profile for profile in profiles if profile["family"] == "UNP")
         vanilla = next(profile for profile in profiles if profile["family"] == "Vanilla" and profile["sex"] == "female")
-        self.assertEqual(len(unp["rules"]), 41)
         self.assertEqual(unp["rules"], vanilla["rules"])
+        self.assertIn({"source": "$actor.weight", "target": "CLAWTorsoBreastSize",
+                       "gain": 0.5, "cap": 1.0}, unp["rules"])
         self.assertTrue(all(not rule["source"] or rule["source"] == "$actor.weight"
                             or rule["source"].startswith("$human.") for rule in unp["rules"]))
         invalid = self.source.replace(b'id="CLAW.UNP.4.6.Weight1" family="UNP" version="4.6" sex="female"',
