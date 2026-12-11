@@ -104,7 +104,7 @@ def require_static_nif(data, *, expected_sex=None, expected_tri=None):
                 raise ValueError("First-person shape must link exactly one same-sex BODYTRI block")
 
 
-def fixed_profile_xml(shared, alternatives, tail_alternatives=None):
+def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_preview=False):
     def encode(root):
         ET.indent(root)
         return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
@@ -114,6 +114,8 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None):
         "xsi:noNamespaceSchemaLocation": "http://qconsulting.ca/fo3/ModConfig5.0.xsd",
     })
     name = FIXED_PROFILE_NAME if tail_alternatives is None else TAIL_REVIEW_NAME
+    if chest_preview:
+        name = "CLAW - VR Werewolf Body (0.14 core preview)"
     ET.SubElement(config, "moduleName").text = name
     dependencies = ET.SubElement(config, "moduleDependencies", operator="And")
     ET.SubElement(dependencies, "fileDependency", file="CLAW.esp", state="Active")
@@ -146,7 +148,13 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None):
 
     info = ET.Element("fomod")
     ET.SubElement(info, "Name").text = name
-    if tail_alternatives is None:
+    if chest_preview:
+        ET.SubElement(info, "Version").text = "0.5.0-dev"
+        ET.SubElement(info, "Description").text = (
+            "Static first-person body diagnostic for the matching CLAW 0.14 core preview and VRIK. "
+            "Use a disposable Skyrim VR test profile."
+        )
+    elif tail_alternatives is None:
         ET.SubElement(info, "Version").text = "Diagnostic"
         ET.SubElement(info, "Description").text = "Private CLAW diagnostic for a disposable MO2 Skyrim VR profile."
     else:
@@ -214,7 +222,11 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
     candidate = Path(resource_candidate).resolve(strict=True)
     manifest = candidate / "install-manifest.json"
     manifest_sha = sha256(manifest)
-    files = resource_layout(read_json(manifest))
+    body_manifest = read_json(manifest)
+    files = resource_layout(body_manifest)
+    chest_preview = body_manifest.get("sourceVersion") == "0.14.0-dev"
+    if chest_preview and inherit_tail_from is not None:
+        raise ValueError("The 0.14 chest preview has no qualified inherited tail route")
     assets = {esp.name: (esp, sha256(esp))}
     for relative, digest in sorted(files.items()):
         source = candidate / "resources" / relative
@@ -231,7 +243,10 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
     if fixed_profile_fomod:
         shared = {destination: f"shared/{destination}" for destination in assets}
         members = {source: assets[destination] for destination, source in shared.items()}
-        if inherit_tail_from is None:
+        if chest_preview:
+            alternatives = {sex: shared[resource_paths(sex, 1)] for sex in SEXES}
+            generated = fixed_profile_xml(shared, alternatives, chest_preview=True)
+        elif inherit_tail_from is None:
             alternatives = {sex: f"profiles/{sex}/{Path(LEGACY_ALIAS).name}" for sex in SEXES}
             members.update({source: assets[resource_paths(sex, 1)] for sex, source in alternatives.items()})
             generated = fixed_profile_xml(shared, alternatives)

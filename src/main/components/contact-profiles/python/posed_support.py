@@ -19,6 +19,7 @@ from breast_rig import load_pynifly, matrix, read_weights
 from tri_patch import offsets
 
 HEAD = 'NPC Head [Head]'
+SPLIT_CORE_SKIN = ('body', 'body_CLAWChest', 'head', 'claws')
 NIF_HIDDEN = 1  # NiAVObject::Flag::kHidden
 
 
@@ -75,12 +76,16 @@ def selected_slots(model, *, ear_tail_only=False):
 def selected_source_shapes(model, selected, sex, *, equipped=False):
     shapes = set()
     head_source = EQUIPPED_EARS if equipped else 'head'
+    split_core = tuple(model.get('coveredShapes', ())) == SPLIT_CORE_SKIN
     for node in {slot['node'] for _, slot in selected}:
         sources = [source['shape'] for source in model['regions'][sex + '/' + node]['sources']]
         if equipped and node == HEAD:
             allowed = {'body', 'head', EQUIPPED_EARS}
             require(sources and len(set(sources)) == len(sources) and set(sources) <= allowed,
                     f'Posed head region for {sex} must use visible equipped shapes')
+        elif split_core and node == HEAD:
+            require(len(sources) == 2 and set(sources) == {'head', 'body_CLAWChest'},
+                    f'Posed head region for {sex} must retain both split-core skin sources')
         else:
             expected = 'body' if node.startswith('TailBone') else head_source
             require(sources == [expected], f'Posed contact region {sex}/{node} must use the native {expected} shape')
@@ -307,12 +312,13 @@ def build(model_path, runtime_manifest, pynifly, output, *, paired_build=None, e
         prefix = sex + 'bodywerewolf'
         endpoint_meshes = [api.NifFile(str(files[prefix + suffix])) for suffix in ('_0.nif', '_1.nif')]
         shapes = selected_source_shapes(model, selected, sex, equipped=equipped)
-        if equipped:
+        if equipped or tuple(model.get('coveredShapes', ())) == SPLIT_CORE_SKIN:
+            visible_skin = EQUIPPED_SKIN if equipped else SPLIT_CORE_SKIN
             for mesh in endpoint_meshes:
-                observed = [shape for shape in mesh.shapes if shape.name in EQUIPPED_SKIN]
-                require(sorted(shape.name for shape in observed) == sorted(EQUIPPED_SKIN) and
+                observed = [shape for shape in mesh.shapes if shape.name in visible_skin]
+                require(sorted(shape.name for shape in observed) == sorted(visible_skin) and
                         all(not shape.flags & NIF_HIDDEN for shape in observed),
-                        'Equipped contact input has a hidden or duplicate skin role')
+                        'Contact input has a hidden or duplicate skin role')
         low, high = ({name: Skin(mesh.shape_dict[name]) for name in shapes} for mesh in endpoint_meshes)
         data = compose_sex(model, selected, sex, low, high, offsets(files[prefix+'.tri'].read_bytes()))
         body_tri = (rf'actors\werewolfbeast\claw\firstperson\{sex}\earworldtrial.tri' if equipped else

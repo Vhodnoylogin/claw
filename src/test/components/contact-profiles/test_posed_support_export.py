@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'src/main/components/contact-profiles/python'))
-from posed_support import (EQUIPPED_EARS, HEAD, Skin, compose_sex, contract, read_paired_build,
+from posed_support import (EQUIPPED_EARS, HEAD, SPLIT_CORE_SKIN, Skin, compose_sex, contract, read_paired_build,
                            region_vertices, selected_slots, selected_source_shapes)
 
 
@@ -69,6 +69,19 @@ class PosedSupportExportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'must use the native head shape'):
             selected_source_shapes(model, selected, 'male')
 
+    def test_split_core_head_requires_exact_distinct_sources(self):
+        selected = [(20, {'node': HEAD}), (108, {'node': 'TailBone02'})]
+        for sex in ('male', 'female'):
+            head = {'sources': [{'shape': 'head'}, {'shape': 'body_CLAWChest'}]}
+            model = {'coveredShapes': list(SPLIT_CORE_SKIN),
+                     'regions': {f'{sex}/{HEAD}': head,
+                                 f'{sex}/TailBone02': {'sources': [{'shape': 'body'}]}}}
+            self.assertEqual(selected_source_shapes(model, selected, sex),
+                             {'body', 'head', 'body_CLAWChest'})
+            for names in (('head',), ('head', 'head'), ('head', 'claws')):
+                head['sources'] = [{'shape': shape} for shape in names]
+                with self.assertRaisesRegex(ValueError, 'retain both split-core skin sources'):
+                    selected_source_shapes(model, selected, sex)
 
     def test_equipped_ear_and_tail_routes_exclude_hidden_head_geometry(self):
         left = 'NPC EarL [EarL]Bone01'

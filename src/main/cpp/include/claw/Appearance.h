@@ -111,6 +111,7 @@ private:
         Colours colours;
         RE::NiPointer<RE::NiAVObject> root; // Retain generation identity; prevents recycled-root pointer aliases.
         RE::NiPointer<RE::BSGeometry> attemptedEar; // Optional same-root route may appear or change after an attempt.
+        RE::NiPointer<RE::BSGeometry> attemptedChest;
         std::unique_ptr<TextureRetry> textureRetry;
         RE::ActorHandle handle;
         bool loaded{};
@@ -158,7 +159,7 @@ private:
     CoatDecision decision(const Entry& entry) const;
     static CoatTexturePreparation preparePattern(RE::BSShaderProperty* property, const CoatTexture& texture,
         const CoatDDSInfo& expected, std::string& reason);
-    static std::unique_ptr<TextureRetry> captureTextureRetry(const CoatScene& scene, bool hasEar);
+    static std::unique_ptr<TextureRetry> captureTextureRetry(const CoatScene& scene);
     static bool sameRetryDonors(const TextureRetry& retry, const CoatScene& scene, const RE::NiAVObject* root);
     static CoatDonorContent<TexturePaths> donorContent(const RE::BSShaderProperty& property);
     struct PatternAssets { bool valid{}; std::map<std::string, CoatDDSInfo, std::less<>> dimensions; };
@@ -213,6 +214,7 @@ inline std::optional<std::size_t> Runtime::CoatGeometryRoles::match(
     const RE::NiAVObject* object, const RE::BSGeometry* geometry) const {
     const auto base = std::ranges::find(names, object->name);
     if (base != names.end()) return static_cast<std::size_t>(base - names.begin());
+    if (geometry && object->name == RE::BSFixedString{chestCoatSurface.name.data()}) return chestCoatRole;
     if (!worldBody || !geometry || object->name != RE::BSFixedString{vrEarCoatSurface.name.data()} ||
         !attached(geometry, worldBody.get())) return std::nullopt;
     const auto* tri = netimmerse_cast<RE::NiStringExtraData*>(geometry->GetExtraData("BODYTRI"));
@@ -273,7 +275,8 @@ inline bool Runtime::unbind(Entry& entry, bool defer) {
     }
     const bool complete = pending.surfaces.empty() && pending.yielded.empty();
     if (!complete) pendingRollbacks_.emplace(actor->formID, std::move(pending));
-    entry.surfaces.clear(); entry.root.reset(); entry.attemptedEar.reset(); entry.appliedPattern.clear();
+    entry.surfaces.clear(); entry.root.reset(); entry.attemptedEar.reset(); entry.attemptedChest.reset();
+    entry.appliedPattern.clear();
     entry.textureRetry.reset();
     entry.appliedVariation.reset();
     return complete;
@@ -472,7 +475,7 @@ inline bool Runtime::sampleSurfaceAudit(RE::Actor* actor, std::uint64_t token, C
     const bool publicAudit = &cache == &entry.audit;
     CoatAuditGeometry<RE::NiPointer<RE::BSGeometry>> sampledGeometry;
     std::vector<RE::NiAVObject*> objects{root.get()};
-    std::size_t visited{}, earMatches{};
+    std::size_t visited{}, earMatches{}, chestMatches{};
     while (!objects.empty()) {
         auto* object = objects.back(); objects.pop_back();
         if (++visited > coatAuditMaxObjects) return fail();
@@ -489,6 +492,7 @@ inline bool Runtime::sampleSurfaceAudit(RE::Actor* actor, std::uint64_t token, C
         const auto role = roles.match(object, geometry);
         row.managed = role.has_value();
         if (role == vrEarCoatRole) ++earMatches;
+        if (role == chestCoatRole) ++chestMatches;
         if (publicAudit) {
             row.geometryId = sampledGeometry.observe(RE::NiPointer<RE::BSGeometry>{geometry}, entry.auditGeometry, nextAuditGeometry_);
             if (!row.geometryId) return fail();
@@ -550,7 +554,7 @@ inline bool Runtime::sampleSurfaceAudit(RE::Actor* actor, std::uint64_t token, C
         rows.push_back(std::move(row));
     }
     // No apply/refresh/SKEE call occurs during this observation.
-    const auto variation = entry.appliedVariation && completeCoatLease(rows, coatSurfaces.size(), earMatches)
+    const auto variation = entry.appliedVariation && completeCoatLease(rows, coatSurfaces.size(), earMatches, chestMatches)
         ? entry.appliedVariation : std::nullopt;
     const bool rootCurrent = entry.root.get() == root.get() || entry.yield.root.get() == root.get();
     if (!cache.publish(token, entry.auditGeneration, auditClock(), rootCurrent, rows, entry.appliedPattern, variation))
@@ -840,12 +844,12 @@ inline CoatDonorContent<Runtime::TexturePaths> Runtime::donorContent(const RE::B
     return {materialLeaseState(property), readTexturePaths(property),
         static_cast<std::int32_t>(property.material->GetFeature()), observedTint(property.material)};
 }
-inline std::unique_ptr<Runtime::TextureRetry> Runtime::captureTextureRetry(const CoatScene& scene, bool hasEar) {
+inline std::unique_ptr<Runtime::TextureRetry> Runtime::captureTextureRetry(const CoatScene& scene) {
     auto retry = std::make_unique<TextureRetry>();
     retry->failedAt = auditClock();
-    const auto count = hasEar ? coatRuntimeRoleCount : vrEarCoatRole;
-    retry->donors.reserve(count);
-    for (std::size_t role = 0; role < count; ++role) {
+    retry->donors.reserve(coatRuntimeRoleCount);
+    for (std::size_t role = 0; role < coatRuntimeRoleCount; ++role) {
+        if (role >= coatSurfaces.size() && !scene.matches[role]) continue;
         auto* geometry = scene.unique(role);
         auto* property = geometry ? geometry->lightingShaderProp_cast() : nullptr;
         if (!property || !property->material || property->material->GetType() != RE::BSShaderMaterial::Type::kLighting)
@@ -921,6 +925,7 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     if (mapping_ && (resource.empty() || (resource == installedCoatMaterial && !continuous))) {
         if (!entry.surfaces.empty() && !unbind(entry)) return false;
         entry.attemptedEar.reset();
+        entry.attemptedChest.reset();
         entry.textureRetry.reset();
         if (resource == installedCoatMaterial && entry.root.get() == root && entry.attemptedPattern == selectedChoice.pattern)
             return true;
@@ -948,18 +953,24 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     const auto scene = readScene();
     if (!scene.complete()) { entry.status = "coat geometry observation incomplete"; return false; }
     if (!scene.clearOf(entry.yield.surfaces)) { entry.status = "yielded to later coat writer"; return false; }
-    if (scene.matches[vrEarCoatRole] > 1) {
+    const auto ambiguousOptional = [](const CoatScene& value) {
+        return value.matches[vrEarCoatRole] > 1 || value.matches[chestCoatRole] > 1;
+    };
+    if (ambiguousOptional(scene)) {
         if (!unbind(entry)) return false;
-        entry.status = "ambiguous VR ear coat geometry";
+        entry.status = scene.matches[chestCoatRole] > 1 ? "ambiguous chest coat geometry" : "ambiguous VR ear coat geometry";
         return false;
     }
     auto* ear = scene.unique(vrEarCoatRole);
+    auto* chest = scene.unique(chestCoatRole);
     const bool sameAttempt = root == entry.root.get() && entry.attemptedPattern == requestedPattern &&
-        entry.attemptedHairPattern == hairChoice.pattern && entry.attemptedMode == mode && entry.attemptedEar.get() == ear;
+        entry.attemptedHairPattern == hairChoice.pattern && entry.attemptedMode == mode &&
+        entry.attemptedEar.get() == ear && entry.attemptedChest.get() == chest;
     std::unique_ptr<TextureRetry> retry;
     const auto retryStillCurrent = [&](const CoatScene& observed) {
-        if (actor->Get3D(false) == root && observed.complete() && observed.matches[vrEarCoatRole] <= 1 &&
-            observed.unique(vrEarCoatRole) == ear && sameRetryDonors(*retry, observed, root)) return true;
+        if (actor->Get3D(false) == root && observed.complete() && !ambiguousOptional(observed) &&
+            observed.unique(vrEarCoatRole) == ear && observed.unique(chestCoatRole) == chest &&
+            sameRetryDonors(*retry, observed, root)) return true;
         entry.status = "coat retry cancelled because the original surfaces changed";
         return false;
     };
@@ -1038,12 +1049,13 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     prepared.clear(); bool retryWithoutPattern{};
     for (std::size_t role = 0; role < coatRuntimeRoleCount; ++role) {
         const bool optionalEar = role == vrEarCoatRole;
-        if (optionalEar && !ear) continue;
-        const auto& surfaceSpec = optionalEar ? vrEarCoatSurface : coatSurfaces[role];
+        const bool optionalChest = role == chestCoatRole;
+        if ((optionalEar && !ear) || (optionalChest && !chest)) continue;
+        const auto& surfaceSpec = optionalEar ? vrEarCoatSurface : optionalChest ? chestCoatSurface : coatSurfaces[role];
         const auto name = surfaceSpec.name;
         const bool skin = surfaceSpec.group == "undercoat";
         const bool hasColour = mode == TintMode::linked && (skin ? entry.colours.hasSkin : entry.colours.hasHair);
-        const auto& dye = coatSurfaceDye(dyes, name);
+        const auto& dye = coatSurfaceDye(dyes, optionalChest ? "head" : name);
         const bool useHair = selected && selectedHair && name != "body";
         const auto* surfacePattern = useHair ? selectedHair : selected;
         const auto* surfaceAssets = useHair ? hairAssets : assets;
@@ -1124,11 +1136,12 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     }
     entry.attemptedPattern = requestedPattern; entry.attemptedHairPattern = hairChoice.pattern; entry.attemptedMode = mode;
     entry.attemptedEar.reset(ear);
+    entry.attemptedChest.reset(chest);
     if (prepared.empty()) {
         entry.root.reset(root); entry.status = patternFailure.empty() ?
             "original material retained; " + selectedChoice.reason : "coat unavailable: " + patternFailure;
         if (mode != TintMode::linked && texturePending && !retry) {
-            entry.textureRetry = captureTextureRetry(scene, ear != nullptr);
+            entry.textureRetry = captureTextureRetry(scene);
             if (entry.textureRetry) entry.status += "; one renderer retry pending";
         }
         return false;
@@ -1151,6 +1164,7 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
             if (retry && actor->Get3D(false) == root) {
                 entry.root.reset(root);
                 entry.attemptedEar.reset(ear);
+                entry.attemptedChest.reset(chest);
             }
             entry.status = "private tint initialization failed"; return false;
         }

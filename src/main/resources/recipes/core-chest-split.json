@@ -1,0 +1,21 @@
+{
+  "archiveSha256": "ef290461db221792e0bb7a31de8d91b9feda4de146bafb4f86ef9f38a480a03e",
+  "skeletonSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+  "sexes": {
+    "female": {
+      "triSha256": "cc6c2b4cce31a2de46d3899d734f4bffeba295aa381a172f0147eb450347ed06",
+      "nifSha256": {
+        "00 Base": "c29fcf4e9c6cb0cb098f7f66f73f53a1b57d2a49e42dafa69149ae7ecd985e1f",
+        "40 Motion/Anatomy mesh": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+        "40 Motion/FSMP Abdomen": "a86d7e355eab77c21eab69949ec743d4a769416935f8f20dc9c1d691f8d5ad67"
+      }
+    },
+    "male": {
+      "triSha256": "cac83c1b367a396c7d3655d6fd26d1af0c2641e11269b011773f904ef465616c",
+      "nifSha256": {
+        "00 Base": "24495c77cfa8f7f07305fd751f576cdb70c459f136a08b01c26600d9b5212695",
+        "40 Motion/FSMP Abdomen": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c"
+      }
+    }
+  }
+}

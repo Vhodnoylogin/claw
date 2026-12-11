@@ -37,7 +37,7 @@ constexpr std::array parents{
 };
 constexpr std::array shapes{
     std::string_view{"body"}, std::string_view{"fur_belly"},
-    std::string_view{"head"}, std::string_view{"fur_chest"}
+    std::string_view{"body_CLAWChest"}, std::string_view{"fur_chest"}
 };
 constexpr std::array masses{.100F, .045F, .05F, .05F};
 constexpr std::array inverseY{1.01F, 1.03F, 1.05F, 1.07F};

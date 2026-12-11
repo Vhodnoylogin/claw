@@ -150,6 +150,10 @@ void optionalEarRequiresItsTrialRouteAndOwnLease() {
     rows.back().ownDiffuse = true;
     rows.push_back(own);
     require(!completeCoatLease(rows, 12, 2), "An ambiguous ear inventory proved the automatic decision");
+    require(completeCoatLease(rows, 12, 1, 1), "Both optional surfaces should have a coat lease");
+    require(!completeCoatLease(rows, 12, 0, 2), "An ambiguous chest inventory proved the automatic decision");
+    rows.back().healthyLease = false;
+    require(!completeCoatLease(rows, 12, 1, 1), "A stale chest lease proved the automatic decision");
 }
 
 void sameRootReplacementRequiresNewUnambiguousGeometry() {

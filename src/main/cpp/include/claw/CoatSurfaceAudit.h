@@ -79,15 +79,15 @@ struct CoatSurfaceObservation {
     bool tracked{}, ownProperty{}, ownMaterial{}, ownGuard{}, ownTextureSet{}, ownDiffuse{}, healthyLease{};
 };
 inline bool completeCoatLease(const std::vector<CoatSurfaceObservation>& rows, std::size_t expected,
-    std::size_t optionalEarMatches = 0) {
-    if (optionalEarMatches > 1) return false;
+    std::size_t optionalEarMatches = 0, std::size_t optionalChestMatches = 0) {
+    if (optionalEarMatches > 1 || optionalChestMatches > 1) return false;
     std::size_t count{};
     for (const auto& row : rows) {
         if (!row.managed) continue;
         if (!row.tracked || !row.healthyLease || !row.ownDiffuse) return false;
         ++count;
     }
-    return count && count == expected + optionalEarMatches;
+    return count && count == expected + optionalEarMatches + optionalChestMatches;
 }
 inline std::string coatAuditQuote(std::string_view value) {
     constexpr char hex[] = "0123456789abcdef";

@@ -28,7 +28,10 @@ inline constexpr std::array<CoatSurface, 12> coatSurfaces{{
 // It is not a required surface in the serialised coat catalogue.
 inline constexpr CoatSurface vrEarCoatSurface{"head_CLAWHead_CLAWEars", "head.dds", "undercoat"};
 inline constexpr auto vrEarCoatRole = coatSurfaces.size();
-inline constexpr auto coatRuntimeRoleCount = vrEarCoatRole + 1;
+// Split lower head UVs are still authored against the head material.
+inline constexpr CoatSurface chestCoatSurface{"body_CLAWChest", "head.dds", "undercoat"};
+inline constexpr auto chestCoatRole = vrEarCoatRole + 1;
+inline constexpr auto coatRuntimeRoleCount = chestCoatRole + 1;
 
 inline bool coatToken(std::string_view value) {
     const auto stem = value.substr(0, value.find('.'));

@@ -1,4 +1,5 @@
 import json
+import importlib.util
 import struct
 import sys
 import unittest
@@ -9,6 +10,10 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'src/main/python/build-tools'))
 import head_split as h
 import tri_patch
+
+CHEST_SPLIT_SPEC = importlib.util.spec_from_file_location('chest_split', Path(h.__file__).with_name('split-core-chest.py'))
+chest_split = importlib.util.module_from_spec(CHEST_SPLIT_SPEC)
+CHEST_SPLIT_SPEC.loader.exec_module(chest_split)
 
 
 class SplitTests(unittest.TestCase):
@@ -70,6 +75,19 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(alternate[('head_CLAWEars','G',0)].packed,source[('head','G',1)].packed)
         self.assertEqual(alternate[('head_CLAWEars','G',2)].scale,source[('head','G',3)].scale)
         self.assertNotIn(('head_CLAWHead','G',0),alternate)
+
+    def test_named_core_chest_owns_its_morph_indices(self):
+        morph = b'CLAWTorsoBreastSize'
+        data = (b'PIRT' + struct.pack('<H', 1) + b'\4head' + struct.pack('<H', 1)
+                + bytes((len(morph),)) + morph + struct.pack('<fHH3h', .0123, 1, 1, 4, 5, 6))
+        plan = {'head': {'action': 'split',
+                         'mapping': {'torsoVertices': np.array([0, 1, 2]),
+                                     'headVertices': np.array([2, 3, 4])}}}
+        actual = tri_patch.offsets(chest_split.rename_chest_tri(h.split_trip(data, plan)))
+        source = tri_patch.offsets(data)[('head', morph.decode(), 1)]
+        self.assertEqual(set(actual), {('body_CLAWChest', morph.decode(), 1)})
+        self.assertEqual(actual[('body_CLAWChest', morph.decode(), 1)].packed, source.packed)
+        self.assertEqual(actual[('body_CLAWChest', morph.decode(), 1)].scale, source.scale)
 
     def test_rejects_truncated_and_trailing_trip(self):
         for data in (b'PIRT\1',b'PIRT\0\0x'):

@@ -68,8 +68,10 @@ class NativeCurrentCompositionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.root = Path(os.environ['CLAW_VR_COMPONENT_ROOT'])
-        cls.profile = component.resource.read_json(component.HERE/'current-010.json')
         cls.manifest = component.resource.read_json(cls.root/'install-manifest.json')
+        cls.core_chest_split = cls.manifest['sourceVersion'] == '0.14.0-dev'
+        profile_name = 'current-014-chest.json' if cls.core_chest_split else 'current-010.json'
+        cls.profile = component.resource.read_json(component.HERE/profile_name)
         cls.male_anatomy_hidden = cls.manifest.get('maleAnatomy') == 'hidden'
         cls.api, _, cls.Trip, _ = component.resource.dependencies(Path(os.environ['CLAW_VR_COMPONENT_PYNIFLY']), Path(os.environ['CLAW_VR_COMPONENT_MORPHBENCH']))
         cls.skeleton = cls.api.NifFile(str(REPO/'src/main/resources/donors/skeleton.nif'))
@@ -93,7 +95,7 @@ class NativeCurrentCompositionTests(unittest.TestCase):
                     receipt = component.verify_first_person(nif, self.Trip, tri, sex, self.profile, self.head,
                                                             male_anatomy_hidden=self.male_anatomy_hidden)
                     self.assertEqual(receipt['visibleHeadSubtreeWeights'], 0)
-                    self.assertEqual(receipt['publicMorphCount'], 31 if sex == 'female' else 30)
+                    self.assertEqual(receipt['publicMorphCount'], self.profile['publicMorphCount'][sex])
 
     def test_actual_new_split_preserves_current_tri_material_uv_and_skin(self):
         report = component.resource.read_json(self.root/'build-report.json')
@@ -102,7 +104,8 @@ class NativeCurrentCompositionTests(unittest.TestCase):
             tri = source.with_name(sex+'bodywerewolf.tri')
             nif = self.api.NifFile(str(source)); raw = self.Trip.from_filepath(str(tri)).shapes
             fields, _ = component.morph_quality.decode_fields(tri.read_bytes(), raw, {s.name: len(s.verts) for s in nif.shapes})
-            plan, _ = component.anatomical_plan(nif, fields, self.head, self.profile['protectedMorphs'][sex])
+            plan, _ = component.anatomical_plan(nif, fields, self.head, self.profile['protectedMorphs'][sex],
+                                                core_chest_split=self.core_chest_split)
             receipt = component.head_split.verify(self.api, self.Trip, source, self.root/sex/'split.nif', tri, self.root/sex/'split.tri', plan)
             self.assertEqual(receipt['publicMorphCount'], self.profile['publicMorphCount'][sex])
             self.assertTrue(all(row['exactMaterialsBindsUvNormals'] for row in receipt['shapes'].values()))
@@ -110,7 +113,8 @@ class NativeCurrentCompositionTests(unittest.TestCase):
     def test_hiding_retained_torso_is_rejected_on_actual_candidate(self):
         sex = 'female'; tri = self.root/'resources'/component.resource_paths(sex)
         nif = self.api.NifFile(str(self.root/'resources'/component.resource_paths(sex, 0)))
-        next(s for s in nif.shapes if s.name == 'body').flags |= component.resource.HIDDEN
+        shape = 'body_CLAWChest' if self.core_chest_split else 'body'
+        nif.shape_dict[shape].flags |= component.resource.HIDDEN
         with self.assertRaisesRegex(ValueError, 'visibility'):
             component.verify_first_person(nif, self.Trip, tri, sex, self.profile, self.head)
 

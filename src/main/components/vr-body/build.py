@@ -95,7 +95,7 @@ def protect_selection(faces, selected, protected, cards):
     return result
 
 
-def anatomical_plan(nif, fields, head_names, protected_names):
+def anatomical_plan(nif, fields, head_names, protected_names, *, core_chest_split=False):
     """Original ownership cut, with explicit current-field visibility protection."""
     result, changes = {}, {}
     for shape in nif.shapes:
@@ -108,6 +108,10 @@ def anatomical_plan(nif, fields, head_names, protected_names):
         protected = np.zeros(len(vertices), bool)
         for name in protected_names:
             if (shape.name, name) in fields: protected |= np.any(fields[shape.name, name] != 0, axis=1)
+        if core_chest_split and shape.name in {'head', 'body_CLAWChest'}:
+            selected[:] = shape.name == 'head'
+            if shape.name == 'head' and protected.any():
+                raise ValueError('Pre-split core head still contains breast morph support')
         actual = protect_selection(faces, selected, protected, cards)
         if np.any(selected != actual):
             changes[shape.name] = {'originalHeadTriangles': int(selected.sum()), 'retainedHeadSideTriangles': int((selected & ~actual).sum()),
@@ -115,7 +119,10 @@ def anatomical_plan(nif, fields, head_names, protected_names):
         mapping = head_split.mapping(faces, actual, len(vertices))
         result[shape.name] = {'mapping': mapping, 'action': 'head' if actual.all() else 'torso' if not actual.any() else 'split',
                               'sourceBlock': shape.id, 'cards': cards}
-    if result['head']['action'] != 'split': raise ValueError('Protected source no longer has the reviewed mixed-head split')
+    expected_head = 'head' if core_chest_split else 'split'
+    if result['head']['action'] != expected_head or (core_chest_split and
+            result.get('body_CLAWChest', {}).get('action') != 'torso'):
+        raise ValueError('Core head/chest layout differs from the reviewed source')
     return result, changes
 
 
@@ -256,12 +263,33 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
     global TRIP
     body_root, skeleton_path = Path(body_root).resolve(strict=True), Path(skeleton_path).resolve(strict=True)
     profile = resource.read_json(profile_path)
-    if profile != resource.read_json(HERE/'current-010.json'): raise ValueError('Only the pinned current0.10 composition is admitted')
+    if profile not in [resource.read_json(HERE/name)
+                       for name in ('current-010.json', 'current-014-chest.json')]:
+        raise ValueError('Only reviewed core body compositions are admitted')
     inputs = {str(skeleton_path): profile['skeletonSha256']}
     body_digests, male_anatomy_hidden = profile['inputSha256'], False
     runtime_receipt = Path(runtime_receipt).resolve(strict=True)
     source_version = profile['sourceVersion']
-    if core_archive_path is None:
+    core_chest_split = 'splitCoreBaselineSha256' in profile
+    if core_chest_split:
+        if core_archive_path is not None:
+            raise ValueError('The pre-split core preview requires a local chest-split receipt')
+        split = resource.read_json(runtime_receipt)
+        if (split['status'] != 'offline-core-chest-split-verified' or
+                split['baselineArchiveSha256'] != profile['splitCoreBaselineSha256'] or
+                set(split['sexes']) != {'female', 'male'} or
+                body_root != runtime_receipt.parent/'vr-input'):
+            raise ValueError('Core chest-split receipt does not match its preview inputs')
+        for sex, row in split['sexes'].items():
+            stem = f'{sex}bodywerewolf'
+            expected = body_digests[f'{stem}_0.nif']
+            if (row['triSha256'] != body_digests[f'{stem}.tri'] or
+                    row['bodyVariants']['00 Base']['sha256'] != expected or
+                    body_digests[f'{stem}_1.nif'] != expected):
+                raise ValueError('Core chest-split receipt does not match the reviewed geometry')
+        inputs[str(runtime_receipt)] = resource.sha256(runtime_receipt)
+        male_anatomy_hidden = profile['hideMaleAnatomy']
+    elif core_archive_path is None:
         if resource.sha256(runtime_receipt) != profile['runtimeReceiptSha256']:
             raise ValueError('Final archive runtime composition receipt differs')
         archive = resource.read_json(runtime_receipt)
@@ -306,9 +334,10 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
             original_fields, _ = morph_quality.decode_fields(source_tri.read_bytes(), raw, {s.name: len(s.verts) for s in native.shapes})
             actual_protected = sorted({m for _, m in original_fields if 'breast' in m.casefold()})
             if actual_protected != profile['protectedMorphs'][sex]: raise ValueError('Actual current breast target catalog differs')
-            plan, protected = anatomical_plan(native, original_fields, head, actual_protected)
+            plan, protected = anatomical_plan(native, original_fields, head, actual_protected,
+                                              core_chest_split=core_chest_split)
             hidden = sorted([n for n, p in plan.items() if p['action'] == 'head'] + [n+head_split.SUFFIX for n, p in plan.items() if p['action'] == 'split'])
-            if hidden != sorted(profile['hiddenShapes']): raise ValueError('Actual anatomical head selection differs from reviewed contract')
+            if hidden != sorted(profile['hiddenShapes']): raise ValueError('Actual anatomical head selection differs from reviewed contract: ' + repr(hidden))
             if sex == 'male' and male_anatomy_hidden:
                 hidden.append('genitals')
             split = work/'split.nif'; tri = work/'split.tri'
@@ -374,9 +403,10 @@ def main():
     for name in ('body-root', 'skeleton', 'out', 'pynifly', 'morphbench', 'reference-mod', 'runtime-receipt'):
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--core-archive', type=Path, help='Verify the core ZIP and its build-receipt.json from --runtime-receipt')
+    parser.add_argument('--profile', type=Path, default=HERE/'current-010.json', help='Select a reviewed core body profile')
     a = parser.parse_args()
     build(a.body_root, a.skeleton, a.out, a.pynifly, a.morphbench, a.reference_mod, a.runtime_receipt,
-          core_archive_path=a.core_archive)
+          profile_path=a.profile, core_archive_path=a.core_archive)
 
 
 if __name__ == '__main__': main()

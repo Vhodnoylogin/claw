@@ -58,6 +58,10 @@ breast support. Its authored install manifest leaves every native dispatch probe
 disabled. Offline file, skin and finite-pose checks do not qualify camera, IK,
 sex/weight selection or live first-person behavior.
 
+The [0.14 core chest split](../../docs/core-chest-split.md) supplies a separate
+development input profile for this component. Its static diagnostic covers
+the divided head and torso without changing the ordinary world armor path.
+
 `vr_dispatch.py` builds a diagnostic-only companion ESP from the same authored
 werewolf armor addon as CLAW. Give it an explicit male, female, or both-sex
 model-range setting. The ESP keeps the world meshes and uses the namespaced

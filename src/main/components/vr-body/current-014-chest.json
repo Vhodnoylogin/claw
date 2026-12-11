@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceVersion": "0.14.0-dev",
+  "splitCoreBaselineSha256": "ef290461db221792e0bb7a31de8d91b9feda4de146bafb4f86ef9f38a480a03e",
+  "inputSha256": {
+    "malebodywerewolf_0.nif": "839ecec85a13dc8c111a67d28e2d0e5934184e31c511c773fc50d272a065ba12",
+    "malebodywerewolf_1.nif": "839ecec85a13dc8c111a67d28e2d0e5934184e31c511c773fc50d272a065ba12",
+    "malebodywerewolf.tri": "9a21d7d902ad022a2d7b90fc751005882a04601cfb0e6c341e19ce2e43e6ce15",
+    "femalebodywerewolf_0.nif": "06d87776d92adce245717a22d60f97ac7cb22f60ba3598cf0cbfde9fb750e3dd",
+    "femalebodywerewolf_1.nif": "06d87776d92adce245717a22d60f97ac7cb22f60ba3598cf0cbfde9fb750e3dd",
+    "femalebodywerewolf.tri": "9a98413f465e207c098f40d01c7d4d021dcb7c2d81f3b479174c4378bf3e1194"
+  },
+  "skeletonSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+  "publicMorphCount": {"male": 31, "female": 32},
+  "protectedMorphs": {"female": ["CLAWTorsoBreastSize"], "male": []},
+  "hideMaleAnatomy": true,
+  "hiddenShapes": [
+    "ChestBlend_CLAWHead", "eyes", "fur_back_CLAWHead", "fur_belly_CLAWHead",
+    "fur_chest_CLAWHead", "fur_face", "fur_shoulders_CLAWHead", "FurfaceBlend",
+    "head", "mouth", "ScalpFurBlend"
+  ],
+  "reference": {
+    "modId": 56394,
+    "meshSha256": "1fa1f9b00a4564dfc02b6490713a264adf41ab19da0cba0d98e9572ef1cbef02",
+    "metadataSha256": "88b604fa8bd1978e94146e0334cd085cf5997e1c9d76ae5386400cc45bd0bf73"
+  },
+  "nativeDispatchQualified": false,
+  "automaticInstallEnabled": false
+}
