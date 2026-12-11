@@ -1,0 +1,156 @@
+{
+  "headers": [
+    {
+      "file": "BulletCollision/BroadphaseCollision/btBroadphaseProxy.h",
+      "sha256": "2321a49980fea26bf84559491d4c68141ea37626e445f8a71ff0db47ae1f9cf9",
+      "pdbSha256": [
+        "2321A49980FEA26BF84559491D4C68141EA37626E445F8A71FF0DB47AE1F9CF9"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletCollision/CollisionDispatch/btCollisionObject.h",
+      "sha256": "9375a41003a8b56bee329a7adff9be33e45b16fb5bc34097cd13bfbe857b6ca4",
+      "pdbSha256": [
+        "9375A41003A8B56BEE329A7ADFF9BE33E45B16FB5BC34097CD13BFBE857B6CA4"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletDynamics/ConstraintSolver/btGeneric6DofSpring2Constraint.h",
+      "sha256": "bf4636d9f9c1c84ae6114d59b89b29da4f2acb63237d89f28a0198f675defbda",
+      "pdbSha256": [
+        "BF4636D9F9C1C84AE6114D59B89B29DA4F2ACB63237D89F28A0198F675DEFBDA"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletDynamics/ConstraintSolver/btJacobianEntry.h",
+      "sha256": "9f6b2c3b0532baa54d281db5b54d0df1e1752a9d1939f3d97357207f94a52c38",
+      "pdbSha256": [
+        "9F6B2C3B0532BAA54D281DB5B54D0DF1E1752A9D1939F3D97357207F94A52C38"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletDynamics/ConstraintSolver/btSolverBody.h",
+      "sha256": "589b5b9decb23ec019643349bea994d790ce2212bd1ba4d82b0de007f52ab945",
+      "pdbSha256": [
+        "589B5B9DECB23EC019643349BEA994D790CE2212BD1BA4D82B0DE007F52AB945"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletDynamics/ConstraintSolver/btSolverConstraint.h",
+      "sha256": "586244ebbcb1792446e7a0322bcf0b06a22849bf744922ae1b8d01c9e827118d",
+      "pdbSha256": [
+        "586244EBBCB1792446E7A0322BCF0B06A22849BF744922AE1B8D01C9E827118D"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletDynamics/ConstraintSolver/btTypedConstraint.h",
+      "sha256": "0acbcd791083edb3853d91a89c5d3335b481b5331052454622a261603374de56",
+      "pdbSha256": [
+        "0ACBCD791083EDB3853D91A89C5D3335B481B5331052454622A261603374DE56"
+      ],
+      "exact": true
+    },
+    {
+      "file": "BulletDynamics/Dynamics/btRigidBody.h",
+      "sha256": "aba1862cfcd8b8c7a6d9877bf565ebeab8dcef6f7cc9e2a3d7fed53ecfbf9dc2",
+      "pdbSha256": [
+        "ABA1862CFCD8B8C7A6D9877BF565EBEAB8DCEF6F7CC9E2A3D7FED53ECFBF9DC2"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btAlignedAllocator.h",
+      "sha256": "91bfe839e2154f6a4cbf91a8e557f59907dea6843d6680c676e904689e722839",
+      "pdbSha256": [
+        "91BFE839E2154F6A4CBF91A8E557F59907DEA6843D6680C676E904689E722839"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btAlignedObjectArray.h",
+      "sha256": "752e4f8fe80e4dc8f0442258d16473eb7826fc38c9ac5f889fdfebac757661dd",
+      "pdbSha256": [
+        "752E4F8FE80E4DC8F0442258D16473EB7826FC38C9AC5F889FDFEBAC757661DD"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btMatrix3x3.h",
+      "sha256": "ded14675d2c60285871c11ac3259f426213ef796045558a31666e206820f9ac4",
+      "pdbSha256": [
+        "DED14675D2C60285871C11AC3259F426213EF796045558A31666E206820F9AC4"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btMinMax.h",
+      "sha256": "60be6477c11ade87e3f3dbdf811ee2a2017db8ad38343f358fd9e77c70b9a763",
+      "pdbSha256": [
+        "60BE6477C11ADE87E3F3DBDF811EE2A2017DB8AD38343F358FD9E77C70B9A763"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btMotionState.h",
+      "sha256": "47bc77461cef2e8470daf435b483f31963e28842bbef8948d788d83a8ba2c03a",
+      "pdbSha256": [
+        "47BC77461CEF2E8470DAF435B483F31963E28842BBEF8948D788D83A8BA2C03A"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btQuadWord.h",
+      "sha256": "111b224bb21c540ba1b431b2004a9634bcbc24330e91b95ef857a8a8732c1ca0",
+      "pdbSha256": [
+        "111B224BB21C540BA1B431B2004A9634BCBC24330E91B95EF857A8A8732C1CA0"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btQuaternion.h",
+      "sha256": "4036456821c13f5d4fe93ebf1171e6d7d17ad93b14dea4b53fc0dbda27381f4e",
+      "pdbSha256": [
+        "4036456821C13F5D4FE93EBF1171E6D7D17AD93B14DEA4B53FC0DBDA27381F4E"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btScalar.h",
+      "sha256": "8c0bebf4889c572a151a28264233f6bf31404691142268498b7d780dbc8e66df",
+      "pdbSha256": [
+        "8C0BEBF4889C572A151A28264233F6BF31404691142268498B7D780DBC8E66DF"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btTransform.h",
+      "sha256": "ec0375f75d64d78f688f14fdc30e5c849520ae7591fd09bee43237909b0964d9",
+      "pdbSha256": [
+        "EC0375F75D64D78F688F14FDC30E5C849520AE7591FD09BEE43237909B0964D9"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btTransformUtil.h",
+      "sha256": "add9774d16afa59c5cf0529df82133712cad28411e952b9c4cc00ffa8bfa37ee",
+      "pdbSha256": [
+        "ADD9774D16AFA59C5CF0529DF82133712CAD28411E952B9C4CC00FFA8BFA37EE"
+      ],
+      "exact": true
+    },
+    {
+      "file": "LinearMath/btVector3.h",
+      "sha256": "ed4ac312bd8e480c60402476522aa7819358080d8b8fb6d968b296aea45ab9c9",
+      "pdbSha256": [
+        "ED4AC312BD8E480C60402476522AA7819358080D8B8FB6D968B296AEA45AB9C9"
+      ],
+      "exact": true
+    }
+  ]
+}

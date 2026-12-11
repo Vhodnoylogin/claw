@@ -1,0 +1,26 @@
+[
+  {
+    "file": "upstream/PluginAPI.h",
+    "source": "https://raw.githubusercontent.com/DaymareOn/hdtSMP64/2215ec3ba09adf0843a3291ed0437a6ca6d385e2/src/PluginAPI.h",
+    "sha256": "63f05b003c507b1b7925fde6e9f0b9e8a4a1c8dfe05453702f3364043c8d69b1",
+    "readback": "verified exact upstream commit bytes"
+  },
+  {
+    "file": "upstream/FSMP-LICENSE",
+    "source": "https://raw.githubusercontent.com/DaymareOn/hdtSMP64/2215ec3ba09adf0843a3291ed0437a6ca6d385e2/LICENSE",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "readback": "verified exact upstream commit bytes"
+  },
+  {
+    "file": "upstream/FSMP-EXCEPTIONS",
+    "source": "https://raw.githubusercontent.com/DaymareOn/hdtSMP64/2215ec3ba09adf0843a3291ed0437a6ca6d385e2/EXCEPTIONS",
+    "sha256": "f836c5f1d2021ee0daa8c43c923a1e94cebeb25f53f8a94384c6e19bb40ba1da",
+    "readback": "verified exact upstream commit bytes"
+  },
+  {
+    "file": "upstream/Bullet-LICENSE",
+    "source": "https://github.com/bulletphysics/bullet3/tree/3.25",
+    "sha256": "885cd516a8420acb7c3e0b1a7119913b686495001ae564e3229740460e8cff59",
+    "readback": "published v3.25 dependency source closure"
+  }
+]

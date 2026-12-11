@@ -1,0 +1,110 @@
+{
+  "source": "https://github.com/DaymareOn/hdtSMP64/tree/2215ec3ba09adf0843a3291ed0437a6ca6d385e2",
+  "status": "Offline diagnostic adapter. No game launch, profile mutation, product edit or actor-observation acceptance.",
+  "method": {
+    "pe": "llvm-readobj --coff-debug-directory --sections on the exact DLL. SHA-256 both inputs, compare DLL RSDS GUID/age to llvm-pdbutil dump -summary on PDB.",
+    "pdb": "llvm-pdbutil pretty -classes -class-definitions=layout with exact named type filters; dump -types -type-index for public PluginInterface and nested records; dump -publics on PDB for SkyrimBone vftable and writeTransform. PE section RVA plus decimal section offset gives image token.",
+    "verification": "Read three PE vtable slots from .rdata using the PE section table; in all four the third slot independently equals the SkyrimBone writeTransform symbol. llvm-objdump -d then shows this routine loading the node at +0x418 and the rigToLocal basis/origin at +0x380/+0x3b0.",
+    "tools": "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/Llvm/x64/bin"
+  },
+  "variants": [
+    {
+      "variant": "noavx",
+      "dllSha256": "5290e2a8c3ddc4c13fecfd08234ff455f50c6a9ca42dcd381cde158631446672",
+      "pdbSha256": "1fcd447240416f1f40a4ddb0cdad3e2a16c0028d690a2a86b7bea8ed89b5006f",
+      "rsdsGuid": "FA13003A-6397-4D63-833B-71BE3CFFE2C2",
+      "age": 1,
+      "privateSkyrimBoneVtableRva": "0x2d7bb0",
+      "privateWriteTransformRva": "0xa62d0",
+      "publicLayoutRowsAgainstNoAvx": {
+        "count": 92,
+        "added": 0,
+        "missing": 0
+      }
+    },
+    {
+      "variant": "avx",
+      "dllSha256": "ff9c7f3f78eca122ac0aa9bd58a0628d7200685f86ef63fbd18bfe7f2c6d667f",
+      "pdbSha256": "27ac88f5a27d8fc38aa6840398d2f5ad1f60dff37b555ee0f9c54b8bb5a6b75c",
+      "rsdsGuid": "F76F8A22-A848-4E46-B6AB-74572D0FF3B2",
+      "age": 1,
+      "privateSkyrimBoneVtableRva": "0x2d8be0",
+      "privateWriteTransformRva": "0xa6b70",
+      "publicLayoutRowsAgainstNoAvx": {
+        "count": 92,
+        "added": 0,
+        "missing": 0
+      }
+    },
+    {
+      "variant": "avx2",
+      "dllSha256": "ae2b3d38eace5e2e5fbad9af6a306e583479b9285443c2edde411beb8873eb6a",
+      "pdbSha256": "57f8b0275a10cd8243dff136f9c58caf03207a73309fd6349bd77b75fc373338",
+      "rsdsGuid": "B8B1F5B4-EDB6-44F6-9E4E-8D7B02F9057F",
+      "age": 1,
+      "privateSkyrimBoneVtableRva": "0x2d6c00",
+      "privateWriteTransformRva": "0xa6230",
+      "publicLayoutRowsAgainstNoAvx": {
+        "count": 92,
+        "added": 0,
+        "missing": 0
+      }
+    },
+    {
+      "variant": "avx512",
+      "dllSha256": "6792c6be05070dbc44d7b24191313b3b83e77da9b246ff5d1d694e76b30ad48e",
+      "pdbSha256": "9ac4eb32d5bea9c29b0313523d73814e319c8264f7bb2e18bceca91fb94d2d54",
+      "rsdsGuid": "B8BDFDAF-1D52-4E51-8F63-8FB2CF8C368E",
+      "age": 1,
+      "privateSkyrimBoneVtableRva": "0x2d5c00",
+      "privateWriteTransformRva": "0xa5aa0",
+      "publicLayoutRowsAgainstNoAvx": {
+        "count": 92,
+        "added": 0,
+        "missing": 0
+      }
+    }
+  ],
+  "verifiedOffsets": {
+    "rigidBodyInSkinnedMeshBone": "0x30",
+    "baseSkinnedMeshBoneInSkyrimBone": "0x0",
+    "userPointerInRigidBody": "0x120",
+    "userPointerInSkyrimBone": "0x150",
+    "rigToLocalInSkyrimBone": "0x380",
+    "rigToLocalOriginInSkyrimBone": "0x3b0",
+    "niNodeInSkyrimBone": "0x418",
+    "innerNpcNodeInSkyrimBone": "0x420"
+  },
+  "runtimeScope": [
+    "Only exact, current members of the stock FSMP public PostStep object's array. Peers also need membership. The exact provider holds its simulation lock during PostStep. Do not acquire ActorManager or simulation locks from this callback.",
+    "On the main task the inner NPC node from the owned current third-person model and exact destination palette pointers must match. Refuse incomplete or ambiguous actor bindings. Do not keep provider pointers after the callback.",
+    "PostStep is solver completion after the stock origin is restored, before stock WORLD writeback and separate from render/skinning. The stock engine writes rig WORLD multiplied by its live rigToLocal, and scale changes can alter rigToLocal translation. This diagnostic header changes ownership decoding only."
+  ],
+  "files": [
+    {
+      "name": "FsmpOwnership.h",
+      "sha256": "c726fdbdcb4111a0bcbad1a9eb91fa02f4fdaff4a7e777716118b1c906dc00a0"
+    },
+    {
+      "name": "FsmpOwnershipTest.cpp",
+      "sha256": "52c3f9aabd65da06af6076e061dcf5f9bf185aa5418fbe527b27d646f1496502"
+    }
+  ],
+  "validation": {
+    "source": "FsmpOwnershipTest.cpp",
+    "compiler": "MSVC cl 14.51.36231 HostX64/x64",
+    "headers": "D:/Skyrim VR Modding/Builds/claw-constraint-observer-20261119/provider-headers/3.25",
+    "args": [
+      "/std:c++20",
+      "/EHsc",
+      "/W4",
+      "/WX",
+      "/DBT_USE_SSE_IN_API",
+      "/DNOMINMAX",
+      "/external:W0"
+    ],
+    "observed": "FsmpOwnershipTest.cpp\r\nowner decoder: exact token pair accepted, nine negative controls rejected, guard page preserved",
+    "manualReleaseEvidence": false
+  },
+  "tools": "llvm-readobj, llvm-pdbutil and llvm-objdump from Visual Studio 18 Community"
+}

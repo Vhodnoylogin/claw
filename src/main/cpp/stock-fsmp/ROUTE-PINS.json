@@ -1,0 +1,166 @@
+[
+  {
+    "male": false,
+    "roleMask": 3,
+    "xml": "2e10d3decdcfbeed031651763c9a57e13befce73f94f7bd027f3a69325ff39e4",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-abdomen-zero"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 3,
+    "xml": "a5d1464b7dc3e7ddf371209b1b20327b558475fc0e10ea5bb491d6ed31cf564a",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-tail-abdomen-zero"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 3,
+    "xml": "b6fbc9bed280e5581f0f4cfa3db81fbe4958b905437c467d6d319f409c46dec9",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-tail-abdomen"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 3,
+    "xml": "e9b25ee61e74baf4da4d34872a3da27da92cba13b9c4e5f9be91d45157a66f6c",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-abdomen"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 12,
+    "xml": "8e953185079fe8f17b32dbad33d32ea35d4b8387d430731cb1eab808fae166f5",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-breast-zero"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 12,
+    "xml": "92ddc1e3d2fe1576bdeee1b1b1f3d62451699a75a1ee78f2858a7249484cb2bf",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-tail-breast"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 12,
+    "xml": "9bcad6a22e00975e2c7807daa596cbb1dd15316406bf44512daea4a4e0d999e9",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-breast"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 12,
+    "xml": "b859f842fd0f2ba542ff0aea9c96f8771905b18ad4d0dc22142f875b17937c68",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-tail-breast-zero"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 15,
+    "xml": "88d1f7975c7b1ae6328cc80de1c1d5c81e22719c29c2960208da47770d28a38a",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-tail-abdomen-breast-zero"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 15,
+    "xml": "c215cc06d4e623e247ae7fab4b27f79998e13dcad6746f63c6a2f5fb7dc26b82",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-abdomen-breast"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 15,
+    "xml": "cbd9d4f4d9922db86ee6a2756fb0c17185b8e2eefe32c902899ef81d7a9a145e",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-tail-abdomen-breast"
+    ]
+  },
+  {
+    "male": false,
+    "roleMask": 15,
+    "xml": "e94b5e9d800e92bcb97df7b154ce63a893b27b80f679306196b24a0a41b3fa2e",
+    "nif0": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "nif1": "289fe7317e1404612ea5ffcc21fcb0c4167f438d68466a1447d86c57ad2e812c",
+    "variants": [
+      "fsmp-abdomen-breast-zero"
+    ]
+  },
+  {
+    "male": true,
+    "roleMask": 1,
+    "xml": "15daf51c3774b4dd34294eedacc4f0ec4f354f17b17a739b20d00db117c7b3b1",
+    "nif0": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "nif1": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "variants": [
+      "fsmp-tail-abdomen-zero",
+      "fsmp-tail-abdomen-breast-zero"
+    ]
+  },
+  {
+    "male": true,
+    "roleMask": 1,
+    "xml": "69c6a094afd17520da9ffd29573c8076eb6c62e255c2e97fa4f5a2df116d2cb0",
+    "nif0": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "nif1": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "variants": [
+      "fsmp-tail-abdomen",
+      "fsmp-tail-abdomen-breast"
+    ]
+  },
+  {
+    "male": true,
+    "roleMask": 1,
+    "xml": "8c99444b86ca94315df465c0b290b71fecd5ceefd95c677268c824bf2887acad",
+    "nif0": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "nif1": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "variants": [
+      "fsmp-abdomen",
+      "fsmp-abdomen-breast"
+    ]
+  },
+  {
+    "male": true,
+    "roleMask": 1,
+    "xml": "e2f957362a8e2152032e18780991aa6ba0565d179db61f7173b71a4eb55b7b9c",
+    "nif0": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "nif1": "a30d530db61666414e50e3d3be894459400eea8498dd34a6113d1bca4ae5003c",
+    "variants": [
+      "fsmp-abdomen-zero",
+      "fsmp-abdomen-breast-zero"
+    ]
+  }
+]

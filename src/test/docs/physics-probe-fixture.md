@@ -82,3 +82,20 @@ The operator must select the actual sex-matched CLAW body and physics resources 
 the separate task profile, capture their exact hashes and distinguish solver
 motion from imposed skeleton motion. YAML/readback success establishes record
 wiring, not FSMP motion, collision, body rendering or game acceptance.
+
+## CLAW 0.13.0 stock FSMP actor ownership
+
+[The two-wolf scene](../python/integration/fsmp_stock_two_wolf.py) reuses the
+female fixture above and a 3BA NeverNude player transformed by the vanilla Beast
+Form. Call `stage_fixture(configuration, targets, fixture_path)` before writing
+the executor inputs, wrap the owned run in `temporary_profile_fixture()`, and
+call `run(capture, current_log_path, player_mark=...)` while both wolves are
+in third person. Supply the absolute path to the generated, pinned fixture ESP.
+
+The scene joins same-step solver ownership and writes for all four player nodes
+while both wolves have active roles. It temporarily reloads the stock tail-only
+XML for the player's armor addon, checks rejection of foreign-only samples, and
+verifies fresh player writes after restoration of the four anatomy roles. The
+receipt records overlap or measured separation, both distinct references, the
+actor-scoped XML and fixture cleanup. The source profile and any original save
+remain under the disposable executor's custody.

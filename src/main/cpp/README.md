@@ -6,6 +6,9 @@ Use a fresh `target/native` or external build directory. Generated DLLs, object
 files, executables and reports are not source resources and are not tracked.
 The runtime implementation has not changed as part of this layout migration.
 
+The optional [CLAW 0.13.0 stock FSMP anatomy reader](stock-fsmp/README.md)
+has a separate native target and build recipe for Skyrim SE 1.7.104.
+
 The current release source is CLAW 0.9.0. Its mechanism checks and remaining
 runtime limits are recorded in [the verification record](../docs/verification-20261108.md).
 The detailed sections below retain earlier companion-development history;
