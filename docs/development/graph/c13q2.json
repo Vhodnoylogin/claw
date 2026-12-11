@@ -1,0 +1,212 @@
+{
+  "architecture": {
+    "edges": [
+      {
+        "relation": "addresses",
+        "source_id": "stock-fsmp-contract",
+        "target_id": "stock-fsmp-requirement"
+      },
+      {
+        "relation": "addresses",
+        "source_id": "stock-fsmp-function",
+        "target_id": "stock-fsmp-requirement"
+      },
+      {
+        "relation": "addresses",
+        "source_id": "stock-fsmp-module",
+        "target_id": "stock-fsmp-requirement"
+      },
+      {
+        "relation": "allocates",
+        "source_id": "stock-fsmp-requirement",
+        "target_id": "stock-fsmp-design"
+      },
+      {
+        "relation": "contains-function",
+        "source_id": "stock-fsmp-module",
+        "target_id": "stock-fsmp-function"
+      },
+      {
+        "relation": "declares",
+        "source_id": "claw",
+        "target_id": "stock-fsmp-requirement"
+      },
+      {
+        "relation": "decomposes-into",
+        "source_id": "stock-fsmp-design",
+        "target_id": "stock-fsmp-module"
+      },
+      {
+        "relation": "designed-as",
+        "source_id": "claw",
+        "target_id": "stock-fsmp-design"
+      },
+      {
+        "relation": "exposes-contract",
+        "source_id": "stock-fsmp-module",
+        "target_id": "stock-fsmp-contract"
+      },
+      {
+        "relation": "implements-contract",
+        "source_id": "stock-fsmp-function",
+        "target_id": "stock-fsmp-contract"
+      }
+    ],
+    "judgments": [
+      {
+        "id": "observable-admission",
+        "node": "stock-fsmp-requirement",
+        "obligation": "claw-stock-fsmp-write-admission-check",
+        "premises": [
+          "write-postcondition"
+        ]
+      },
+      {
+        "id": "write-decision",
+        "node": "stock-fsmp-function",
+        "premises": [
+          "gate-computation"
+        ]
+      },
+      {
+        "id": "write-postcondition",
+        "node": "stock-fsmp-contract",
+        "premises": [
+          "write-decision"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "claw",
+        "kind": "product",
+        "title": "CLAW"
+      },
+      {
+        "id": "stock-fsmp-contract",
+        "kind": "module-contract",
+        "title": "Admit writes only after provider and current actor checks"
+      },
+      {
+        "id": "stock-fsmp-design",
+        "kind": "architecture",
+        "title": "Stock FSMP anatomy write admission"
+      },
+      {
+        "id": "stock-fsmp-function",
+        "kind": "function",
+        "locator": {
+          "path": "src/main/cpp/src/StockFsmpWriteAdmission.cpp",
+          "symbol": "ClawStockFsmpWriteAdmission"
+        },
+        "title": "Admit writes only after provider and current actor checks"
+      },
+      {
+        "id": "stock-fsmp-module",
+        "kind": "module",
+        "title": "Anatomy write admission"
+      },
+      {
+        "entry": "claw-stock-fsmp-write-admission",
+        "id": "stock-fsmp-requirement",
+        "kind": "requirement",
+        "title": "Admit writes only after provider and current actor checks"
+      }
+    ],
+    "product": "claw"
+  },
+  "base": "0bf871f514cb26f5370014669971403f63034672",
+  "features": [
+    "claw-se-anatomy-and-motion-feature"
+  ],
+  "graph": {
+    "edges": [],
+    "nodes": [
+      {
+        "id": "claw",
+        "kind": "product"
+      },
+      {
+        "id": "claw-se-anatomy-and-motion-feature",
+        "kind": "feature"
+      }
+    ],
+    "removeEdges": []
+  },
+  "id": "c13q2",
+  "implementationPaths": [
+    "src/main/cpp/include/claw/StockFsmpWriteAdmission.h",
+    "src/main/cpp/src/StockFsmpWriteAdmission.cpp",
+    "src/test/cpp/StockFsmpWriteAdmissionOracle.cpp"
+  ],
+  "obligations": [
+    "claw-stock-fsmp-write-admission-check"
+  ],
+  "planSha256": "6d03f42557c1b04617a5fc2f3a2323bdba5541382e1558a4c8abfc65d75dd5dc",
+  "product": "claw",
+  "proofSha256": "b60461a02ba6d321a843bef43739ce6861b2ca302de2c60f2cf363728d3e1137",
+  "requirements": [
+    "claw-stock-fsmp-write-admission"
+  ],
+  "tests": {
+    "edges": [
+      {
+        "relation": "declares-test",
+        "source_id": "claw",
+        "target_id": "claw-stock-fsmp-admission-oracle"
+      },
+      {
+        "relation": "tests-function",
+        "source_id": "claw-stock-fsmp-admission-oracle",
+        "target_id": "stock-fsmp-function"
+      },
+      {
+        "relation": "verifies",
+        "source_id": "claw-stock-fsmp-admission-oracle",
+        "target_id": "stock-fsmp-requirement"
+      }
+    ],
+    "nodes": [
+      {
+        "binding": {
+          "assertionLines": [
+            7,
+            11,
+            15,
+            19,
+            23,
+            27
+          ],
+          "controlSourceSha256": [
+            "0530c3b9e18428b36b59ac956dc61a17e25e45afcd9da40127860883a2fc274d",
+            "04aa5c8e20754f928b3036607df615871d9b380038e3b71713f8b7f8d42bb803",
+            "14feec44beb85f25e3459ac509028418461081f0f1fb5559ed02bf8093a840f0",
+            "3fb2bb71a7951589c95e73c51b54b72394b3d481e8b232cffa019d2169cab59d",
+            "709ffcf7674653f3d58fd6a84de89580dd46b1ca317abdc08cbeccde9038c564",
+            "4b07eb87727a0577f7bc5bb2c6682361e49f87b37c364f6798c2601de5aeaaf9"
+          ],
+          "definitionSha256": "148c039d13dd3d4a5ed5d7fb636d0613185d958935ee8de84c939dacb1c2022c",
+          "functionSource": {
+            "path": "src/main/cpp/src/StockFsmpWriteAdmission.cpp",
+            "sha256": "e3a7bc1887e77589cace0c7e412b8c1248947ceb5b950e3b0131f182eb1429b6",
+            "symbol": "ClawStockFsmpWriteAdmission"
+          },
+          "nativeSources": {
+            "src/main/cpp/include/claw/StockFsmpWriteAdmission.h": "360833a433f8d27357b20da597cbd903c2db5f17c35adc23b435c3e2ffe99127",
+            "src/main/cpp/src/StockFsmpWriteAdmission.cpp": "e3a7bc1887e77589cace0c7e412b8c1248947ceb5b950e3b0131f182eb1429b6",
+            "src/test/cpp/StockFsmpWriteAdmissionOracle.cpp": "5cfbc352a5e86088fc0fc6cf537b3e1eaaa0223dad7ff90843299f257c79ef11"
+          },
+          "testSource": {
+            "path": "src/test/cpp/StockFsmpWriteAdmissionOracle.cpp",
+            "sha256": "5cfbc352a5e86088fc0fc6cf537b3e1eaaa0223dad7ff90843299f257c79ef11",
+            "symbol": "main"
+          }
+        },
+        "id": "claw-stock-fsmp-admission-oracle",
+        "kind": "test",
+        "obligation": "claw-stock-fsmp-write-admission-check"
+      }
+    ]
+  },
+  "version": 3
+}
