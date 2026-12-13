@@ -130,10 +130,13 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
     plugins = ET.SubElement(group, "plugins", order="Explicit")
     for sex, source in alternatives.items():
         plugin = ET.SubElement(plugins, "plugin", name=f"{sex.capitalize()} player profile")
-        ET.SubElement(plugin, "description").text = (
+        description = ET.SubElement(plugin, "description")
+        description.text = (
             f"Close Skyrim VR first. Use the fixed {sex} player mesh in a disposable MO2 test profile. "
             "Reinstall and restart to switch."
         )
+        if chest_preview:
+            description.text += " Requires the CLAW 0.14.0-dev Core Preview and VRIK."
         if tail_alternatives is None:
             files = ET.SubElement(plugin, "files")
             ET.SubElement(files, "file", source=source, destination=LEGACY_ALIAS, priority="0")
@@ -242,6 +245,12 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
     tail_receipt = {}
     if fixed_profile_fomod:
         shared = {destination: f"shared/{destination}" for destination in assets}
+        if chest_preview:
+            for sex in SEXES:
+                low = resource_paths(sex, 0)
+                high = resource_paths(sex, 1)
+                if assets[low][1] == assets[high][1]:
+                    shared[low] = shared[high]
         members = {source: assets[destination] for destination, source in shared.items()}
         if chest_preview:
             alternatives = {sex: shared[resource_paths(sex, 1)] for sex in SEXES}

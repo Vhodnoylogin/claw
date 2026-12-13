@@ -15,8 +15,8 @@ sys.path[:0] = [str(ROOT/"src/main/components/vr-body"), str(ROOT/"src/main/pyth
 import vr_dispatch as dispatch
 
 
-def nif_fixture(tri_path, extra=b"BODYTRI", collision=None, shape_refs=(2,)):
-    strings = [b"body", b"BODYTRI", dispatch.FSMP_HOOK, tri_path]
+def nif_fixture(tri_path, extra=b"BODYTRI", collision=None, shape_refs=(2,), name=b"body"):
+    strings = [name, b"BODYTRI", dispatch.FSMP_HOOK, tri_path]
     blocks = [("NiNode", struct.pack("<III", 0, 0, 1)),
               ("BSTriShape", struct.pack(f"<{2 + len(shape_refs)}I", 0, len(shape_refs), *shape_refs)),
               ("NiStringExtraData", struct.pack("<II", strings.index(extra), 3))]
@@ -170,6 +170,8 @@ class DispatchControls(unittest.TestCase):
 
             self.check_inherited_tail(root, esp, assets)
 
+            self.check_chest_preview(root, esp, assets)
+
             target = dispatch.resource_paths("male", 1)
             manifest = root / "install-manifest.json"
             initial = json.loads(manifest.read_bytes())
@@ -190,6 +192,40 @@ class DispatchControls(unittest.TestCase):
                     with self.subTest(fixed_profile=fixed_profile, error=error), self.assertRaisesRegex(ValueError, error):
                         dispatch.assemble(esp, root, rejected, fixed_profile_fomod=fixed_profile)
                     self.assertFalse(rejected.exists())
+
+    def check_chest_preview(self, root, esp, assets):
+        manifest_path = root / "install-manifest.json"
+        original = manifest_path.read_bytes()
+        manifest = json.loads(original)
+        manifest["sourceVersion"] = "0.14.0-dev"
+        low = dispatch.resource_paths("male", 0)
+        low_path = root / "resources" / low
+        pack_assets = dict(assets)
+        pack_assets[low] = nif_fixture(dispatch.bodytri_path("male").encode("ascii"),
+                                       name=b"lower endpoint")
+        low_path.write_bytes(pack_assets[low])
+        manifest["files"][low] = hashlib.sha256(pack_assets[low]).hexdigest()
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        path = root / "chest-preview.zip"
+        try:
+            dispatch.assemble(esp, root, path, fixed_profile_fomod=True)
+        finally:
+            low_path.write_bytes(assets[low])
+            manifest_path.write_bytes(original)
+        with ZipFile(path) as archive:
+            self.assertIn("shared/" + low, archive.namelist())
+            self.assertNotIn("shared/" + dispatch.resource_paths("female", 0), archive.namelist())
+            config = ET.fromstring(archive.read("fomod/ModuleConfig.xml"))
+            self.assertEqual({
+                file.get("destination"): archive.read(file.get("source"))
+                for file in config.findall("requiredInstallFiles/file")
+            }, pack_assets)
+            for sex, plugin in zip(
+                    dispatch.SEXES, config.findall(".//plugins/plugin"), strict=True):
+                self.assertIn("Core Preview and VRIK", plugin.findtext("description"))
+                alias, = plugin.findall("files/file")
+                self.assertEqual(alias.get("destination"), dispatch.LEGACY_ALIAS)
+                self.assertEqual(archive.read(alias.get("source")), pack_assets[dispatch.resource_paths(sex, 1)])
 
     def check_inherited_tail(self, root, esp, assets):
         core = root / "claw-0.11.0.zip"

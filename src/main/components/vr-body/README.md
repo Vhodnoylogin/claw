@@ -98,6 +98,9 @@ With Skyrim VR closed, choose exactly one player mesh for that profile. The
 installer maps the selected authored `Body_1.nif` to the legacy mesh path and
 installs the same seven common files for either choice. Switching the
 profile's mesh requires reinstalling the variant and restarting Skyrim VR.
+The 0.14 core preview stores identical weight endpoints once in the installer
+archive and maps that copy to both installed paths. Distinct endpoints keep
+both archive members.
 The default archive keeps its seven original members. This opt-in archive is
 for diagnostics. The two installed layouts have matching game evidence from
 direct profile staging. The interactive installer, automatic runtime sex
