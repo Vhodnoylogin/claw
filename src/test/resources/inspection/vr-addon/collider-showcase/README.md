@@ -86,6 +86,17 @@ The [0.14 fit scene](morphbench-fit-0140.json) records ten edited Physics
 workspaces. Each sex has a neutral, emphasis, long-muzzle, wide-muzzle and
 mixed case at weight 50. The pinned model and TRI hashes refer to the split
 world assets described in [the chest split](../../../../../main/docs/core-chest-split.md).
+Use these cases for the stationary wolf's world-body fixture. For the VRIK
+player, first identify the loaded body and its TRI. The observed player
+Body32 world path named the stock file while the BODY and chest shapes used
+the add-on's namespaced first-person TRI.
+
+The [player Neck scene](morphbench-fit-player-neck-0140.json) opens the
+actual alias mesh and TRI at neutral, emphasis and mixed morph values.
+Insert its six female or one male capsule under `NPC Neck [Neck]` in
+Morphbench and reopen the export. The preview labels identify the new
+capsules in this worksheet. Provider slot allocation is a separate game
+integration step. The alias hides head and ear geometry for the player view.
 
 Open the matching mesh, TRI and XP32 skeleton in Morphbench 0.9.0. Apply the
 case's named morphs and import its rest CBPC projection. Match the projection

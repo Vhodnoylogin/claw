@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "id": "claw-0140-vr-morphbench-player-alias-neck",
+  "purpose": "Detached authoring fixture for loaded player aliases without runtime provider indices.",
+  "morphbenchCommit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+  "verificationSha256": "cf3c5e9dc7b3b1317c1d3f1571c9e441034b6a3d3461a3ea079f4ec272d76b12",
+  "cases": [
+    {
+      "name": "female-neutral",
+      "weightPercent": 50,
+      "morphs": {},
+      "meshSha256": "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693",
+      "triSha256": "b7a700cddc5cabc31068675f020e1d4bba4c9cdda2847dfc6d9fbb692c8fe845",
+      "rigSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+      "beforeSha256": "a5c4a9958106fde29370b1ce3878dba9e3bbf1a71fcc439ae3f9ed0d274689b6",
+      "afterSha256": "d5292bcaf8d9892c12bc674708c270bdb4a3bb856051fd6122bc8772f0986c2e",
+      "totalBefore": 32,
+      "totalAfter": 38,
+      "neckPreviewIds": [
+        "player-alias/female/Neck/0",
+        "player-alias/female/Neck/1",
+        "player-alias/female/Neck/2",
+        "player-alias/female/Neck/3",
+        "player-alias/female/Neck/4",
+        "player-alias/female/Neck/5"
+      ],
+      "neckCapsules": [
+        {
+          "p1": [
+            -11.816752433776855,
+            1.6043782234191895,
+            14.512142181396484
+          ],
+          "p2": [
+            -11.555373191833496,
+            -0.07541593164205551,
+            18.638885498046875
+          ],
+          "radius": 5.067993640899658
+        },
+        {
+          "p1": [
+            9.2288179397583,
+            7.392929553985596,
+            21.172012329101562
+          ],
+          "p2": [
+            8.774588584899902,
+            5.728214263916016,
+            25.883285522460938
+          ],
+          "radius": 5.971957206726074
+        },
+        {
+          "p1": [
+            -3.639183521270752,
+            10.657180786132812,
+            22.587371826171875
+          ],
+          "p2": [
+            -3.0570554733276367,
+            7.054718017578125,
+            27.354413986206055
+          ],
+          "radius": 4.854764461517334
+        },
+        {
+          "p1": [
+            11.891044616699219,
+            2.489124298095703,
+            13.399621963500977
+          ],
+          "p2": [
+            11.542057037353516,
+            0.08727679401636124,
+            18.835927963256836
+          ],
+          "radius": 5.6783552169799805
+        },
+        {
+          "p1": [
+            2.775994062423706,
+            10.294377326965332,
+            23.238494873046875
+          ],
+          "p2": [
+            1.9682453870773315,
+            5.629451274871826,
+            28.83054542541504
+          ],
+          "radius": 4.8016533851623535
+        },
+        {
+          "p1": [
+            -9.601914405822754,
+            7.321895599365234,
+            20.203136444091797
+          ],
+          "p2": [
+            -9.193753242492676,
+            5.459115505218506,
+            25.296100616455078
+          ],
+          "radius": 5.421040058135986
+        }
+      ]
+    },
+    {
+      "name": "female-emphasis",
+      "weightPercent": 50,
+      "morphs": {
+        "CLAWTorsoChestSize": 1.0,
+        "CLAWTorsoRibcageWidth": 0.7,
+        "CLAWTorsoBreastSize": 1.0,
+        "CLAWHeadMuzzleLong": 1.0,
+        "CLAWHeadMuzzleWide": 0.7,
+        "CLAWHeadEarSize": 1.0,
+        "CLAWHeadEarTilt": 0.6,
+        "CLAWTailLength": 1.0,
+        "CLAWTailFluff": 0.7
+      },
+      "meshSha256": "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693",
+      "triSha256": "b7a700cddc5cabc31068675f020e1d4bba4c9cdda2847dfc6d9fbb692c8fe845",
+      "rigSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+      "beforeSha256": "0503d09fa382dff9695850894c421c3f12c75b95164c98f76ec0efa07639b1b8",
+      "afterSha256": "b5ecd9089406907977a327f65b1e2c0670c71d66f5d54266473a09640925b9f9",
+      "totalBefore": 32,
+      "totalAfter": 38,
+      "neckPreviewIds": [
+        "player-alias/female/Neck/0",
+        "player-alias/female/Neck/1",
+        "player-alias/female/Neck/2",
+        "player-alias/female/Neck/3",
+        "player-alias/female/Neck/4",
+        "player-alias/female/Neck/5"
+      ],
+      "neckCapsules": [
+        {
+          "p1": [
+            -12.006619453430176,
+            1.106543779373169,
+            15.624384880065918
+          ],
+          "p2": [
+            -11.965286254882812,
+            0.38291436433792114,
+            17.772920608520508
+          ],
+          "radius": 5.84288215637207
+        },
+        {
+          "p1": [
+            11.89903450012207,
+            5.865577697753906,
+            20.953554153442383
+          ],
+          "p2": [
+            10.762709617614746,
+            6.65336799621582,
+            22.381771087646484
+          ],
+          "radius": 6.269822597503662
+        },
+        {
+          "p1": [
+            -5.242705821990967,
+            10.897603034973145,
+            24.532255172729492
+          ],
+          "p2": [
+            -2.2123641967773438,
+            8.299786567687988,
+            26.102140426635742
+          ],
+          "radius": 5.50573205947876
+        },
+        {
+          "p1": [
+            12.060513496398926,
+            1.5230343341827393,
+            15.334561347961426
+          ],
+          "p2": [
+            11.996556282043457,
+            0.6486223340034485,
+            17.864364624023438
+          ],
+          "radius": 6.7006449699401855
+        },
+        {
+          "p1": [
+            1.1503454446792603,
+            8.289812088012695,
+            25.924570083618164
+          ],
+          "p2": [
+            3.337663412094116,
+            9.991128921508789,
+            25.122922897338867
+          ],
+          "radius": 5.783834934234619
+        },
+        {
+          "p1": [
+            -10.302823066711426,
+            6.873083114624023,
+            23.0683536529541
+          ],
+          "p2": [
+            -10.101658821105957,
+            6.849340915679932,
+            23.510269165039062
+          ],
+          "radius": 6.745090484619141
+        }
+      ]
+    },
+    {
+      "name": "female-mixed-heldout",
+      "weightPercent": 50,
+      "morphs": {
+        "CLAWHeadMuzzleLong": 0.27,
+        "CLAWHeadMuzzleWide": 0.74,
+        "CLAWTorsoChestSize": 0.43,
+        "CLAWTorsoRibcageWidth": 0.36,
+        "CLAWTorsoBreastSize": 0.61
+      },
+      "meshSha256": "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693",
+      "triSha256": "b7a700cddc5cabc31068675f020e1d4bba4c9cdda2847dfc6d9fbb692c8fe845",
+      "rigSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+      "beforeSha256": "502d224c969245c2de4358c41b85d1c8546fe7586501e65fa868f86cebfbc8e7",
+      "afterSha256": "018ffa0febe3b74e6589312209b5e29562559422a91121e7395c6207241eb1c5",
+      "totalBefore": 32,
+      "totalAfter": 38,
+      "neckPreviewIds": [
+        "player-alias/female/Neck/0",
+        "player-alias/female/Neck/1",
+        "player-alias/female/Neck/2",
+        "player-alias/female/Neck/3",
+        "player-alias/female/Neck/4",
+        "player-alias/female/Neck/5"
+      ],
+      "neckCapsules": [
+        {
+          "p1": [
+            -11.922417640686035,
+            1.2851593494415283,
+            15.271784782409668
+          ],
+          "p2": [
+            -11.896942138671875,
+            0.18506799638271332,
+            18.179378509521484
+          ],
+          "radius": 5.511582374572754
+        },
+        {
+          "p1": [
+            9.727481842041016,
+            7.131227016448975,
+            22.964033126831055
+          ],
+          "p2": [
+            9.162357330322266,
+            6.339717388153076,
+            25.371570587158203
+          ],
+          "radius": 6.774574279785156
+        },
+        {
+          "p1": [
+            -2.8759005069732666,
+            8.264163970947266,
+            26.073196411132812
+          ],
+          "p2": [
+            -4.24198579788208,
+            10.36335277557373,
+            24.224414825439453
+          ],
+          "radius": 5.617424011230469
+        },
+        {
+          "p1": [
+            11.964542388916016,
+            2.0016283988952637,
+            14.391768455505371
+          ],
+          "p2": [
+            11.91299057006836,
+            0.4032248854637146,
+            18.343856811523438
+          ],
+          "radius": 6.244071006774902
+        },
+        {
+          "p1": [
+            1.4802638292312622,
+            7.78538179397583,
+            26.269954681396484
+          ],
+          "p2": [
+            3.855668067932129,
+            10.874574661254883,
+            23.971044540405273
+          ],
+          "radius": 5.41851806640625
+        },
+        {
+          "p1": [
+            -10.218281745910645,
+            7.145483493804932,
+            21.759355545043945
+          ],
+          "p2": [
+            -9.534780502319336,
+            5.585066318511963,
+            25.73354148864746
+          ],
+          "radius": 6.015697479248047
+        }
+      ]
+    },
+    {
+      "name": "male-neutral",
+      "weightPercent": 50,
+      "morphs": {},
+      "meshSha256": "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0",
+      "triSha256": "71dec56941e491d49f05e81010c04cf41fb86a75bca28a6ce5984f75df062849",
+      "rigSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+      "beforeSha256": "d84106b8ece6c588ad822bf8e74dca0648df1e8b90a03e72a5d5742f3f80d846",
+      "afterSha256": "4aa56c86dd2897dff26fb32d4791000f1e7ce4a9ef01592e95cd1dd79820169f",
+      "totalBefore": 24,
+      "totalAfter": 25,
+      "neckPreviewIds": [
+        "player-alias/male/Neck/0"
+      ],
+      "neckCapsules": [
+        {
+          "p1": [
+            12.797846794128418,
+            1.927857756614685,
+            10.901005744934082
+          ],
+          "p2": [
+            12.434176445007324,
+            1.3901681900024414,
+            12.183954238891602
+          ],
+          "radius": 0.7332674264907837
+        }
+      ]
+    },
+    {
+      "name": "male-emphasis",
+      "weightPercent": 50,
+      "morphs": {
+        "CLAWTorsoChestSize": 1.0,
+        "CLAWTorsoRibcageWidth": 0.7,
+        "CLAWHeadMuzzleLong": 1.0,
+        "CLAWHeadMuzzleWide": 0.7,
+        "CLAWHeadEarSize": 1.0,
+        "CLAWHeadEarTilt": 0.6,
+        "CLAWTailLength": 1.0,
+        "CLAWTailFluff": 0.7
+      },
+      "meshSha256": "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0",
+      "triSha256": "71dec56941e491d49f05e81010c04cf41fb86a75bca28a6ce5984f75df062849",
+      "rigSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+      "beforeSha256": "571370280e0783f799654388e3503988271381513e6ef5232ad87261d7a065d7",
+      "afterSha256": "c14aec5c58aacf46bfe4f1a0e3c5b640257cc9c07417b10dc7a9de1059acc990",
+      "totalBefore": 24,
+      "totalAfter": 25,
+      "neckPreviewIds": [
+        "player-alias/male/Neck/0"
+      ],
+      "neckCapsules": [
+        {
+          "p1": [
+            12.797139167785645,
+            1.9004088640213013,
+            10.944066047668457
+          ],
+          "p2": [
+            12.453991889953613,
+            1.4010239839553833,
+            12.183000564575195
+          ],
+          "radius": 0.7504230737686157
+        }
+      ]
+    },
+    {
+      "name": "male-mixed-heldout",
+      "weightPercent": 50,
+      "morphs": {
+        "CLAWHeadMuzzleLong": 0.27,
+        "CLAWHeadMuzzleWide": 0.74,
+        "CLAWTorsoChestSize": 0.43,
+        "CLAWTorsoRibcageWidth": 0.36
+      },
+      "meshSha256": "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0",
+      "triSha256": "71dec56941e491d49f05e81010c04cf41fb86a75bca28a6ce5984f75df062849",
+      "rigSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+      "beforeSha256": "4918cdd81b03a5d7ea825f489bf0fa3632feebf51c5f707ed789117747a9ba41",
+      "afterSha256": "fd5970f0bad1d1abb5181d5b5c027ff599d028d1579fe8230272846d6968e061",
+      "totalBefore": 24,
+      "totalAfter": 25,
+      "neckPreviewIds": [
+        "player-alias/male/Neck/0"
+      ],
+      "neckCapsules": [
+        {
+          "p1": [
+            12.797593116760254,
+            1.9160360097885132,
+            10.919410705566406
+          ],
+          "p2": [
+            12.442667961120605,
+            1.3948795795440674,
+            12.183621406555176
+          ],
+          "radius": 0.7406476140022278
+        }
+      ]
+    }
+  ]
+}
