@@ -1,0 +1,92 @@
+{
+  "schema": "claw-vr-reciprocal-npc-contact/1",
+  "fixture": {
+    "source": "npc-single-contact-0140.json",
+    "sha256": "aaecf1bb0a8e1e29bd012b71a57c1b57ed6e6c0629071b18be067e07c3797bab",
+    "useReceiver": "nose",
+    "useSameActorBase": true,
+    "instanceCount": 2
+  },
+  "station": {
+    "forwardGU": 64,
+    "lateralGU": {
+      "A": -24,
+      "B": 24
+    },
+    "minimumWorldRootAndCenterSeparationGU": 28,
+    "placement": [
+      "orient toward player",
+      "restrain",
+      "disable head tracking",
+      "MoveTo using the fresh player anchor"
+    ],
+    "verifyDistinctActorReferencesAndRuntimeHandles": true
+  },
+  "tracking": {
+    "maximumSharedTranslationGU": 4.25,
+    "maximumNonSharedTranslationGU": 0.35,
+    "minimumStableSampleSpanSeconds": 1.75,
+    "normalizedUse": "tracking projection and waypoint planning",
+    "contactUse": "raw same-task world transforms and native callback clock"
+  },
+  "runs": [
+    {
+      "observe": "A",
+      "peer": "B"
+    },
+    {
+      "observe": "B",
+      "peer": "A"
+    }
+  ],
+  "holds": [
+    {
+      "phase": "bothUnattachedTracked",
+      "near": "observed",
+      "attached": [],
+      "observedCallbacks": "zero"
+    },
+    {
+      "phase": "trackedOnlyBefore",
+      "near": "observed",
+      "attached": [
+        "observed",
+        "peer"
+      ],
+      "observedCallbacks": "positive"
+    },
+    {
+      "phase": "otherOnly",
+      "near": "peer",
+      "attached": [
+        "observed",
+        "peer"
+      ],
+      "observedCallbacks": "zero"
+    },
+    {
+      "phase": "trackedOnlyAfter",
+      "near": "observed",
+      "attached": [
+        "observed",
+        "peer"
+      ],
+      "observedCallbacks": "positive"
+    },
+    {
+      "phase": "trackedDetached",
+      "near": "observed",
+      "attached": [
+        "peer"
+      ],
+      "observedCallbacks": "zero"
+    }
+  ],
+  "cleanup": [
+    "detach exact test-owned sphere if present from each exact actor",
+    "return virtual wand to neutral",
+    "disable both exact disposable actor references",
+    "restore MO2 profile"
+  ],
+  "scope": "Each run observes only its nominated recipient. Record the peer callback count as unavailable. Keep the process exit code separate."
+}

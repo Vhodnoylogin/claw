@@ -133,3 +133,20 @@ holds. Remove the exact primitive, verify the silent detached hold, return the
 wand to neutral and disable the same disposable wolf. Record process exit and MO2
 restoration on their own. The extended virtual travel can reach outside the
 range of a person standing at this mark in a headset.
+
+## Reciprocal two-wolf callback fixture for 0.14
+
+The [two-wolf scene](npc-pair-contact-0140.json) creates two references with the
+same actor base and places them at opposite marks. Orient and restrain the
+actors before calling MoveTo with a fresh player reference. Check both actual
+skeleton roots and nose-sphere centers in one Observer task before attaching.
+The same test-only nose index is used against two distinct actor references.
+
+Fit the virtual controller using the measured common translation of the player,
+HMD and inactive controller. During each hold, grade the actual world overlap
+and separation for both wolves in the same samples, then count native callbacks
+over the inward-rounded clock interval. Watch A in one process and B in a fresh
+process to test whether either reference can claim events from the other. Each
+witness observes one recipient, so a peer's event count is unavailable in that
+process. Keep callback results, ordinary game exit and profile restoration
+separate.
