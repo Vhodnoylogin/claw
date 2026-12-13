@@ -26,6 +26,17 @@ The harness still owns the single spawn, addon pin and fixture provenance.
    `CLAWPhysicsNative.SnapshotCurrent` using the same actor and generation
    before reading any capsules. The observer neither registers the actor
    with Distribution nor acknowledges its snapshot.
+   BeginNpcModel takes the same typed array and requires only the root bone.
+   This scope reads the exact active third-person Body32 clone and effective
+   morphs independently of the available ear, tail or torso bones. It does not
+   expose the Distribution physics snapshot endpoint. It and the two contact
+   scopes add bounded bodyCloneShapes metadata for the loaded clone. The
+   capture checks this metadata twice inside the same retained actor and biped
+   lease. It reports shape names, raw BODYTRI links, and the available
+   BSTriShape counters. Zero counters are unavailable for the visible split
+   wolf observed in Skyrim VR. The resource pins and matched shape links
+   establish distinct loaded roles, while triangle-count or rendered-geometry
+   verification requires another observation.
    The two original entry points retain the twelve-node output order.
    `BeginFemaleNpc` takes the same six integers as `BeginNpc`. The female
    witness adds both pre-P1 anchors and both P1 drivers at the end of the

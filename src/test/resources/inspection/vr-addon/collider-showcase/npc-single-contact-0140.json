@@ -1,0 +1,171 @@
+{
+  "schema": "claw-vr-isolated-npc-contact/1",
+  "location": {
+    "editorId": "QASmoke",
+    "formId": "00032AE7",
+    "playerStation": "collider"
+  },
+  "actor": {
+    "plugin": "test_CLAW - VR CBPC Contact Fixture.esp",
+    "pluginSha256": "2eef81e8f56022d2adba1991b80f038d06e5f9689fb666edf53b00d8ad314305",
+    "localFormId": "000800",
+    "race": "000CDD84",
+    "sex": "male",
+    "weightPercent": 50,
+    "effectiveMorphs": {},
+    "armor": "000CDD86",
+    "bodyAddon": "000CDD87"
+  },
+  "source": {
+    "node": "LeftWandNode",
+    "localCenter": [
+      0,
+      -6,
+      -2
+    ],
+    "radius": 3,
+    "minEngineContactSeconds": 0.3
+  },
+  "bounds": {
+    "trackingScaleInQASmokeGUPerMetre": [
+      69,
+      71
+    ],
+    "maxVirtualTravelMetres": 2.7,
+    "minimumVirtualSweptClearanceMetres": 0.16,
+    "minimumStableRoomSeconds": 1.75,
+    "minimumMeasuredGapMagnitudeGU": 0.75,
+    "minimumHoldSeconds": 1.5
+  },
+  "assets": {
+    "morphbenchExportDeltaSha256": "49919853e703de931b05c5633130bd98589e567933f1575ef842aa3dfc8af581",
+    "maleWorldNifSha256": "839ecec85a13dc8c111a67d28e2d0e5934184e31c511c773fc50d272a065ba12",
+    "maleWorldTriSha256": "9a21d7d902ad022a2d7b90fc751005882a04601cfb0e6c341e19ce2e43e6ce15",
+    "skeletonSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0"
+  },
+  "requiredLiveModelRoles": [
+    "BODY",
+    "HEAD",
+    "body_CLAWChest"
+  ],
+  "scope": "one receiver and one event source per session",
+  "sequence": [
+    {
+      "hold": "near before attachment",
+      "expectedActorRegionCallbacks": "zero"
+    },
+    {
+      "hold": "near with the exact receiver attached",
+      "expectedActorRegionCallbacks": "positive"
+    },
+    {
+      "hold": "far with the receiver still attached",
+      "expectedActorRegionCallbacks": "zero"
+    },
+    {
+      "hold": "near with the receiver still attached",
+      "expectedActorRegionCallbacks": "positive"
+    },
+    {
+      "hold": "near after detaching the exact receiver",
+      "expectedActorRegionCallbacks": "zero"
+    }
+  ],
+  "receivers": [
+    {
+      "region": "nose",
+      "bone": "NPC Head [Head]",
+      "morphbenchSlot": 20,
+      "diagnosticIndex": 1129054228,
+      "kind": "sphere",
+      "detachType": 0,
+      "p1": [
+        -0.19348730146884918,
+        19.398300170898438,
+        1.9634531736373901
+      ],
+      "p2": [
+        -0.19348730146884918,
+        19.398300170898438,
+        1.9634531736373901
+      ],
+      "radius": 5.200931072235107
+    },
+    {
+      "region": "left ear",
+      "bone": "NPC EarL [EarL]Bone02",
+      "morphbenchSlot": 92,
+      "diagnosticIndex": 1129054300,
+      "kind": "capsule",
+      "detachType": 1,
+      "p1": [
+        -1.0086112022399902,
+        6.406124114990234,
+        -5.258907318115234
+      ],
+      "p2": [
+        0.23462480306625366,
+        9.10060977935791,
+        -5.885750770568848
+      ],
+      "radius": 2.0274391174316406
+    },
+    {
+      "region": "right ear",
+      "bone": "NPC EarR [EarR]Bone02",
+      "morphbenchSlot": 100,
+      "diagnosticIndex": 1129054308,
+      "kind": "capsule",
+      "detachType": 1,
+      "p1": [
+        1.1430625915527344,
+        6.4874653816223145,
+        -5.471054553985596
+      ],
+      "p2": [
+        -0.09813553094863892,
+        9.126092910766602,
+        -5.99614143371582
+      ],
+      "radius": 2.0221025943756104
+    },
+    {
+      "region": "frontal chest",
+      "bone": "NPC Spine2 [Spn2]",
+      "morphbenchSlot": 15,
+      "diagnosticIndex": 1129054223,
+      "kind": "capsule",
+      "detachType": 1,
+      "p1": [
+        2.336740493774414,
+        20.776443481445312,
+        6.5809454917907715
+      ],
+      "p2": [
+        4.278496742248535,
+        18.86701774597168,
+        22.777616500854492
+      ],
+      "radius": 7.739686965942383
+    },
+    {
+      "region": "tail",
+      "bone": "TailBone02",
+      "morphbenchSlot": 108,
+      "diagnosticIndex": 1129054316,
+      "kind": "capsule",
+      "detachType": 1,
+      "p1": [
+        -3.2806526633066824e-06,
+        1.8328028917312622,
+        -0.20637960731983185
+      ],
+      "p2": [
+        1.000054567157349e-06,
+        2.8848352432250977,
+        -0.27859699726104736
+      ],
+      "radius": 4.5017781257629395
+    }
+  ]
+}

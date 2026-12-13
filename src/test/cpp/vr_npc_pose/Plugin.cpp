@@ -56,7 +56,10 @@ constexpr auto femaleNodeNames = [] {
 }();
 constexpr std::size_t maximumPoseNodes = std::max(nodeNames.size(), femaleNodeNames.size());
 
+constexpr std::array modelIdentityNodes{"NPC Root [Root]"};
+
 std::span<const char* const> nodeNamesFor(Scope scope) {
+    if (scope == Scope::modelMetadata) return modelIdentityNodes;
     if (scope == Scope::femaleMotion) return femaleNodeNames;
     auto names = std::span<const char* const>(nodeNames);
     return observesContact(scope) ? names : names.first(motionNodeCount);
@@ -232,9 +235,52 @@ std::array<Object*, maximumPoseNodes> findNodes(Object& root, std::span<const ch
 }
 
 // Created, observed and destroyed only by serialized SKSE engine tasks.
+// Report the loaded clone's shape identities and BODYTRI links without
+// acquiring renderer buffers or assuming that the ARMA file won at runtime.
+Json describeCloneShapes(Object& clone) {
+    Json shapes = Json::array();
+    std::vector<Object*> pending{&clone};
+    std::unordered_set<const Object*> visited;
+    while (!pending.empty()) {
+        auto* object = pending.back();
+        pending.pop_back();
+        require(visited.size() < maxObjects && visited.insert(object).second,
+                "ambiguous or excessive body clone traversal");
+        if (const auto* node = object->AsNode()) {
+            for (const auto& child : node->GetChildren()) {
+                if (!child) continue;
+                require(pending.size() < maxObjects, "excessive body clone traversal stack");
+                pending.push_back(child.get());
+            }
+        }
+        auto* geometry = object->AsGeometry();
+        if (!geometry) continue;
+        require(shapes.size() < 64, "excessive body clone shape count");
+        const auto* label = geometry->name.c_str();
+        const auto labelLength = label ? strnlen_s(label, 256) : 0;
+        require(labelLength && labelLength < 256, "invalid body clone shape label");
+        Json row{{"name", std::string_view(label, labelLength)}, {"bodyTri", nullptr}};
+        if (const auto* extra = netimmerse_cast<RE::NiStringExtraData*>(geometry->GetExtraData("BODYTRI"))) {
+            const auto* path = extra->value;
+            const auto length = path ? strnlen_s(path, 512) : 0;
+            require(length && length < 512, "invalid body clone BODYTRI");
+            row["bodyTri"] = std::string_view(path, length);
+        }
+        if (const auto* tri = geometry->AsTriShape()) {
+            const auto& data = tri->GetTrishapeRuntimeData();
+            row["vertices"] = data.vertexCount;
+            row["triangles"] = data.triangleCount;
+        }
+        shapes.push_back(std::move(row));
+    }
+    require(!shapes.empty(), "body clone has no shapes");
+    return shapes;
+}
+
 class Scene {
 public:
-    Scene(const Fixture& expected, Scope scope) : fixture(expected), names(nodeNamesFor(scope)) {
+    Scene(const Fixture& expected, Scope scope) : fixture(expected), names(nodeNamesFor(scope)),
+        observeCloneShapes(observesContact(scope) || scope == Scope::modelMetadata) {
         require(sceneReady(fixture.cell), "loaded player in fixture cell required");
         auto* reference = RE::TESForm::LookupByID<RE::Actor>(fixture.actor);
         require(reference, "dynamic NPC not found");
@@ -273,9 +319,15 @@ public:
         }
         Json result{{"nodes", std::move(rows)}, {"rootWorld", pose(root->world)},
                     {"bodyCloneWorld", pose(clonePath[0]->world)}, {"bodyItem", item}};
+        Json cloneShapes;
+        if (observeCloneShapes) cloneShapes = describeCloneShapes(*clonePath[0]);
         if (!morphs.empty()) {
             require(readEffectiveMorphs(*actorIdentity, morphs) == values, "effective morph vector changed during pose read");
             result["effectiveMorphs"] = std::move(values);
+        }
+        if (observeCloneShapes) {
+            require(describeCloneShapes(*clonePath[0]) == cloneShapes, "loaded body clone metadata changed");
+            result["bodyCloneShapes"] = std::move(cloneShapes);
         }
         check();
         return result;
@@ -311,6 +363,7 @@ private:
 
     Fixture fixture;
     std::span<const char* const> names;
+    bool observeCloneShapes;
     RE::ActorHandle handle;
     RE::NiPointer<RE::Actor> actorIdentity;
     Pin root, rootParent;
@@ -592,6 +645,7 @@ bool registerPapyrus(RE::BSScript::IVirtualMachine* vm) {
     vm->RegisterFunction("BeginFemaleNpc", name, beginFemale);
     vm->RegisterFunction("BeginNpcWithMorphs", name, beginWithMorphs<Scope::effectiveMorphs>);
     vm->RegisterFunction("BeginNpcContact", name, beginWithMorphs<Scope::earTailSupport>);
+    vm->RegisterFunction("BeginNpcModel", name, beginWithMorphs<Scope::modelMetadata>);
     vm->RegisterFunction("BeginNpcTailRefit", name, beginWithMorphs<Scope::tailRefit>);
     vm->RegisterFunction("SampleNpc", name, sample);
     vm->RegisterFunction("ReadNpc", name, read);

@@ -12,6 +12,10 @@ void verify(bool ok, const char* description) {
     }
 }
 
+static_assert(claw::npc_pose::needsEffectiveMorphs(claw::npc_pose::Scope::modelMetadata));
+static_assert(!claw::npc_pose::observesContact(claw::npc_pose::Scope::modelMetadata));
+static_assert(claw::npc_pose::leaseLifetime(claw::npc_pose::Scope::modelMetadata).count() == 12);
+
 int main() {
     using namespace std::chrono_literals;
     for (const auto scope : {Scope::motion, Scope::effectiveMorphs, Scope::earTailSupport, Scope::femaleMotion})

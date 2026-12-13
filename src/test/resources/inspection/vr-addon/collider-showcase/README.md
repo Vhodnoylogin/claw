@@ -112,3 +112,24 @@ Compare the new fit in profile at the nose, upper torso, distal ears and
 tail. The female P1 regions retain the existing capsules while the bilateral
 fit remains open. In Skyrim, the corresponding acceptance is a recorded
 controller contact on the intended wolf and region.
+
+
+## Isolated regional callback fixture for 0.14
+
+The [single-contact scene](npc-single-contact-0140.json) uses the same room and
+stationary male fixture with one authored receiver at a time and the left wand as
+the only event source. Pick the corresponding male-neutral row in the 0.14
+Morphbench fit. The bounded diagnostic index is reserved inside its disposable
+profile. Each attempt verifies the winning VFS inputs, actor reference, loaded
+BODY/HEAD/chest clone links, and neutral effective morphs. Use BeginNpcModel
+from the [CLAW test witness](../../../../cpp/vr_npc_pose/README.md) for the model
+read. Read the actual region bone and both wands in the same World Observer
+sample.
+
+Wait for the player and both wands to settle before the three-axis calibration.
+Use the observed QASmoke tracking scale and fresh signed gaps to admit near and
+far holds. Require the actor-specific CBPC callback only in the two attached-near
+holds. Remove the exact primitive, verify the silent detached hold, return the
+wand to neutral and disable the same disposable wolf. Record process exit and MO2
+restoration on their own. The extended virtual travel can reach outside the
+range of a person standing at this mark in a headset.

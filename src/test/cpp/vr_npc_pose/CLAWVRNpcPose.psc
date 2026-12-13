@@ -4,6 +4,8 @@ Scriptname CLAWVRNpcPose
 String Function BeginNpc(Int nonce, Int actor, Int base, Int handle, Int cell, Int addon) Global Native
 String Function BeginFemaleNpc(Int nonce, Int actor, Int base, Int handle, Int cell, Int addon) Global Native
 String Function BeginNpcWithMorphs(Int nonce, Int actor, Int base, Int handle, Int cell, Int addon, String[] names) Global Native
+; Read body clone metadata without requiring unrelated regional bones.
+String Function BeginNpcModel(Int nonce, Int actor, Int base, Int handle, Int cell, Int addon, String[] names) Global Native
 String Function BeginNpcContact(Int nonce, Int actor, Int base, Int handle, Int cell, Int addon, String[] names) Global Native
 String Function BeginNpcTailRefit(Int nonce, Int actor, Int base, Int handle, Int cell, Int addon, String[] names) Global Native
 String Function SampleNpc(Int nonce, Int sequence) Global Native

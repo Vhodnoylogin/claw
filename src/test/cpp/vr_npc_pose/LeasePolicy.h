@@ -9,14 +9,14 @@ namespace claw::npc_pose {
 
 constexpr std::int32_t maximumSequence = 16;
 
-enum class Scope { motion, effectiveMorphs, earTailSupport, femaleMotion, tailRefit };
+enum class Scope { motion, effectiveMorphs, earTailSupport, femaleMotion, tailRefit, modelMetadata };
 
 constexpr bool observesContact(Scope scope) {
     return scope == Scope::earTailSupport || scope == Scope::tailRefit;
 }
 
 constexpr bool needsEffectiveMorphs(Scope scope) {
-    return scope == Scope::effectiveMorphs || observesContact(scope);
+    return scope == Scope::effectiveMorphs || observesContact(scope) || scope == Scope::modelMetadata;
 }
 
 constexpr std::chrono::seconds leaseLifetime(Scope scope) {
