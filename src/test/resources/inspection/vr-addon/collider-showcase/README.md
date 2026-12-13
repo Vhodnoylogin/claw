@@ -80,3 +80,24 @@ contact callbacks without post-solver capsule enumeration. This scene displays
 the configured fixed bank, so keep render observation, actual controller
 overlap and contact callbacks as distinct evidence. The production adaptive
 fit still has its own lifecycle and provider checks.
+## Morphbench fit for the 0.14 split body
+
+The [0.14 fit scene](morphbench-fit-0140.json) records ten edited Physics
+workspaces. Each sex has a neutral, emphasis, long-muzzle, wide-muzzle and
+mixed case at weight 50. The pinned model and TRI hashes refer to the split
+world assets described in [the chest split](../../../../../main/docs/core-chest-split.md).
+
+Open the matching mesh, TRI and XP32 skeleton in Morphbench 0.9.0. Apply the
+case's named morphs and import its rest CBPC projection. Match the projection
+digest before editing. In the Physics workspace, apply the supplied local
+endpoints and radius to the same bone and bank slot. Replace slot 20 through
+Source Apply with a single-point CBPC sphere under Head. Preserve the
+remaining slots and retain the same attachment for each changed slot.
+Export the text and compare the local Float32 values after reopening it.
+The complete authored sessions and exports are retained alongside their
+hashed verification receipt in the local Builds archive.
+
+Compare the new fit in profile at the nose, upper torso, distal ears and
+tail. The female P1 regions retain the existing capsules while the bilateral
+fit remains open. In Skyrim, the corresponding acceptance is a recorded
+controller contact on the intended wolf and region.
