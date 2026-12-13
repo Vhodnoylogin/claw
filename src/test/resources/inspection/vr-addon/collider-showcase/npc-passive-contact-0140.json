@@ -1,0 +1,54 @@
+{
+  "schema": "claw-vr-passive-stock-npc-contact/1",
+  "fixture": {
+    "source": "npc-single-contact-0140.json",
+    "sha256": "aaecf1bb0a8e1e29bd012b71a57c1b57ed6e6c0629071b18be067e07c3797bab",
+    "receiver": "nose"
+  },
+  "provider": {
+    "name": "CBPC VR",
+    "version": "1.7.2",
+    "stockFiles": [
+      "CBPCMasterConfig.txt",
+      "CBPCollisionConfig.txt",
+      "CBPCPlayerCollisionEventConfig.txt"
+    ],
+    "scope": "exact fixture actor base and vanilla WerewolfBeastRace",
+    "newMaster": "CBPCMasterConfig_CLAWVRPassiveNose.txt",
+    "newCollisionProfile": "CBPCollisionConfig_CLAWVRPassiveNose.txt",
+    "newTuning": "CBPConfig_CLAWVRPassiveNose.txt",
+    "receiverBinding": "namespaced master and actor-matched stock collision profile",
+    "providerMutations": [],
+    "fsmp": false,
+    "higgs": false
+  },
+  "holds": [
+    {
+      "regionOverlap": false,
+      "expectedActorCallbacks": "zero"
+    },
+    {
+      "regionOverlap": true,
+      "expectedActorCallbacks": "positive"
+    },
+    {
+      "regionOverlap": false,
+      "expectedActorCallbacks": "zero"
+    },
+    {
+      "regionOverlap": true,
+      "expectedActorCallbacks": "positive"
+    },
+    {
+      "regionOverlap": false,
+      "expectedActorCallbacks": "zero"
+    }
+  ],
+  "cleanup": [
+    "return to neutral",
+    "disable the exact owned fixture actor",
+    "verify native exit",
+    "verify MO2 restoration"
+  ],
+  "scope": "One neutral male fixture with a true sphere. Stock event configuration permits multiple sources."
+}

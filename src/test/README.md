@@ -30,6 +30,7 @@ target/, rather than Git.
 | VR stationary collider showcase | [Build and prepare](resources/inspection/vr-addon/collider-showcase/README.md) | A stationary wolf wears colour-coded wire cages drawn from the exact fixed CBPC bank. Use either tracked hand to compare the drawn boundary with live contacts. |
 | VR isolated regional contact | [Test scene](resources/inspection/vr-addon/collider-showcase/npc-single-contact-0140.json) | A stationary wolf in QASmoke receives one named Morphbench sphere or capsule per session. The scenario contrasts two virtual-hand contacts with silent controls. |
 | VR reciprocal two-wolf contact | [Test scene](resources/inspection/vr-addon/collider-showcase/npc-pair-contact-0140.json) | Two same-base wolves at separated marks test receiver attribution with each wolf as the watched actor in turn. |
+| VR passive stock contact | [Test scene](resources/inspection/vr-addon/collider-showcase/npc-passive-contact-0140.json) | A namespaced CBPC profile creates the fitted nose receiver on the exact fixture actor through stock loading. |
 | VR body mirrors | [HIMBO and 3BA scene](resources/inspection/vr-addon/player-mirror/README.md) | The same large human morphs are applied to the player and two matching fixtures. Compare the first-person Beast Form with a human and a wolf seen from outside. |
 
 Preserve new or revised placements, fixture sources and observations required
