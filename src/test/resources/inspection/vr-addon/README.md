@@ -14,6 +14,22 @@ sheet. The existing runners cover the listed individual diagnostic arms.
   on the retained config, fit, skeleton and palette inputs. Launch admission
   still requires the live CBPC target witness before arming the callback window.
 
+For the receiver test, apply [the checkpoint verifier](../../../components/contact-profiles/verify_player_chest_receiver.py)
+to each accepted `owned-snapshot-v2` reply before Arm and before Seal. Feed it
+the independent process/Body32 ownership and effective VFS winners, including the
+reviewed body NIF and TRI pins. The `chestReceiver` payload must distinguish
+the registered bind target from a provider-observed update write. Record the
+same registration identity on both paths and an advancing provider write
+sequence. Its opaque object identities must be comparable to the matching
+Body32 palette census.
+Keep the sampling steps on either side of the contact holds and compare
+checkpoints for subject, receiver and world continuity. Pass the measured
+wand poses and CBPC callbacks to the separate contact scorer.
+
+Autotest `7e8b17f` can match a typed extension's subject to its frozen request
+and guard the separate polling reads of the wolf race and natural human return.
+The CBPC-specific producer and its admitted snapshot mapping are still required.
+
 Run both review scenes in separate disposable games in `QASmoke`. Their shared
 [room setup](test_room.py) verifies the published Dragonborn marker and moves
 the owned player to the fixed viewing position after a normal New Game. The
