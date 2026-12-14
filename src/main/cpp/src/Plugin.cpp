@@ -7,6 +7,7 @@
 #include "claw/MorphOwnership.h"
 #include "claw/PhysicsObserver.h"
 #include "claw/PhysicsAuthority.h"
+#include "claw/PhysicsAliasAssets.h"
 #include "claw/MorphProfiles.h"
 #include "claw/BodyFamilyBindings.h"
 #include "claw/SourceBootstrapPolicy.h"
@@ -717,8 +718,179 @@ TargetModelSample sampleTargetModel(RE::Actor* actor) {
     return sample;
 }
 
+bool reciprocalPoseRoute(const RE::NiAVObject* node, const RE::NiAVObject* root) {
+    for (unsigned depth = 0; node && depth < 48; ++depth) {
+        if (node == root) return true;
+        const auto* parent = node->parent;
+        if (!parent || std::ranges::none_of(parent->GetChildren(), [node](const auto& child) {
+            return child.get() == node;
+        })) return false;
+        node = parent;
+    }
+    return false;
+}
+
+std::string_view boundedPhysicsAliasText(const char* text) {
+    constexpr std::size_t limit = 260;
+    const auto length = text ? strnlen_s(text, limit) : 0;
+    return length && length < limit ? std::string_view{text, length} : std::string_view{};
+}
+
+std::string_view physicsAliasBodyTri(const RE::BSGeometry* geometry) {
+    const auto* extra = geometry ? netimmerse_cast<RE::NiStringExtraData*>(geometry->GetExtraData("BODYTRI")) : nullptr;
+    return extra ? boundedPhysicsAliasText(extra->value) : std::string_view{};
+}
+
+bool isPhysicsAliasPath(std::string_view value) {
+    constexpr std::string_view prefix = R"(Actors\WerewolfBeast\CLAW\FirstPerson\)";
+    return value.size() > prefix.size() && claw::samePhysicsAssetPath(value.substr(0, prefix.size()), prefix);
+}
+
+bool emptyPhysicsBodySlot(const RE::BIPOBJECT& slot) {
+    const auto* path = slot.part ? slot.part->GetModel() : nullptr;
+    return !slot.item && !slot.addon && !slot.partClone && !slot.partHandle && (!path || !*path);
+}
+
+std::optional<std::pair<std::uint32_t, std::uint32_t>> physicsTriangleExtent(const RE::BSTriShape& shape,
+        const RE::NiSkinInstance& skin) {
+    const auto& extent = shape.GetTrishapeRuntimeData();
+    if (extent.vertexCount && extent.triangleCount)
+        return std::pair{extent.vertexCount, extent.triangleCount};
+    // Skinned VR shapes may leave inline counts unset. Use the provider's
+    // bounded, indexed triangle partition and refuse conflicting inline data.
+    const auto partition = skin.skinPartition;
+    if (!partition || !partition->vertexCount || !partition->numPartitions || partition->numPartitions > 256 ||
+        partition->numPartitions != partition->partitions.size()) return std::nullopt;
+    std::uint32_t triangles{};
+    for (std::size_t i = 0; i < partition->numPartitions; ++i) {
+        const auto& row = partition->partitions[i];
+        if (row.strips || !row.triangles || !row.triList) return std::nullopt;
+        triangles += row.triangles;
+    }
+    if ((extent.vertexCount && extent.vertexCount != partition->vertexCount) ||
+        (extent.triangleCount && extent.triangleCount != triangles)) return std::nullopt;
+    return std::pair{partition->vertexCount, triangles};
+}
+
+std::optional<claw::PhysicsAliasShapeExtent> physicsAliasShapeExtent(RE::BSGeometry& geometry) {
+    const auto* shape = geometry.AsTriShape();
+    const auto skin = geometry.GetGeometryRuntimeData().skinInstance;
+    const auto data = skin ? skin->skinData : RE::NiPointer<RE::NiSkinData>{};
+    if (!shape || !data || !skin->bones || !data->GetBoneCount() || data->GetBoneCount() > 128) return std::nullopt;
+    const auto extent = physicsTriangleExtent(*shape, *skin);
+    if (!extent) return std::nullopt;
+    return claw::PhysicsAliasShapeExtent{extent->first, extent->second, data->GetBoneCount()};
+}
+
+std::optional<bool> physicsAliasVisible(const RE::NiAVObject& shape, const RE::NiAVObject& root) {
+    const auto* object = &shape;
+    bool visible = true;
+    for (unsigned depth = 0; object && depth < 48; ++depth, object = object->parent) {
+        visible = visible && !object->GetAppCulled();
+        if (object == &root) return visible;
+    }
+    return std::nullopt;
+}
+
+const claw::PhysicsAliasAssetReadback& physicsAliasAssets(bool female) {
+    // Read through the game's effective loose Data files under MO2. Cache the
+    // outcome for the process, including a mismatch. Asset changes require a restart.
+    static std::array<std::optional<claw::PhysicsAliasAssetReadback>, 2> known;
+    auto& readback = known[female ? 1 : 0];
+    if (!readback) {
+        try { readback = claw::validateLoosePhysicsAliasAssets("Data", female); }
+        catch (const std::filesystem::filesystem_error&) { readback.emplace(claw::PhysicsAliasAssetReadback{{}, "Data path"}); }
+    }
+    return *readback;
+}
+
+std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor, const TargetModelSample& target, bool female) {
+    if (!vrRuntime || &actor != RE::PlayerCharacter::GetSingleton()) return std::nullopt;
+    const auto world = actor.GetBiped(false);
+    if (!world) return std::nullopt;
+    const auto& active = world->objects[RE::BIPED_OBJECTS::kBody];
+    if (!active.item || !active.addon) return std::nullopt;
+    const claw::ContactArmorForms forms{active.item->GetFormID(), active.addon->GetFormID()};
+    if (forms != claw::stockContactForms) return std::nullopt;
+    const auto modelPath = active.part ? boundedPhysicsAliasText(active.part->GetModel()) : std::string_view{};
+    if (!isPhysicsAliasPath(modelPath) && std::ranges::none_of(target.roles, [](const auto& geometry) {
+        return isPhysicsAliasPath(physicsAliasBodyTri(geometry.get()));
+    })) return std::nullopt;
+
+    const auto* base = actor.GetActorBase();
+    const auto* race = actor.GetRace();
+    const RE::NiPointer<RE::NiAVObject> clone = active.partClone;
+    const auto first = actor.GetBiped(true);
+    const RE::NiPointer<RE::NiAVObject> firstRoot{actor.Get3D(true)};
+    const auto handle = actor.GetHandle();
+    const auto slot = RE::BIPED_OBJECTS::kBody;
+    std::array<claw::PhysicsAliasShapeObservation, claw::playerAliasContactShapes.size()> shapes{};
+    std::size_t used{};
+    const auto walk = claw::collectTargetModel<claw::targetModelMaxObjects, shapes.size()>(clone.get(),
+        [&](RE::NiAVObject* object) {
+            auto* geometry = object->AsGeometry();
+            if (!geometry) return claw::TargetModelObject{false};
+            if (used < shapes.size()) {
+                auto& row = shapes[used++];
+                const bool linked = reciprocalPoseRoute(geometry, clone.get());
+                row = {boundedPhysicsAliasText(geometry->name.c_str()), physicsAliasBodyTri(geometry),
+                    physicsAliasShapeExtent(*geometry).value_or(claw::PhysicsAliasShapeExtent{}),
+                    linked && target.root ? physicsAliasVisible(*geometry, *target.root) : std::nullopt};
+            }
+            return claw::TargetModelObject{true};
+        }, [](RE::NiAVObject* object, auto&& push) {
+            if (const auto* node = object->AsNode()) for (const auto& child : node->GetChildren()) {
+                if (!push(child.get())) return false;
+            }
+            return true;
+        });
+    const bool attached = handle && base && (base->GetSex() == (female ? RE::SEX::kFemale : RE::SEX::kMale)) &&
+        target.root && actor.Is3DLoaded() && actor.Get3D(false) == target.root.get() &&
+        actor.loadedData && actor.loadedData->data3D == target.root && actor.GetHandle() == handle &&
+        world->actorRef.get().get() == &actor && world->root &&
+        reciprocalPoseRoute(clone.get(), target.root.get()) && reciprocalPoseRoute(clone.get(), world->root);
+    const bool separate = first && firstRoot && first.get() != world.get() && firstRoot.get() != target.root.get();
+    const bool alternateEmpty = separate && emptyPhysicsBodySlot(first->objects[slot]) &&
+        emptyPhysicsBodySlot(first->bufferedObjects[slot]);
+    const bool bufferEmpty = emptyPhysicsBodySlot(world->bufferedObjects[slot]);
+    const bool complete = walk.collection == claw::TargetModelCollection::complete && walk.geometries == used;
+    claw::PhysicsAliasObservation evidence{actor.GetFormID(), base ? base->GetFormID() : 0U, race ? race->GetFormID() : 0U,
+        vrRuntime, complete, attached, separate, alternateEmpty, std::span(shapes).first(used), {}};
+    if (complete && attached && alternateEmpty && bufferEmpty) {
+        const auto& assets = physicsAliasAssets(female);
+        if (!assets.failure.empty()) SKSE::log::warn("CLAW VR player alias Data pin failed at {}", assets.failure);
+        evidence.assets = assets.verified;
+    }
+    if (actor.Get3D(false) != target.root.get() || actor.GetBiped(false).get() != world.get() ||
+        actor.Get3D(true) != firstRoot.get() || actor.GetBiped(true).get() != first.get() ||
+        active.partClone != clone || actor.GetActorBase() != base || actor.GetRace() != race || actor.GetHandle() != handle)
+        return claw::PhysicsAliasAdmission::actorOrRouteMismatch;
+    // The independently validated alias route is not yet published to the
+    // provider. An empty evaluator identity keeps legacy fitted numbers out.
+    return claw::selectContactRoute(forms, std::nullopt, true, bufferEmpty, modelPath, female, &evidence).aliasAdmission;
+}
+
+std::string_view physicsAliasDiagnostic(claw::PhysicsAliasAdmission admission) {
+    switch (admission) {
+    case claw::PhysicsAliasAdmission::unobserved: return "no alias evidence";
+    case claw::PhysicsAliasAdmission::actorOrRouteMismatch: return "owned active Body32 or view evidence did not match";
+    case claw::PhysicsAliasAdmission::assetMismatch: return "effective Data files did not match";
+    case claw::PhysicsAliasAdmission::shapeMismatch: return "active shape roster, visibility, extent or BODYTRI did not match";
+    case claw::PhysicsAliasAdmission::evaluatorUnavailable: return "exact alias candidate; alias evaluator and host unavailable";
+    case claw::PhysicsAliasAdmission::evaluatorMismatch: return "alias evaluator identity did not match";
+    case claw::PhysicsAliasAdmission::admitted: return "alias evaluator admitted; host unsupported";
+    }
+    return "unavailable";
+}
+
 bool requirePhysicsTargetModel(RE::Actor* actor, PhysicsBinding& binding) {
     const auto actual = sampleTargetModel(actor);
+    if (const auto alias = observeVRPlayerAlias(*actor, actual, binding.female)) {
+        SKSE::log::warn("CLAW VR player alias contact {:08X}: {}", actor->GetFormID(), physicsAliasDiagnostic(*alias));
+        // Reuse the existing terminal model rejection and scoped host cleanup.
+        rejectPhysics(actor, binding, claw::PhysicsRejection::model);
+        return false;
+    }
     const auto availability = claw::targetModelAvailability(actual.observation);
     if (availability == claw::TargetModelAvailability::ready) return true;
     if (availability == claw::TargetModelAvailability::missing || availability == claw::TargetModelAvailability::ambiguous)
@@ -828,83 +1000,113 @@ RE::NiAVObject* physicsActorRoot(RE::Actor* actor) {
 }
 
 #if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
-bool reciprocalPoseRoute(const RE::NiAVObject* node, const RE::NiAVObject* root) {
-    for (unsigned depth = 0; node && depth < 48; ++depth) {
-        if (node == root) return true;
-        const auto* parent = node->parent;
-        if (!parent || std::ranges::none_of(parent->GetChildren(), [node](const auto& child) {
-            return child.get() == node;
-        })) return false;
-        node = parent;
-    }
-    return false;
+struct PhysicsPoseGraphRejection {
+    std::string_view boundary, subject;
+};
+
+constexpr std::string_view splitPoseChest = "body_CLAWChest";
+
+RE::NiPointer<RE::BSGeometry> sampleSplitPoseChest(RE::NiAVObject& clone) {
+    const RE::BSFixedString name{splitPoseChest.data()};
+    RE::NiPointer<RE::BSGeometry> chest;
+    std::size_t matches{};
+    const auto walk = claw::collectTargetModel(&clone, [&](RE::NiAVObject* object) {
+        auto* geometry = object->AsGeometry();
+        if (object->name == name) {
+            ++matches;
+            if (geometry && !chest) chest.reset(geometry);
+        }
+        return claw::TargetModelObject{geometry != nullptr};
+    }, [](RE::NiAVObject* object, auto&& push) {
+        if (const auto* node = object->AsNode()) for (const auto& child : node->GetChildren())
+            if (!push(child.get())) return false;
+        return true;
+    });
+    if (walk.collection != claw::TargetModelCollection::complete || matches != 1) return {};
+    return chest;
 }
 
-std::optional<PhysicsPoseGraph> samplePhysicsPoseGraph(RE::Actor* actor, bool female) {
+constexpr std::array<std::pair<std::string_view, std::size_t>, 4> stockHeadEarSlots{{
+    {"NPC EarL [EarL]Bone01", 8}, {"NPC EarL [EarL]Bone02", 10},
+    {"NPC EarR [EarR]Bone01", 15}, {"NPC EarR [EarR]Bone02", 16},
+}};
+
+std::string_view stockHeadEarMatrixRefusal(const RE::NiSkinInstance& head, const RE::NiAVObject& ear, std::size_t slot) {
+    const auto count = head.skinData ? head.skinData->GetBoneCount() : 0U;
+    if (count > 128 || slot >= count || head.numMatrices != count || !head.bones || !head.boneWorldTransforms)
+        return "stock head palette or matrix table unavailable";
+    // The authored stock endpoints name this exact palette slot. A missing NiAVObject
+    // entry can be backed by the renderer's actual pointer to the actor bone's transform.
+    if (head.bones[slot] && head.bones[slot] != &ear) return "stock head palette slot points to a different bone";
+    if (head.boneWorldTransforms[slot] != &ear.world) return "stock head matrix slot does not point to the owned ear";
+    for (std::size_t index = 0; index < count; ++index)
+        if (index != slot && head.boneWorldTransforms[index] == &ear.world) return "stock head has duplicate ear matrix entries";
+    return {};
+}
+
+std::optional<PhysicsPoseGraph> samplePhysicsPoseGraph(RE::Actor* actor, bool female, PhysicsPoseGraphRejection* reason = nullptr) {
+    const auto reject = [&](std::string_view boundary, std::string_view subject = {}) {
+        if (reason) *reason = {boundary, subject};
+        return std::nullopt;
+    };
     const auto target = sampleTargetModel(actor);
     if (claw::targetModelAvailability(target.observation) != claw::TargetModelAvailability::ready ||
-        !actor->loadedData || actor->loadedData->data3D != target.root) return std::nullopt;
+        !actor->loadedData || actor->loadedData->data3D != target.root) return reject("target roster or loaded root");
     const auto biped = actor->GetBiped(false);
-    if (!biped || biped->actorRef.get().get() != actor) return std::nullopt;
+    if (!biped || biped->actorRef.get().get() != actor) return reject("biped ownership");
     const auto& part = biped->objects[RE::BIPED_OBJECTS::kBody];
-    if (!part.item || !part.addon || !reciprocalPoseRoute(part.partClone.get(), target.root.get())) return std::nullopt;
+    if (!part.item || !part.addon || !reciprocalPoseRoute(part.partClone.get(), target.root.get())) return reject("attached Body32");
     const claw::ContactArmorForms active{part.item->GetFormID(), part.addon->GetFormID()};
     PhysicsPoseGraph result;
     result.clone = part.partClone;
     RE::NiPointer<RE::BSGeometry> ear;
     if (active != claw::stockContactForms) {
 #if defined(CLAW_PHYSICS_EQUIPPED_VR_SUPPORT)
-        if (!claw::isEquippedPlayerWolfBody(actor, *biped, female)) return std::nullopt;
+        if (!claw::isEquippedPlayerWolfBody(actor, *biped, female)) return reject("equipped armor identity");
         const auto geometry = claw::observeEquippedWolfGeometry(*result.clone, female);
-        if (!geometry) return std::nullopt;
+        if (!geometry) return reject("equipped geometry marker");
         ear.reset(geometry->ear);
         result.marker.reset(geometry->marker);
         result.route = claw::PhysicsContactRoute::equipped;
 #else
-        return std::nullopt;
+        return reject("unsupported armor forms");
 #endif
     }
     const auto& support = compiledPhysicsPose(female, result.route);
     result.bones.resize(support.bones.size());
+    RE::NiPointer<RE::NiSkinInstance> stockHead;
     const auto readShape = [&](const claw::physics::PoseShapeRoute& route, bool pose) {
+        const auto rejectShape = [&](std::string_view boundary, std::string_view subject) {
+            reject(boundary, subject);
+            return false;
+        };
         RE::NiPointer<RE::BSGeometry> geometry;
         if (route.name == claw::equippedEarShape) geometry = ear;
+        else if (route.name == splitPoseChest) geometry = sampleSplitPoseChest(*result.clone);
         else if (const auto role = std::ranges::find(claw::targetModelRoles, route.name); role != claw::targetModelRoles.end())
             geometry = target.roles[role - claw::targetModelRoles.begin()];
-        if (!geometry || !reciprocalPoseRoute(geometry.get(), result.clone.get())) return false;
+        if (!geometry || !reciprocalPoseRoute(geometry.get(), result.clone.get())) return rejectShape("shape attachment", route.name);
         const auto* shape = geometry->AsTriShape();
         const auto* tri = netimmerse_cast<RE::NiStringExtraData*>(geometry->GetExtraData("BODYTRI"));
-        if (!shape || !tri || !tri->value || !claw::samePhysicsAssetPath(tri->value, route.bodyTri)) return false;
+        if (!shape || !tri || !tri->value || !claw::samePhysicsAssetPath(tri->value, route.bodyTri))
+            return rejectShape("shape type or BODYTRI", route.name);
         const auto skin = geometry->GetGeometryRuntimeData().skinInstance;
         const auto data = skin ? skin->skinData : RE::NiPointer<RE::NiSkinData>{};
-        if (!data || !skin->bones || route.bones > 128 || data->GetBoneCount() != route.bones) return false;
+        if (!data || !skin->bones || route.bones > 128 || data->GetBoneCount() != route.bones)
+            return rejectShape("skin bone count or palette missing", route.name);
 
-        const auto& extent = shape->GetTrishapeRuntimeData();
-        if (extent.vertexCount != route.vertices || extent.triangleCount != route.triangles) {
-#if defined(CLAW_PHYSICS_EQUIPPED_VR_SUPPORT)
-            // VR skinned meshes can put the counts in the partition instead.
-            // A conflicting positive inline count is still rejected.
-            if (result.route != claw::PhysicsContactRoute::equipped ||
-                (extent.vertexCount && extent.vertexCount != route.vertices) ||
-                (extent.triangleCount && extent.triangleCount != route.triangles)) return false;
-            const auto partition = skin->skinPartition;
-            if (!partition || partition->vertexCount != route.vertices || partition->numPartitions == 0 ||
-                partition->numPartitions > 256 || partition->numPartitions != partition->partitions.size()) return false;
-            std::size_t triangles{};
-            for (std::size_t i = 0; i < partition->numPartitions; ++i) {
-                const auto& row = partition->partitions[i];
-                if (row.strips || !row.triangles || !row.triList) return false;
-                triangles += row.triangles;
-            }
-            if (triangles != route.triangles) return false;
-#else
-            return false;
-#endif
-        }
+        const auto extent = physicsTriangleExtent(*shape, *skin);
+        if (!extent) return rejectShape("triangle partition unavailable or inconsistent with inline counts", route.name);
+        if (extent->first != route.vertices || extent->second != route.triangles)
+            return rejectShape("effective vertex or triangle count differs from the compiled route", route.name);
         result.shapes.push_back(geometry);
         result.skins.push_back(skin);
         result.binds.push_back(data);
-        if (result.route == claw::PhysicsContactRoute::equipped) result.partitions.push_back(skin->skinPartition);
+        const auto& inlineExtent = shape->GetTrishapeRuntimeData();
+        if (result.route == claw::PhysicsContactRoute::equipped || !inlineExtent.vertexCount || !inlineExtent.triangleCount)
+            result.partitions.push_back(skin->skinPartition);
+        if (result.route == claw::PhysicsContactRoute::stock && actor != RE::PlayerCharacter::GetSingleton() && route.name == "head")
+            stockHead = skin;
         if (!pose) return true;
         for (std::size_t index = 0; index < route.bones; ++index) {
             auto* bone = skin->bones[index];
@@ -912,7 +1114,8 @@ std::optional<PhysicsPoseGraph> samplePhysicsPoseGraph(RE::Actor* actor, bool fe
             const auto field = std::ranges::find(support.bones, std::string_view{bone->name.c_str()});
             if (field == support.bones.end()) continue;
             auto& current = result.bones[field - support.bones.begin()];
-            if ((current && current.get() != bone) || !reciprocalPoseRoute(bone, target.root.get())) return false;
+            if ((current && current.get() != bone) || !reciprocalPoseRoute(bone, target.root.get()))
+                return rejectShape("conflicting or unattached skin palette node", *field);
             current.reset(bone);
         }
         return true;
@@ -924,14 +1127,26 @@ std::optional<PhysicsPoseGraph> samplePhysicsPoseGraph(RE::Actor* actor, bool fe
         for (const auto& route : claw::physics::CompiledEquippedVRContactShapes(female))
             if (!readShape(route, false)) return std::nullopt;
 #endif
-    if (std::ranges::any_of(result.bones, [](const auto& bone) { return !bone; })) return std::nullopt;
+    for (std::size_t field = 0; field < result.bones.size(); ++field) {
+        if (result.bones[field]) continue;
+        const auto name = support.bones[field];
+        const auto slot = std::ranges::find_if(stockHeadEarSlots, [name](const auto& entry) { return entry.first == name; });
+        if (!stockHead || slot == stockHeadEarSlots.end()) return reject("missing skin palette node", name);
+        auto* earBone = target.root->GetObjectByName(RE::BSFixedString{name.data()});
+        if (!earBone || !reciprocalPoseRoute(earBone, target.root.get())) return reject("owned ear node unavailable", name);
+        if (!reciprocalPoseRoute(stockHead->rootParent, target.root.get())) return reject("stock head skin root is outside the actor", name);
+        const auto refusal = stockHeadEarMatrixRefusal(*stockHead, *earBone, slot->second);
+        if (!refusal.empty()) return reject(refusal, name);
+        result.bones[field].reset(earBone);
+    }
     std::vector<bool> ownerChecked(result.bones.size());
     for (const auto& region : support.model.regions) {
-        if (region.owner >= result.bones.size()) return std::nullopt;
+        if (region.owner >= result.bones.size()) return reject("compiled provider owner index");
         if (ownerChecked[region.owner]) continue;
         // The provider resolves attachment names from loadedData->data3D.
         const RE::BSFixedString name{support.bones[region.owner].data()};
-        if (target.root->GetObjectByName(name) != result.bones[region.owner].get()) return std::nullopt;
+        if (target.root->GetObjectByName(name) != result.bones[region.owner].get())
+            return reject("provider name resolves to a different node", support.bones[region.owner]);
         ownerChecked[region.owner] = true;
     }
     return result;
@@ -1130,9 +1345,12 @@ void queuePhysicsFit(RE::Actor* actor, PhysicsBinding& binding, std::uint32_t po
     if (vrRuntime) {
         const auto lease = physicsRoots.find(id);
         if (lease == physicsRoots.end() || !lease->second.root || lease->second.root.get() != physicsActorRoot(actor)) return;
-        graph = samplePhysicsPoseGraph(actor, binding.female);
+        PhysicsPoseGraphRejection refusal;
+        graph = samplePhysicsPoseGraph(actor, binding.female, &refusal);
         if (!graph || (binding.poseRoute && *binding.poseRoute != graph->route)) {
-            SKSE::log::warn("CLAW posed VR model does not match the admitted skin and provider attachment route for {:08X}", id);
+            if (graph) refusal = {"active pose route changed", {}};
+            SKSE::log::warn("CLAW posed VR model does not match the admitted skin and provider attachment route for {:08X}: {} {}",
+                id, refusal.boundary, refusal.subject);
             rejectPhysics(actor, binding, claw::PhysicsRejection::model);
             return;
         }
