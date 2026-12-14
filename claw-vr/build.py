@@ -20,7 +20,8 @@ def main():
         return subprocess.call([sys.executable, str(ROOT / "src/main/components/vr-body/build.py"), *extras], cwd=ROOT)
     if extras:
         parser.error("test takes no additional arguments")
-    for folder in ("src/test/components/vr-body", "src/test/resources/inspection/vr-addon/player-avatars"):
+    for folder in ("src/test/components/vr-body", "src/test/components/private-nose",
+                   "src/test/resources/inspection/vr-addon/player-avatars"):
         code = subprocess.call([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / folder)], cwd=ROOT)
         if code:
             return code

@@ -14,10 +14,9 @@ ZIPs and build reports are output, not source; LFS does not change that boundary
 Binary source resources need origin/hash/licence records within the hierarchy.
 See [versioning.md](versioning.md).
 
-The independent [Morphbench comparison plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin)
-has its own repository and release. CLAW owns the shared C++ matrix kernel;
-consumers use an explicit pinned dependency rather than a copied implementation.
-Do not put another product's source back into this tree for convenience.
+The [Morphbench comparison plugin](../morphbench-plugin/README.md) is built from
+CLAW's own sources and shipped separately. Consumers compile the pinned shared
+C++ matrix kernel. Keep the editor out of both gameplay packages.
 
 ## Build and release correspondence
 

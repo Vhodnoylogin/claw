@@ -1,0 +1,8 @@
+{
+  "id": "claw-human-link-dev-001",
+  "name": "CLAW human/wolf comparison",
+  "version": "0.4.0-dev.13",
+  "apiVersion": 1,
+  "entry": "index.html",
+  "description": "Move human morph sliders to shape both models. Edit, export and import the human-to-wolf matrix."
+}

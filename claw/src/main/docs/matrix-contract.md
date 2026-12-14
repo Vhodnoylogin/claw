@@ -56,9 +56,8 @@ it. Named dictionaries bind to indices at the boundary and recover their authore
 output names afterward. Numeric precision, reduction and coefficient cutoff are
 explicit settings, not branches selected by a mod or body name. JavaScript
 validates and marshals profiles; it does not provide an alternative evaluator.
-The independently maintained [Morphbench plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin)
-uses an explicit pinned dependency on CLAW's kernel source rather than keeping a
-second implementation or a permanent plugin subtree in this repository.
+The [Morphbench plugin](../morphbench-plugin/README.md) compiles this checkout's
+kernel and verifies the source and matrix against its four pinned inputs.
 Function evaluation and each product/sum use binary64 after float32 parameter
 normalization. Compiler contraction is disabled; operation order is preserved.
 

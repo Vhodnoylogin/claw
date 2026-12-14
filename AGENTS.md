@@ -15,10 +15,10 @@ Keep the root clean. Do not commit generated DLL/PEX/ESP/ZIP or release payloads
 including through LFS; authored binary inputs need origin/hash/licence records.
 Machine paths belong in ignored `build.local.json`; see `src/main/docs/rebuild.md`.
 
-CLAW owns the shared C++ matrix kernel in `src/main/cpp/shared/`. The independent
-Morphbench plugin lives in https://github.com/Vhodnoylogin/claw-morphbench-plugin
-and consumes an explicit pinned dependency. Other products have separate
-repositories; do not maintain silent implementation copies here.
+CLAW owns the shared C++ matrix kernel in `src/main/cpp/shared/` and the
+paired editor in `claw/src/main/morphbench-plugin/`. Keep the editor's four
+input digests current after verifying kernel and matrix compatibility.
+The Morphbench host remains a separate product.
 
 Released source and reusable test source reach `main`; unfinished work uses one
 active development branch based on latest released main. Verify fresh remote

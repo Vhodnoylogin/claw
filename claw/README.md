@@ -53,11 +53,9 @@ separate component directories within this repository. Their implementation
 order is recorded in the roadmap; these directories do not imply completed
 features or additional runtime downloads.
 
-The optional [CLAW Morphbench comparison plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin)
-is maintained in its independent source repository and is not a gameplay
-requirement. The earlier 0.3 release targets CLAW 0.7 matrices; an updated tool
-release for the expanded 0.8 matrices is not yet available. The game mod and
-matching development plugin compile the same evaluator.
+The optional [CLAW Morphbench comparison plugin](src/main/morphbench-plugin/README.md)
+previews a human and werewolf together, edits coefficients and exports matrices.
+The game mod and the separately packaged plugin compile the same evaluator.
 
 ## Build and checks
 

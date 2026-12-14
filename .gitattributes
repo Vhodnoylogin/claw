@@ -13,6 +13,8 @@
 *.txt text eol=lf
 *.bbcode text eol=lf
 *.ini text eol=lf
+claw/src/main/morphbench-plugin/web/* text eol=lf
+claw/src/test/morphbench-plugin/*.cjs text eol=lf
 *.nif filter=lfs diff=lfs merge=lfs -text
 *.tri filter=lfs diff=lfs merge=lfs -text
 *.blend filter=lfs diff=lfs merge=lfs -text
