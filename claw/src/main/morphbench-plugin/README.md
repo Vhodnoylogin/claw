@@ -8,6 +8,12 @@ WebAssembly. Changing a matrix gain updates the wolf while retaining the
 human inputs. Export the edited matrix and import it again to restore the
 coefficients. See the [matrix contract](docs/sparse-matrices.md).
 
+Version 0.4.0-dev.14 uses one ordered revision for both models on hosts
+advertising `previews.morphs.batch`. The host validates and stages both
+models before updating the canvases. A refused edit leaves the previous
+pair available. Earlier hosts apply one scoped request per preview. The
+editor waits for both before acknowledging an edit on those hosts.
+
 ## Build
 
 From the repository root with Python 3.12, Node.js and Clang with wasm-ld
@@ -39,10 +45,11 @@ Under the human input root provide `HIMBO-5.8/male/malebody_1.nif` and
 [verified core split](../docs/core-chest-split.md) folder `vr-input`.
 
 ```sh
-python -B claw/src/test/morphbench-plugin/run_pair.py --host <morphbench>/src/main --vendor <launcher>/vendor --build claw/target/plugin --human <human-root> --wolf <vr-input> --native <claw-preset-tool> --out <new-directory>
+python -B claw/src/test/morphbench-plugin/run_pair.py --host <morphbench>/src/main --vendor <launcher>/vendor --build claw/target/plugin --human <human-root> --wolf <vr-input> --native <claw-preset-tool> --out <new-directory> --expect batch
 ```
 
-The scene starts a disposable loopback host with a 32 MiB export allowance
+Use `--expect legacy` for hosts without the batch capability. The test
+records the actual SDK writes. The scene starts a disposable loopback host with a 32 MiB export allowance
 for full vertex captures. It checks HIMBO PecsSize and 3BA ChestWidth,
 edits rib-cage gain, verifies another edit changed the mesh, and reopens the
 export. It compares geometry hashes and checks browser, WASM and native

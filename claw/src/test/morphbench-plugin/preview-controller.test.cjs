@@ -37,6 +37,19 @@ function host(options = {}) {
         assert.equal(params.previews.length, 2); assert.ok(params.previews.every(id => previews.has(id)));
         return JSON.parse(JSON.stringify(params));
       }
+      if (method === "previews.morphs.batch") {
+        assert.ok(options.capabilities.includes(method));
+        assert.equal(params.updates.length, 2);
+        const updates = params.updates.map(({ preview, values }) => {
+          const item = previews.get(preview);
+          assert.ok(Object.keys(values).every(name => item.names.includes(name)));
+          item.values = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== 0));
+          return { preview, names: item.names, values: { ...item.values } };
+        });
+        const reply = { revision: params.inputRevision, updates };
+        options.alterBatchReply?.(reply);
+        return reply;
+      }
       assert.equal(typeof params.preview, "string");
       const item = previews.get(params.preview);
       if (!item) throw Object.assign(new Error("Expired handle"), { code: "unknownPreview" });
@@ -72,6 +85,57 @@ async function opened(options = {}) {
   await controller.open("female.3BA", "human.nif", "wolf.nif");
   return { ...fake, controller, observations };
 }
+
+const pairedCapabilities = [...PreviewController.requiredCapabilities, "previews.morphs.batch"];
+
+test("batch hosts receive a single ordered pair per edit with prior unrelated values retained", async () => {
+  const f = await opened({ capabilities: pairedCapabilities });
+  const { human, wolf } = f.controller.pair;
+  f.previews.get(human.preview).values.HumanOther = .25;
+  await f.controller.apply({ Belly: .5 }, null, .5, {});
+  await f.controller.apply({ Belly: 0 }, null, .5, {});
+  const writes = f.calls.filter(call => call.method === "previews.morphs.batch");
+  assert.deepEqual(writes.map(call => call.params.inputRevision), [1, 2]);
+  assert.deepEqual(writes[0].params.updates.map(row => row.preview), [human.preview, wolf.preview]);
+  assert.equal(writes[0].params.updates[0].values.Belly, .5);
+  assert.ok(writes[0].params.updates[1].values.CLAWTorsoBellyRound > 0);
+  assert.deepEqual(f.previews.get(human.preview).values, { HumanOther: .25 });
+  assert.deepEqual(f.previews.get(wolf.preview).values, { CLAWHeadEarSize: .6, CLAWTailLength: .8 });
+  assert.ok(!f.calls.some(call => call.method === "previews.morphs.set"));
+  await f.controller.close();
+});
+
+test("a host refusal retains both old previews and does not fall back to partial writes", async () => {
+  let reject = true;
+  const f = await opened({ capabilities: pairedCapabilities, before(method) {
+    if (reject && method === "previews.morphs.batch") {
+      throw Object.assign(new Error("Invalid second input"), { code: "invalidParams" });
+    }
+  } });
+  const old = f.controller.pair;
+  await assert.rejects(f.controller.apply({ Belly: .5 }), { code: "invalidParams" });
+  assert.deepEqual(f.controller.pair, old);
+  assert.deepEqual(f.previews.get(old.human.preview).values, {});
+  reject = false;
+  await f.controller.apply({ Belly: .75 });
+  assert.equal(f.previews.get(old.human.preview).values.Belly, .75);
+  assert.ok(!f.calls.some(call => call.method === "previews.morphs.set"));
+  await f.controller.close();
+});
+
+test("invalid pair receipts cannot be mistaken for complete acknowledgements", async () => {
+  for (const alterBatchReply of [
+    reply => { reply.revision--; },
+    reply => reply.updates.reverse(),
+    reply => reply.updates.pop(),
+    reply => { reply.updates[1].values.CLAWTorsoBellyRound = 0; },
+  ]) {
+    const f = await opened({ capabilities: pairedCapabilities, alterBatchReply });
+    await assert.rejects(f.controller.apply({ Belly: .5 }), { code: "invalidResponse" });
+    assert.equal(f.controller.pair, null);
+    assert.ok(!f.calls.some(call => call.method === "previews.morphs.set"));
+  }
+});
 
 test("confirmed close retires the applied morph ledger across repeated pair lifecycles", async () => {
   const f=host(),c=new PreviewController(f.sdk,catalog);

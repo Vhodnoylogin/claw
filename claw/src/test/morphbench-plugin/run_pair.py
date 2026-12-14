@@ -63,6 +63,7 @@ def run():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("host", "vendor", "build", "human", "wolf", "native", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--expect", choices=("batch", "legacy"), required=True)
     args = parser.parse_args()
     out = args.out.resolve()
     if out.is_relative_to(CHECKOUT) and not out.is_relative_to(CHECKOUT / "claw/target"):
@@ -96,7 +97,7 @@ def run():
     try:
         ready = {"url": server.url, "hostTreeSha256": tree_hash, "packageSha256": package_hash, "inputs": inputs}
         (out / "READY.json").write_text(json.dumps(ready, indent=2), encoding="utf-8")
-        subprocess.run(["node", HERE / "paired-browser.cjs", out], check=True, timeout=150)
+        subprocess.run(["node", HERE / "paired-browser.cjs", out, args.expect], check=True, timeout=150)
     finally:
         server.stop()
     for path, original in inputs.items():

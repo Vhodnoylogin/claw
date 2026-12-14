@@ -46,6 +46,8 @@
       this.sdk = sdk; this.catalog = catalog; this.onState = onState;
       this._state = new PairState(catalog); this._pair = null; this._epoch = 0;
       this._owned = new Map(); this._jobs = []; this._running = false;
+      this._batchSupported = false;
+      this._inputRevision = 0;
       this._replacement = null;
       this._zoomSupported = false; this._zoomActive = false; this._zoomError = null;
       this._zoomValues = new Map(); this._zoomRevisions = new Map(); this._zoomWritten = new Map(); this._zoomSerial = 0;
@@ -152,6 +154,7 @@
     async _supported(epoch) {
       const info = await this.sdk.connect(); this._assert(epoch);
       if (!this.supports(info)) throw failure("unsupportedPreviews", "This host does not support the required independent preview methods.");
+      this._batchSupported = info.capabilities.includes("previews.morphs.batch");
       this._zoomSupported = typeof this.sdk.on === "function" && ["previews.view.get", "previews.view.set"].every(name => info.capabilities.includes(name));
       return info;
     }
@@ -357,6 +360,39 @@
         }
       }).finally(() => { if (this._replacement === token) this._replacement = null; });
     }
+    async _commitMorphs(operation, pair, epoch) {
+      const roles = ["human", "wolf"];
+      if (!this._batchSupported) {
+        for (const role of roles) {
+          const values = operation.values[role];
+          if (!Object.keys(values).length) continue;
+          const response = await this._request("previews.morphs.set", { preview: pair[role].preview, values }, epoch, pair);
+          readback(response, pair[role].names, values);
+        }
+        return;
+      }
+
+      // The batch replaces both maps. Carry forward controls outside the CLAW ledger.
+      const updates = await Promise.all(roles.map(async role => {
+        const { preview, names } = pair[role];
+        const before = await this._request("previews.morphs.get", { preview }, epoch, pair);
+        readback(before, names, {});
+        return { preview, values: { ...before.values, ...operation.values[role] } };
+      }));
+      this._assert(epoch, pair);
+      const inputRevision = ++this._inputRevision;
+      const reply = await this._request("previews.morphs.batch", { inputRevision, updates }, epoch, pair);
+      if (reply?.revision !== inputRevision || !Array.isArray(reply.updates) || reply.updates.length !== 2) {
+        throw failure("invalidResponse", "The host did not acknowledge this paired edit.");
+      }
+      for (const [index, role] of roles.entries()) {
+        const result = reply.updates[index];
+        if (result?.preview !== updates[index].preview) {
+          throw failure("invalidResponse", "The paired edit receipt belongs to a different preview.");
+        }
+        readback(result, pair[role].names, updates[index].values);
+      }
+    }
     apply(fullHumanVector, matrix = null, actorWeight, humanTraits) {
       let human, selectedMatrix, weight, traits;
       try { if (this._replacement) throw failure("replacementPending", "Wait for the current model replacement before applying values.");
@@ -372,18 +408,23 @@
         const operation = this._state.plan(human, selectedMatrix, weight, traits);
         const evaluated = selectedMatrix ? core.evaluateMatrix(selectedMatrix, human, weight, traits) : core.evaluate(this.catalog, pair.profileId, human, weight, traits);
         try {
-          for (const role of ["human", "wolf"]) {
-            if (!Object.keys(operation.values[role]).length) continue;
-            const response = await this._request("previews.morphs.set", { preview: pair[role].preview, values: operation.values[role] }, epoch, pair);
-            readback(response, pair[role].names, operation.values[role]);
-          }
+          await this._commitMorphs(operation, pair, epoch);
+          this._assert(epoch, pair);
           if (!this._state.acknowledge(operation, { token: operation.token, committed: true, complete: true, bindings: operation.bindings })) {
             throw failure("stalePair", "The paired morph receipt is stale.");
           }
           const result = frozen({ humanValues: copy(operation.values.human), wolfValues: copy(operation.values.wolf),
             unmapped: [...evaluated.unmapped], profile: copy(evaluated.profile), actorWeight: weight, humanTraits: copy(traits), unavailableTraits: [...evaluated.unavailableTraits] });
           this._notify("apply"); return result;
-        } catch (error) { await this._discard(pair, error); throw error; }
+        } catch (error) {
+          // These batch refusals occur before the host publishes either model.
+          if (this._batchSupported && ["invalidParams", "staleRevision"].includes(error.code)) {
+            this._state.refused(operation);
+          } else {
+            await this._discard(pair, error);
+          }
+          throw error;
+        }
       });
     }
     async _zero(operation, pair, epoch) {

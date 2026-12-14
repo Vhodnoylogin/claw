@@ -125,6 +125,12 @@
         values: { human: inputs, wolf: outputs } });
       this.plans.add(operation); this.pendingOperation = operation; return operation;
     }
+    refused(operation) {
+      if (operation !== this.pendingOperation || !this.current(operation)) return false;
+      this.plans.delete(operation);
+      this.pendingOperation = null;
+      return true;
+    }
     acknowledge(operation, receipt) {
       if (!plain(operation) || !this.plans.has(operation)) fail("Unknown or already acknowledged pair operation.");
       if (!this.current(operation, operation.kind === "morphs")) return false;

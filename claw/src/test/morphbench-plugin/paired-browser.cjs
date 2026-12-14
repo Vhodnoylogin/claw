@@ -17,6 +17,18 @@ const report = {scope:'CLAW add-on and isolated Morphbench browser/WebGL; fixed 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function run(page, test) {
+  await page.addInitScript(() => {
+    const writes = window.pairWrites = [];
+    window.addEventListener('message', ({data}) => {
+      if (data?.type !== 'morphbench-addon:request') return;
+      if (data.method === 'previews.morphs.batch') {
+        writes.push({method: data.method, revision: data.params.inputRevision,
+          handles: data.params.updates.map(update => update.preview)});
+      } else if (data.method === 'previews.morphs.set') {
+        writes.push({method: data.method, preview: data.params.preview});
+      }
+    });
+  });
   await page.goto(ready.url + '?mode=morphs&tab=sliders&addon=claw-human-link-dev-001', {waitUntil:'domcontentloaded'});
   const add = page.frameLocator('iframe.addon-frame');
   await add.locator('#profile option').nth(6).waitFor({state:'attached'});
@@ -92,7 +104,19 @@ async function run(page, test) {
   const reloaded = await geometry('reloaded');
   assert.deepEqual(reloaded.human, edited.human, 'reloaded coefficient retains human slider');
   assert.deepEqual(reloaded.wolf, edited.wolf, 'reloaded coefficient restores identical wolf geometry');
-  return {test, neutral, moved, edited, reloaded, exportedGain:rule.gain, matrix:downloadFile};
+  const writes = await page.evaluate(() => window.pairWrites);
+  assert.ok(writes.length >= 4, 'four edits reached the host');
+  const batch = writes[0].method === 'previews.morphs.batch';
+  assert.ok(writes.every(write => write.method === writes[0].method));
+  if (process.argv[3]) assert.equal(batch, process.argv[3] === 'batch');
+  if (batch) {
+    assert.equal(new Set(writes[0].handles).size, 2);
+    for (const [index, write] of writes.entries()) {
+      assert.equal(write.revision, index + 1);
+      assert.deepEqual(write.handles, writes[0].handles);
+    }
+  }
+  return {test, neutral, moved, edited, reloaded, exportedGain:rule.gain, matrix:downloadFile, writes};
 }
 
 (async()=>{
