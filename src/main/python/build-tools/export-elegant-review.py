@@ -148,6 +148,10 @@ def render(source=HERE):
         'Reader', 'encode', 'Nif', 'Partition', 'subset_skin_data', 'components',
         'classify', 'mapping', 'option', 'plan', 'clone_shape_shader', 'split_nif',
         'split_trip', 'pose_equivalence', 'verify'})
+    # The published donor tool uses the original fixed suffix. The shared
+    # splitter also supports separate names for the shipping mesh.
+    core = core.replace(', *, suffix=SUFFIX)', ')').replace(',*,suffix=SUFFIX)', ')')
+    core = core.replace(',suffix=suffix)', ')').replace('+suffix', '+SUFFIX')
     core = replace_once(core,
         "'breastSupportVerticesInHead':int(np.any(breast[m['headVertices']]!=0,axis=1).sum())",
         "'classificationUsesOriginalWeightsOnly':True")
