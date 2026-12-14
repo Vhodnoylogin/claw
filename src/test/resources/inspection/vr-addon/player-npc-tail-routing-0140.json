@@ -55,12 +55,19 @@
     ]
   },
   "sequence": [
-    "Verify the owned HIMBO player and cast ordinary Beast Form.",
+    "Verify the selected HIMBO or 3BA player and cast ordinary Beast Form.",
     "Read the live player Body32 route and complete provider census before spawning the NPC.",
     "Spawn exactly one living male weight-50 wolf from the fixture base, verify the fresh reference and move its root to the offset.",
     "Bracket each complete provider census and actor-scoped query with fresh two-actor world observations.",
     "Require no active or inactive Body32 physics system for the player and an active NPC Body32 system using the expected XML bytes.",
     "Disable the exact fixture NPC and allow natural player reversion. Check player Body32 registration retirement and restore the test profile."
   ],
-  "limits": "This scene checks provider registration and ownership. Measure solved movement in a separate motion trial."
+  "limits": "This scene checks provider registration and ownership. Measure solved movement in a separate motion trial.",
+  "femaleAlternative": {
+    "playerSex": "female",
+    "bodyFamily": "3BA",
+    "addonSelection": "Female player profile",
+    "playerLegacyAliasSha256": "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693",
+    "npcSex": "male"
+  }
 }

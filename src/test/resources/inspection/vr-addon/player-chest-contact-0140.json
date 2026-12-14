@@ -100,6 +100,8 @@
   ],
   "assessment": [
     "Confirm active exact chest geometry and effective RaceMenu morphs on the player before and after the sealed window.",
+    "Calibrate the right hand against its own world transform. Choose separate near and far waypoints from a fresh pose survey.",
+    "Establish geometric separation for the far hold even when the default virtual hand pose overlaps the chest.",
     "Independently measure controller and receiver world transforms through each hold. Require the exact player and Spine2 on each admitted callback.",
     "Restore both virtual controllers, let Beast Form end naturally and verify profile restoration."
   ],
