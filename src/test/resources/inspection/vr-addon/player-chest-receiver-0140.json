@@ -23,6 +23,21 @@
     "bindRoot": "actor.loadedState.node",
     "updateRoot": "actor.GetNiRootNode(2), mode 0 only if mode 2 is null"
   },
+  "stockCallbackDiagnostic": {
+    "source": "RightWandNode",
+    "capsuleRequestIndex": 1129054223,
+    "event": "CBPCPlayerCollisionWithFemaleEvent",
+    "senderFormId": "0x00000014",
+    "receiverLabel": "CLAWContactChestReceiver",
+    "minimumEventDurationSeconds": 0.3,
+    "holds": [
+      {"id": "unattachedNear", "capsule": "absent", "hand": "near", "expect": "silence"},
+      {"id": "nearBefore", "capsule": "attached", "hand": "near", "expect": "callback"},
+      {"id": "far", "capsule": "attached", "hand": "far", "expect": "silence"},
+      {"id": "nearAfter", "capsule": "attached", "hand": "near", "expect": "callback"},
+      {"id": "nearDetached", "capsule": "removed", "hand": "near", "expect": "silence"}
+    ]
+  },
   "admission": [
     "Require a typed read-only witness for the exact provider lookup and the actual registered receiver. A generic actor node-name lookup cannot qualify.",
     "Join the bind and update root identities, the uniquely resolved receiver and direct parent in each root, owner, process, load generation, equipment, model generation, exact VFS pins, local and world transforms, and active Body32 skin palettes.",

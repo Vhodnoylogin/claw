@@ -11,10 +11,17 @@ sheet. The existing runners cover the listed individual diagnostic arms.
 - [Isolated own-chest receiver](player-chest-receiver-0140.json) prepares the
   same 3BA contact case with an unweighted child of Spine2. Run the separate
   [stage command](../../../components/contact-profiles/stage_player_chest_receiver.py)
-  on the retained config, fit, skeleton and palette inputs. Launch admission
-  still requires the live CBPC target witness before arming the callback window.
+  on the retained config, fit, skeleton and palette inputs.
 
-For the receiver test, apply [the checkpoint verifier](../../../components/contact-profiles/verify_player_chest_receiver.py)
+For the stock CBPC callback diagnostic, use the five `stockCallbackDiagnostic`
+holds in the scene. Keep one right-wand source, one affected receiver and no
+initial target shape. Attach and remove the same capsule index and seal the
+owned player's raw events. Require callbacks naming `CLAWContactChestReceiver`
+in both attached near holds and silence in the other three holds. This tests
+the isolated configuration. The live registration, updated node identity
+and production collider bank have separate acceptance checks.
+
+For the receiver acceptance test, apply [the checkpoint verifier](../../../components/contact-profiles/verify_player_chest_receiver.py)
 to each accepted `owned-snapshot-v2` reply before Arm and before Seal. Feed it
 the independent process/Body32 ownership and effective VFS winners, including the
 reviewed body NIF and TRI pins. The `chestReceiver` payload must distinguish
