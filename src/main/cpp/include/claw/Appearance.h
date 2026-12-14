@@ -972,7 +972,9 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     }
     auto* ear = scene.unique(vrEarCoatRole);
     auto* chest = scene.unique(chestCoatRole);
-    const bool allowRuntimeShaderOverlay = REL::Module::IsVR() &&
+    // Beast Form installs its transient shader on the automatic player coat
+    // on both desktop and VR. It must never relax material takeover checks.
+    const bool allowRuntimeShaderOverlay =
         actor == RE::PlayerCharacter::GetSingleton() && entry.explicitPattern.empty();
     const bool sameAttempt = root == entry.root.get() && entry.attemptedPattern == requestedPattern &&
         entry.attemptedHairPattern == hairChoice.pattern && entry.attemptedMode == mode &&
