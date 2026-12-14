@@ -183,8 +183,9 @@ private:
     std::map<std::string, PatternAssets, std::less<>> validatedPatterns_;
     std::uint64_t nextAuditRequest_{1}, nextAuditGeneration_{1}, nextAuditGeometry_{1}; // Never saved or reused on reset.
 };
-// Distribution owns synchronization and explicit game-safe reset/revert.
-inline Runtime runtime;
+// Distribution explicitly clears scene references during game-safe reset/revert.
+// The engine may already have torn down the scene at CRT DLL detach.
+inline Runtime& runtime = *new Runtime;
 
 template<class F> void Runtime::visit(RE::NiAVObject* object, F&& f) {
     if (!object) return;
