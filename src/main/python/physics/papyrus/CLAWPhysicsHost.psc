@@ -73,11 +73,11 @@ Bool Function Initialize()
     Fail(-6, "Native retirement context is incomplete; aliases retained")
     Return False
   EndIf
-  If _slots != None
+  If _slots.Length == 16 && _slotCount >= 1 && _slotCount <= 16
     EnsureAutomaticArrays()
     Return True
   EndIf
-  If ActorSlots == None || ActorSlots.Length < 1 || ActorSlots.Length > 16
+  If _slots.Length > 0 || _slotCount != 0 || ActorSlots.Length < 1 || ActorSlots.Length > 16
     Fail(-1, "Supply 1..16 optional actor aliases; no automatic allocation exists")
     Return False
   EndIf
@@ -110,17 +110,19 @@ Bool Function Initialize()
 EndFunction
 
 Bool Function EnsureRetirementArrays()
-  If _retirementPending == None && _retirementActors == None && _retirementRuntime == None
+  ; The Skyrim VM reports zero length for an uninitialized array. Length
+  ; checks avoid comparing an array through a cast of the untyped None literal.
+  If _retirementPending.Length == 0 && _retirementActors.Length == 0 && _retirementRuntime.Length == 0
     _retirementPending = new Bool[16]
     _retirementActors = new Actor[16]
     _retirementRuntime = new String[16]
   EndIf
   ; Never rebuild an incomplete saved context and silently forget an old owner.
-  Return _retirementPending != None && _retirementPending.Length == 16 && _retirementActors != None && _retirementActors.Length == 16 && _retirementRuntime != None && _retirementRuntime.Length == 16
+  Return _retirementPending.Length == 16 && _retirementActors.Length == 16 && _retirementRuntime.Length == 16
 EndFunction
 
 Function EnsureAutomaticArrays()
-  If _automatic != None && _automatic.Length == 16 && _automaticEvidence != None && _automaticEvidence.Length == 16 && _automaticLifecycle != None && _automaticLifecycle.Length == 16 && _automaticProvider != None && _automaticProvider.Length == 16 && _automaticIndices != None && _automaticIndices.Length == 16 && _automaticFit != None && _automaticFit.Length == 16 && _populationSlots != None && _populationSlots.Length == 16
+  If _automatic.Length == 16 && _automaticEvidence.Length == 16 && _automaticLifecycle.Length == 16 && _automaticProvider.Length == 16 && _automaticIndices.Length == 16 && _automaticFit.Length == 16 && _populationSlots.Length == 16
     Return
   EndIf
   ; Older saves keep their aliases/cleanup ledgers; new automatic policy starts off.

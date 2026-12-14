@@ -395,11 +395,11 @@ class LifecycleSourceContracts(unittest.TestCase):
 
     def test_retirement_array_migration_never_rebuilds_partially_saved_context(self):
         arrays = body(self.host, "EnsureRetirementArrays")
-        self.assertRegex(arrays, r"If _retirementPending == None && _retirementActors == None && _retirementRuntime == None")
+        self.assertIn("If _retirementPending.Length == 0 && _retirementActors.Length == 0 && _retirementRuntime.Length == 0", arrays)
         self.assertEqual(arrays.count("new "), 3)
-        self.assertIn("_retirementPending.Length == 16", arrays)
+        self.assertIn("Return _retirementPending.Length == 16 && _retirementActors.Length == 16 && _retirementRuntime.Length == 16", arrays)
         self.assertLess(body(self.host, "Initialize").index("EnsureRetirementArrays()"),
-                        body(self.host, "Initialize").index("If _slots != None"))
+                        body(self.host, "Initialize").index("If _slots.Length == 16"))
 
 if __name__ == "__main__":
     unittest.main()
