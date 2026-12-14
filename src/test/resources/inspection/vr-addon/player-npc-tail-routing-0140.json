@@ -1,0 +1,66 @@
+{
+  "schema": "claw-vr-player-npc-tail-routing-scene/1",
+  "location": {
+    "editorId": "RealmLorkhan",
+    "start": "new-game"
+  },
+  "player": {
+    "reference": "00000014",
+    "base": "00000007",
+    "sex": "male",
+    "bodyFamily": "HIMBO"
+  },
+  "npc": {
+    "fixture": "collider-showcase/npc-single-contact-0140.json",
+    "use": "actor",
+    "positionOffsetFromPlayerGU": [
+      40,
+      92,
+      0
+    ],
+    "minimumObservedRootSeparationGU": 15
+  },
+  "composition": {
+    "claw": "0.14.0-dev",
+    "addon": "0.5.0-dev-compact",
+    "addonSelection": "Male player profile",
+    "coreMotion": "Tail only",
+    "provider": "Faster HDT-SMP 4.1.1 No AVX for Skyrim VR",
+    "providerSha256": "5290e2a8c3ddc4c13fecfd08234ff455f50c6a9ca42dcd381cde158631446672",
+    "playerLegacyAliasSha256": "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0",
+    "expectedNpcTailConfig": "SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWAbdomenTrial.xml",
+    "tailConfigSha256": "cee93b254b7cc4d894339da4f13459b49a3d99fdd64abda326f4a9a446776610",
+    "tailConfigBones": [
+      "Tails",
+      "TailBone01",
+      "TailBone02",
+      "TailBone03",
+      "TailBone04",
+      "TailBone05"
+    ],
+    "higgs": false,
+    "cbpc": false
+  },
+  "scope": {
+    "bodyArmor": "000CDD86",
+    "bodyAddon": "000CDD87",
+    "minimumIndependentSamples": 2,
+    "providerQuery": "DynamicHDT.QueryCurrentPhysicsFile(actor, bodyAddon, false)",
+    "providerCensus": "smp detail",
+    "observerStage": "skse_main_thread_task",
+    "worldNodes": [
+      "NPC Root [Root]",
+      "NPC Pelvis [Pelv]",
+      "TailBone02"
+    ]
+  },
+  "sequence": [
+    "Verify the owned HIMBO player and cast ordinary Beast Form.",
+    "Read the live player Body32 route and complete provider census before spawning the NPC.",
+    "Spawn exactly one living male weight-50 wolf from the fixture base, verify the fresh reference and move its root to the offset.",
+    "Bracket each complete provider census and actor-scoped query with fresh two-actor world observations.",
+    "Require no active or inactive Body32 physics system for the player and an active NPC Body32 system using the expected XML bytes.",
+    "Disable the exact fixture NPC and allow natural player reversion. Check player Body32 registration retirement and restore the test profile."
+  ],
+  "limits": "This scene checks provider registration and ownership. Measure solved movement in a separate motion trial."
+}

@@ -31,6 +31,8 @@ target/, rather than Git.
 | VR isolated regional contact | [Test scene](resources/inspection/vr-addon/collider-showcase/npc-single-contact-0140.json) | A stationary wolf in QASmoke receives one named Morphbench sphere or capsule per session. The scenario contrasts two virtual-hand contacts with silent controls. |
 | VR reciprocal two-wolf contact | [Test scene](resources/inspection/vr-addon/collider-showcase/npc-pair-contact-0140.json) | Two same-base wolves at separated marks test receiver attribution with each wolf as the watched actor in turn. |
 | VR passive stock contact | [Test scene](resources/inspection/vr-addon/collider-showcase/npc-passive-contact-0140.json) | A namespaced CBPC profile creates the fitted nose receiver on the exact fixture actor through stock loading. |
+| VR player and NPC tail ownership | [Test scene](resources/inspection/vr-addon/player-npc-tail-routing-0140.json) | Use the compact add-on with stock FSMP. Check that the player's tail has no physics system while an independently identified NPC has an active one in the same scene. |
+| VR own-chest contact | [Test scene](resources/inspection/vr-addon/player-chest-contact-0140.json) | Use a 3BA player, the fitted chest capsule and the right virtual hand. Compare contact against geometric separation, before attachment and after detach. |
 | VR body mirrors | [HIMBO and 3BA scene](resources/inspection/vr-addon/player-mirror/README.md) | The same large human morphs are applied to the player and two matching fixtures. Compare the first-person Beast Form with a human and a wolf seen from outside. |
 
 Preserve new or revised placements, fixture sources and observations required

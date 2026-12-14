@@ -1,0 +1,107 @@
+{
+  "schema": "claw-vr-player-chest-contact-scene/1",
+  "location": {
+    "editorId": "RealmLorkhan",
+    "start": "new-game"
+  },
+  "player": {
+    "reference": "00000014",
+    "base": "00000007",
+    "race": "000CDD84",
+    "sex": "female",
+    "bodyFamily": "3BA",
+    "weightPercent": 50
+  },
+  "body": {
+    "armor": "000CDD86",
+    "addon": "000CDD87",
+    "chestShape": "body_CLAWChest",
+    "worldNifSha256": "06d87776d92adce245717a22d60f97ac7cb22f60ba3598cf0cbfde9fb750e3dd",
+    "worldTriSha256": "9a98413f465e207c098f40d01c7d4d021dcb7c2d81f3b479174c4378bf3e1194"
+  },
+  "morphbench": {
+    "sourceCommit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+    "fitReceiptSha256": "04b4776494ac081de21577d129248b4b3577348bc4e8ab9d2c83cb8fa66bb572",
+    "fittedConfigSha256": "38b21ff884d6309df078aa50748419b2bcc8f011ddd6dbdf114f7d75c621b95a",
+    "effectiveMorphs": {
+      "CLAWArmGirth": 0.0,
+      "CLAWArmLean": 0.0,
+      "CLAWTorsoBackWide": 0.0,
+      "CLAWTorsoBellyRound": 0.18135063350200653,
+      "CLAWTorsoBreastSize": 1.0,
+      "CLAWTorsoChestSize": 0.0,
+      "CLAWTorsoGirth": 0.0,
+      "CLAWTorsoLean": 0.0,
+      "CLAWTorsoNeckGirth": 0.0,
+      "CLAWTorsoRibcageWidth": 0.0,
+      "CLAWTorsoShoulderGirth": 0.0,
+      "CLAWTorsoWaistNarrow": 0.0
+    },
+    "tolerance": 1e-06
+  },
+  "provider": {
+    "cbpc": "1.7.2 for Skyrim VR",
+    "fsmp": false
+  },
+  "receiver": {
+    "node": "NPC Spine2 [Spn2]",
+    "slot": 15,
+    "requestIndex": 1129054223,
+    "shape": "capsule",
+    "scaleWeight": 0.0,
+    "p1": [
+      14.879704475402832,
+      13.734698295593262,
+      24.590999603271484
+    ],
+    "p2": [
+      14.080145835876465,
+      15.131481170654297,
+      24.32703399658203
+    ],
+    "radius": 10.857544898986816
+  },
+  "source": {
+    "node": "RightWandNode",
+    "sphere": [
+      0.0,
+      -6.0,
+      -2.0,
+      3.0
+    ],
+    "exclusive": true
+  },
+  "holds": [
+    {
+      "pose": "near",
+      "receiver": "unattached",
+      "callbacks": "zero"
+    },
+    {
+      "pose": "near",
+      "receiver": "attached",
+      "callbacks": "positive"
+    },
+    {
+      "pose": "far",
+      "receiver": "attached",
+      "callbacks": "zero"
+    },
+    {
+      "pose": "near",
+      "receiver": "attached",
+      "callbacks": "positive"
+    },
+    {
+      "pose": "near",
+      "receiver": "detached",
+      "callbacks": "zero"
+    }
+  ],
+  "assessment": [
+    "Confirm active exact chest geometry and effective RaceMenu morphs on the player before and after the sealed window.",
+    "Independently measure controller and receiver world transforms through each hold. Require the exact player and Spine2 on each admitted callback.",
+    "Restore both virtual controllers, let Beast Form end naturally and verify profile restoration."
+  ],
+  "limits": "This isolated CBPC test uses the visible Spine2. The production sensor requires a separate unweighted receiver. The scene tests callback emission and does not measure visible pressure, haptics or physical reach."
+}
