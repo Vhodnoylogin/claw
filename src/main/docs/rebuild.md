@@ -105,7 +105,7 @@ and DLL outputs never become source through LFS.
 ## Checks and packaging
 
 The root build entrypoint exposes `test`, `test-integration`, `bodies`, `native`,
-`plugins` and `package` actions. `python build.py test` runs the source-level unit,
+`plugins`, `package` and `package-core` actions. `python build.py test` runs the source-level unit,
 physics and VR Python suites; it does not run the compiled inspection validator.
 Native CTest checks are part of the native build contract. All test code and
 fixtures are under [src/test](../../test/README.md).
@@ -127,6 +127,39 @@ The working package reads CoatMatrix.xml, CoatMapping.xml and CoatLibrary.xml fr
 It rejects DDS files and unreferenced runtime payloads. Elegant is installed
 separately by the player. Reuse of previously compiled body, ESP or PEX outputs
 must be recorded with their source lineage and hashes.
+
+## CLAW 0.14 core FOMOD
+
+Use `package-core` to assemble the existing 0.13.0 installer layout with the
+0.14 core chest split and current native outputs. Generate the split receipt with
+the [core chest split](core-chest-split.md) builder and keep the 0.13.0 archive,
+split resources, compilation outputs and release receipts in the external build
+directory.
+
+```powershell
+python build.py package-core --inputs <inputs.json> --out <release-dir>/CLAW-0.14.0-SE.7z
+```
+
+The input JSON has `schemaVersion: 1`, `templateVersion: "0.13.0"`, the new
+`version`, and the full Git SHA in `sourceSplitCommit`. Use absolute paths and
+SHA-256 hashes as `{ "path": "...", "sha256": "..." }` for each of the following:
+
+| Input field | File |
+| --- | --- |
+| `template` | Original 0.13.0 SE core installer used by the split builder |
+| `sevenZip` | 7-Zip executable |
+| `splitReceipt` | `core-chest-split.json` with the five NIFs and two TRIs in its adjacent `assets/` tree |
+| `runtime.image` and `runtime.compileReceipt` | `CLAWDistribution.dll` and its native build receipt |
+| `stockFsmpReader.image` and `stockFsmpReader.compileReceipt` | Stock FSMP reader DLL and its build receipt |
+| `readmePrefix` | Release notes to prepend to the template README |
+
+Each compilation receipt supplies `sha256` and `bytes` for its DLL. The composer
+preserves the template ESP, PEX, licenses, and FOMOD choices. Its receipt records
+the exact replacements and all eight motion routes. An optional
+`--expected <comparison.json>` takes `image` and `manifest` path/hash pairs for
+offline comparison with an earlier 0.14 build. The comparison checks the complete
+extracted member inventory and all replacement bytes. Gameplay acceptance applies
+to the game runs recorded against the built archive.
 
 ## Historical build documentation
 

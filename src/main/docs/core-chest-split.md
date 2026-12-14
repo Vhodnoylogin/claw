@@ -24,7 +24,9 @@ use the same remapped TRI. The head must contain zero breast morph entries
 and zero positive breast weights. Copies of its original palette may still
 declare the two P1 bones. The stock reader therefore binds breast geometry
 through the new chest shape and its exact model/physics route hashes. The
-two original NIF weight endpoints were byte-identical.
+two original NIF weight endpoints were byte-identical. Package the split into
+the base SE installer with [`build.py package-core`](rebuild.md#claw-014-core-fomod),
+which applies the matching geometry to every player and NPC route.
 
 ## Skyrim VR preview
 
