@@ -1310,6 +1310,16 @@
         "artifactSha256": "df490b1f520f65cd375ae62410a44b9ec7156ed8d47df5010ac09c65d7003457",
         "evidenceAvailability": "local-result-summary"
       }
+    },
+    {
+      "id": "claw-portable-core-0140-20261215",
+      "kind": "observation",
+      "facts": {
+        "title": "CLAW 0.14.0-dev SE packaging produced byte-identical 7z 1da5b2bec794e5bc3b931148abac3f468297049b7b8586234643f0754718c699 on a clean clone after moving the verified split. All 56 members and eight installation routes matched. Native DLLs came from 4abcaae, chest split from af02c9e. The offline suite passed 1103 checks and skipped 30. Gameplay remains open.",
+        "commit": "2452643352d9ac1eccde9f125ef8171002498759",
+        "artifactSha256": "ebd78fb360a507c33fb7a2b66cf0aecc028d3ce2b418e65c29521cef555c2e32",
+        "evidenceAvailability": "local-result-summary"
+      }
     }
   ],
   "edges": [
@@ -2562,6 +2572,11 @@
       "relation": "observed-on",
       "source": "claw-morphbench-0140-browser-20261215",
       "target": "claw-morphbench-paired-preview"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-portable-core-0140-20261215",
+      "target": "claw-se-anatomy-and-motion-feature"
     }
   ]
 }
