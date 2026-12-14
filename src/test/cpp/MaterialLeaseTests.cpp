@@ -68,6 +68,20 @@ int main() {
         auto faded = q10; faded.propertyAlpha = 1.F;
         require(!(q10 == faded), "Q10 regression no longer exercises the old failure");
         require(mayRestoreMaterial(q10, faded), "Finite Q10 property fade still loses coat ownership");
+        auto transformed = faded;
+        transformed.effectData = 60;
+        require(temporarilyOverlaidMaterial(q10, transformed), "A new shader effect displaced an intact coat binding");
+        require(!mayRestoreMaterial(q10, transformed), "An active shader effect permitted property replacement");
+        auto conflicting = transformed;
+        conflicting.textures[0] = 61;
+        require(!temporarilyOverlaidMaterial(q10, conflicting), "The shader effect hid a foreign texture writer");
+        conflicting = transformed;
+        conflicting.flags ^= 1ULL << 36;
+        require(!temporarilyOverlaidMaterial(q10, conflicting), "The shader effect hid changed flags");
+        conflicting = transformed;
+        conflicting.effectData = 61;
+        require(!temporarilyOverlaidMaterial(transformed, conflicting), "A replaced pre-existing effect was accepted");
+        require(mayRestoreMaterial(q10, faded), "The original binding could not retire after the effect ended");
         require(!coatTextureRetryDue(5000, 4999) && !coatTextureRetryDue(5000, 6999) &&
             coatTextureRetryDue(5000, 7000), "The texture retry deadline was skipped or underflowed");
         const CoatDonorContent<std::array<std::string, 1>> observedDonor{

@@ -85,6 +85,7 @@ private:
         std::optional<MaterialLeaseState> materialLease;
         TexturePaths texturePaths;
         bool patterned{};
+        bool allowRuntimeShaderOverlay{};
         std::optional<std::int32_t> initializedFeature;
         std::optional<RGB> initializedTint;
     };
@@ -149,7 +150,8 @@ private:
         const RE::BSShaderProperty* original, std::optional<std::uint32_t> tint, bool overlay);
     static bool protectPrivateTint(RE::BSShaderProperty* copy, const RE::BSShaderProperty* original);
     static bool healthyPrivateTint(const Surface& surface);
-    static bool inspectPrivateTint(const Surface& surface, std::vector<MaterialLeaseDifference>* differences);
+    static bool inspectPrivateTint(const Surface& surface, std::vector<MaterialLeaseDifference>* differences,
+        bool acceptRuntimeShaderOverlay = false);
     struct SurfaceLeaseFailure { std::string name; std::vector<MaterialLeaseDifference> differences; };
     static MaterialLeaseState materialLeaseState(const RE::BSShaderProperty& property);
     static std::optional<RGB> observedTint(const RE::BSShaderMaterial* material);
@@ -223,6 +225,11 @@ inline std::optional<std::size_t> Runtime::CoatGeometryRoles::match(
 }
 inline MaterialRelease Runtime::releaseSurface(const Surface& surface) {
     auto& current = surface.geometry->GetGeometryRuntimeData().shaderProperty;
+    if (surface.allowRuntimeShaderOverlay && current.get() == surface.own.get() &&
+        surface.materialLease && inspectPrivateTint(surface, nullptr, true) &&
+        temporarilyOverlaidMaterial(*surface.materialLease, materialLeaseState(*surface.own)) &&
+        readTexturePaths(*surface.own) == surface.texturePaths)
+        return MaterialRelease::pending;
     const auto owns = [&] {
         if (!healthyPrivateTint(surface) || readTexturePaths(*surface.own) != surface.texturePaths) return false;
         if (surface.tinted) return true;
@@ -734,7 +741,8 @@ inline bool Runtime::protectPrivateTint(RE::BSShaderProperty* copy, const RE::BS
 inline bool Runtime::healthyPrivateTint(const Surface& surface) {
     return inspectPrivateTint(surface, nullptr);
 }
-inline bool Runtime::inspectPrivateTint(const Surface& surface, std::vector<MaterialLeaseDifference>* differences) {
+inline bool Runtime::inspectPrivateTint(const Surface& surface, std::vector<MaterialLeaseDifference>* differences,
+    bool acceptRuntimeShaderOverlay) {
     const auto fail = [&](std::string_view field, const auto& expected, const auto& observed) {
         if (differences) differences->push_back({std::string(field), materialLeaseDiagnosticValue(expected), materialLeaseDiagnosticValue(observed)});
         return false;
@@ -761,7 +769,8 @@ inline bool Runtime::inspectPrivateTint(const Surface& surface, std::vector<Mate
     if (surface.tinted) {
         if (!surface.materialLease) return fail("materialLease", "initialized retained witness", "unavailable");
         const auto current = materialLeaseState(*surface.own);
-        if (!mayRestoreMaterial(*surface.materialLease, current)) {
+        if (!mayRestoreMaterial(*surface.materialLease, current) &&
+            !(acceptRuntimeShaderOverlay && temporarilyOverlaidMaterial(*surface.materialLease, current))) {
             if (differences) *differences = materialLeaseDifferences(*surface.materialLease, current);
             return false;
         }
@@ -963,6 +972,8 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     }
     auto* ear = scene.unique(vrEarCoatRole);
     auto* chest = scene.unique(chestCoatRole);
+    const bool allowRuntimeShaderOverlay = REL::Module::IsVR() &&
+        actor == RE::PlayerCharacter::GetSingleton() && entry.explicitPattern.empty();
     const bool sameAttempt = root == entry.root.get() && entry.attemptedPattern == requestedPattern &&
         entry.attemptedHairPattern == hairChoice.pattern && entry.attemptedMode == mode &&
         entry.attemptedEar.get() == ear && entry.attemptedChest.get() == chest;
@@ -987,7 +998,8 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
             std::vector<MaterialLeaseDifference> differences;
             const auto* current = geometry->GetGeometryRuntimeData().shaderProperty.get();
             if (current == surface.own.get()) {
-                if (inspectPrivateTint(surface, firstReport ? &differences : nullptr)) continue;
+                if (inspectPrivateTint(surface, firstReport ? &differences : nullptr,
+                        surface.allowRuntimeShaderOverlay)) continue;
             } else if (firstReport) {
                 differences.push_back({"propertyIdentity",
                     materialLeaseDiagnosticValue(reinterpret_cast<std::uintptr_t>(surface.own.get())),
@@ -1070,6 +1082,10 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
         }
         auto* original = geometry->lightingShaderProp_cast();
         if (!original || !original->material) { entry.status = "unsupported coat shader"; return false; }
+        if (allowRuntimeShaderOverlay && original->effectData) {
+            entry.status = "waiting for active shader effect before applying automatic coat";
+            return false;
+        }
         const auto feature = original->material->GetFeature();
         if (feature != RE::BSShaderMaterial::Feature::kDefault && feature != RE::BSShaderMaterial::Feature::kFaceGenRGBTint &&
             feature != RE::BSShaderMaterial::Feature::kHairTint) { entry.status = "unsupported coat material"; return false; }
@@ -1125,6 +1141,7 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
         staged.materialLease = materialLeaseState(*copy);
         staged.initializedFeature = static_cast<std::int32_t>(material->GetFeature());
         staged.patterned = surfacePattern != nullptr; staged.diffuseTexture = material->diffuseTexture;
+        staged.allowRuntimeShaderOverlay = allowRuntimeShaderOverlay;
         staged.textureSet = material->textureSet;
         staged.texturePaths = readTexturePaths(*copy);
     }
@@ -1175,10 +1192,11 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
         const auto* accepted = static_cast<RE::BSLightingShaderMaterialBase*>(surface.own->material);
         surface.diffuseTexture = accepted->diffuseTexture;
         surface.otherTextures = {accepted->normalTexture, accepted->rimSoftLightingTexture, accepted->specularBackLightingTexture};
-        surface.effectData = surface.own->effectData;
         // Snapshot initialized public state, never pre-initialization scratch
         // values. Retained references make compared pointer identities stable.
         surface.materialLease = materialLeaseState(*surface.own);
+        if (surface.allowRuntimeShaderOverlay) surface.materialLease->effectData = 0;
+        else surface.effectData = surface.own->effectData;
         surface.initializedTint = observedTint(surface.own->material);
         surface.tinted = true;
     }

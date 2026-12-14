@@ -37,6 +37,14 @@ inline bool mayRestoreMaterial(const MaterialLeaseState& accepted, const Materia
     return accepted == content;
 }
 
+// A shader overlay on an otherwise intact binding can coexist with the coat.
+// Swapping the whole property while the overlay is attached is still unsafe.
+inline bool temporarilyOverlaidMaterial(const MaterialLeaseState& accepted, MaterialLeaseState current) {
+    if (accepted.effectData || !current.effectData) return false;
+    current.effectData = 0;
+    return mayRestoreMaterial(accepted, current);
+}
+
 // Engine cloning deliberately omits the runtime fade-node association. Keep
 // the donor's association on its same-geometry private replacement, so future
 // fades remain renderer-driven. Initialize may reset fields or yield the slot;
