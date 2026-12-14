@@ -13,9 +13,27 @@ sys.path.insert(0, str(ROOT / 'src/main/components/vr-body'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'contact-profiles'))
 from posed_contact import Skin, breast_rig, contact_fit, offsets, read_json, read_pinned_asset, require, world_matrix
 from vr_dispatch import SEXES, require_static_nif, resource_paths
+from body_resource import visible_by_hidden_flags
 
 
-def retained_torso(nif, tri, pynifly):
+LEGACY_LAYOUT = 'legacy-0110'
+SPLIT_CHEST_LAYOUT = 'split-chest-0140'
+TORSO_SHAPES = {LEGACY_LAYOUT: 'head', SPLIT_CHEST_LAYOUT: 'body_CLAWChest'}
+
+
+def retained_shape(model, layout):
+    name = TORSO_SHAPES[layout]
+    matches = [shape for shape in model.shapes if shape.name.casefold() == name.casefold()]
+    require(len(matches) == 1, f'Expected one retained {name} torso')
+    if layout == SPLIT_CHEST_LAYOUT:
+        heads = [shape for shape in model.shapes if shape.name.casefold() == 'head']
+        require(len(heads) == 1 and not visible_by_hidden_flags(heads[0]),
+                'Expected the split first-person head to be hidden in the pinned NIF')
+        require(visible_by_hidden_flags(matches[0]), 'Expected body_CLAWChest to be visible in the pinned NIF')
+    return matches[0]
+
+
+def retained_torso(nif, tri, pynifly, *, layout=LEGACY_LAYOUT):
     """Read the exact installed candidates from independently admitted pins."""
     virtual_tri = tri['virtualPath'].replace('\\', '/').casefold()
     sexes = [sex for sex in SEXES if virtual_tri == resource_paths(sex).casefold()]
@@ -25,9 +43,7 @@ def retained_torso(nif, tri, pynifly):
     _, raw = read_pinned_asset(tri)
     api, _, _ = breast_rig.load_pynifly(pynifly)
     model = api.NifFile(str(path))
-    matches = [shape for shape in model.shapes if shape.name.casefold() == 'head']
-    require(len(matches) == 1, 'Expected one retained head-textured torso')
-    shape = matches[0]
+    shape = retained_shape(model, layout)
     records = {key: value for key, value in offsets(raw).items() if key[0] == shape.name}
     require(records, 'Expected TRI fields for the retained upper torso')
     return shape, records
@@ -53,11 +69,16 @@ def matrix(value):
                          'translation': value['position'], 'scale': value['scale']})
 
 
-def captured_bones(observation, virtual_tri):
+def captured_bones(observation, virtual_tri, *, layout):
     if virtual_tri is None:
+        require(layout == LEGACY_LAYOUT, 'Split chest requires the pinned BODYTRI route')
         return observation['bones']
-    require(type(observation.get('torsoCaptureVersion')) is int and observation['torsoCaptureVersion'] == 1,
+    version = 2 if layout == SPLIT_CHEST_LAYOUT else 1
+    require(type(observation.get('torsoCaptureVersion')) is int and observation['torsoCaptureVersion'] == version,
             'Expected the native torso capture extension')
+    if layout == SPLIT_CHEST_LAYOUT:
+        require(observation.get('torsoShape') == TORSO_SHAPES[layout],
+                'Captured torso shape differs from the pinned split chest')
     actual = observation.get('torsoBodyTri')
 
     def path(value):
@@ -67,19 +88,20 @@ def captured_bones(observation, virtual_tri):
     return observation['torsoBones']
 
 
-def clearance(shape, records, observation, *, virtual_tri=None):
+def clearance(shape, records, observation, *, virtual_tri=None, layout=LEGACY_LAYOUT):
     """Consume one actor-bound native observation, including its effective TRI values.
 
     The caller verifies the subject, archive winner and native capture provenance.
     This reconstructs the retained surface only. The left camera's near distance
     supplies a ball radius, and the resulting margin is separate from visibility.
     """
+    require(shape.name.casefold() == TORSO_SHAPES[layout].casefold(), 'Torso shape differs from the selected layout')
     plan = observation_plan(shape, records)
     require(observation.get('phase') == 'PostVrikPostHiggs', 'Expected a co-sampled avatar phase')
     visible = [row for row in observation['shapes'] if row['name'].casefold() == plan['shape'].casefold()]
     require(len(visible) == 1 and visible[0].get('ancestorCull') is False and visible[0].get('skinned') is True,
             'Expected the unculled retained skinned torso')
-    bones = captured_bones(observation, virtual_tri)
+    bones = captured_bones(observation, virtual_tri, layout=layout)
     missing = sorted(set(plan['bones']) - bones.keys())
     require(not missing, 'Missing influential torso bones: ' + ', '.join(missing))
     values = observation.get('effectiveMorphs')
@@ -104,16 +126,19 @@ def main():
     parser.add_argument('assets', type=Path,
                         help='JSON with exact nif and tri pins and the tri virtualPath')
     parser.add_argument('--pynifly', type=Path, required=True)
+    parser.add_argument('--layout', choices=TORSO_SHAPES, default=LEGACY_LAYOUT,
+                        help='Select split-chest-0140 for the current first-person split body')
     parser.add_argument('--observation', type=Path, help='One already admitted native avatar envelope')
     args = parser.parse_args()
     assets = read_json(args.assets)
-    shape, records = retained_torso(assets['nif'], assets['tri'], args.pynifly)
+    shape, records = retained_torso(assets['nif'], assets['tri'], args.pynifly, layout=args.layout)
     result = observation_plan(shape, records)
     if args.observation:
         observation = read_json(args.observation)
         require(observation.get('schema') == 'claw-vr-vrik-world-avatar/1' and observation.get('status') == 'ready',
                 'Expected a ready native avatar envelope')
-        result['clearance'] = clearance(shape, records, observation['sample'], virtual_tri=assets['tri']['virtualPath'])
+        result['clearance'] = clearance(shape, records, observation['sample'],
+                                        virtual_tri=assets['tri']['virtualPath'], layout=args.layout)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

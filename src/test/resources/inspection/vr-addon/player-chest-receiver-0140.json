@@ -1,0 +1,34 @@
+{
+  "schema": "claw-vr-player-chest-receiver-scene/1",
+  "baseScene": "player-chest-contact-0140.json",
+  "baselineConfigSha256": "bd620acc2a4893c0432a62bfc15b75ff06a7336d06273de088e7017f81f53f7c",
+  "skeleton": {
+    "destination": "Meshes/Actors/WerewolfBeast/Character Assets/skeleton.nif",
+    "sourceSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+    "candidateSha256": "136386c0f7aae406792771bec7d76f2729bdca838a1c1fa272ada47afd3c1280",
+    "losslessReceiptSha256": "335dec5daa4243087d224b80d6158532e6dc588211ae31f41446c708ddf5b7d6",
+    "paletteLedgerSha256": "4e809f7411dbb467f9c0e064d48a1e0b2169633c78e028e5d8778cd68ccfa44e"
+  },
+  "receiver": {
+    "node": "CLAWContactChestReceiver",
+    "parent": "NPC Spine2 [Spn2]",
+    "localTransform": "identity",
+    "skinPaletteUse": "forbidden",
+    "reuseBaseCapsuleCoordinates": true
+  },
+  "provider": {
+    "cbpDllSha256": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729",
+    "autotestRequirement": "autotest-claw-vr-cbpc-provider-root-witness",
+    "checkpoints": ["before-arm", "before-seal"],
+    "bindRoot": "actor.loadedState.node",
+    "updateRoot": "actor.GetNiRootNode(2), mode 0 only if mode 2 is null"
+  },
+  "admission": [
+    "Require a typed read-only witness for the exact provider lookup and the actual registered receiver. A generic actor node-name lookup cannot qualify.",
+    "Join the bind and update root identities, the uniquely resolved receiver and direct parent in each root, owner, process, load generation, equipment, model generation, exact VFS pins, local and world transforms, and active Body32 skin palettes.",
+    "Disallow a missing or ambiguous receiver, wrong actor, stale generation, loaded palette membership, or a target resolving to the visible parent. If either provider route cannot be witnessed, stop before Arm.",
+    "Measure both controller poses and the resolved receiver for the five base holds. Use an independently calibrated far waypoint and retain the swept clearance checks of the base case.",
+    "Credit only callbacks attributed to the same player and exact unweighted node in the two attached near holds. Require silence in all three remaining holds. Preserve the read-only witness independently of callback counts.",
+    "Restore controllers, remove the test capsule, allow the normal return to human, require native exit 0 and verify MO2 restoration separately."
+  ]
+}

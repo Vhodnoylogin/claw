@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import unittest
 
-from avatar_torso import clearance, observation_plan, retained_torso
+from avatar_torso import SPLIT_CHEST_LAYOUT, clearance, observation_plan, retained_shape, retained_torso
 
 
 def pose(position):
@@ -37,6 +37,44 @@ class AvatarTorsoTests(unittest.TestCase):
     def test_rejects_world_tri_for_named_vr_mesh(self):
         with self.assertRaisesRegex(ValueError, 'namespaced VR Body.tri path'):
             retained_torso({}, {'virtualPath': 'Meshes/Actors/WerewolfBeast/Character Assets/MaleBodyWereWolf.tri'}, None)
+
+    def test_split_layout_selects_visible_chest_and_requires_hidden_head(self):
+        root = SimpleNamespace(name='Scene Root', flags=0, parent=None)
+        head = SimpleNamespace(name='head', flags=1, parent=root)
+        chest = SimpleNamespace(name='body_CLAWChest', flags=0, parent=root)
+        model = SimpleNamespace(shapes=[head, chest])
+        self.assertIs(retained_shape(model, SPLIT_CHEST_LAYOUT), chest)
+        head.flags = 0
+        with self.assertRaisesRegex(ValueError, 'head to be hidden'):
+            retained_shape(model, SPLIT_CHEST_LAYOUT)
+        head.flags = 1
+        chest.flags = 1
+        with self.assertRaisesRegex(ValueError, 'body_CLAWChest to be visible'):
+            retained_shape(model, SPLIT_CHEST_LAYOUT)
+        model.shapes = [head]
+        with self.assertRaisesRegex(ValueError, 'one retained body_CLAWChest'):
+            retained_shape(model, SPLIT_CHEST_LAYOUT)
+
+    def test_split_layout_rejects_legacy_capture_and_checks_exact_shape(self):
+        shape, records, sample = case()
+        virtual_tri = 'Meshes/Actors/WerewolfBeast/CLAW/FirstPerson/female/Body.tri'
+        with self.assertRaisesRegex(ValueError, 'selected layout'):
+            clearance(shape, records, sample, virtual_tri=virtual_tri, layout=SPLIT_CHEST_LAYOUT)
+
+        shape.name = 'body_CLAWChest'
+        records = {(shape.name, morph, i): row for (_, morph, i), row in records.items()}
+        sample['shapes'] = [{'name': shape.name, 'skinned': True, 'ancestorCull': False}]
+        sample.update(torsoCaptureVersion=1, torsoShape='head', torsoBones=sample['bones'],
+                      torsoBodyTri=virtual_tri)
+        with self.assertRaisesRegex(ValueError, 'native torso capture extension'):
+            clearance(shape, records, sample, virtual_tri=virtual_tri, layout=SPLIT_CHEST_LAYOUT)
+        sample['torsoCaptureVersion'] = 2
+        with self.assertRaisesRegex(ValueError, 'pinned split chest'):
+            clearance(shape, records, sample, virtual_tri=virtual_tri, layout=SPLIT_CHEST_LAYOUT)
+        sample['torsoShape'] = shape.name
+        result = clearance(shape, records, sample, virtual_tri=virtual_tri, layout=SPLIT_CHEST_LAYOUT)
+        self.assertTrue(result['torsoSeparatesFromBall'])
+        self.assertFalse(result['renderedPixelsVerified'])
 
     def test_rejects_out_of_range_tri_index_even_with_zero_effective_morph(self):
         shape, records, sample = case()

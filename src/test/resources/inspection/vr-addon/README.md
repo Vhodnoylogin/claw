@@ -8,6 +8,11 @@ sheet. The existing runners cover the listed individual diagnostic arms.
   male specimen's fitted collider bank while both hands remain tracked.
 - [Player mirrors](player-mirror/README.md) provides separate HIMBO and 3BA
   variants with the same pronounced body morphs on the player and both fixtures.
+- [Isolated own-chest receiver](player-chest-receiver-0140.json) prepares the
+  same 3BA contact case with an unweighted child of Spine2. Run the separate
+  [stage command](../../../components/contact-profiles/stage_player_chest_receiver.py)
+  on the retained config, fit, skeleton and palette inputs. Launch admission
+  still requires the live CBPC target witness before arming the callback window.
 
 Run both review scenes in separate disposable games in `QASmoke`. Their shared
 [room setup](test_room.py) verifies the published Dragonborn marker and moves
@@ -42,6 +47,13 @@ other diagnostic arms below retain their original Realm of Lorkhan layout.
    aborts before a checkpoint.
 
 ## Same-character human and wolf checkpoints
+
+For the current 0.14 resources use `avatar_torso.py --layout split-chest-0140`
+when preparing the offline torso observation plan. This selects the visible
+`body_CLAWChest` and verifies that the first-person `head` is file-hidden.
+The historical native torso capture observes the old `head` torso. It cannot
+supply a clearance measurement for the split chest. Keep any future native
+torso distance separate from what is visible in the two headset views.
 
 Use a fresh male Nord reference for the existing automated Body32 arm. The female
 Nord reference and the HIMBO/CBBE weight-70 contrasts in `scene.json` need fresh
