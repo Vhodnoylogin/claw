@@ -916,17 +916,10 @@
     {
       "id": "claw-morphbench-paired-preview",
       "kind": "feature",
-      "product": "claw-morphbench-plugin",
+      "product": "claw",
       "facts": {
         "title": "Synchronized human and werewolf comparison with an editable CLAW matrix",
         "state": "implemented"
-      }
-    },
-    {
-      "id": "claw-morphbench-plugin",
-      "kind": "product",
-      "facts": {
-        "title": "CLAW Morphbench comparison plugin"
       }
     },
     {
@@ -1297,6 +1290,26 @@
       "facts": {
         "title": "Skyrim Autotest"
       }
+    },
+    {
+      "id": "claw-vr-private-nose-frame-check-20261215",
+      "kind": "observation",
+      "facts": {
+        "title": "Four offline private nose frame tests pass. Reject mismatched 3D and rotation widths, boolean values, invalid scales, missing frames and foreign actors. Live five-hold contact remains open.",
+        "commit": "3d2dd1902e6683e865605a1eb0f2c55992b37f52",
+        "artifactSha256": "96d4280aa6fa791be4eac44d6fae2ed76dad441163e2377259760fd545f4c503",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-morphbench-0140-browser-20261215",
+      "kind": "observation",
+      "facts": {
+        "title": "Editor dev.14 and the 0.14 split body produced identical HIMBO and 3BA geometry and exported edits on Morphbench 6427655f and c877f1d. Six paired writes per case replaced twelve legacy writes. All 16 native, WASM and browser readbacks matched at float32.",
+        "commit": "a07b1c848c8656d47f1e83c2e164846eebbf5b40",
+        "artifactSha256": "df490b1f520f65cd375ae62410a44b9ec7156ed8d47df5010ac09c65d7003457",
+        "evidenceAvailability": "local-result-summary"
+      }
     }
   ],
   "edges": [
@@ -1618,7 +1631,7 @@
     {
       "relation": "belongs-to",
       "source": "claw-morphbench-paired-preview",
-      "target": "claw-morphbench-plugin"
+      "target": "claw"
     },
     {
       "relation": "belongs-to",
@@ -2539,6 +2552,16 @@
       "relation": "uses-test",
       "source": "claw-se-anatomy-and-motion-feature",
       "target": "morphbench-fsmp-xml-edit-v089"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-vr-private-nose-frame-check-20261215",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-morphbench-0140-browser-20261215",
+      "target": "claw-morphbench-paired-preview"
     }
   ]
 }
