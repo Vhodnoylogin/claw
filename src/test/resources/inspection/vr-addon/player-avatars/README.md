@@ -33,10 +33,10 @@ values, checks the rendered human materials, then casts Beast Form. It reports
 actual CLAW/SKEE wolf coefficients and native topology. `finish` ends command
 ownership. The launcher is responsible for clean game/profile teardown.
 
-The controller preserves the automatic coat policy. Once the vanilla startup
-effects retire, it may clear one yielded automatic lease and request that same
-automatic coat again. The receipt retains both coat observations. It never
-chooses a manual coat.
+After the vanilla startup effects retire, the scene waits for the automatic
+coat and checks its selection against the actual live material audit. The
+receipt keeps the initial and settled observations. Any loss of the lease
+remains visible as a failed check.
 
 Keep the native JSON receipt and compare the bodies in an actual headset. The
 topology and material observations do not establish what reached the headset.

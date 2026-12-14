@@ -264,27 +264,17 @@ class AvatarScene:
             coefficients[name] = value
         require(self.claw('GetCoatPattern', 'string') == '', 'Review expects automatic coats')
         first = self.coat()
-        coats = {'beforeRecovery': first, 'requestedAutomaticRecovery': False}
-        if not first['selectedCoat'] and first['coatStatus'].endswith(': yielded to later coat writer'):
-            # The released method clears the yielded lease and re-applies the
-            # automatically selected pattern after the vanilla effects retire.
-            coats['requestedAutomaticRecovery'] = self.write(CLAW, 'ClearCoatPattern', [FORM(PLAYER)], 'bool', race=BEAST)
-            require(coats['requestedAutomaticRecovery'], 'Automatic coat recovery request was refused')
-            try:
-                self.poll(self.coat, lambda row: bool(row['selectedCoat']), 8,
-                          'Automatic coat recovery remained unverified')
-            except RuntimeError as error:
-                if str(error) != 'Automatic coat recovery remained unverified':
-                    raise
-                coats['unverified'] = str(error)
+        self.record['pending']['initialCoat'] = first
+        self.save()
+        latest = self.poll(self.coat, lambda row: bool(row['selectedCoat'])
+                           and row['coatStatus'].startswith('automatic'), 12,
+                           'The active player did not retain the ordinary automatic coat')
+        audit = self.wolf_materials()
+        require(audit.get('coatDecision', {}).get('pattern') == latest['selectedCoat'],
+                'The live material audit does not confirm the automatic selection')
         require(self.claw('GetCoatPattern', 'string') == '', 'The automatic coat policy changed')
-        latest = self.coat()
-        result = {'reference': actor['reference'], 'coefficients': coefficients, **latest, 'coatRecovery': coats}
-        # Prove material ownership only when the public apply request reports
-        # a coating. Missing/yielded coats still retain the gameplay run.
-        if latest['selectedCoat']:
-            result['materialAudit'] = self.wolf_materials()
-        return result
+        return {'reference': actor['reference'], 'coefficients': coefficients, **latest,
+                'initialCoat': first, 'materialAudit': audit}
 
     def topology(self):
         self.guard(BEAST)
