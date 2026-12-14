@@ -1,31 +1,28 @@
 # CLAW VR body component
 
-This component requires the published CLAW 0.11.0 core and VRIK. The VR plugin
-declares `CLAW.esp` as a master. The fixed-profile installer checks that both
-`CLAW.esp` and `vrik.esp` are active. The archive supplies the VR armor override
-and its VR meshes and morph data. CLAW's morph engine, conversion matrices,
-ordinary werewolf models and coat dependencies come from the original install.
-The separate hand-contact test uses CBPC for Skyrim VR with its stock left
-and right controller nodes. HIGGS is an optional companion for its own VR
-interaction features. The body review archive leaves CBPC configuration to
-the installed provider.
+The 0.5.0 development candidate requires the CLAW 0.14.0 core and VRIK. The
+fixed-profile installer checks that the core's `CLAW.esp` and `vrik.esp` are active.
+The add-on supplies the VR armor override, meshes and their matching TRI files.
+The core supplies morph evaluation, coat selection and the ordinary werewolf
+models. Install the original Elegant resources separately through the core's
+standard dependency setup.
 
-Develop the optional VR body in this directory of the CLAW repository. Keep its
-component-specific C++, authoring tools and resources here; put corresponding
-tests and fixtures under `src/test/components/vr-body/`. Build outputs stay in
-ignored `target/` or the external workspace build directory.
+The optional hand-contact route uses CBPC for Skyrim VR. The isolated tests
+use stock CBPC 1.7.2 and its controller nodes. HIGGS remains optional for its
+own VR interaction features. Current in-game evidence includes morph and
+automatic coat changes on the active 3BA and HIMBO player bodies, and individual
+CBPC touches on scoped fixtures. The full contact bank and headset view remain
+under acceptance.
 
-The 12 November owner plan includes this candidate after offline qualification
-of shared mathematics and motion-physics/tool changes. Female breast aesthetics
-remain deferred. Existing
-prototypes still live in the earlier C++/Python/resource locations; migrate them
-with their imports, build/package paths and tests when this phase begins. This
-directory does not establish a working or released VR body.
+The release design inherits optional FSMP tail motion for NPC werewolves
+from the core. The player's VR meshes leave FSMP unbound. CBPC supplies the
+separate hand-contact route for the player's own wolf. The sections below
+retain the older diagnostic packages, including the CLAW 0.11.0 inherited-tail
+fixture and the ear and chest motion trials.
 
-The VR add-on release design uses optional FSMP motion for the tail only.
-Preserve contact colliders for ears, tail and chest and verify them separately
-against the morphed shapes. The sections below retain earlier diagnostic
-overlays and their test history, including the older ear and chest motion trials.
+Keep component-specific C++, authoring tools and resources in this directory.
+Put corresponding tests and fixtures under `src/test/components/vr-body/`.
+Keep build outputs in ignored `target/` or the external workspace build directory.
 
 ### Optional hand-contact qualification
 
