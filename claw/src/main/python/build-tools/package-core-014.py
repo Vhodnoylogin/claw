@@ -141,6 +141,15 @@ def check_installer(folder, members, changed):
     require(set(routes) == set(product(("off", "on"), repeat=3)), "Expected all eight motion choices")
     return {"/".join(k): v for k, v in routes.items()}
 
+def native_image(name, pair):
+    artifact = pinned(pair["image"])
+    record = read(pinned(pair["compileReceipt"]))
+    require(artifact.name == PurePosixPath(name).name, f"Wrong DLL for {name}")
+    require(record["sha256"] == pair["image"]["sha256"] and type(record["bytes"]) is int
+            and record["bytes"] == artifact.stat().st_size, f"DLL build receipt differs for {name}")
+    x64_dll(artifact)
+    return artifact, record
+
 def build(spec, output, expected=None):
     require(spec["schemaVersion"] == 1 and spec["templateVersion"] == "0.13.0", "Unsupported parent release")
     require(bool(re.fullmatch(r"0\.14\.0(?:-dev|-rc\d+)?", spec["version"])), "Supply an explicit 0.14 core version")
@@ -153,12 +162,9 @@ def build(spec, output, expected=None):
     require(split["baselineArchiveSha256"] == spec["template"]["sha256"], "Split consumed a different base template")
     replacements = changed_geometry(kind.parent, split)
     for name, key in ((NATIVE, "runtime"), (READER, "stockFsmpReader")):
-        artifact = pinned(spec[key]["image"])
-        record = read(pinned(spec[key]["compileReceipt"]))
-        require(record["sha256"] == spec[key]["image"]["sha256"] and record["bytes"] == artifact.stat().st_size,
-                f"DLL build receipt differs for {name}")
-        x64_dll(artifact)
-        replacements[name] = artifact
+        replacements[name], _ = native_image(name, spec[key])
+    require(spec["runtime"]["image"]["sha256"] != spec["stockFsmpReader"]["image"]["sha256"],
+            "Runtime and stock reader must be distinct")
     readme_prefix = pinned(spec["readmePrefix"]).read_bytes()
     with TemporaryDirectory(dir=output.parent) as td:
         stage, checked, reference = (Path(td) / name for name in ("stage", "checked", "reference"))
@@ -201,6 +207,7 @@ def build(spec, output, expected=None):
         staged_archive.rename(output)
     return {"archive": str(output), **content(output), "template": spec["template"],
             "native": spec["runtime"], "reader": spec["stockFsmpReader"], "splitReceipt": spec["splitReceipt"],
+            "readmePrefix": spec["readmePrefix"], "sevenZip": spec["sevenZip"],
             "sourceSplitCommit": spec["sourceSplitCommit"], "version": spec["version"], "memberCount": len(expected_tree),
             "changedMembers": changed, "motionRoutes": route_table, "exactReferenceMemberParity": expected is not None,
             "gameQualified": False}

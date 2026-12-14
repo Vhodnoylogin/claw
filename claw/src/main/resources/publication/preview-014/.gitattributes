@@ -1,0 +1,2 @@
+# The final blank line separates the preview from the existing installer README.
+PREVIEW-HEADER.md whitespace=-blank-at-eof

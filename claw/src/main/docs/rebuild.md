@@ -136,9 +136,44 @@ the [core chest split](core-chest-split.md) builder and keep the 0.13.0 archive,
 split resources, compilation outputs and release receipts in the external build
 directory.
 
+### Rebuild the 0.14.0 development preview
+
+Use Python 3.12 and a fresh output folder outside the checkout. Set the variables
+below to absolute paths. `$split` contains the original verified
+`core-chest-split.json` and adjacent `assets/` tree. `$native` contains separate
+`core` and `reader` build directories. `$template` is the 0.13.0 SE installer
+file and `$sevenZip` is the reviewed 7-Zip executable.
+
 ```powershell
-python build.py package-core --inputs <inputs.json> --out <release-dir>/CLAW-0.14.0-SE.7z
+python build.py prepare-core `
+  --template "$template" --seven-zip "$sevenZip" `
+  --split-receipt "$split/core-chest-split.json" `
+  --runtime "$native/core/src/main/cpp/Release/CLAWDistribution.dll" `
+  --runtime-receipt "$native/core/BUILD.json" `
+  --reader "$native/reader/Release/CLAWStockFsmpMatrixReader.dll" `
+  --reader-receipt "$native/reader/BUILD.json" --out "$out/INPUTS.json"
+if ($LASTEXITCODE) { throw "Core input verification failed" }
+python build.py package-core --inputs "$out/INPUTS.json" --out "$out/CLAW-0.14.0-dev-SE.7z"
 ```
+
+The [preparation script](../python/build-tools/prepare-core-014.py) pins the
+template, tool, original split receipt from `af02c9e78e81eb16f25b9c055592aead3eb60b49`
+and [preview header](../resources/publication/preview-014/PREVIEW-HEADER.md).
+Move the original split inventory intact. A newly generated inventory can have
+different paths and requires a separate review. Generate a fresh INPUTS file
+after relocating any files. It contains absolute paths and stays outside Git.
+
+Supply the original CMake build inventory with the runtime DLL. It records the
+image SHA-256 and size, `sourceSha256` for the CMake inputs, C++ sources and
+headers, and `toolAndLibrarySha256` for the external build tools and dependencies.
+Preparation compares each recorded source against this checkout, relative to
+their original common directory. External tool hashes are checked for presence
+and format. The [stock reader builder](../cpp/stock-fsmp/README.md) emits its
+own receipt with the recipe and Bullet header inventory hashes.
+Both images must match their respective build receipts. This procedure requires
+the earlier build records and does not compile binaries or qualify gameplay.
+
+### General package-core input contract
 
 The input JSON has `schemaVersion: 1`, `templateVersion: "0.13.0"`, the new
 `version`, and the full Git SHA in `sourceSplitCommit`. Use absolute paths and

@@ -10,7 +10,7 @@ TOOLS = ROOT / 'src/main/python/build-tools'
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('test', 'test-integration', 'bodies', 'native', 'plugins',
-                                            'package', 'package-core', 'morphbench-plugin'))
+                                            'package', 'prepare-core', 'package-core', 'morphbench-plugin'))
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     extra = args.arguments
@@ -31,6 +31,7 @@ def main(argv=None):
     else:
         script = {'bodies': 'fresh-body-pipeline.py', 'plugins': 'plugin.py',
                   'package': 'package-source-build.py',
+                  'prepare-core': 'prepare-core-014.py',
                   'package-core': 'package-core-014.py'}[args.action]
         commands = [[sys.executable, str(TOOLS / script), *(['build'] if args.action == 'plugins' else []), *extra]]
     for command in commands:
