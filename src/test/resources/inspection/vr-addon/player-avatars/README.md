@@ -52,6 +52,15 @@ automatic torso selections were Timber, Brown and Timber Dark. Each slot
 retained twelve healthy managed material bindings. World-body topology was
 read back separately from first-person headset visibility.
 
+The 14 December runs `20261214-171141-91d1cf` (Elegant 2K) and
+`20261214-175027-e6609b` (Elegant 4K) passed all three slots with the current
+CLAW core. Both runs produced identical human inputs, wolf coefficients and
+selected coat palettes. The material audit confirmed the winning diffuse
+resources for the separately installed texture variant. Both runs returned
+to human form, exited with code 0 and restored their disposable profiles.
+The 4K verification consumed the executor's complete checked VFS batches
+through its public proof validator.
+
 For a physical headset, use the dedicated TEST VR review profile and
 complete Skyrim VR's ordinary player setup as Nord male preset 1 at
 weight 75. Launch SKSE manually. Use
