@@ -1364,6 +1364,11 @@
       "relation": "observed-on",
       "source_id": "claw-morphbench-0140-browser-20261215",
       "target_id": "claw-morphbench-paired-preview"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-portable-core-0140-20261215",
+      "target_id": "claw-se-anatomy-and-motion-feature"
     }
   ],
   "nodes": [
@@ -3195,6 +3200,16 @@
         "commit": "a07b1c848c8656d47f1e83c2e164846eebbf5b40",
         "locator": "Builds/claw-graph-paired-editor-20261215/dev14-comparison.json",
         "title": "Editor dev.14 and the 0.14 split body produced identical HIMBO and 3BA geometry and exported edits on Morphbench 6427655f and c877f1d. Six paired writes per case replaced twelve legacy writes. All 16 native, WASM and browser readbacks matched at float32."
+      }
+    },
+    {
+      "id": "claw-portable-core-0140-20261215",
+      "kind": "observation",
+      "payload": {
+        "artifact": "ebd78fb360a507c33fb7a2b66cf0aecc028d3ce2b418e65c29521cef555c2e32",
+        "commit": "2452643352d9ac1eccde9f125ef8171002498759",
+        "locator": "Builds/claw-transition-20261215/core-preview/VERIFICATION.json",
+        "title": "CLAW 0.14.0-dev SE packaging produced byte-identical 7z 1da5b2bec794e5bc3b931148abac3f468297049b7b8586234643f0754718c699 on a clean clone after moving the verified split. All 56 members and eight installation routes matched. Native DLLs came from 4abcaae, chest split from af02c9e. The offline suite passed 1103 checks and skipped 30. Gameplay remains open."
       }
     }
   ],
