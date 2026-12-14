@@ -361,7 +361,7 @@ Int Function CleanupInternal(Int expectedGeneration = -1)
   If _accepted.Length > 128
     Return SetStatus(6, "Unsupported saved ledger length; entries retained and no native cleanup attempted")
   EndIf
-  If _acceptedModel != CLAWPhysicsData.ModelIdentity()
+  If _acceptedModel != CLAWPhysicsData.AttachmentIdentity()
     Return SetStatus(6, "Capsule data changed while old slots remain; old node/index layout must not be guessed")
   EndIf
   If !ProviderQualified || !ExclusiveIndexRange
@@ -374,7 +374,7 @@ Int Function CleanupInternal(Int expectedGeneration = -1)
   Int slot = 0
   While slot < CLAWPhysicsData.SlotCount()
     If _accepted[slot]
-      String node = CLAWPhysicsData.Node(slot)
+      String node = CLAWPhysicsData.ProviderNode(slot)
       Int colliderIndex = CLAWPhysicsData.ColliderIndex(slot)
       If NetImmerse.HasNode(cleanupActor, node, False)
         If !CleanupContextCurrent(cleanupActor, cleanupGeneration)
@@ -406,7 +406,7 @@ EndFunction
 
 Bool Function CompletePoseLedger(Actor target, Bool female)
   Int count = CLAWPhysicsData.SlotCount()
-  If _tracked != target || _female != female || _acceptedModel != CLAWPhysicsData.ModelIdentity() || _accepted == None || _accepted.Length < count || _accepted.Length > 128
+  If _tracked != target || _female != female || _acceptedModel != CLAWPhysicsData.AttachmentIdentity() || _accepted == None || _accepted.Length < count || _accepted.Length > 128
     Return False
   EndIf
   Int slot = 0
@@ -468,7 +468,7 @@ Int Function SynchronizePoseDelta(Actor target, Int generation, Int token, Int[]
   Int index = 0
   While index < slots.Length
     Int slot = slots[index]
-    String node = CLAWPhysicsData.Node(slot)
+    String node = CLAWPhysicsData.ProviderNode(slot)
     Int colliderIndex = CLAWPhysicsData.ColliderIndex(slot)
     Float[] capsule = CLAWPhysicsNative.GetCapsule(target, generation, token, slot)
     If capsule == None || capsule.Length != 7 || !(capsule[6] > 0.0)
@@ -515,7 +515,7 @@ Int Function SynchronizeInternal(Bool poseSnapshot = False)
   EnsureLedger()
   Int synchronizationGeneration = _modelGeneration
   Int synchronizationToken = _nativeToken
-  If GetAcceptedLedgerCount() > 0 && _acceptedModel != CLAWPhysicsData.ModelIdentity()
+  If GetAcceptedLedgerCount() > 0 && _acceptedModel != CLAWPhysicsData.AttachmentIdentity()
     Return SetStatus(6, "Capsule model identity changed with remembered slots; cleanup/reset must be resolved under its original layout")
   EndIf
   If GetAcceptedLedgerCount() > 0 && _tracked == None
@@ -612,14 +612,14 @@ Int Function SynchronizeInternal(Bool poseSnapshot = False)
   EndIf
   _tracked = target
   _nativeOwner = _nativeSnapshot
-  _acceptedModel = CLAWPhysicsData.ModelIdentity()
+  _acceptedModel = CLAWPhysicsData.AttachmentIdentity()
   _female = female
   _generationUnknown = False
   Int slot = 0
   Bool failed = False
   While slot < CLAWPhysicsData.SlotCount() && !failed
     If CLAWPhysicsData.HasCapsule(slot) && CLAWPhysicsData.SlotEnabled(slot, female)
-      String node = CLAWPhysicsData.Node(slot)
+      String node = CLAWPhysicsData.ProviderNode(slot)
       Int colliderIndex = CLAWPhysicsData.ColliderIndex(slot)
       If !AttachmentContextCurrent(target, synchronizationGeneration, node)
         failed = True

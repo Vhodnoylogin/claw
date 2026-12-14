@@ -100,11 +100,35 @@ class FittedRuntimeTests(unittest.TestCase):
         self.assertIn('While slot < _accepted.Length',function(actor,'GetAcceptedLedgerCount'))
         self.assertNotIn('EnsureLedger()',function(actor,'GetAcceptedLedgerCount'))
         cleanup=function(actor,'CleanupInternal')
-        self.assertLess(cleanup.index('_acceptedModel != CLAWPhysicsData.ModelIdentity()'),cleanup.index('DetachCollider('))
+        self.assertLess(cleanup.index('_acceptedModel != CLAWPhysicsData.AttachmentIdentity()'),cleanup.index('DetachCollider('))
         sync=function(actor,'SynchronizeInternal')
-        self.assertLess(sync.index('_acceptedModel != CLAWPhysicsData.ModelIdentity()'),sync.index('AttachColliderCapsule('))
+        self.assertLess(sync.index('_acceptedModel != CLAWPhysicsData.AttachmentIdentity()'),sync.index('AttachColliderCapsule('))
         migrate=sync[sync.index('If _accepted.Length < CLAWPhysicsData.SlotCount()'):sync.index('_tracked = target')]
         self.assertLess(migrate.index('If GetAcceptedLedgerCount() > 0'),migrate.index('_accepted = new Bool[128]'))
         self.assertIn('Return SetStatus(6,',migrate)
+
+    def test_receiver_layout_changes_only_provider_nodes_and_saved_layout_identity(self):
+        model = {"schemaVersion": 3, "modelIdentity": "CLAW.Physics.CurrentVector." + "a" * 64,
+                 "slots": [{"node": "TailBone01"}, {"node": "TailBone01"}, {"node": "TailBone02"}]}
+        layout = {"schema": "claw-vr-stock-contact-receivers/1", "modelIdentity": model["modelIdentity"],
+                  "skeletonSha256": "b" * 64,
+                  "nodes": {"TailBone01": "CLAWContactTailBase", "TailBone02": "CLAWContactTailMid"}}
+        original = "\n".join(build.render_receiver_data(model, None))
+        updated = "\n".join(build.render_receiver_data(model, layout))
+        self.assertIn("Return ModelIdentity()", function(original, "AttachmentIdentity"))
+        self.assertIn("Return Node(slot)", function(original, "ProviderNode"))
+        self.assertIn('source == "TailBone01"\n    Return "CLAWContactTailBase"', function(updated, "ProviderNode"))
+        self.assertNotIn("Return Node(slot)", function(updated, "ProviderNode"))
+        moved = {**layout, "skeletonSha256": "c" * 64}
+        self.assertNotEqual(function(updated, "AttachmentIdentity"),
+                            function("\n".join(build.render_receiver_data(model, moved)), "AttachmentIdentity"))
+        bad_nodes = ({"TailBone01": "CLAWContactTailBase"},
+                     {"TailBone01": "CLAWContactTailBase", "TailBone02": "CLAWContacttailbase"},
+                     {"TailBone01": "TailBone01", "TailBone02": "CLAWContactTailMid"})
+        for nodes in bad_nodes:
+            with self.subTest(nodes=nodes), self.assertRaises(ValueError):
+                build.render_receiver_data(model, {**layout, "nodes": nodes})
+        with self.assertRaises(ValueError):
+            build.render_receiver_data(model, {**layout, "modelIdentity": "another-fit"})
 
 if __name__=='__main__':unittest.main()

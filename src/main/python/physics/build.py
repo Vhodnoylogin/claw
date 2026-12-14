@@ -375,7 +375,33 @@ def render_morph_data(model=None):
     return "\n".join(lines) + "\n"
 
 
-def render_data(recipe, capsules, model=None):
+def render_receiver_data(model, layout):
+    lines = ['String Function AttachmentIdentity() Global']
+    if layout is None:
+        return lines + ['  Return ModelIdentity()', 'EndFunction', '',
+                        'String Function ProviderNode(Int slot) Global',
+                        '  Return Node(slot)', 'EndFunction', '']
+    if (not isinstance(layout, dict) or set(layout) != {"schema", "modelIdentity", "skeletonSha256", "nodes"}
+            or layout["schema"] != "claw-vr-stock-contact-receivers/1"
+            or model is None or model["schemaVersion"] != 3 or layout["modelIdentity"] != model["modelIdentity"]
+            or not isinstance(layout["skeletonSha256"], str)
+            or not re.fullmatch(r"[0-9a-f]{64}", layout["skeletonSha256"])):
+        raise ValueError("Receiver layout must pin the current-vector model and generated VR skeleton")
+    nodes = layout["nodes"]
+    if (not isinstance(nodes, dict) or not nodes or nodes.keys() != set(data_nodes(model))
+            or any(not isinstance(name, str) or not re.fullmatch(r"CLAWContact[A-Za-z0-9_]{1,64}", name)
+                   for name in nodes.values())
+            or len({name.casefold() for name in nodes.values()}) != len(nodes)):
+        raise ValueError("Receiver layout needs one distinct private node for each source bone")
+    digest = hashlib.sha256(json.dumps(layout, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    lines += [f'  Return "CLAW.Physics.StockReceiver.{digest}"', 'EndFunction', '',
+              'String Function ProviderNode(Int slot) Global', '  String source = Node(slot)']
+    for index, (source, node) in enumerate(sorted(nodes.items())):
+        lines += [("  If" if index == 0 else "  ElseIf") + f' source == "{source}"', f'    Return "{node}"']
+    return lines + ['  EndIf', '  Return ""', 'EndFunction', '']
+
+
+def render_data(recipe, capsules, model=None, receiver_layout=None):
     identity = hashlib.sha256(json.dumps(model if model is not None else
         {"capsules":capsules,"policy":recipe["capsulePolicy"]}, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     if model and model["schemaVersion"] == 3: identity = model["modelIdentity"]
@@ -385,8 +411,9 @@ def render_data(recipe, capsules, model=None):
              'String Function Node(Int slot) Global']
     for index, name in enumerate(data_nodes(model)):
         lines += [("  If" if index == 0 else "  ElseIf") + f" slot == {index}", f'    Return "{name}"']
-    lines += ['  EndIf', '  Return ""', 'EndFunction', '',
-              'Int Function ColliderIndex(Int slot) Global', f'  Return {recipe["indexBase"]} + slot', 'EndFunction', '',
+    lines += ['  EndIf', '  Return ""', 'EndFunction', '']
+    lines += render_receiver_data(model, receiver_layout)
+    lines += ['Int Function ColliderIndex(Int slot) Global', f'  Return {recipe["indexBase"]} + slot', 'EndFunction', '',
               'Int Function SlotCount() Global', f'  Return {capsule_slot_count(model)}', 'EndFunction', '',
               'Int Function ExpectedCapsuleCount() Global', f'  Return {expected_capsule_count(model)}', 'EndFunction', '',
               'Bool Function HasCapsule(Int slot) Global', f'  Return slot >= 0 && slot < {capsule_slot_count(model)}' + (' && slot != 7' if model is None or model['schemaVersion'] == 1 else ''), 'EndFunction', '',
@@ -678,7 +705,7 @@ def verify_measurements(capsules, path):
                     "p1":cap["p1"],"p2":cap["p2"],"radius":cap["radius"],"points":link["points"]}
         if extracted!=capsules[sex]: raise ValueError("Capsule source data differs from the measurements")
 
-def build(out, recipe, capsules, provider_audit=None, breast=None, source_inputs=None, fitted=None):
+def build(out, recipe, capsules, provider_audit=None, breast=None, source_inputs=None, fitted=None, receiver_layout=None):
     out = destination(out)
     if breast and provider_audit is None: raise ValueError("Breast motion requires an explicit provider snapshot audit")
     source_inputs = source_inputs or SourceInputs(breast=breast is not None,
@@ -711,7 +738,8 @@ def build(out, recipe, capsules, provider_audit=None, breast=None, source_inputs
         suffix = "CLAWBreastContact" if breast_recipe["namespace"] == "CLAW.Physics.Breast.Contact" else "CLAWBreastPhysics"
         (plugins / ("CBPCMasterConfig_" + suffix + ".txt")).write_text(breast_master, encoding="utf-8")
         (plugins / ("CBPConfig_" + suffix + ".txt")).write_text(breast_bounce, encoding="utf-8")
-    (source / "CLAWPhysicsData.psc").write_text(render_data(recipe, capsules, None if fitted is None else fitted["model"]), encoding="utf-8")
+    (source / "CLAWPhysicsData.psc").write_text(
+        render_data(recipe, capsules, None if fitted is None else fitted["model"], receiver_layout), encoding="utf-8")
     for name in SCRIPTS:
         (source / name).write_bytes(source_inputs.payloads["papyrus/" + name])
     (out / "README.md").write_bytes(source_inputs.payloads["README.md"])

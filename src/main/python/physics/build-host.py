@@ -36,6 +36,7 @@ def main(argv=None):
     parser.add_argument("--flags", type=Path, required=True)
     parser.add_argument("--import-path", type=Path, action="append", required=True)
     parser.add_argument("--fitted-capsules", type=Path, help="explicit node-local affine capsule fit; never install")
+    parser.add_argument("--provider-receivers", type=Path, help="exact optional stock VR receiver layout for the fitted model")
     args = parser.parse_args(argv)
     owned = None
     report = {"status": "incomplete", "gameValidated": False, "runtimeEventsExecuted": False, "commands": []}
@@ -54,6 +55,14 @@ def main(argv=None):
         capsules = json.loads((ROOT / "capsules.json").read_text())
         build.validate(recipe, capsules)
         fitted = build.fitted_model(args.fitted_capsules) if args.fitted_capsules else None
+        receiver_payload = args.provider_receivers.read_bytes() if args.provider_receivers else None
+        receiver_layout = json.loads(receiver_payload) if receiver_payload is not None else None
+        if args.provider_receivers is not None:
+            if receiver_layout is None:
+                raise ValueError("A supplied receiver layout cannot be null")
+            build.render_receiver_data(None if fitted is None else fitted["model"], receiver_layout)
+            report["providerReceiverLayout"] = {
+                "path": str(args.provider_receivers.resolve()), "sha256": hashlib.sha256(receiver_payload).hexdigest()}
         inputs = input_hashes()
         out.mkdir(parents=True, exist_ok=False)
         owned = out
@@ -64,11 +73,11 @@ def main(argv=None):
                             "spriggit": str(args.spriggit.resolve()), "spriggitSha256": sha(args.spriggit),
                             "flags": str(args.flags.resolve()), "flagsSha256": sha(args.flags), "imports": list(map(str, imports))}
 
-        def run(command, cwd, name):
+        def run(command, cwd, name, *, timeout=55):
             receipt = {"argv": command, "cwd": str(cwd), "returnCode": None}
             report["commands"].append(receipt)
             try:
-                result = subprocess.run(command, cwd=cwd, env=environment, capture_output=True, timeout=55)
+                result = subprocess.run(command, cwd=cwd, env=environment, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired as error:
                 receipt["timedOut"] = True
                 (out / (name + ".stdout.log")).write_bytes(error.stdout or b"")
@@ -80,7 +89,7 @@ def main(argv=None):
             if result.returncode:
                 raise ValueError(name + " failed; inspect retained logs")
 
-        build.build(out / "source-package", recipe, capsules, fitted=fitted)
+        build.build(out / "source-package", recipe, capsules, fitted=fitted, receiver_layout=receiver_layout)
         tree = out / "plugin-source" / Path(wiring.PLUGIN).stem
         wiring.write_sources(tree, contract)
         wiring.validate_source_tree(tree, contract)
@@ -110,11 +119,13 @@ def main(argv=None):
         run([str(args.spriggit.resolve()), "deserialize", "--InputPath", str(again), "--OutputPath", str(roundtrip)], ROOT, "spriggit-rebuild")
         if wiring.validate_plugin(roundtrip, contract) != decoded:
             raise ValueError("Quest/VMAD binary wiring changed after text round-trip")
-        run([sys.executable, "-m", "unittest", "discover", "-s",
-             str(ROOT.parents[2] / "test/python/physics"), "-v"], ROOT.parents[3], "offline-tests")
+        run([sys.executable, "-B", "-m", "unittest", "discover", "-s",
+             str(ROOT.parents[2] / "test/python/physics"), "-v"], ROOT.parents[3], "offline-tests", timeout=240)
         if inputs != input_hashes():
             raise ValueError("Physics sources changed while building; candidate is not a verified snapshot")
         build.verify_fitted_unchanged(fitted)
+        if args.provider_receivers and args.provider_receivers.read_bytes() != receiver_payload:
+            raise ValueError("Receiver layout changed while building; candidate is not a verified snapshot")
         shutil.copytree(source, scripts / "Source")
         shutil.copyfile(ROOT / "README.md", package / "README.md")
         wiring.validate_host_package(package, ("CLAWPhysicsData.psc", *build.SCRIPTS))

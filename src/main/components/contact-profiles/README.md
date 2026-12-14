@@ -75,6 +75,29 @@ acknowledge its full or delta application. Cleanup of the owned slots keeps its
 separate authority.
 Live coordinates, update timing and contacts need a qualified VR run.
 
+### Stock VR contact receivers
+
+Build a detached receiver payload from the selected VR fit, its pinned XP32
+wolf skeleton, the reviewed stock CBPC VR provider and the world and
+first-person body candidates. The receiver tool checks all fitted bones
+and skin palettes, appends unweighted identity children, and preserves
+existing bone and Havok blocks. Both new CBPC files use private names.
+The stock master, collision presets and player event files stay in their
+original mods. Use the same resolved provider configurations for packaging
+and live acceptance.
+
+Run `python stock_receivers.py --help` from this component's `python`
+directory for the exact input and output arguments. Pass the resulting
+`receiver-layout.json` to `physics/build-host.py --provider-receivers`
+with the same current-vector `--fitted-capsules` input. The native fit
+still uses the original bone frames. The host writes to the mapped CBPC
+receiver and includes that mapping and skeleton hash in its saved
+attachment identity. A pending ledger from a different attachment layout
+requires resolution before any detach against the new layout.
+
+The generated files do not start the physics quest. The actor lifecycle,
+driver profile, active bank and controller contact have separate tests.
+
 For an isolated VR test, configure a fresh CMake tree with
 `-DCLAW_TRACE_VR_POSE_ACK=ON` and the posed model header. Use the matching host
 PEX. The default build leaves the trace disabled. At the first valid host
