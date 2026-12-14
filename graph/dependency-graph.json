@@ -1,0 +1,2544 @@
+{
+  "schema": "claw-public-dependency-graph/1",
+  "product": "claw",
+  "scope": "Selected CLAW facts and cross-product edges",
+  "nodes": [
+    {
+      "id": "autotest-claw-se-anatomy-motion-observation",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-se-anatomy-motion-observation",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "claw-0125-native-se-physics-contract"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-se-anatomy-motion-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Qualify SE CLAW locomotion with joined solver, writeback and skinned actor evidence",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-beast-form-lifecycle",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-beast-form-lifecycle",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-beast-form-lifecycle-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Select and activate actual Beast Form and observe normal human return",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-body-and-contact-observation",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-body-and-contact-observation",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-body-and-contact-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Qualify active VR player body identity and actor-scoped CBPC contact driven by each virtual hand",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-cbpc-provider-root-witness",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-cbpc-provider-root-witness",
+        "statement": "Witness the actual stock CBPC bind and update roots for the scoped unweighted chest receiver with exact actor, receiver, model generation and contact attribution.",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-cbpc-provider-root-witness-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Read the actual CBPC bind and update roots for the unweighted player chest receiver",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-direct-fsmp-tail-witness",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-direct-fsmp-tail-witness",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-platform-qualification",
+          "claw-vr-extension"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-direct-fsmp-tail-witness-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Expose exact actor and visible-root FSMP tail solver evidence in VR",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-disposable-fixture-setup",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-disposable-fixture-setup",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-disposable-fixture-setup-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Prepare and observe the pinned stationary-wolf and mirrored-player VR fixtures",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-event-continuity-during-subject",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-event-continuity-during-subject",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-platform-qualification"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-event-continuity-during-subject-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Maintain contiguous VR lifecycle observations through longer product work",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-platform-qualification",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-platform-qualification",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-platform-qualification-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Qualify the current test Skyrim VR provider composition and normal restoration for CLAW's typed scenario",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-qasmoke-owned-exit-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Qualify normal Skyrim VR exit from the owned QASmoke NPC contact fixture after actor and controller cleanup",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-region-relative-virtual-hands",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-region-relative-virtual-hands",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-region-relative-virtual-hands-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Drive and observe calibrated VR hands relative to the active wolf capsule bank",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-registered-bank-and-cbpc-window",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-registered-bank-and-cbpc-window",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-registered-bank-and-cbpc-window-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Read the actor-scoped registered CBPC bank and seal attributed hand contact windows",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-rendered-body-generation",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-rendered-body-generation",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-body-and-contact-observation"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-rendered-body-generation-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Read the actually rendered VR player body, applied morphs and coat across graph replacement",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-return-with-tutorial-hud",
+      "kind": "requirement",
+      "facts": {
+        "entry": "autotest-claw-vr-return-with-tutorial-hud",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "autotest-claw-vr-platform-qualification"
+        ]
+      }
+    },
+    {
+      "id": "autotest-claw-vr-return-with-tutorial-hud-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Observe owned Beast Form exit through blocking tutorial or world HUD state",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-claw-vr-stereo-submission-freshness",
+      "kind": "issue",
+      "facts": {
+        "title": "Identify fresh per-eye VR submissions and their poses before CLAW headset acceptance",
+        "state": "open"
+      }
+    },
+    {
+      "id": "autotest-native-edition-qualification-217b562",
+      "kind": "capability",
+      "product": "skyrim-autotest",
+      "facts": {
+        "title": "Native paired qualification interface on 217b562; SE and VR failed",
+        "key": "native-edition-qualification",
+        "version": "1-local-217b562-failed",
+        "commit": "217b562a8bc91722a6770fb7b230a074f096a230",
+        "contractSha256": "d83420305e3fd6c8d4fecfa0e0944fdd9a303ccf054f7df545db4853b35d88f8"
+      }
+    },
+    {
+      "id": "autotest-typed-owned-world-observation",
+      "kind": "feature",
+      "product": "skyrim-autotest",
+      "facts": {
+        "title": "Read and bind typed owned-world object, state and geometry observations",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw",
+      "kind": "product",
+      "facts": {
+        "title": "CLAW",
+        "repository": "https://github.com/Vhodnoylogin/claw"
+      }
+    },
+    {
+      "id": "claw-0110-tail-only-morphbench-20261124",
+      "kind": "observation",
+      "facts": {
+        "title": "CLAW 0.11.0 configured-only FSMP tail export replay",
+        "commit": "79b7b444bd2ada93aafa2e71fdace268d6e0d914",
+        "artifactSha256": "bea8c4f8a658ad49d7eeb131dace1be5a395895e79ee3c3ab72af5410090a38d",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0125-archive-motion-contract",
+      "kind": "contract",
+      "facts": {
+        "title": "Independent CLAW RC1 archive switches and pinned pose output"
+      }
+    },
+    {
+      "id": "claw-0125-archive-motion-contract-entrypoint",
+      "kind": "interface",
+      "product": "claw",
+      "facts": {
+        "title": "Independent CLAW RC1 archive switches and pinned pose output",
+        "commit": "76556a3d72d995c6c408566529306af3b929b3fb",
+        "locator": "src/main/python/build-tools/package-distribution.py"
+      }
+    },
+    {
+      "id": "claw-0125-controlled-se-release-qualification",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Qualify CLAW 0.12.5 RC1 motion in test Skyrim SE after provider admission",
+        "state": "planned"
+      }
+    },
+    {
+      "id": "claw-0125-native-se-physics-acceptance",
+      "kind": "obligation",
+      "facts": {
+        "entry": "claw-0125-native-se-physics-acceptance",
+        "entryKind": "obligation",
+        "dependsOn": [
+          "claw-0125-native-se-physics-contract"
+        ]
+      }
+    },
+    {
+      "id": "claw-0125-native-se-physics-contract",
+      "kind": "contract",
+      "facts": {
+        "title": "Controlled test Skyrim SE acceptance for the exact CLAW RC1 motion routes"
+      }
+    },
+    {
+      "id": "claw-0125-native-se-physics-contract-entrypoint",
+      "kind": "interface",
+      "product": "claw",
+      "facts": {
+        "title": "Controlled test Skyrim SE acceptance for the exact CLAW RC1 motion routes",
+        "commit": "76556a3d72d995c6c408566529306af3b929b3fb",
+        "locator": "src/main/python/build-tools/package-distribution.py"
+      }
+    },
+    {
+      "id": "claw-0125-offline-archive-motion-check",
+      "kind": "obligation",
+      "facts": {
+        "entry": "claw-0125-offline-archive-motion-check",
+        "entryKind": "obligation",
+        "dependsOn": [
+          "claw-0125-archive-motion-contract"
+        ]
+      }
+    },
+    {
+      "id": "claw-0125-offline-archive-physics",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Read back exact CLAW 0.12.5 RC1 assets and offline directional geometry",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-0125-rc1-offline-archive-receipt",
+      "kind": "evidence",
+      "facts": {
+        "title": "Exact archive, FOMOD routes and Morphbench d4d8191 offline kinematics",
+        "method": "test"
+      }
+    },
+    {
+      "id": "claw-0125-rc1-offline-parity-20261202",
+      "kind": "observation",
+      "facts": {
+        "title": "Exact CLAW offline pose and XML replay",
+        "commit": "76556a3d72d995c6c408566529306af3b929b3fb",
+        "artifactSha256": "58ead5af4bc1cda87fe151fd2bdd3a6eeb6b838a572eeec024bd16c2497d84cd",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0125-se-direct-gravity-review-20261209",
+      "kind": "observation",
+      "facts": {
+        "title": "Direct test Skyrim SE Beast Form, stock tail and stronger resting gravity with cold pairs and verified restoration",
+        "commit": "76556a3d72d995c6c408566529306af3b929b3fb",
+        "artifactSha256": "edc9ba27baf7262d345d23d74364e5584e4e356d1e8f960083976f7c640470f5",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-appearance-engine-reference-crt-detach",
+      "kind": "issue",
+      "facts": {
+        "title": "Keep engine-owned appearance pointers out of CRT process-detach cleanup",
+        "state": "resolved"
+      }
+    },
+    {
+      "id": "claw-0140-exact-bhunp-explicit-npc-compatibility-offline-20261211",
+      "kind": "observation",
+      "facts": {
+        "title": "Offline exact 3BA plus BHUNP NPC compatibility contrast and isolated example",
+        "commit": "af02c9e78e81eb16f25b9c055592aead3eb60b49",
+        "artifactSha256": "a9c7894cf5c5fcfc4fc1597e7f94516fea21ec37b3ee807e90e172aaa4e4356c",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-source-elegant-review-reproducibility-boundary-20261211",
+      "kind": "observation",
+      "facts": {
+        "title": "Exact short-path source baseline refuses the published Elegant review export",
+        "commit": "af02c9e78e81eb16f25b9c055592aead3eb60b49",
+        "artifactSha256": "85502232a801158a0c4089405f1e47e41f8a30fe5572a611f1050161f5d009ec",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-actual-alias-tail-contact-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "Female TailBone02 test using the observed namespaced player-alias identity",
+        "commit": "db08e33a5415aa743b9664c32a40124c53d3d65f",
+        "artifactSha256": "b2aa2662e78892a71f32e9d8bcdad19c0bbfa7e67b8cb3b0770d0baeafcc3b2e",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-alias-neck-morphbench-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "Authored six female Neck capsules and one male capsule on the exact retained player alias",
+        "commit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+        "artifactSha256": "cf3c5e9dc7b3b1317c1d3f1571c9e441034b6a3d3461a3ea079f4ec272d76b12",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-camera-indexed-bounds-without-qualified-skin-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Owned camera center and six bounds observed while all six indexed surface palettes refused",
+        "commit": "9e7709d326b30d73908a1c1c8b0356f7a121549a",
+        "artifactSha256": "7915d02c5760396b87d22c6f2aeaa4f79d51ef3667dda1b1dc4d2ef147257f64",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-chest-unweighted-receiver-offline-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "A verified binary append preserves the stock skeleton blocks and adds a leaf outside all 37 audited skin palettes",
+        "commit": "ebfa1b9ad8e51efee70fdb844da5f2fb98235032",
+        "artifactSha256": "335dec5daa4243087d224b80d6158532e6dc588211ae31f41446c708ddf5b7d6",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-ear-owner-motion-with-stationary-skin-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "One same-actor ear and private receiver moved without changing that immediate indexed CPU skin input",
+        "commit": "9e7709d326b30d73908a1c1c8b0356f7a121549a",
+        "artifactSha256": "d2949d7db733cc951f705ac032381f3ecfe305729bece75dd00c490c97be56c7",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-female-player-npc-tail-routing-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "A 3BA wolf player has no FSMP system while a separate NPC has an active tail system",
+        "commit": "ebfa1b9ad8e51efee70fdb844da5f2fb98235032",
+        "artifactSha256": "e11c83997c3af860ecac994f06033dc81047222aafdc069d2ae60356387a805f",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-higgs-absent-contact-exit-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Exact no-HIGGS counterfactual retains the scoped nose contact and exits with code zero after the same cleanup",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "fde8a92d56d2c85959793753b4bf0fe03cfbf0a812b099db4014dfafca01af9f",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-himbo-elegant-4k-live-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Three HIMBO slots and automatic coats matched at both Elegant texture resolutions in live VR",
+        "commit": "59b2a5c596cb16ddf3ed011b9fba4276ccf8f0af",
+        "artifactSha256": "b7af8c53f06265d8d0a9c0cb503434a1ac501e126d85346009a87909f7c7ddfa",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-live-stock-form-and-return-20261211",
+      "kind": "observation",
+      "facts": {
+        "title": "Owned HIMBO and 3BA wolf projection and natural return passed with normal exit and profile restoration",
+        "commit": "af02c9e78e81eb16f25b9c055592aead3eb60b49",
+        "artifactSha256": "4954ac417a4b4d61d9a3ad565ea8bbaef9b8560d5549ab071a3e0ec84d1a554f",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-male-player-npc-tail-routing-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "A HIMBO wolf player has no FSMP system while a separate NPC has an active tail system",
+        "commit": "ebfa1b9ad8e51efee70fdb844da5f2fb98235032",
+        "artifactSha256": "77019a010784d3af40309e27b868944e6334928e17a0c5c0202c3478647c6f3b",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-mirror-without-qualified-frusta-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "25-degree virtual HMD motion produced two mirror reads without shared stereo or qualified frusta",
+        "commit": "9e7709d326b30d73908a1c1c8b0356f7a121549a",
+        "artifactSha256": "ac0a1314fcba27190477143894890c12fd5c3b34f7a7834d91f69b3fb5fa02fc",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-morphbench-female-and-male-20261212",
+      "kind": "observation",
+      "facts": {
+        "title": "Morphbench reproduced exact static collider placement in both model families and multiple morph states",
+        "commit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+        "artifactSha256": "4f05babccd84badc6bfa04736fe8df77df679f7a0d0f9d89b019d55eb8eece9a",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-morphbench-regional-authoring-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "Morphbench edited CBPC torso, ear and tail shapes and authored both nose spheres across ten cases",
+        "commit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+        "artifactSha256": "30deb800d592562fe253642a39da8e8537ea766417bfd3d784ab219e551e6358",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-nose-retained-appearance-clean-exit-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Private nose successor exits normally after a separate controller preflight refusal",
+        "commit": "c63d5cc13d94c6bf21c39355883024c6de17ef81",
+        "artifactSha256": "39e263eb8cdb48faeaacadbf8d9bf1c9c7e3a78014dcfb9b55efc72cfdf49c30",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-npc-isolated-region-first-live-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "Owned in-game isolated NPC regional controls demonstrated both ears, with direct chest/tail paths rejected before append and right-ear neutral ack absent",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "0fa84081b829c98b29a076ff91a8c8d725e810f49a43fb3b2885726631fb9ecc",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-npc-nose-virtual-reach-live-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "NPC nose virtual reach passed scoped CBPC contrast",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "6fe4f623862082511e6530f9660dc48bd412e377525da9e50d85266e68b03e2a",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-ordinary-npc-ear-source-refusal-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Ordinary startup registers the wolf, then stock ear skin identity blocks the full bank",
+        "commit": "fa291f80bfe68cbd85aac370b21d9a229d9110f4",
+        "artifactSha256": "66757a427a62df03bd066384a6c2a41f5f58f9859ebb43587f969f44a105a7a4",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-ordinary-provider-enabled-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "The ordinary opt-in contact quest discovered and registered player and NPC without a harness mutator",
+        "commit": "fa291f80bfe68cbd85aac370b21d9a229d9110f4",
+        "artifactSha256": "48ea1d06abf84ec1fa7ea2008809bc4ecbe4b530d07bcba5c354a47eba7633ec",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-ordinary-retained-appearance-clean-exit-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Ordinary guard-refusal A/B closes normally with lifetime-only DLL",
+        "commit": "c63d5cc13d94c6bf21c39355883024c6de17ef81",
+        "artifactSha256": "20f046d9ee0a35360bb8b7898a29e27c207c92c1867f9991e2c78d2615b43e0e",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-own-chest-cbpc-contact-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "The female player chest accepts the right virtual controller in both attached near holds with three silent controls",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "52073e0e906d62735bb104319d70ee57a0be154c6d223b75a4aba6ef7155694e",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-private-nose-positive-window-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "The isolated private NPC nose emitted six right-hand contacts and no pre-attach events",
+        "commit": "fa291f80bfe68cbd85aac370b21d9a229d9110f4",
+        "artifactSha256": "e0481dd58bce68ee1b224751b5903e1914c4e5c29f61ec9672575cbd8d51704b",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-provider-guard-one-byte-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "An edited CBPC input was rejected by the opt-in quest before either provider registration",
+        "commit": "fa291f80bfe68cbd85aac370b21d9a229d9110f4",
+        "artifactSha256": "2138aff32d888c512eca410ccb19b3080951a203401a183a0cb08ba566c1c547",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-regional-contact-results-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "Final measured virtual-hand contact matrix: 7 of 9 scoped cases with native event controls",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "13d982e2c007090cc2716e3e02d1cecfaf4b910cd23473871339052a35d70180",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-right-tail-confirmed-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "Exact female player alias TailBone02 right-only stock CBPC passes measured two positive, two negative and pre-attach controls",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "fdd01cb31451d1c8e9e41197e4142870a06b3def61b3753894334eeeca60dea4",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-stock-activation-overlap-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Stock CBPC globally owns a fitted pelvis entry and the current optional contact host cannot activate authored true spheres",
+        "commit": "0f81b7ebcb7d515d9df7d58220768a998628cc5d",
+        "artifactSha256": "a0763ad5cdc38c357571872c3fd69afccec2512d5cc9b6fa4bac0a72d973bd4f",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-two-npc-reciprocal-contact-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Both reciprocal test Skyrim VR processes attribute isolated nose events to their own actor with silent contacts on the peer",
+        "commit": "df66119fef592e4b534d55ca77f9825cf4d85b10",
+        "artifactSha256": "fde8a92d56d2c85959793753b4bf0fe03cfbf0a812b099db4014dfafca01af9f",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-0140-vr-vrik-only-20261213",
+      "kind": "observation",
+      "facts": {
+        "title": "VRIK-only female body control with HIGGS, FSMP and CBPC absent",
+        "commit": "db08e33a5415aa743b9664c32a40124c53d3d65f",
+        "artifactSha256": "36dddac0c4a23b10f34facd305d332e860ff70ff473ca1d99bd07fc61decf8c0",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-anatomy-motion-package-0125-76556a3",
+      "kind": "capability",
+      "product": "claw",
+      "facts": {
+        "title": "CLAW core 0.12.5 RC1 anatomy and installer motion options",
+        "key": "anatomy-motion-package",
+        "version": "v0.12.5-RC1-local",
+        "commit": "76556a3d72d995c6c408566529306af3b929b3fb",
+        "contractSha256": "f721967be0b6d3fe874778fe1061918aac6cff82edfced89f73d850e13734b49"
+      }
+    },
+    {
+      "id": "claw-archived-mass-replay",
+      "kind": "evidence",
+      "facts": {
+        "title": "Archived mass observation and exact replay",
+        "method": "test"
+      }
+    },
+    {
+      "id": "claw-body-family",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-body-family",
+        "statement": "Resolve configured body-family defaults and explicit NPC bindings according to documented precedence and the scoped winning assets.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-body-family-feature",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Effective body family and explicit NPC profiles",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-coat-algebra-proof",
+      "kind": "evidence",
+      "facts": {
+        "title": "Compatibility and accepted-word proofs in the scoped models",
+        "method": "formal-proof"
+      }
+    },
+    {
+      "id": "claw-coat-distribution-check",
+      "kind": "obligation",
+      "facts": {
+        "entry": "claw-coat-distribution-check",
+        "entryKind": "obligation",
+        "dependsOn": [
+          "claw-palette-contract"
+        ]
+      }
+    },
+    {
+      "id": "claw-coat-reviewed-selector",
+      "kind": "symbol",
+      "product": "claw",
+      "facts": {
+        "title": "Filter and select the reviewed coupled palette",
+        "commit": "6594d537f3324d950c2653dbe771a279e186db6f",
+        "locator": "src/main/cpp/include/claw/CoatMapping.h:selectReviewed"
+      }
+    },
+    {
+      "id": "claw-coat-variant-index",
+      "kind": "symbol",
+      "product": "claw",
+      "facts": {
+        "title": "Sample a colour variant index",
+        "commit": "6594d537f3324d950c2653dbe771a279e186db6f",
+        "locator": "src/main/cpp/include/claw/CoatPolicy.h:coatVariantIndex"
+      }
+    },
+    {
+      "id": "claw-elegant-review-exact-export-regression",
+      "kind": "issue",
+      "facts": {
+        "title": "Restore the exact published Elegant author-review export after the named split",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-elegant-standalone-breast-mesh",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Deferred: split the Elegant breast surface into its own mesh and retain the original material",
+        "state": "planned"
+      }
+    },
+    {
+      "id": "claw-evidence-scope",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-evidence-scope",
+        "statement": "Scope acceptance to the named obligation and matched product, assets, provider and environment. Distinguish proofs, offline observations, measured game behavior and headset acceptance.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-evidence-scope-feature",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Match offline tool outputs to in-game states",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-external-werewolf-model-and-texture-support",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Assess optional compatibility for external textures and remodels starting with Fluffworks",
+        "state": "idea"
+      }
+    },
+    {
+      "id": "claw-fsmp-mass-checker",
+      "kind": "symbol",
+      "product": "claw",
+      "facts": {
+        "title": "Compare both observed paused windows",
+        "commit": "3a8983cf5bb050a79cf943a190a867caf0f0f0ed",
+        "locator": "src/test/python/integration/fsmp_mass_readback.py:pair"
+      }
+    },
+    {
+      "id": "claw-fsmp-mass-correspondence",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Verify CLAW FSMP export and native mass correspondence",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-fsmp-mass-one",
+      "kind": "symbol",
+      "product": "claw",
+      "facts": {
+        "title": "Check identities, scales and bilateral masses",
+        "commit": "3a8983cf5bb050a79cf943a190a867caf0f0f0ed",
+        "locator": "src/test/python/integration/fsmp_mass_readback.py:one"
+      }
+    },
+    {
+      "id": "claw-fsmp-paused-replay-interface",
+      "kind": "interface",
+      "product": "claw",
+      "facts": {
+        "title": "Paused capture replay interface",
+        "commit": "3a8983cf5bb050a79cf943a190a867caf0f0f0ed",
+        "locator": "src/test/python/integration/fsmp_mass_readback.py:pair"
+      }
+    },
+    {
+      "id": "claw-identity-projection",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-identity-projection",
+        "statement": "Transform supported human inputs through the assigned family matrix with stable actor and transformation ownership. Restore human state and retain eligible snapshots across supported 3D reloads.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-identity-projection-feature",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Human-to-werewolf projection and lifecycle",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-mass-replay-20261202",
+      "kind": "observation",
+      "facts": {
+        "title": "Independent replay of the 18 November archived mass sample",
+        "commit": "3a8983cf5bb050a79cf943a190a867caf0f0f0ed",
+        "artifactSha256": "22cde932829d345636c93c57073e20728e20b2972a27ecf5f345fab5fe057c25",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-matrix-projection-c2ce5497",
+      "kind": "capability",
+      "product": "claw",
+      "facts": {
+        "title": "Shared neutral indexed morph projection",
+        "key": "morph-matrix-projection",
+        "version": "frozen-c2ce5497",
+        "commit": "c2ce5497ea70393e9a88ada5ba9fd72ea6802ebb",
+        "contractSha256": "b9c9c61302b043beb4749f052329832ef1de10da32f9d5341e93e2eb3d8327aa"
+      }
+    },
+    {
+      "id": "claw-morphbench-090-offline-review",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Offline morph and configuration review on CLAW inputs",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-morphbench-gravity-paired-release-replay-20261209",
+      "kind": "observation",
+      "facts": {
+        "title": "Gravity-on and zero XML export exactly but leave the offline geometry and nominal constraint envelopes identical",
+        "commit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+        "artifactSha256": "b4025fee1794ec45ff902dede5d59ff5aa41beec4a2043a6fef7b4ed7641a200",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-morphbench-paired-matrix-editor",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-morphbench-paired-matrix-editor",
+        "statement": "Expose a paired human and werewolf editor that applies the same effective inputs and supports changing the matrix.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-morphbench-paired-preview",
+      "kind": "feature",
+      "product": "claw-morphbench-plugin",
+      "facts": {
+        "title": "Synchronized human and werewolf comparison with an editable CLAW matrix",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-morphbench-plugin",
+      "kind": "product",
+      "facts": {
+        "title": "CLAW Morphbench comparison plugin"
+      }
+    },
+    {
+      "id": "claw-npc-explicit-family-profile-available",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-npc-explicit-family-profile-available",
+        "statement": "Keep verified explicit NPC family profiles available alongside default family selection.",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "claw-body-family"
+        ]
+      }
+    },
+    {
+      "id": "claw-npc-explicit-family-profile-available-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Retain an explicitly bound NPC family alongside the user-selected default body families",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-palette-contract",
+      "kind": "contract",
+      "facts": {
+        "title": "Eligible regional variants and feasible marginals"
+      }
+    },
+    {
+      "id": "claw-palette-pins-generic-rule-omission",
+      "kind": "issue",
+      "facts": {
+        "title": "Palette pin inventory omits the generic PairRestriction",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-regional-coat",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-regional-coat",
+        "statement": "Use available skin for the body group and hair for the head and fur group. Preserve stable seeded choice, eligible pair restrictions, manual precedence and reviewed texture colours.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-regional-coat-feature",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Reviewed regional coat selection",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-regional-coat-selection-interface",
+      "kind": "interface",
+      "product": "claw",
+      "facts": {
+        "title": "Select one region of a wolf coat",
+        "commit": "6594d537f3324d950c2653dbe771a279e186db6f",
+        "locator": "src/main/cpp/include/claw/CoatMapping.h:selectForAppearance"
+      }
+    },
+    {
+      "id": "claw-reviewed-regional-profile",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Optional multi-variant Elegant regional coat profile",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-se-anatomy-and-motion",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-se-anatomy-and-motion",
+        "statement": "Keep ribcage, breast projection and abdomen morph channels distinct. Tie optional motion to the selected rig and provider. Preserve static installation support.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-se-anatomy-and-motion-feature",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "SE anatomy and optional motion routes",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-se-elegant-review-export-regression",
+      "kind": "issue",
+      "facts": {
+        "title": "Published Elegant review export regressed on development and 4f09580 restores byte identity",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-se-static-no-provider",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "SE static asset route without a physics provider",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-se-stock-fsmp-0120-gait-observation",
+      "kind": "observation",
+      "facts": {
+        "title": "Stock Faster HDT-SMP 4.1.1 register and gait controls on CLAW 0.12.0",
+        "commit": "6594d537f3324d950c2653dbe771a279e186db6f",
+        "artifactSha256": "594a95099089d142b74f4cbfcda50b374826b931327d340dbb112f5c286a1967",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-se-stock-fsmp-abdomen-writeback",
+      "kind": "issue",
+      "facts": {
+        "title": "Registered abdomen driver has negligible gait motion on stock SE FSMP",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-shared-matrix-projection",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "Shared neutral indexed morph projection",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-single-mass-contract",
+      "kind": "contract",
+      "facts": {
+        "title": "Archived single-mass case contract"
+      }
+    },
+    {
+      "id": "claw-single-mass-replay",
+      "kind": "obligation",
+      "facts": {
+        "entry": "claw-single-mass-replay",
+        "entryKind": "obligation",
+        "dependsOn": [
+          "claw-single-mass-contract"
+        ]
+      }
+    },
+    {
+      "id": "claw-test-environment-operations",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "CLAW isolated MO2 profile setup and readback",
+        "state": "implemented"
+      }
+    },
+    {
+      "id": "claw-tool-game-correspondence",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-tool-game-correspondence",
+        "statement": "Tie utility previews and exports to matched game assets and observations within the demonstrated domain.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-vr-050-animated-chest-contact-acceptance",
+      "kind": "issue",
+      "facts": {
+        "title": "Compare current-pose torso and breast capsules against same-phase skinned surface and registered VR hand contact",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-050-contact-payload-gap",
+      "kind": "issue",
+      "facts": {
+        "title": "VR 0.5.0 body archive lacks the reviewed contact component",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-050-rc1-offline-morph-contact-sweep",
+      "kind": "observation",
+      "facts": {
+        "title": "Pinned male and female wolf capsule fit sweep: neutral-only bank lost support in 1098 of 1500 samples; current-vector refits passed containment",
+        "commit": "9638e0db83784ab55070d8bdbe5712b14640149f",
+        "artifactSha256": "55745d8e653f9d24a5ddf332c711939d9f92b8d120f5ba0d3e6a6978579e24f5",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-vr-active-camera-surface-provenance",
+      "kind": "issue",
+      "facts": {
+        "title": "Identify the exact first-person surface that obstructs the CLAW camera",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-automatic-coat-overlay-loss",
+      "kind": "issue",
+      "facts": {
+        "title": "Preserve the automatic player coat while Skyrim adds a temporary shader overlay",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-contact-witness-refused-identity",
+      "kind": "issue",
+      "facts": {
+        "title": "Report exact failed native identity check before testing contact",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-extension",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-vr-extension",
+        "statement": "Extend the core through the VRIK first-person route using the same actor morph and coat semantics. Evaluate optional contact against posed anatomical regions and the exact active geometry.",
+        "entryKind": "requirement"
+      }
+    },
+    {
+      "id": "claw-vr-extension-feature",
+      "kind": "feature",
+      "product": "claw",
+      "facts": {
+        "title": "VR first-person body and contact integration",
+        "state": "declared"
+      }
+    },
+    {
+      "id": "claw-vr-mirror-3ba-coat-overlay-20261214",
+      "kind": "observation",
+      "facts": {
+        "title": "Runtime 3BA player lost the automatic colour while a shared shader effect appeared on all thirteen owned surfaces",
+        "commit": "2b9fc22f1c73afaa7f49bbe72ace058232bbb30e",
+        "artifactSha256": "49e546569c54e9e79345494e383618003e542eafd0c384856243d5461400d902",
+        "evidenceAvailability": "local-result-summary"
+      }
+    },
+    {
+      "id": "claw-vr-player-self-contact-release-profile",
+      "kind": "issue",
+      "facts": {
+        "title": "Qualify player hand contact on own chest and tail with autonomous player tail simulation disabled",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-player-tail-no-autonomous-simulation",
+      "kind": "requirement",
+      "facts": {
+        "entry": "claw-vr-player-tail-no-autonomous-simulation",
+        "statement": "Keep autonomous tail simulation off on the VR player and preserve separately opted-in NPC motion. Event-only self chest and tail sensing must leave visible bones unchanged.",
+        "entryKind": "requirement",
+        "dependsOn": [
+          "claw-vr-extension"
+        ]
+      }
+    },
+    {
+      "id": "claw-vr-posed-skin-and-provider-frames",
+      "kind": "issue",
+      "facts": {
+        "title": "Bind stock VR anatomical contact to separately qualified skin and attachment frames",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-stock-contact-bank-activation-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Qualify selected stock CBPC contact bank activation and model-specific ownership",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-vrik-world-clone-alias-contact-routing",
+      "kind": "issue",
+      "facts": {
+        "title": "Resolve the loaded VR player mesh and skin before publishing contact geometry",
+        "state": "open"
+      }
+    },
+    {
+      "id": "mo2-api-bridge",
+      "kind": "product",
+      "facts": {
+        "title": "MO2 API Bridge"
+      }
+    },
+    {
+      "id": "mo2-api-bridge-session-launch-v237",
+      "kind": "capability",
+      "product": "mo2-api-bridge",
+      "facts": {
+        "title": "MO2 session, profile, guarded launch and process receipts",
+        "key": "session-and-guarded-launch",
+        "version": "v2.3.7",
+        "commit": "10e52bcd50c1b112465ed66f8058319c53ac59fc",
+        "contractSha256": "6f7640d598a0308a04d906185e57e967c44285a8a9dc16ed739ca81a0f2f49fb"
+      }
+    },
+    {
+      "id": "morphbench",
+      "kind": "product",
+      "facts": {
+        "title": "Morphbench"
+      }
+    },
+    {
+      "id": "morphbench-claw-adaptive-contact-preview-request",
+      "kind": "issue",
+      "facts": {
+        "title": "Update the pinned CLAW capsule overlay when the morph vector changes",
+        "state": "open"
+      }
+    },
+    {
+      "id": "morphbench-fsmp-xml-edit-v089",
+      "kind": "capability",
+      "product": "morphbench",
+      "facts": {
+        "title": "Morphbench lossless FSMP XML edit and export",
+        "key": "fsmp-lossless-xml-edit",
+        "version": "v0.8.9",
+        "commit": "623c2e28144ad8d4251601e187e51f20aa047fde",
+        "contractSha256": "f3b5ab7f60a5586d007b69c8cc7f7ab9eb895c68260d5ee834b977d31eba3c21"
+      }
+    },
+    {
+      "id": "morphbench-fsmp-xml-edit-v090-d9c951b",
+      "kind": "capability",
+      "product": "morphbench",
+      "facts": {
+        "title": "Lossless bounded FSMP XML editing and export in Application 0.9.0",
+        "key": "fsmp-lossless-xml-edit",
+        "version": "v0.9.0",
+        "commit": "d9c951bc3343cefb2cf5a110421d50b13350c3c8",
+        "contractSha256": "3384c0f7212d2a3ec3928e972e564a77b5db4e7cd0da000c35e9f6acaccbc05a"
+      }
+    },
+    {
+      "id": "morphbench-offline-morph-cli-v090-d4d8191",
+      "kind": "capability",
+      "product": "morphbench",
+      "facts": {
+        "title": "Morphbench offline NIF and TRI CLI with the isolated Application 0.9.0 candidate",
+        "key": "offline-morph-cli",
+        "version": "0.9.0-candidate-d4d8191",
+        "commit": "d4d819116009e0c307031cf4e29e094065c30952",
+        "contractSha256": "7ea4825f3481795ab607a88ec7f0ae7c1b420e01f585e43450e3efd9b052a2e8"
+      }
+    },
+    {
+      "id": "skyrim-autotest",
+      "kind": "product",
+      "facts": {
+        "title": "Skyrim Autotest"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "relation": "affects",
+      "source": "autotest-claw-se-anatomy-motion-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-se-anatomy-motion-request",
+      "target": "claw-0125-controlled-se-release-qualification"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-beast-form-lifecycle-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-beast-form-lifecycle-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-body-and-contact-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-body-and-contact-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-cbpc-provider-root-witness-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-cbpc-provider-root-witness-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-direct-fsmp-tail-witness-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-direct-fsmp-tail-witness-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-disposable-fixture-setup-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-disposable-fixture-setup-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-event-continuity-during-subject-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-event-continuity-during-subject-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-platform-qualification-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-platform-qualification-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-qasmoke-owned-exit-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-region-relative-virtual-hands-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-region-relative-virtual-hands-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-registered-bank-and-cbpc-window-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-registered-bank-and-cbpc-window-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-rendered-body-generation-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-rendered-body-generation-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-return-with-tutorial-hud-request",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-return-with-tutorial-hud-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-stereo-submission-freshness",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "affects",
+      "source": "autotest-claw-vr-stereo-submission-freshness",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-0140-appearance-engine-reference-crt-detach",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-elegant-review-exact-export-regression",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-npc-explicit-family-profile-available-request",
+      "target": "claw-body-family-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-palette-pins-generic-rule-omission",
+      "target": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-se-elegant-review-export-regression",
+      "target": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-se-stock-fsmp-abdomen-writeback",
+      "target": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-050-animated-chest-contact-acceptance",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-050-contact-payload-gap",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-active-camera-surface-provenance",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-automatic-coat-overlay-loss",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-contact-witness-refused-identity",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-player-self-contact-release-profile",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-posed-skin-and-provider-frames",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-stock-contact-bank-activation-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "claw-vr-vrik-world-clone-alias-contact-routing",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source": "morphbench-claw-adaptive-contact-preview-request",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "autotest-native-edition-qualification-217b562",
+      "target": "skyrim-autotest"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "autotest-typed-owned-world-observation",
+      "target": "skyrim-autotest"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-0125-archive-motion-contract-entrypoint",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-0125-controlled-se-release-qualification",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-0125-native-se-physics-contract-entrypoint",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-0125-offline-archive-physics",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-anatomy-motion-package-0125-76556a3",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-body-family-feature",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-coat-reviewed-selector",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-coat-variant-index",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-elegant-standalone-breast-mesh",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-evidence-scope-feature",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-external-werewolf-model-and-texture-support",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-fsmp-mass-checker",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-fsmp-mass-correspondence",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-fsmp-mass-one",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-fsmp-paused-replay-interface",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-identity-projection-feature",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-matrix-projection-c2ce5497",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-morphbench-090-offline-review",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-morphbench-paired-preview",
+      "target": "claw-morphbench-plugin"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-regional-coat-feature",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-regional-coat-selection-interface",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-reviewed-regional-profile",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-se-anatomy-and-motion-feature",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-se-static-no-provider",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-shared-matrix-projection",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-test-environment-operations",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "claw-vr-extension-feature",
+      "target": "claw"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "mo2-api-bridge-session-launch-v237",
+      "target": "mo2-api-bridge"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "morphbench-fsmp-xml-edit-v089",
+      "target": "morphbench"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "morphbench-fsmp-xml-edit-v090-d9c951b",
+      "target": "morphbench"
+    },
+    {
+      "relation": "belongs-to",
+      "source": "morphbench-offline-morph-cli-v090-d4d8191",
+      "target": "morphbench"
+    },
+    {
+      "relation": "calls",
+      "source": "claw-coat-reviewed-selector",
+      "target": "claw-coat-variant-index"
+    },
+    {
+      "relation": "calls",
+      "source": "claw-fsmp-mass-checker",
+      "target": "claw-fsmp-mass-one"
+    },
+    {
+      "relation": "checked-by",
+      "source": "claw-0125-archive-motion-contract",
+      "target": "claw-0125-offline-archive-motion-check"
+    },
+    {
+      "relation": "checked-by",
+      "source": "claw-0125-native-se-physics-contract",
+      "target": "claw-0125-native-se-physics-acceptance"
+    },
+    {
+      "relation": "checked-by",
+      "source": "claw-palette-contract",
+      "target": "claw-coat-distribution-check"
+    },
+    {
+      "relation": "checked-by",
+      "source": "claw-single-mass-contract",
+      "target": "claw-single-mass-replay"
+    },
+    {
+      "relation": "defines",
+      "source": "claw-regional-coat",
+      "target": "claw-palette-contract"
+    },
+    {
+      "relation": "defines",
+      "source": "claw-se-anatomy-and-motion",
+      "target": "claw-0125-archive-motion-contract"
+    },
+    {
+      "relation": "defines",
+      "source": "claw-se-anatomy-and-motion",
+      "target": "claw-0125-native-se-physics-contract"
+    },
+    {
+      "relation": "defines",
+      "source": "claw-tool-game-correspondence",
+      "target": "claw-single-mass-contract"
+    },
+    {
+      "relation": "delegates-to",
+      "source": "claw-fsmp-paused-replay-interface",
+      "target": "claw-fsmp-mass-checker"
+    },
+    {
+      "relation": "delegates-to",
+      "source": "claw-regional-coat-selection-interface",
+      "target": "claw-coat-reviewed-selector"
+    },
+    {
+      "relation": "exercised-via",
+      "source": "claw-0125-archive-motion-contract",
+      "target": "claw-0125-archive-motion-contract-entrypoint"
+    },
+    {
+      "relation": "exercised-via",
+      "source": "claw-0125-native-se-physics-contract",
+      "target": "claw-0125-native-se-physics-contract-entrypoint"
+    },
+    {
+      "relation": "exercised-via",
+      "source": "claw-palette-contract",
+      "target": "claw-regional-coat-selection-interface"
+    },
+    {
+      "relation": "exercised-via",
+      "source": "claw-single-mass-contract",
+      "target": "claw-fsmp-paused-replay-interface"
+    },
+    {
+      "relation": "motivates",
+      "source": "claw-elegant-standalone-breast-mesh",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "motivates",
+      "source": "claw-external-werewolf-model-and-texture-support",
+      "target": "claw-identity-projection-feature"
+    },
+    {
+      "relation": "motivates",
+      "source": "claw-external-werewolf-model-and-texture-support",
+      "target": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0110-tail-only-morphbench-20261124",
+      "target": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0125-rc1-offline-parity-20261202",
+      "target": "claw-0125-offline-archive-physics"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0125-se-direct-gravity-review-20261209",
+      "target": "claw-0125-controlled-se-release-qualification"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-exact-bhunp-explicit-npc-compatibility-offline-20261211",
+      "target": "claw-body-family-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-source-elegant-review-reproducibility-boundary-20261211",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-actual-alias-tail-contact-20261213",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-actual-alias-tail-contact-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-alias-neck-morphbench-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-camera-indexed-bounds-without-qualified-skin-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-chest-unweighted-receiver-offline-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-ear-owner-motion-with-stationary-skin-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-female-player-npc-tail-routing-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-higgs-absent-contact-exit-20261214",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-higgs-absent-contact-exit-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-himbo-elegant-4k-live-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-live-stock-form-and-return-20261211",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-male-player-npc-tail-routing-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-mirror-without-qualified-frusta-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-morphbench-female-and-male-20261212",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-morphbench-regional-authoring-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-nose-retained-appearance-clean-exit-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-npc-isolated-region-first-live-20261213",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-npc-isolated-region-first-live-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-npc-nose-virtual-reach-live-20261213",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-npc-nose-virtual-reach-live-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-ordinary-npc-ear-source-refusal-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-ordinary-provider-enabled-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-ordinary-retained-appearance-clean-exit-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-own-chest-cbpc-contact-20261214",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-own-chest-cbpc-contact-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-private-nose-positive-window-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-provider-guard-one-byte-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-regional-contact-results-20261213",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-regional-contact-results-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-right-tail-confirmed-20261213",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-right-tail-confirmed-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-stock-activation-overlap-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-two-npc-reciprocal-contact-20261214",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-two-npc-reciprocal-contact-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-vrik-only-20261213",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-0140-vr-vrik-only-20261213",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-mass-replay-20261202",
+      "target": "claw-fsmp-mass-correspondence"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-morphbench-gravity-paired-release-replay-20261209",
+      "target": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-se-stock-fsmp-0120-gait-observation",
+      "target": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-vr-050-rc1-offline-morph-contact-sweep",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source": "claw-vr-mirror-3ba-coat-overlay-20261214",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-with",
+      "source": "claw-0110-tail-only-morphbench-20261124",
+      "target": "morphbench-fsmp-xml-edit-v089"
+    },
+    {
+      "relation": "observed-with",
+      "source": "claw-0125-rc1-offline-parity-20261202",
+      "target": "claw-anatomy-motion-package-0125-76556a3"
+    },
+    {
+      "relation": "observed-with",
+      "source": "claw-0125-rc1-offline-parity-20261202",
+      "target": "morphbench-offline-morph-cli-v090-d4d8191"
+    },
+    {
+      "relation": "observed-with",
+      "source": "claw-mass-replay-20261202",
+      "target": "morphbench-fsmp-xml-edit-v089"
+    },
+    {
+      "relation": "observed-with",
+      "source": "claw-morphbench-gravity-paired-release-replay-20261209",
+      "target": "morphbench-fsmp-xml-edit-v090-d9c951b"
+    },
+    {
+      "relation": "provides",
+      "source": "claw-se-anatomy-and-motion-feature",
+      "target": "claw-anatomy-motion-package-0125-76556a3"
+    },
+    {
+      "relation": "provides",
+      "source": "claw-shared-matrix-projection",
+      "target": "claw-matrix-projection-c2ce5497"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-exact-bhunp-explicit-npc-compatibility-offline-20261211",
+      "target": "claw-npc-explicit-family-profile-available-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-source-elegant-review-reproducibility-boundary-20261211",
+      "target": "claw-elegant-review-exact-export-regression"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-actual-alias-tail-contact-20261213",
+      "target": "autotest-claw-vr-region-relative-virtual-hands-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-actual-alias-tail-contact-20261213",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-actual-alias-tail-contact-20261213",
+      "target": "claw-vr-contact-witness-refused-identity"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-alias-neck-morphbench-20261213",
+      "target": "claw-vr-050-animated-chest-contact-acceptance"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-alias-neck-morphbench-20261213",
+      "target": "morphbench-claw-adaptive-contact-preview-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-camera-indexed-bounds-without-qualified-skin-20261214",
+      "target": "claw-vr-active-camera-surface-provenance"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-chest-unweighted-receiver-offline-20261214",
+      "target": "autotest-claw-vr-cbpc-provider-root-witness-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-ear-owner-motion-with-stationary-skin-20261214",
+      "target": "claw-vr-posed-skin-and-provider-frames"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-higgs-absent-contact-exit-20261214",
+      "target": "autotest-claw-vr-qasmoke-owned-exit-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-live-stock-form-and-return-20261211",
+      "target": "autotest-claw-vr-beast-form-lifecycle-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-live-stock-form-and-return-20261211",
+      "target": "autotest-claw-vr-rendered-body-generation-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-mirror-without-qualified-frusta-20261214",
+      "target": "autotest-claw-vr-stereo-submission-freshness"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-morphbench-female-and-male-20261212",
+      "target": "claw-vr-050-animated-chest-contact-acceptance"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-morphbench-female-and-male-20261212",
+      "target": "morphbench-claw-adaptive-contact-preview-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-morphbench-regional-authoring-20261213",
+      "target": "claw-vr-050-animated-chest-contact-acceptance"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-morphbench-regional-authoring-20261213",
+      "target": "claw-vr-050-contact-payload-gap"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-morphbench-regional-authoring-20261213",
+      "target": "morphbench-claw-adaptive-contact-preview-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-nose-retained-appearance-clean-exit-20261214",
+      "target": "claw-0140-appearance-engine-reference-crt-detach"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-npc-isolated-region-first-live-20261213",
+      "target": "autotest-claw-vr-qasmoke-owned-exit-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-npc-isolated-region-first-live-20261213",
+      "target": "autotest-claw-vr-region-relative-virtual-hands-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-npc-isolated-region-first-live-20261213",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-npc-nose-virtual-reach-live-20261213",
+      "target": "autotest-claw-vr-qasmoke-owned-exit-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-npc-nose-virtual-reach-live-20261213",
+      "target": "autotest-claw-vr-region-relative-virtual-hands-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-npc-nose-virtual-reach-live-20261213",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-ordinary-npc-ear-source-refusal-20261214",
+      "target": "claw-vr-050-contact-payload-gap"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-ordinary-npc-ear-source-refusal-20261214",
+      "target": "claw-vr-posed-skin-and-provider-frames"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-ordinary-retained-appearance-clean-exit-20261214",
+      "target": "claw-0140-appearance-engine-reference-crt-detach"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-own-chest-cbpc-contact-20261214",
+      "target": "autotest-claw-vr-cbpc-provider-root-witness-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-own-chest-cbpc-contact-20261214",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-regional-contact-results-20261213",
+      "target": "autotest-claw-vr-qasmoke-owned-exit-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-regional-contact-results-20261213",
+      "target": "autotest-claw-vr-region-relative-virtual-hands-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-regional-contact-results-20261213",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-right-tail-confirmed-20261213",
+      "target": "autotest-claw-vr-region-relative-virtual-hands-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-right-tail-confirmed-20261213",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-stock-activation-overlap-20261214",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-stock-activation-overlap-20261214",
+      "target": "claw-vr-stock-contact-bank-activation-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-two-npc-reciprocal-contact-20261214",
+      "target": "autotest-claw-vr-region-relative-virtual-hands-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-two-npc-reciprocal-contact-20261214",
+      "target": "autotest-claw-vr-registered-bank-and-cbpc-window-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-vrik-only-20261213",
+      "target": "autotest-claw-vr-beast-form-lifecycle-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-0140-vr-vrik-only-20261213",
+      "target": "autotest-claw-vr-rendered-body-generation-request"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-se-stock-fsmp-0120-gait-observation",
+      "target": "claw-se-stock-fsmp-abdomen-writeback"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-vr-050-rc1-offline-morph-contact-sweep",
+      "target": "claw-vr-050-contact-payload-gap"
+    },
+    {
+      "relation": "reports",
+      "source": "claw-vr-mirror-3ba-coat-overlay-20261214",
+      "target": "claw-vr-automatic-coat-overlay-loss"
+    },
+    {
+      "relation": "requires",
+      "source": "claw-morphbench-paired-preview",
+      "target": "claw-shared-matrix-projection"
+    },
+    {
+      "relation": "requires",
+      "source": "claw-vr-extension-feature",
+      "target": "claw-identity-projection-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-se-anatomy-motion-observation",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-se-anatomy-motion-observation",
+      "target": "claw-0125-controlled-se-release-qualification"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-beast-form-lifecycle",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-beast-form-lifecycle",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-body-and-contact-observation",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-body-and-contact-observation",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-cbpc-provider-root-witness",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-cbpc-provider-root-witness",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-direct-fsmp-tail-witness",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-direct-fsmp-tail-witness",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-disposable-fixture-setup",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-disposable-fixture-setup",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-event-continuity-during-subject",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-event-continuity-during-subject",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-platform-qualification",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-platform-qualification",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-region-relative-virtual-hands",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-region-relative-virtual-hands",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-registered-bank-and-cbpc-window",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-registered-bank-and-cbpc-window",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-rendered-body-generation",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-rendered-body-generation",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-return-with-tutorial-hud",
+      "target": "autotest-typed-owned-world-observation"
+    },
+    {
+      "relation": "specifies",
+      "source": "autotest-claw-vr-return-with-tutorial-hud",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-body-family",
+      "target": "claw-body-family-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-evidence-scope",
+      "target": "claw-evidence-scope-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-evidence-scope",
+      "target": "claw-morphbench-090-offline-review"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-evidence-scope",
+      "target": "claw-test-environment-operations"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-identity-projection",
+      "target": "claw-identity-projection-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-morphbench-paired-matrix-editor",
+      "target": "claw-morphbench-paired-preview"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-npc-explicit-family-profile-available",
+      "target": "claw-body-family-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-regional-coat",
+      "target": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-regional-coat",
+      "target": "claw-reviewed-regional-profile"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-se-anatomy-and-motion",
+      "target": "claw-0125-controlled-se-release-qualification"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-se-anatomy-and-motion",
+      "target": "claw-0125-offline-archive-physics"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-se-anatomy-and-motion",
+      "target": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-se-anatomy-and-motion",
+      "target": "claw-se-static-no-provider"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-tool-game-correspondence",
+      "target": "claw-fsmp-mass-correspondence"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-vr-extension",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "specifies",
+      "source": "claw-vr-player-tail-no-autonomous-simulation",
+      "target": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "supersedes",
+      "source": "morphbench-fsmp-xml-edit-v090-d9c951b",
+      "target": "morphbench-fsmp-xml-edit-v089"
+    },
+    {
+      "relation": "supports",
+      "source": "claw-0125-rc1-offline-archive-receipt",
+      "target": "claw-0125-offline-archive-motion-check"
+    },
+    {
+      "relation": "supports",
+      "source": "claw-archived-mass-replay",
+      "target": "claw-single-mass-replay"
+    },
+    {
+      "relation": "supports",
+      "source": "claw-coat-algebra-proof",
+      "target": "claw-coat-distribution-check"
+    },
+    {
+      "relation": "uses-operations",
+      "source": "claw-test-environment-operations",
+      "target": "mo2-api-bridge-session-launch-v237"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-0125-controlled-se-release-qualification",
+      "target": "autotest-native-edition-qualification-217b562"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-0125-offline-archive-physics",
+      "target": "morphbench-offline-morph-cli-v090-d4d8191"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-evidence-scope-feature",
+      "target": "morphbench-fsmp-xml-edit-v089"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-evidence-scope-feature",
+      "target": "morphbench-offline-morph-cli-v090-d4d8191"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-fsmp-mass-correspondence",
+      "target": "morphbench-fsmp-xml-edit-v089"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-morphbench-090-offline-review",
+      "target": "morphbench-offline-morph-cli-v090-d4d8191"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-morphbench-paired-preview",
+      "target": "claw-anatomy-motion-package-0125-76556a3"
+    },
+    {
+      "relation": "uses-test",
+      "source": "claw-se-anatomy-and-motion-feature",
+      "target": "morphbench-fsmp-xml-edit-v089"
+    }
+  ]
+}

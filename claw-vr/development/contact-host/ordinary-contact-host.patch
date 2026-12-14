@@ -1,0 +1,1224 @@
+diff --git a/claw/src/main/components/contact-profiles/python/npc_nose_anchors.py b/claw/src/main/components/contact-profiles/python/npc_nose_anchors.py
+new file mode 100644
+--- /dev/null
++++ b/claw/src/main/components/contact-profiles/python/npc_nose_anchors.py
+@@ -0,0 +1,219 @@
++"""Export pinned Morphbench-authored NPC Head regions and sphere anchors.
++
++The existing player and unqualified-world banks do not select this table.
++Only validated whole-NPC world-body contact can consume it.
++"""
++from __future__ import annotations
++
++import argparse
++from hashlib import sha256
++import json
++from pathlib import Path
++import re
++import struct
++import sys
++
++import numpy as np
++
++import posed_support as pose
++from profile_contract import pin, ROOT
++
++sys.path.insert(0, str(ROOT / "src/main/python/physics"))
++import contact_fit
++
++HEAD = "NPC Head [Head]"
++HEAD_SLOTS = tuple(range(20, 30))
++SEXES = ("male", "female")
++PADDING_WITNESS = 0.00005
++
++
++def read(path):
++    return json.loads(path.read_text(encoding="utf-8-sig"))
++
++
++def canonical(obj):
++    return sha256(json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
++
++
++def f32(value):
++    return struct.unpack("<f", struct.pack("<f", value))[0]
++
++
++def require(condition, reason):
++    if not condition:
++        raise ValueError(reason)
++
++
++def read_pinned(path, expected):
++    require(pin(path)["sha256"] == expected, f"Input SHA-256 differs: {path}")
++    return read(path)
++
++
++def matching_asset_pins(model, sex, case):
++    suffix = f"{sex}bodywerewolf"
++    data = {Path(row["path"]).name: row["sha256"] for row in model["sourceInputs"]}
++    return all(case[name]["sha256"] == data[suffix + tail] for name, tail in (("tri", ".tri"), ("nif", "_0.nif")))
++
++
++def authored_groups(reviewed, groups):
++    faces = reviewed["faces"]
++    require(isinstance(groups, list) and len(groups) == len(HEAD_SLOTS) and
++            all(group and all(type(i) is int and 0 <= i < len(faces) for i in group) for group in groups),
++            "Authored Head partition has invalid face indices")
++    require(sorted(i for group in groups for i in group) == list(range(len(faces))),
++            "Authored Head partition omitted or repeated a face")
++    return [{"partitionIndices": sorted({p for i in group for p in faces[i]}), "triangleIndices": group}
++            for group in groups]
++
++
++def authored_anchors(model, authored, groups, sex):
++    region = model["regions"][sex + "/" + HEAD]
++    indexed = groups[0]["partitionIndices"]
++    anchors = []
++    witnessed = set()
++    for name, case in authored["cases"].items():
++        if not name.startswith(sex + "-"):
++            continue
++        require(matching_asset_pins(model, sex, case) and case["weightPercent"] == 50 and
++                canonical(case["morphs"]) == case["morphVectorSha256"] and
++                canonical(case["slotChanges"]) == case["changeDigestSha256"],
++                f"Invalid Morphbench case provenance for {name}")
++        nose = [slot for slot in case["slotChanges"] if slot["slot"] == HEAD_SLOTS[0]]
++        require(len(nose) == 1 and nose[0]["afterType"] == "sphere" and nose[0]["node"] == HEAD,
++                f"No unambiguous authored sphere for {name}")
++        shape = nose[0]["after"]
++        center = [f32(value) for value in shape["p1"]]
++        radius = f32(shape["radius"])
++        require(center == [f32(value) for value in shape["p2"]] and len(center) == 3 and
++                np.isfinite(center).all() and np.isfinite(radius) and radius > 0.,
++                f"Invalid provider-packed sphere for {name}")
++        values = {key: f32(value) for key, value in case["morphs"].items()}
++        dense = tuple(values.get(key, 0.) for key in model["morphs"])
++        require(len(dense) <= 32 and dense not in witnessed, f"Repeated anchor for {name}")
++        witnessed.add(dense)
++        rest = contact_fit.deform({**region, "morphs": model["morphs"]}, values, .5)[indexed]
++        centroid = rest.mean(axis=0)
++        edge = float(np.linalg.norm(rest - center, axis=1).max())
++        require(edge + PADDING_WITNESS <= radius, f"Authored sphere failed to enclose its exact triangle supports: {name}")
++        # Keep the ordered vector and exact source row in the receipt. The
++        # runtime uses reference-centroid offsets and current skinned points.
++        anchors.append({"case": name, "sourceCaseSha256": canonical(case), "sourceShape": shape,
++                        "morphs": dense, "weight": .5, "restCentroid": centroid.tolist(),
++                        "center": center, "radius": radius, "margin": radius - edge})
++    require(len(anchors) == 5, "Expected five authored cases for each exact sex route")
++    return anchors
++
++
++def render_anchors(anchors, identity, authored_sha):
++    lines = ['#pragma once', '#include "claw/AnchoredContactSphere.h"', '#include <string_view>',
++             'namespace claw::physics {',
++             f'inline constexpr std::string_view npcNoseAnchorIdentity = {json.dumps(identity)};',
++             f'inline constexpr std::string_view npcNoseMorphbenchSource = {json.dumps(authored_sha)};',
++             'inline std::span<const AuthoredSphereAnchor> CompiledNPCNoseSphereAnchors(bool female) {']
++    for sex, rows in anchors.items():
++        lines.append(f'    static constexpr AuthoredSphereAnchor {sex}Rows[] = {{')
++        for row in rows:
++            dense = '{' + ', '.join(repr(v) + 'f' for v in row["morphs"]) + '}'
++            fields = (dense, repr(row["weight"]) + 'f', pose.values(row["restCentroid"]),
++                      pose.values(row["center"]), repr(row["radius"]))
++            lines.append('        {' + ', '.join(fields) + '},')
++        lines.append('    };')
++    lines.extend(['    return female ? std::span<const AuthoredSphereAnchor>{femaleRows}',
++                  '                  : std::span<const AuthoredSphereAnchor>{maleRows};', '}', '}'])
++    return '\n'.join(lines) + '\n'
++
++
++def compose(model, groups, files, pynifly):
++    api, _, _ = pose.load_pynifly(pynifly)
++    profiles = {}
++    for sex in SEXES:
++        prefix = sex + 'bodywerewolf'
++        slots = [(index, {**model["slots"][index], sex: group}) for index, group in zip(HEAD_SLOTS, groups[sex], strict=True)]
++        shapes = pose.selected_source_shapes(model, slots, sex, equipped=False)
++        meshes = [api.NifFile(str(files[prefix + tail])) for tail in ('_0.nif', '_1.nif')]
++        low, high = ({name: pose.Skin(mesh.shape_dict[name]) for name in shapes} for mesh in meshes)
++        data = pose.compose_sex(model, slots, sex, low, high, pose.offsets(files[prefix + '.tri'].read_bytes()))
++        tri = rf'actors\werewolfbeast\character assets\{prefix}.tri'
++        routes = []
++        for name, skin in sorted(low.items()):
++            require(len(skin.bodytri) == 1 and skin.bodytri[0].replace('/', '\\').casefold() == tri,
++                    "Selected NPC shape has a different body TRI")
++            routes.append((name, skin.bodytri[0], len(skin.points), len(skin.faces), len(skin.bones)))
++        data["shapes"] = routes
++        profiles[sex + "Data"] = data
++    return profiles
++
++
++def build(*, model_path, source_model_path, authoring_path, authoring_sha, male_trace_path, female_trace_path,
++          runtime_manifest, pynifly, output):
++    output = pose.contract.host.destination(output)
++    authored = read_pinned(authoring_path, authoring_sha)
++    require(re.fullmatch("[0-9a-f]{40}", authored["morphbenchSourceCommit"]) and
++            re.fullmatch("[0-9a-f]{40}", authored["sourceCommit"]), "Missing Morphbench and project provenance")
++    dependency_pins = {Path(row["path"]).name: row["sha256"] for row in authored["inputs"]}
++    # The authoring receipt records two source fitted-capsules.json files in
++    # a fixed dependency order. Bind the actual measured source by identity.
++    fitted_sources = [row["sha256"] for row in authored["inputs"] if Path(row["path"]).name == source_model_path.name]
++    require(pin(source_model_path)["sha256"] in fitted_sources, "Morphbench case source model is not pinned")
++    male = read_pinned(male_trace_path, dependency_pins[male_trace_path.name])
++    female = read_pinned(female_trace_path, dependency_pins[female_trace_path.name])
++    model_pin = pin(model_path)
++    model, original = read(model_path), read(source_model_path)
++    require(male["expectedModelIdentity"] == original["modelIdentity"] and
++            female["source"] == pin(source_model_path)["sha256"] and
++            model["morphs"] == original["morphs"] and model["schemaVersion"] == original["schemaVersion"] == 3,
++            "Head source model or exact morph order differs")
++    prototype = authored["topologyContracts"]["nose"]
++    require(prototype["index"] == HEAD_SLOTS[0] and prototype["node"] == HEAD and
++            prototype["trialPrimitive"] == "sphere" and len(model["slots"]) == authored["topologyContracts"]["bankSlots"] and
++            all(model["slots"][index]["node"] == HEAD and model["slots"][index]["partition"] == index - HEAD_SLOTS[0]
++                for index in HEAD_SLOTS), "Stable NPC Head slot labels changed")
++    all_groups, anchors = {}, {}
++    for sex in SEXES:
++        key = sex + "/" + HEAD
++        require(model["regions"][key] == original["regions"][key], "Authored triangle and vertex IDs changed")
++        report = male if sex == "male" else female
++        groups = report["regions"][key]["selectedTriangleGroups" if sex == "male" else "triangleGroups"]
++        all_groups[sex] = authored_groups(model["regions"][key], groups)
++        anchors[sex] = authored_anchors(model, authored, all_groups[sex], sex)
++    files = pose.runtime_inputs(runtime_manifest)
++    pins = {Path(row["path"]).name: {k: row[k] for k in ("bytes", "sha256")} for row in model["sourceInputs"]}
++    require(all(pin(path) == pins.get(name) for name, path in files.items()), "Runtime assets differ from current pose bank")
++    profiles = compose(model, all_groups, files, pynifly)
++    require(pin(model_path) == model_pin and all(pin(path) == pins[name] for name, path in files.items()),
++            "Current model or its required assets changed during generation")
++    out = output
++    out.mkdir(parents=True)
++    # The reused pose emitter generates one qualified skin-palette table. Use
++    # a distinct native identifier so it may coexist with the regular bank.
++    pose_header = pose.render(model, profiles)
++    for old, new in (("CompiledPosedVRSupport", "CompiledNPCNoseHeadSupport"),
++                     ("CompiledVRPoseSupport", "CompiledNPCNoseHeadPoseSupport"),
++                     ("PoseShapeRoute", "NPCNoseHeadShapeRoute")):
++        pose_header = pose_header.replace(old, new)
++    (out / 'npc-nose-head-pose.h').write_bytes(pose_header.encode("ascii"))
++    identity = canonical({"model": model_pin, "source": authoring_sha, "groups": all_groups, "anchors": anchors})
++    (out / 'npc-nose-sphere-anchors.h').write_bytes(render_anchors(anchors, identity, authoring_sha).encode("ascii"))
++    report = {"schema": "claw-authored-npc-head-bank/1", "identity": identity, "slotScope": HEAD_SLOTS,
++              "primitive": {"slot": 20, "kind": "sphere", "fitBone": HEAD, "receiver": "CLAWContactNoseReceiver",
++                            "providerIndex": 1129054228, "scope": "stock NPC world only, explicit receiver qualification"},
++              "pinnedModel": model_pin, "pinnedAssets": {name: pin(path) for name, path in files.items()},
++              "authoring": {"pin": pin(authoring_path), "morphbenchSourceCommit": authored["morphbenchSourceCommit"],
++                           "sourceModel": pin(source_model_path), "maleTrace": pin(male_trace_path),
++                           "femaleTrace": pin(female_trace_path)},
++              "groups": all_groups, "anchors": anchors, "playerBankChanged": False, "liveQualified": False}
++    (out / 'npc-nose-build.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n', encoding="utf-8")
++    return report
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    for key in ("model-path", "source-model-path", "authoring-path", "male-trace-path", "female-trace-path",
++                "runtime-manifest", "pynifly", "output"):
++        parser.add_argument("--" + key, type=Path, required=True)
++    parser.add_argument("--authoring-sha", required=True)
++    build(**vars(parser.parse_args()))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/claw/src/main/cpp/include/claw/AnchoredContactSphere.h b/claw/src/main/cpp/include/claw/AnchoredContactSphere.h
+new file mode 100644
+--- /dev/null
++++ b/claw/src/main/cpp/include/claw/AnchoredContactSphere.h
+@@ -0,0 +1,109 @@
++#pragma once
++
++#include "claw/PhysicsFit.h"
++
++#include <limits>
++#include <span>
++
++namespace claw::physics {
++struct AuthoredSphereAnchor {
++    std::array<float, 32> morphs{};
++    float weight{};
++    Vec3 restSupportCentroid{};
++    Vec3 center{};
++    double radius{};
++};
++
++inline Vec3 ContactCentroid(std::span<const Vec3> support) {
++    if (support.size() < 2) throw std::invalid_argument("Sphere requires exact support vertices");
++    Vec3 center{};
++    for (const auto& point : support) {
++        if (!finite(point)) throw std::invalid_argument("Nonfinite sphere support");
++        center = add(center, point);
++    }
++    const auto share = 1. / static_cast<double>(support.size());
++    for (auto& value : center) value *= share;
++    if (!finite(center)) throw std::invalid_argument("Nonfinite sphere centroid");
++    return center;
++}
++
++inline bool IsContactUnitValue(double value) {
++    return std::isfinite(value) && value >= 0. && value <= 1.;
++}
++
++inline Capsule FitAuthoredContactSphere(std::span<const Vec3> support, std::span<const AuthoredSphereAnchor> anchors,
++        std::span<const double> morphs, double weight) {
++    if (anchors.empty() || anchors.size() > 8 || morphs.empty() || morphs.size() > 32 ||
++        !IsContactUnitValue(weight) || !std::all_of(morphs.begin(), morphs.end(), IsContactUnitValue))
++        throw std::invalid_argument("Invalid sphere input or anchor count");
++    const auto current = ContactCentroid(support);
++    std::array<double, 8> distances{};
++    double nearest = std::numeric_limits<double>::infinity();
++    std::size_t nearestIndex = 0;
++    for (std::size_t index = 0; index < anchors.size(); ++index) {
++        const auto& anchor = anchors[index];
++        if (!finite(anchor.center) || !finite(anchor.restSupportCentroid) ||
++            !std::isfinite(anchor.radius) || anchor.radius <= 0. ||
++            !IsContactUnitValue(anchor.weight) ||
++            !std::all_of(anchor.morphs.begin(), anchor.morphs.end(), IsContactUnitValue))
++            throw std::invalid_argument("Invalid authored sphere anchor");
++        const auto metric = [](float left, float right) {
++            const auto difference = static_cast<double>(left) - static_cast<double>(right);
++            return difference * difference;
++        };
++        double distance = metric(static_cast<float>(weight), anchor.weight);
++        for (std::size_t morph = 0; morph < morphs.size(); ++morph)
++            distance += metric(static_cast<float>(morphs[morph]), anchor.morphs[morph]);
++        if (distance == 0. && nearest == 0.) throw std::invalid_argument("Ambiguous authored sphere anchors");
++        distances[index] = distance;
++        if (distance < nearest) {
++            nearest = distance;
++            nearestIndex = index;
++        }
++    }
++
++    const auto& selected = anchors[nearestIndex];
++    auto center = add(selected.center, add(current, selected.restSupportCentroid, -1.));
++    double radius = selected.radius;
++    if (nearest > 0.) {
++        Vec3 weighted{};
++        double sum = 0., mixedRadius = 0.;
++        for (std::size_t index = 0; index < anchors.size(); ++index) {
++            const auto share = nearest / distances[index];
++            weighted = add(weighted, add(anchors[index].center, anchors[index].restSupportCentroid, -1.), share);
++            mixedRadius += anchors[index].radius * share;
++            sum += share;
++        }
++        center = add(current, weighted, 1. / sum);
++        radius = mixedRadius / sum;
++    }
++
++    for (auto& coordinate : center) coordinate = static_cast<float>(coordinate);
++    if (!finite(center)) throw std::invalid_argument("Provider sphere center is unrepresentable");
++    for (const auto& point : support) {
++        const auto displacement = add(point, center, -1.);
++        radius = std::max(radius, std::sqrt(dot(displacement, displacement)));
++    }
++    auto r = static_cast<float>(radius);
++    if (static_cast<double>(r) < radius) r = std::nextafter(r, std::numeric_limits<float>::infinity());
++    if (!std::isfinite(r) || r <= 0.) throw std::invalid_argument("Provider sphere radius is unrepresentable");
++    return {center, center, r, ProviderColliderKind::sphere};
++}
++
++// Independent binary contract for a future native GetPrimitive result. The
++// old GetCapsule seven-float method can remain the adapter for old hosts.
++inline std::array<float, 8> SerializeContactPrimitive(const Capsule& primitive) {
++    if (primitive.kind != ProviderColliderKind::capsule && primitive.kind != ProviderColliderKind::sphere)
++        throw std::invalid_argument("Unknown primitive kind");
++    if (!finite(primitive.p1) || !finite(primitive.p2) || !std::isfinite(primitive.radius) || primitive.radius <= 0. ||
++        (primitive.kind == ProviderColliderKind::sphere && primitive.p1 != primitive.p2))
++        throw std::invalid_argument("Invalid contact primitive");
++    std::array<float, 8> result{static_cast<float>(primitive.kind),
++        static_cast<float>(primitive.p1[0]), static_cast<float>(primitive.p1[1]), static_cast<float>(primitive.p1[2]),
++        static_cast<float>(primitive.p2[0]), static_cast<float>(primitive.p2[1]), static_cast<float>(primitive.p2[2]),
++        static_cast<float>(primitive.radius)};
++    if (!std::all_of(result.begin(), result.end(), [](float value) { return std::isfinite(value); }) || result[7] <= 0.f)
++        throw std::invalid_argument("Contact primitive is unrepresentable in provider Float32");
++    return result;
++}
++}  // namespace claw::physics
+diff --git a/claw/src/main/cpp/include/claw/NpcNoseHeadFit.h b/claw/src/main/cpp/include/claw/NpcNoseHeadFit.h
+new file mode 100644
+--- /dev/null
++++ b/claw/src/main/cpp/include/claw/NpcNoseHeadFit.h
+@@ -0,0 +1,51 @@
++#pragma once
++
++#include "claw/PosedContactSupport.h"
++
++#include <string_view>
++
++namespace claw::physics {
++struct QualifiedNpcHeadPose {
++    std::span<const std::string_view> boneNames;
++    std::span<const PoseAffine> world;
++    std::span<const PoseAffine> worldToBone;
++};
++
++// The caller must already have qualified the actor's stock world clone and
++// the unweighted private receiver against this same actor-owned root lease.
++// Head remains the fit's skin-palette owner. Never pass the player alias.
++inline void ApplyQualifiedNpcNoseHead(const PosedContactSupport& fitter, PosedContactModel head,
++        std::span<const std::string_view> requiredBones, std::span<const std::size_t> headSlots,
++        QualifiedNpcHeadPose source, std::span<const std::size_t> stockSlots,
++        std::span<const AuthoredSphereAnchor> anchors, std::span<const double> morphs,
++        double weight, std::span<Capsule> output, std::span<const Capsule> accepted = {}) {
++    if (!VRPoseSlotsMatch(stockSlots) || stockSlots.size() != vrHeadPoseSlots + vrEarTailPoseSlots ||
++        stockSlots.size() != output.size() || (!accepted.empty() && accepted.size() != output.size()) ||
++        headSlots.size() != vrHeadPoseSlots || head.regions.size() != headSlots.size() ||
++        !std::equal(headSlots.begin(), headSlots.end(), stockSlots.begin()) ||
++        head.boneCount != requiredBones.size() || head.regions[0].owner >= requiredBones.size() ||
++        requiredBones[head.regions[0].owner] != "NPC Head [Head]" ||
++        source.boneNames.size() != source.world.size() || source.boneNames.size() != source.worldToBone.size())
++        throw std::invalid_argument("NPC Head subset differs from qualified stock layout");
++
++    std::vector<PoseAffine> world, inverse;
++    world.reserve(requiredBones.size());
++    inverse.reserve(requiredBones.size());
++    for (const auto bone : requiredBones) {
++        const auto found = std::find(source.boneNames.begin(), source.boneNames.end(), bone);
++        if (found == source.boneNames.end() || std::find(found + 1, source.boneNames.end(), bone) != source.boneNames.end())
++            throw std::invalid_argument("NPC Head palette bone is missing or ambiguous");
++        const auto index = static_cast<std::size_t>(found - source.boneNames.begin());
++        world.push_back(source.world[index]);
++        inverse.push_back(source.worldToBone[index]);
++    }
++
++    std::array<Capsule, vrHeadPoseSlots> fit;
++    std::vector<Vec3> points(head.vertices.size()), scratch;
++    const PoseAuthoredSphere sphere{0, anchors, morphs, weight};
++    fitter.skin(world, weight, morphs, points);
++    fitter.fit(inverse, points, scratch, fit, accepted.empty() ? accepted : accepted.first(fit.size()),
++               PoseCapsulePrecision::provider, &sphere);
++    std::copy(fit.begin(), fit.end(), output.begin());
++}
++}  // namespace claw::physics
+diff --git a/claw/src/main/cpp/include/claw/OrdinaryContactAssets.h b/claw/src/main/cpp/include/claw/OrdinaryContactAssets.h
+new file mode 100644
+--- /dev/null
++++ b/claw/src/main/cpp/include/claw/OrdinaryContactAssets.h
+@@ -0,0 +1,33 @@
++#pragma once
++
++#include "claw/PhysicsAliasAssets.h"
++
++namespace claw::physics {
++struct OrdinaryContactAsset {
++    std::wstring_view dataRelativePath;
++    std::string_view sha256;
++    std::uintmax_t bytes;
++};
++
++inline bool MatchesOrdinaryContactAsset(const std::filesystem::path& file, const OrdinaryContactAsset& expected) {
++    constexpr std::size_t maximum = 32u * 1024u * 1024u;
++    if (!expected.bytes || expected.bytes > maximum) return false;
++    struct Provider {
++        BCRYPT_ALG_HANDLE value{};
++        ~Provider() { if (value) BCryptCloseAlgorithmProvider(value, 0); }
++    } provider;
++    return BCryptOpenAlgorithmProvider(&provider.value, BCRYPT_SHA256_ALGORITHM, nullptr, 0) >= 0 &&
++        claw::matchesPhysicsAssetFile(provider.value, file, static_cast<std::size_t>(expected.bytes),
++            expected.sha256, maximum);
++}
++
++// MO2's virtual Data namespace is not evidence that this is the DLL that
++// actually registered. Verify the mapped module's backing file as well.
++inline bool MatchesLoadedOrdinaryContactModule(HMODULE module, const OrdinaryContactAsset& expected) {
++    if (!module) return false;
++    std::array<wchar_t, 32768> path{};
++    const auto length = GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size()));
++    return length != 0 && length < path.size() &&
++        MatchesOrdinaryContactAsset(std::wstring(path.data(), length), expected);
++}
++}  // namespace claw::physics
+diff --git a/claw/src/main/cpp/include/claw/PhysicsAliasAssets.h b/claw/src/main/cpp/include/claw/PhysicsAliasAssets.h
+--- a/claw/src/main/cpp/include/claw/PhysicsAliasAssets.h
++++ b/claw/src/main/cpp/include/claw/PhysicsAliasAssets.h
+@@ -11,9 +11,9 @@
+ 
+ namespace claw {
+ 
+-inline bool matchesPhysicsAliasFile(BCRYPT_ALG_HANDLE provider, const std::filesystem::path& path,
+-        std::size_t bytes, std::string_view expected) {
+-    constexpr std::size_t digestSize = 32, maxAssetBytes = 10 * 1024 * 1024;
++inline bool matchesPhysicsAssetFile(BCRYPT_ALG_HANDLE provider, const std::filesystem::path& path,
++        std::size_t bytes, std::string_view expected, std::size_t maxAssetBytes = 10 * 1024 * 1024) {
++    constexpr std::size_t digestSize = 32;
+     if (!provider || !bytes || bytes > maxAssetBytes || expected.size() != 2 * digestSize) return false;
+     std::ifstream file(path, std::ios::binary | std::ios::ate);
+     if (!file || file.tellg() != static_cast<std::streamoff>(bytes) || !file.seekg(0)) return false;
+@@ -56,14 +56,14 @@
+     const auto nifBytes = female ? 8902916U : 8976844U;
+     const auto triBytes = female ? 3414163U : 3325481U;
+     const auto expected = playerAliasContactPins(female);
+-    if (!matchesPhysicsAliasFile(provider.value, alias / "body_0.nif", nifBytes, expected.lowNif))
++    if (!matchesPhysicsAssetFile(provider.value, alias / "body_0.nif", nifBytes, expected.lowNif))
+         return {{}, "Body_0.nif"};
+-    if (!matchesPhysicsAliasFile(provider.value, alias / "body_1.nif", nifBytes, expected.highNif))
++    if (!matchesPhysicsAssetFile(provider.value, alias / "body_1.nif", nifBytes, expected.highNif))
+         return {{}, "Body_1.nif"};
+-    if (!matchesPhysicsAliasFile(provider.value,
++    if (!matchesPhysicsAssetFile(provider.value,
+             data / "meshes/actors/character/character assets/1stperson_werewolf_hands.nif", nifBytes, expected.legacyNif))
+         return {{}, "1stperson_werewolf_hands.nif"};
+-    if (!matchesPhysicsAliasFile(provider.value, alias / "body.tri", triBytes, expected.tri))
++    if (!matchesPhysicsAssetFile(provider.value, alias / "body.tri", triBytes, expected.tri))
+         return {{}, "Body.tri"};
+     return {expected, {}};
+ }
+diff --git a/claw/src/main/cpp/include/claw/PhysicsFit.h b/claw/src/main/cpp/include/claw/PhysicsFit.h
+--- a/claw/src/main/cpp/include/claw/PhysicsFit.h
++++ b/claw/src/main/cpp/include/claw/PhysicsFit.h
+@@ -12,9 +12,11 @@
+ 
+ namespace claw::physics {
+ using Vec3 = std::array<double, 3>;
++enum class ProviderColliderKind : unsigned char { sphere = 0, capsule = 1 };
+ struct Capsule {
+     Vec3 p1{}, p2{};
+     double radius{};
++    ProviderColliderKind kind{ProviderColliderKind::capsule};
+     bool operator==(const Capsule&) const = default;
+ };
+ struct Field { std::size_t morph{}; std::vector<Vec3> deltas; };
+diff --git a/claw/src/main/cpp/include/claw/PosedContactSupport.h b/claw/src/main/cpp/include/claw/PosedContactSupport.h
+--- a/claw/src/main/cpp/include/claw/PosedContactSupport.h
++++ b/claw/src/main/cpp/include/claw/PosedContactSupport.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#include "claw/PhysicsFit.h"
++#include "claw/AnchoredContactSphere.h"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -82,6 +82,7 @@
+ // A capsule is a segment swept by a sphere. Direct and reversed endpoint
+ // matchings both bound the surface shift by the end movement plus radius change.
+ inline bool PoseCapsuleChanged(const Capsule& previous, const Capsule& next, double tolerance) {
++    if (previous.kind != next.kind) return true;
+     const double remaining = tolerance - std::abs(previous.radius - next.radius);
+     if (remaining < 0) return true;
+     const auto differs = [squared = remaining * remaining](const Vec3& a, const Vec3& b) {
+@@ -105,7 +106,7 @@
+     };
+     const auto radius = ProviderPoseCoordinate(fitted.radius);
+     if (radius <= 0.F) throw std::invalid_argument("Posed contact capsule needs a positive provider radius");
+-    return {narrow(fitted.p1), narrow(fitted.p2), radius};
++    return {narrow(fitted.p1), narrow(fitted.p2), radius, fitted.kind};
+ }
+ 
+ inline Capsule EnclosingProviderPoseCapsule(const Capsule& fitted, std::span<const Vec3> support) {
+@@ -143,6 +144,13 @@
+ struct PoseVertex { std::size_t first, count; };
+ struct PoseRegion { std::size_t owner, first, count; double padding; };
+ struct PoseMorphDelta { std::size_t morph; Vec3 delta; };
++
++struct PoseAuthoredSphere {
++    std::size_t region;
++    std::span<const AuthoredSphereAnchor> anchors;
++    std::span<const double> effectiveMorphs;
++    double weight;
++};
+ 
+ struct PoseVertexFields {
+     // Independent endpoint and sparse TRI deltas, in the original shape's coordinates.
+@@ -239,23 +247,29 @@
+     // Use inverse transforms from the same pose and a scratch vector distinct from worldPoints.
+     void fit(std::span<const PoseAffine> worldToOwner, std::span<const Vec3> worldPoints,
+              std::vector<Vec3>& ownerPoints, std::span<Capsule> output,
+-             std::span<const Capsule> accepted = {}, PoseCapsulePrecision precision = PoseCapsulePrecision::fitted) const {
++             std::span<const Capsule> accepted = {}, PoseCapsulePrecision precision = PoseCapsulePrecision::fitted,
++             const PoseAuthoredSphere* sphere = nullptr) const {
+         validateTransforms(worldToOwner);
+         if (worldPoints.size() != model_.vertices.size() || output.size() != model_.regions.size() ||
+-            (!accepted.empty() && accepted.size() != output.size()))
++            (!accepted.empty() && accepted.size() != output.size()) ||
++            (sphere && (sphere->region >= output.size() || sphere->effectiveMorphs.size() != model_.morphCount ||
++                        precision != PoseCapsulePrecision::provider)))
+             throw std::invalid_argument("Invalid posed contact fit dimensions");
+         for (std::size_t index = 0; index < model_.regions.size(); ++index) {
+             const auto& region = model_.regions[index];
+             ownerPoints.clear();
+             for (const auto point : model_.slotPoints.subspan(region.first, region.count))
+                 ownerPoints.push_back(transformPoint(worldToOwner[region.owner], worldPoints[point]));
+-            const auto capsule = Fit(ownerPoints, region.padding);
++            const bool authored = sphere && index == sphere->region;
++            const auto capsule = authored
++                ? FitAuthoredContactSphere(ownerPoints, sphere->anchors, sphere->effectiveMorphs, sphere->weight)
++                : Fit(ownerPoints, region.padding);
+             if (!finite(capsule.p1) || !finite(capsule.p2) || !std::isfinite(capsule.radius))
+                 throw std::invalid_argument("Nonfinite posed contact capsule");
+             if (!accepted.empty() && CanKeepPoseCapsule(accepted[index], capsule, ownerPoints))
+                 output[index] = accepted[index];
+             else
+-                output[index] = precision == PoseCapsulePrecision::provider
++                output[index] = !authored && precision == PoseCapsulePrecision::provider
+                     ? EnclosingProviderPoseCapsule(capsule, ownerPoints) : capsule;
+         }
+     }
+diff --git a/claw/src/main/cpp/src/Plugin.cpp b/claw/src/main/cpp/src/Plugin.cpp
+--- a/claw/src/main/cpp/src/Plugin.cpp
++++ b/claw/src/main/cpp/src/Plugin.cpp
+@@ -16,7 +16,12 @@
+ #include "claw/WorldStartPolicy.h"
+ #if defined(CLAW_PHYSICS_MODEL_HEADER)
+ #include "claw/PhysicsFit.h"
++#include "claw/AnchoredContactSphere.h"
+ #include CLAW_PHYSICS_MODEL_HEADER
++#if defined(CLAW_PHYSICS_ORDINARY_CONTACT_HEADER)
++#include "claw/OrdinaryContactAssets.h"
++#include CLAW_PHYSICS_ORDINARY_CONTACT_HEADER
++#endif
+ #endif
+ #include <IPluginInterface.h>  // official pinned external API, never vendored
+ #include "claw/Appearance.h"
+@@ -2755,9 +2760,10 @@
+ }
+ // Explicit session change revokes all registration authorizations atomically.
+ // It does not assert provider reset or revive cleanup authority for any old ledger.
+-std::string rotatePhysicsSession(bool authorize, std::string_view expectedSession = {}) {
++std::string rotatePhysicsSession(bool authorize, std::string_view expectedSession = {}, std::uint64_t ordinaryWorld = 0) {
+     std::unique_lock lock(mutex);
+     if (!enabled || !physicsSessionRevision || (!authorize && !physicsSessionMatches(expectedSession))) return {};
++    if (ordinaryWorld && (ordinaryWorld != epoch || physicsSessionAuthorized)) return {};
+     physicsSessionAuthorized = authorize;
+     if (authorize) physicsSessionWorld = epoch.load(); // Issued world is immutable until another explicit begin.
+     physicsSessionRevision = physicsSessionRevision == std::numeric_limits<std::uint64_t>::max() ? 0 : physicsSessionRevision + 1;
+@@ -2778,6 +2784,29 @@
+     queuePinCollection();
+     return token;
+ }
++#if defined(CLAW_PHYSICS_MODEL_HEADER) && defined(CLAW_PHYSICS_ORDINARY_CONTACT_HEADER) && defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
++bool ordinaryPhysicsAssetsAvailable();
++#endif
++RE::BSFixedString ordinaryContactWorld(RE::StaticFunctionTag*) {
++#if defined(CLAW_PHYSICS_MODEL_HEADER) && defined(CLAW_PHYSICS_ORDINARY_CONTACT_HEADER) && defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
++    if (vrRuntime && enabled && ordinaryPhysicsAssetsAvailable()) {
++        const auto world = epoch.load();
++        if (world && enabled) return RE::BSFixedString(std::to_string(world));
++    }
++#endif
++    return {};
++}
++RE::BSFixedString beginOrdinaryContactWorld(RE::StaticFunctionTag*, RE::BSFixedString expected) {
++#if defined(CLAW_PHYSICS_MODEL_HEADER) && defined(CLAW_PHYSICS_ORDINARY_CONTACT_HEADER) && defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
++    const auto world = epoch.load();
++    if (world && enabled && vrRuntime && std::to_string(world) == expected.c_str() && ordinaryPhysicsAssetsAvailable())
++        return RE::BSFixedString(rotatePhysicsSession(true, {}, world));
++#else
++    (void)expected;
++#endif
++    return {};
++}
++
+ RE::BSFixedString physicsBeginSession(RE::StaticFunctionTag*) {
+     return RE::BSFixedString(rotatePhysicsSession(true));
+ }
+@@ -3044,7 +3073,7 @@
+     if (!binding || binding->poseBaseSnapshot != static_cast<std::uint32_t>(previousSnapshot)) return {};
+     return binding->poseChangedSlots;
+ }
+-std::vector<float> physicsCapsule(RE::StaticFunctionTag*, RE::Actor* actor, std::int32_t generation, std::int32_t snapshot, std::int32_t slot) {
++std::vector<float> readPhysicsPrimitive(RE::Actor* actor, std::int32_t generation, std::int32_t snapshot, std::int32_t slot, bool typed) {
+     std::lock_guard lock(mutex);
+     const auto* binding = physicsSnapshot(actor, generation, snapshot);
+ #if defined(CLAW_PHYSICS_MODEL_HEADER)
+@@ -3062,13 +3091,36 @@
+     const auto& compiled = compiledPhysicsModel(binding->female, route);
+     const auto index = static_cast<std::size_t>(slot);
+     if (index >= capsules.size() || index >= compiled.slots.size() || !compiled.slots[index].active) return {};
++    if (typed) {
++#if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
++        if (!binding->poseOffer.captured || !binding->poseOffer.claimed) return {};
++        try {
++            const auto geometry = claw::physics::SerializeContactPrimitive(capsules[index]);
++            return {geometry.begin(), geometry.end()};
++        } catch (const std::invalid_argument&) {
++            return {};
++        }
++#else
++        return {};
++#endif
++    }
++    if (capsules[index].kind != claw::physics::ProviderColliderKind::capsule) return {};
+     const auto geometry = capsuleGeometry(capsules[index]);
+     return {geometry.begin(), geometry.end()};
+ #else
+-    (void)binding; (void)slot;
+-#endif
++    (void)binding; (void)slot; (void)typed;
+     return {};
+-}
++#endif
++}
++std::vector<float> physicsCapsule(RE::StaticFunctionTag*, RE::Actor* actor,
++        std::int32_t generation, std::int32_t snapshot, std::int32_t slot) {
++    return readPhysicsPrimitive(actor, generation, snapshot, slot, false);
++}
++std::vector<float> physicsPrimitive(RE::StaticFunctionTag*, RE::Actor* actor,
++        std::int32_t generation, std::int32_t snapshot, std::int32_t slot) {
++    return readPhysicsPrimitive(actor, generation, snapshot, slot, true);
++}
++
+ RE::BSFixedString physicsModel(RE::StaticFunctionTag*) {
+ #if defined(CLAW_PHYSICS_MODEL_HEADER)
+     return RE::BSFixedString(compiledPhysicsModel(false).identity);
+@@ -3114,6 +3166,8 @@
+     vm->RegisterFunction("RegisterQualifiedActor", "CLAWPhysicsNative", physicsRegisterQualified);
+     vm->RegisterFunction("RegisterInitialActor", "CLAWPhysicsNative", physicsRegisterInitial);
+     vm->RegisterFunction("GetSessionToken", "CLAWPhysicsNative", physicsSession);
++    vm->RegisterFunction("OrdinaryContactWorld", "CLAWPhysicsNative", ordinaryContactWorld);
++    vm->RegisterFunction("BeginOrdinaryContactWorld", "CLAWPhysicsNative", beginOrdinaryContactWorld);
+     vm->RegisterFunction("BeginSessionToken", "CLAWPhysicsNative", physicsBeginSession);
+     vm->RegisterFunction("EndSession", "CLAWPhysicsNative", physicsEndSession);
+     vm->RegisterFunction("ConditionCurrent", "CLAWPhysicsNative", physicsConditionCurrent);
+@@ -3131,6 +3185,7 @@
+     vm->RegisterFunction("GetValues", "CLAWPhysicsNative", physicsValues);
+     vm->RegisterFunction("GetWeight", "CLAWPhysicsNative", physicsWeight);
+     vm->RegisterFunction("GetCapsule", "CLAWPhysicsNative", physicsCapsule);
++    vm->RegisterFunction("GetPrimitive", "CLAWPhysicsNative", physicsPrimitive);
+     vm->RegisterFunction("GetModelIdentity", "CLAWPhysicsNative", physicsModel);
+     return true;
+ }
+@@ -3175,6 +3230,26 @@
+     return std::filesystem::path(std::wstring(executable.data(), length)).parent_path() / "Data";
+ }
+ std::filesystem::path presetDirectory() { return dataDirectory() / claw::presetRelativePath; }
++
++#if defined(CLAW_PHYSICS_MODEL_HEADER) && defined(CLAW_PHYSICS_ORDINARY_CONTACT_HEADER) && defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
++bool ordinaryPhysicsAssetsAvailable() {
++    auto* module = GetModuleHandleW(L"cbp.dll");
++    if (!module) return false;
++    static const bool verified = [module] {
++        try {
++            const auto base = dataDirectory();
++            using namespace claw::physics;
++            return MatchesLoadedOrdinaryContactModule(module, ordinaryProviderAssets.front()) &&
++                std::ranges::all_of(ordinaryProviderAssets, [&](const auto& asset) {
++                    return MatchesOrdinaryContactAsset(base / asset.dataRelativePath, asset);
++                });
++        } catch (const std::exception&) {
++            return false;
++        }
++    }();
++    return verified;
++}
++#endif
+ 
+ void notifyLoaded(std::uint64_t token) {
+     if (!tasks) return;
+diff --git a/claw/src/main/python/physics/papyrus/CLAWPhysicsActor.psc b/claw/src/main/python/physics/papyrus/CLAWPhysicsActor.psc
+--- a/claw/src/main/python/physics/papyrus/CLAWPhysicsActor.psc
++++ b/claw/src/main/python/physics/papyrus/CLAWPhysicsActor.psc
+@@ -22,6 +22,12 @@
+ Bool _morphRefresh = False
+ String _morphEvidence = ""
+ String _acceptedModel = ""
++; Schema 0 is the original generated capsule layout. Schema 1 records the
++; exact provider routes before accepting any add for the typed NPC layout.
++Int _acceptedRouteSchema = 0
++String[] _acceptedNodes
++Int[] _acceptedKinds
++Int[] _acceptedIndices
+ Bool _nativeSnapshot = False
+ Bool _nativeOwner = False
+ Int _nativeToken = 0
+@@ -319,6 +325,7 @@
+   EndWhile
+   _tracked = None
+   _acceptedModel = ""
++  ResetRouteMetadata()
+   _acceptedNativeToken = 0
+   _nativeOwner = False
+   _generationUnknown = False
+@@ -326,6 +333,153 @@
+   Return True
+ EndFunction
+ 
++String Function TypedNoseReceiver()
++  Return "CLAWContactNoseReceiver"
++EndFunction
++
++Int Function RequestedProviderKind(Int slot, Bool typedNpc)
++  If typedNpc && slot == 20
++    Return 0
++  EndIf
++  Return 1
++EndFunction
++
++String Function RequestedProviderNode(Int slot, Bool typedNpc)
++  If RequestedProviderKind(slot, typedNpc) == 0
++    Return TypedNoseReceiver()
++  EndIf
++  Return CLAWPhysicsData.ProviderNode(slot)
++EndFunction
++
++String Function AttachmentLayoutIdentity(Int schema)
++  If schema == 0
++    Return CLAWPhysicsData.AttachmentIdentity()
++  ElseIf schema == 1
++    ; An older host must refuse this ledger rather than guessing its old route.
++    Return CLAWPhysicsData.AttachmentIdentity() + ":npc-nose-v1"
++  EndIf
++  Return ""
++EndFunction
++
++Bool Function AcceptedLayoutCurrent()
++  String current = AttachmentLayoutIdentity(_acceptedRouteSchema)
++  If current == "" || _acceptedModel != current
++    Return False
++  EndIf
++  If _acceptedRouteSchema == 0
++    Return True
++  EndIf
++  Return _acceptedNodes != None && _acceptedKinds != None && _acceptedIndices != None && _accepted.Length == 128 && _acceptedNodes.Length == _accepted.Length && _acceptedKinds.Length == _accepted.Length && _acceptedIndices.Length == _accepted.Length
++EndFunction
++
++Bool Function RememberedRouteValid(Int slot)
++  If _acceptedRouteSchema == 0
++    Return True
++  EndIf
++  ; A corrupted save may not authorize an arbitrary node or index.
++  Return _acceptedNodes[slot] == RequestedProviderNode(slot, True) && _acceptedKinds[slot] == RequestedProviderKind(slot, True) && _acceptedIndices[slot] == CLAWPhysicsData.ColliderIndex(slot)
++EndFunction
++
++Bool Function AcceptedRoutesValid()
++  If !AcceptedLayoutCurrent()
++    Return False
++  EndIf
++  If _acceptedRouteSchema == 0
++    Return True
++  EndIf
++  Int slot = 0
++  While slot < _accepted.Length
++    If _accepted[slot] && (slot >= CLAWPhysicsData.SlotCount() || !RememberedRouteValid(slot))
++      Return False
++    EndIf
++    slot += 1
++  EndWhile
++  Return True
++EndFunction
++
++Function ResetRouteMetadata()
++  _acceptedRouteSchema = 0
++  _acceptedNodes = None
++  _acceptedKinds = None
++  _acceptedIndices = None
++EndFunction
++
++Function BeginEmptyRoute(Bool typedNpc)
++  ResetRouteMetadata()
++  If typedNpc
++    _acceptedRouteSchema = 1
++    _acceptedNodes = new String[128]
++    _acceptedKinds = new Int[128]
++    _acceptedIndices = new Int[128]
++  EndIf
++  _acceptedModel = AttachmentLayoutIdentity(_acceptedRouteSchema)
++EndFunction
++
++Function RememberRoute(Int slot, String node, Int kind, Int colliderIndex)
++  If _acceptedRouteSchema == 1
++    _acceptedNodes[slot] = node
++    _acceptedKinds[slot] = kind
++    _acceptedIndices[slot] = colliderIndex
++  EndIf
++EndFunction
++
++String Function AcceptedProviderNode(Int slot)
++  If _acceptedRouteSchema == 1
++    Return _acceptedNodes[slot]
++  EndIf
++  Return CLAWPhysicsData.ProviderNode(slot)
++EndFunction
++
++Int Function AcceptedProviderKind(Int slot)
++  If _acceptedRouteSchema == 1
++    Return _acceptedKinds[slot]
++  EndIf
++  Return 1
++EndFunction
++
++Int Function AcceptedProviderIndex(Int slot)
++  If _acceptedRouteSchema == 1
++    Return _acceptedIndices[slot]
++  EndIf
++  Return CLAWPhysicsData.ColliderIndex(slot)
++EndFunction
++
++Bool Function TypedNpcMarker(Actor target)
++  ; The native reader separately requires the exact actor-scoped pose claim.
++  ; Existing player/stock routes never invoke any added native API.
++  Return _nativeSnapshot && target != None && target != Game.GetPlayer() && NetImmerse.HasNode(target, TypedNoseReceiver(), False)
++EndFunction
++
++Float[] Function ReadFittedPrimitive(Actor target, Int generation, Int token, Int slot, Int kind)
++  If kind == 1
++    Float[] legacy = CLAWPhysicsNative.GetCapsule(target, generation, token, slot)
++    If legacy != None && legacy.Length == 7 && legacy[6] > 0.0
++      Return legacy
++    EndIf
++  ElseIf kind == 0 && slot == 20
++    Float[] typed = CLAWPhysicsNative.GetPrimitive(target, generation, token, slot)
++    If typed != None && typed.Length == 8 && typed[0] == 0.0 && typed[7] > 0.0 && typed[1] == typed[4] && typed[2] == typed[5] && typed[3] == typed[6]
++      Float[] row = new Float[7]
++      Int index = 0
++      While index < row.Length
++        row[index] = typed[index + 1]
++        index += 1
++      EndWhile
++      Return row
++    EndIf
++  EndIf
++  Return None
++EndFunction
++
++Bool Function AppendProviderPrimitive(Actor target, String node, Int kind, Float[] point1, Float[] point2, Float radius, Int colliderIndex)
++  If kind == 0
++    Return CBPCPluginScript.AttachColliderSphere(target, node, point1, radius, 0.0, colliderIndex, True)
++  ElseIf kind == 1
++    Return CBPCPluginScript.AttachColliderCapsule(target, node, point1, radius, point2, radius, 0.0, colliderIndex, True)
++  EndIf
++  Return False
++EndFunction
++
+ Function EnsureLedger()
+   If _accepted == None
+     _accepted = new Bool[128]
+@@ -355,14 +509,16 @@
+   EnsureLedger()
+   If GetAcceptedLedgerCount() == 0
+     _tracked = None
++    _acceptedModel = ""
++    ResetRouteMetadata()
+     _nativeOwner = False
+     Return SetStatus(0)
+   EndIf
+   If _accepted.Length > 128
+     Return SetStatus(6, "Unsupported saved ledger length; entries retained and no native cleanup attempted")
+   EndIf
+-  If _acceptedModel != CLAWPhysicsData.AttachmentIdentity()
+-    Return SetStatus(6, "Capsule data changed while old slots remain; old node/index layout must not be guessed")
++  If !AcceptedRoutesValid()
++    Return SetStatus(6, "Accepted provider layout or immutable route changed; unresolved entries retained")
+   EndIf
+   If !ProviderQualified || !ExclusiveIndexRange
+     Return SetStatus(6, "Cannot safely call scoped detach without provider/index ownership qualification")
+@@ -372,16 +528,17 @@
+     Return SetStatus(6, "Tracked actor is unavailable/unloaded; cleanup has not been proven")
+   EndIf
+   Int slot = 0
+-  While slot < CLAWPhysicsData.SlotCount()
++  While slot < _accepted.Length && slot < CLAWPhysicsData.SlotCount()
+     If _accepted[slot]
+-      String node = CLAWPhysicsData.ProviderNode(slot)
+-      Int colliderIndex = CLAWPhysicsData.ColliderIndex(slot)
++      String node = AcceptedProviderNode(slot)
++      Int kind = AcceptedProviderKind(slot)
++      Int colliderIndex = AcceptedProviderIndex(slot)
+       If NetImmerse.HasNode(cleanupActor, node, False)
+         If !CleanupContextCurrent(cleanupActor, cleanupGeneration)
+           Return SetStatus(6, "Cleanup actor/authority/generation changed; remaining ledger retained")
+         EndIf
+-        ; type=1 is capsule; True selects the affected-node bucket only.
+-        Bool removed = CBPCPluginScript.DetachCollider(cleanupActor, node, 1, colliderIndex, True)
++        ; True selects the affected-node bucket used by the accepted append.
++        Bool removed = CBPCPluginScript.DetachCollider(cleanupActor, node, kind, colliderIndex, True)
+         If !CleanupContextCurrent(cleanupActor, cleanupGeneration)
+           Return SetStatus(6, "Cleanup context changed during native detach; result not used to erase ledger")
+         EndIf
+@@ -399,6 +556,8 @@
+     Return SetStatus(6, "Cleanup context changed before completion; tracked actor retained")
+   EndIf
+   _tracked = None
++  _acceptedModel = ""
++  ResetRouteMetadata()
+   _generationUnknown = False
+   _nativeOwner = False
+   Return SetStatus(7, "Native reported matching-index removals; no collider enumeration exists")
+@@ -406,13 +565,13 @@
+ 
+ Bool Function CompletePoseLedger(Actor target, Bool female)
+   Int count = CLAWPhysicsData.SlotCount()
+-  If _tracked != target || _female != female || _acceptedModel != CLAWPhysicsData.AttachmentIdentity() || _accepted == None || _accepted.Length < count || _accepted.Length > 128
++  If _tracked != target || _female != female || _accepted == None || !AcceptedLayoutCurrent() || _accepted.Length < count || _accepted.Length > 128
+     Return False
+   EndIf
+   Int slot = 0
+   While slot < _accepted.Length
+     Bool expected = slot < count && CLAWPhysicsData.HasCapsule(slot) && CLAWPhysicsData.SlotEnabled(slot, female)
+-    If _accepted[slot] != expected
++    If _accepted[slot] != expected || (expected && !RememberedRouteValid(slot))
+       Return False
+     EndIf
+     slot += 1
+@@ -468,10 +627,11 @@
+   Int index = 0
+   While index < slots.Length
+     Int slot = slots[index]
+-    String node = CLAWPhysicsData.ProviderNode(slot)
+-    Int colliderIndex = CLAWPhysicsData.ColliderIndex(slot)
+-    Float[] capsule = CLAWPhysicsNative.GetCapsule(target, generation, token, slot)
+-    If capsule == None || capsule.Length != 7 || !(capsule[6] > 0.0)
++    String node = AcceptedProviderNode(slot)
++    Int colliderIndex = AcceptedProviderIndex(slot)
++    Int kind = AcceptedProviderKind(slot)
++    Float[] capsule = ReadFittedPrimitive(target, generation, token, slot, kind)
++    If capsule == None
+       Return RollBackPoseDelta(target, generation, token, "Replacement capsule was not available")
+     EndIf
+     Float[] point1 = new Float[3]
+@@ -485,18 +645,22 @@
+     If !_accepted[slot] || !PoseAttachmentCurrent(target, generation, token, node, female)
+       Return RollBackPoseDelta(target, generation, token, "Pose slot or snapshot changed before detach")
+     EndIf
+-    Bool removed = CBPCPluginScript.DetachCollider(target, node, 1, colliderIndex, True)
++    Bool removed = CBPCPluginScript.DetachCollider(target, node, kind, colliderIndex, True)
+     If !CleanupContextCurrent(target, generation) || GetActorReference() != target
+       Return RollBackPoseDelta(target, generation, token, "Pose detach changed the owning context")
+     EndIf
+     If !removed
+-      Return RollBackPoseDelta(target, generation, token, "Pose detach was not confirmed")
++      If _acceptedRouteSchema == 0
++        Return RollBackPoseDelta(target, generation, token, "Pose detach was not confirmed")
++      EndIf
++      _morphRefresh = True
++      Return SetStatus(6, "Pose detach was not confirmed; accepted route retained for scoped cleanup")
+     EndIf
+     _accepted[slot] = False
+     If !PoseAttachmentCurrent(target, generation, token, node, female)
+       Return RollBackPoseDelta(target, generation, token, "Pose snapshot changed before replacement")
+     EndIf
+-    Bool accepted = CBPCPluginScript.AttachColliderCapsule(target, node, point1, capsule[6], point2, capsule[6], 0.0, colliderIndex, True)
++    Bool accepted = AppendProviderPrimitive(target, node, kind, point1, point2, capsule[6], colliderIndex)
+     _accepted[slot] = accepted
+     If !accepted || !PoseAttachmentCurrent(target, generation, token, node, female)
+       Return RollBackPoseDelta(target, generation, token, "Pose replacement rejected or context changed")
+@@ -515,7 +679,7 @@
+   EnsureLedger()
+   Int synchronizationGeneration = _modelGeneration
+   Int synchronizationToken = _nativeToken
+-  If GetAcceptedLedgerCount() > 0 && _acceptedModel != CLAWPhysicsData.AttachmentIdentity()
++  If GetAcceptedLedgerCount() > 0 && !AcceptedLayoutCurrent()
+     Return SetStatus(6, "Capsule model identity changed with remembered slots; cleanup/reset must be resolved under its original layout")
+   EndIf
+   If GetAcceptedLedgerCount() > 0 && _tracked == None
+@@ -570,6 +734,13 @@
+     If GetAcceptedLedgerCount() > 0
+       Return SetStatus(6, "Previous sex capsule cleanup pending")
+     EndIf
++  EndIf
++  Bool typedNpc = TypedNpcMarker(target)
++  If typedNpc && ReadFittedPrimitive(target, synchronizationGeneration, synchronizationToken, 20, 0) == None
++    Return SetStatus(1, "Qualified NPC sphere missing from this claim; no provider mutation attempted")
++  EndIf
++  If GetAcceptedLedgerCount() > 0 && (typedNpc != (_acceptedRouteSchema == 1))
++    _morphRefresh = True
+   EndIf
+   If poseSnapshot
+     If !_morphRefresh && _acceptedNativeToken > 0 && CompletePoseLedger(target, female)
+@@ -591,7 +762,7 @@
+     _morphRefresh = True
+   EndIf
+   If GetAcceptedLedgerCount() == CLAWPhysicsData.ExpectedCapsuleCountForSex(female) && !_morphRefresh
+-    If GetActorReference() != target || _modelGeneration != synchronizationGeneration || !AttachmentQualified(target) || _generationUnknown
++    If !AcceptedRoutesValid() || GetActorReference() != target || _modelGeneration != synchronizationGeneration || !AttachmentQualified(target) || _generationUnknown
+       Return SetStatus(6, "Accepted ledger context changed during synchronization; no append attempted")
+     EndIf
+     Return SetStatus(4)
+@@ -612,21 +783,22 @@
+   EndIf
+   _tracked = target
+   _nativeOwner = _nativeSnapshot
+-  _acceptedModel = CLAWPhysicsData.AttachmentIdentity()
++  BeginEmptyRoute(typedNpc)
+   _female = female
+   _generationUnknown = False
+   Int slot = 0
+   Bool failed = False
+   While slot < CLAWPhysicsData.SlotCount() && !failed
+     If CLAWPhysicsData.HasCapsule(slot) && CLAWPhysicsData.SlotEnabled(slot, female)
+-      String node = CLAWPhysicsData.ProviderNode(slot)
++      String node = RequestedProviderNode(slot, typedNpc)
++      Int kind = RequestedProviderKind(slot, typedNpc)
+       Int colliderIndex = CLAWPhysicsData.ColliderIndex(slot)
+       If !AttachmentContextCurrent(target, synchronizationGeneration, node)
+         failed = True
+       Else
+         ; Append is not replacement. Exclusivity lets us remove stale own duplicates.
+         ; A false detach is NOT treated as proof that an old generation is clean.
+-        CBPCPluginScript.DetachCollider(target, node, 1, colliderIndex, True)
++        CBPCPluginScript.DetachCollider(target, node, kind, colliderIndex, True)
+         Float[] point1 = CLAWPhysicsData.Point(slot, female, False)
+         Float[] point2 = CLAWPhysicsData.Point(slot, female, True)
+         Float radius = CLAWPhysicsData.Radius(slot, female)
+@@ -636,8 +808,8 @@
+           radius = CLAWPhysicsData.RadiusForMorphs(slot, female, _morphValues)
+         EndIf
+         If CLAWPhysicsData.NativeFitRequired()
+-          Float[] capsule = CLAWPhysicsNative.GetCapsule(target, synchronizationGeneration, _nativeToken, slot)
+-          If capsule == None || capsule.Length != 7
++          Float[] capsule = ReadFittedPrimitive(target, synchronizationGeneration, _nativeToken, slot, kind)
++          If capsule == None
+             failed = True
+           Else
+             point1[0] = capsule[0]
+@@ -653,7 +825,8 @@
+         If failed || !AttachmentContextCurrent(target, synchronizationGeneration, node)
+           failed = True
+         Else
+-          Bool accepted = CBPCPluginScript.AttachColliderCapsule(target, node, point1, radius, point2, radius, 0.0, colliderIndex, True)
++          RememberRoute(slot, node, kind, colliderIndex)
++          Bool accepted = AppendProviderPrimitive(target, node, kind, point1, point2, radius, colliderIndex)
+           ; Record an accepted append even if a concurrent event invalidated it.
+           ; The failure path must roll it back or retain it as unresolved cleanup.
+           _accepted[slot] = accepted
+diff --git a/claw/src/main/python/physics/papyrus/CLAWPhysicsHost.psc b/claw/src/main/python/physics/papyrus/CLAWPhysicsHost.psc
+--- a/claw/src/main/python/physics/papyrus/CLAWPhysicsHost.psc
++++ b/claw/src/main/python/physics/papyrus/CLAWPhysicsHost.psc
+@@ -5,6 +5,12 @@
+ ; Configuration is copied once. Keep the quest/aliases alive until all ledgers clear.
+ CLAWPhysicsActor[] Property ActorSlots Auto
+ Bool Property IntegrationOptIn = False Auto
++; Set only in the optional, provider-qualified release contact host ESP.
++Bool Property OrdinaryContactsInstalled = False Auto
++Int _ordinaryAttempts = 0
++String _ordinaryRuntime = ""
++Bool _ordinaryPlayerBound = False
++Bool _ordinaryPopulationBound = False
+ 
+ CLAWPhysicsActor[] _slots
+ Int _slotCount = 0
+@@ -29,6 +35,81 @@
+ Actor[] _retirementActors
+ String[] _retirementRuntime
+ 
++Event OnInit()
++  ScheduleOrdinaryContacts()
++EndEvent
++
++Function ScheduleOrdinaryContacts()
++  If OrdinaryContactsInstalled
++    _ordinaryAttempts = 0
++    RegisterForSingleUpdate(1.0)
++  EndIf
++EndFunction
++
++Event OnUpdate()
++  If !OrdinaryContactsInstalled
++    Return
++  EndIf
++  _ordinaryAttempts += 1
++  If !StartOrdinaryContacts() && _ordinaryAttempts < 8
++    RegisterForSingleUpdate(1.0)
++  EndIf
++EndEvent
++
++Bool Function StartOrdinaryContacts()
++  If !OrdinaryContactsInstalled || _busy || !IsRunning() || Game.GetPlayer() == None
++    Return False
++  EndIf
++  If IntegrationEnabled() && _runtimeSession != _ordinaryRuntime
++    Return True ; Do not replace an existing explicit session.
++  EndIf
++  String world = CLAWPhysicsNative.OrdinaryContactWorld()
++  If world == ""
++    Return False ; No release provider witness yet.
++  EndIf
++  If _ordinaryRuntime == "" || !RuntimeCurrent(_ordinaryRuntime)
++    If HasRememberedCapsules()
++      ; A saved ledger is never a proof that the old provider containers reset.
++      Fail(-6, "Saved contacts require verified cleanup/reset before ordinary activation")
++      Return True
++    EndIf
++    String runtime = CLAWPhysicsNative.BeginOrdinaryContactWorld(world)
++    If runtime == ""
++      Return False
++    EndIf
++    If !NotifySessionChanged(runtime) || !EnableIntegration(GetSessionGeneration(), "CLAW ordinary stock VR contact", runtime)
++      CLAWPhysicsNative.EndSession(runtime)
++      Return False
++    EndIf
++    _ordinaryRuntime = runtime
++  EndIf
++  If !IntegrationEnabled()
++    Return False
++  EndIf
++  ; Player owns slot 0. Wait for the real native actor context if registration
++  ; is not ready. No NPC subscription is enabled ahead of the player.
++  Actor player = Game.GetPlayer()
++  If !_ordinaryPlayerBound
++    If Assign(0, player) != 0 || EnableAutomatic(0, player, "CLAW ordinary stock VR player", True, True, True, _ordinaryRuntime) != 0
++      Return False
++    EndIf
++    _ordinaryPlayerBound = True
++  EndIf
++  ; A bool from EnableAutomatic only admits a queued native request.
++  ; Population subscription waits for committed player ownership.
++  If !CLAWPhysicsNative.ActorCurrent(player)
++    _ordinaryPlayerBound = False
++    Return False
++  EndIf
++  If !_ordinaryPopulationBound
++    If EnableAutomaticPopulation("CLAW ordinary stock VR known-loaded beasts", True, True, True, _ordinaryRuntime) != 0
++      Return False
++    EndIf
++    _ordinaryPopulationBound = True
++  EndIf
++  Return True
++EndFunction
++
+ Int Function GetSessionGeneration()
+   Return _sessionGeneration
+ EndFunction
+@@ -193,6 +274,12 @@
+     Return
+   EndIf
+   Int index = 0
++  If _ordinaryRuntime != "" && expectedRuntime == _ordinaryRuntime
++    If target == Game.GetPlayer()
++      Return ; Slot 0 belongs to the separately qualified player route.
++    EndIf
++    index = 1
++  EndIf
+   While index < _slotCount
+     CLAWPhysicsActor helper = _slots[index]
+     If helper.GetActorReference() == None && helper.GetTrackedActor() == None && helper.GetAcceptedLedgerCount() == 0
+@@ -755,6 +842,9 @@
+   ; Deliberately allowed while busy: in-flight helper sees generation invalidation.
+   ; Retains all accepted ledgers. No assumption that native containers survived.
+   IntegrationOptIn = False
++  _ordinaryRuntime = ""
++  _ordinaryPlayerBound = False
++  _ordinaryPopulationBound = False
+   If _populationEnabled
+     CLAWPhysicsNative.SetPopulationEnabled(False, _runtimeSession)
+   EndIf
+diff --git a/claw/src/main/python/physics/papyrus/CLAWPhysicsLoadRelay.psc b/claw/src/main/python/physics/papyrus/CLAWPhysicsLoadRelay.psc
+--- a/claw/src/main/python/physics/papyrus/CLAWPhysicsLoadRelay.psc
++++ b/claw/src/main/python/physics/papyrus/CLAWPhysicsLoadRelay.psc
+@@ -6,5 +6,6 @@
+   CLAWPhysicsHost host = GetOwningQuest() as CLAWPhysicsHost
+   If host != None
+     host.NotifySessionChanged()
++    host.ScheduleOrdinaryContacts()
+   EndIf
+ EndEvent
+diff --git a/claw/src/main/python/physics/papyrus/CLAWPhysicsNative.psc b/claw/src/main/python/physics/papyrus/CLAWPhysicsNative.psc
+--- a/claw/src/main/python/physics/papyrus/CLAWPhysicsNative.psc
++++ b/claw/src/main/python/physics/papyrus/CLAWPhysicsNative.psc
+@@ -11,6 +11,8 @@
+ String Function BeginSessionToken() Global Native
+ String Function EndSession(String expectedSession) Global Native
+ String Function GetSessionToken() Global Native
++String Function OrdinaryContactWorld() Global Native
++String Function BeginOrdinaryContactWorld(String expectedWorld) Global Native
+ Bool Function ConditionCurrent(Actor target, String condition, String expectedSession) Global Native
+ ; Read-only candidate events from Distribution's known loaded beast registry.
+ Bool Function SetPopulationEnabled(Bool optIn, String expectedSession = "") Global Native
+@@ -34,3 +36,5 @@
+ ; An empty array means the accepted ledger's exact predecessor cannot be used.
+ Int[] Function GetPoseChangedSlots(Actor target, Int generation, Int token, Int previousToken) Global Native
+ String Function GetModelIdentity() Global Native
++
++Float[] Function GetPrimitive(Actor target, Int generation, Int token, Int slot) Global Native

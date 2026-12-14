@@ -3,7 +3,11 @@
 Repository: https://github.com/Vhodnoylogin/claw
 Default branch: main
 
-Read README.md or README.ru.md and CLAUDE.md if present before editing.
+Read the top-level README and the affected component README before editing.
+The main mod is under claw/, the optional VR add-on is under claw-vr/, and
+portable graph data are under graph/. The shared runtime and asset tools live
+in claw/. Paths below are relative to the affected component unless noted.
+The active development branch is develop.
 Production source, authored resources and documentation live under `src/main/`;
 all tests and reusable inspection fixtures live under `src/test/`. Generated
 output belongs in ignored `target/` or a configured external build directory.

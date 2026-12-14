@@ -1,0 +1,64 @@
+{
+  "schema": "claw-vr-private-right-nose-contact/1",
+  "fixture": {
+    "source": "npc-single-contact-0140.json",
+    "sha256": "aaecf1bb0a8e1e29bd012b71a57c1b57ed6e6c0629071b18be067e07c3797bab",
+    "receiver": "nose"
+  },
+  "provider": {
+    "module": "CBPC VR",
+    "version": "1.7.2",
+    "fsmp": false,
+    "higgs": false,
+    "privateNode": "CLAWContactNoseReceiver",
+    "parent": "NPC Head [Head]",
+    "requireIdentityToParent": true,
+    "initialSphere": "absent",
+    "zeroMotionTuning": true
+  },
+  "controller": {
+    "source": "right",
+    "stationary": [
+      "hmd",
+      "left"
+    ],
+    "virtualTravelMetres": 2.7,
+    "maximumStepMetres": 0.1,
+    "acknowledgement": "Complete, same command and tracked pose; status-only wait until admitted",
+    "acknowledgementDeadlineSeconds": 2
+  },
+  "holds": [
+    {
+      "placement": "near",
+      "sphere": "absent",
+      "expected": "zero"
+    },
+    {
+      "placement": "near",
+      "sphere": "attached",
+      "expected": "positive"
+    },
+    {
+      "placement": "far",
+      "sphere": "attached",
+      "expected": "zero"
+    },
+    {
+      "placement": "near",
+      "sphere": "attached",
+      "expected": "positive"
+    },
+    {
+      "placement": "near",
+      "sphere": "detached",
+      "expected": "zero"
+    }
+  ],
+  "cleanup": [
+    "detach exact owned sphere",
+    "seal callbacks",
+    "restore neutral",
+    "disable disposable wolf",
+    "verify process exit and MO2 restoration"
+  ]
+}

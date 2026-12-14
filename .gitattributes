@@ -24,4 +24,7 @@
 *.webp filter=lfs diff=lfs merge=lfs -text
 
 # Retained inspection snapshots preserve their exact literal source bytes.
-src/test/resources/inspection/data/** -text -whitespace
+claw/src/test/resources/inspection/data/** -text -whitespace
+
+# Unified diff context keeps the required prefix on otherwise blank lines.
+claw-vr/development/contact-host/ordinary-contact-host.patch text eol=lf whitespace=-blank-at-eol

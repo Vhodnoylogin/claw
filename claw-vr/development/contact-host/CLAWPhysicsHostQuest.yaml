@@ -1,0 +1,719 @@
+{
+  "FormKey": "000800:CLAW - Physics.esp",
+  "EditorID": "CLAWPhysicsHostQuest",
+  "VirtualMachineAdapter": {
+    "Scripts": [
+      {
+        "Name": "CLAWPhysicsHost",
+        "Properties": [
+          {
+            "MutagenObjectType": "ScriptObjectListProperty",
+            "Name": "ActorSlots",
+            "Objects": [
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 0
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 1
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 2
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 3
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 4
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 5
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 6
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 7
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 8
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 9
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 10
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 11
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 12
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 13
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 14
+              },
+              {
+                "Object": "000800:CLAW - Physics.esp",
+                "Alias": 15
+              }
+            ]
+          },
+          {
+            "MutagenObjectType": "ScriptBoolProperty",
+            "Name": "IntegrationOptIn",
+            "Data": false
+          },
+          {
+            "MutagenObjectType": "ScriptBoolProperty",
+            "Name": "OrdinaryContactsInstalled",
+            "Data": true
+          }
+        ]
+      }
+    ],
+    "FileName": "",
+    "Aliases": [
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 0
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 1
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 2
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 3
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 4
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 5
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 6
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 7
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 8
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 9
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 10
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 11
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 12
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 13
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 14
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 15
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsActor",
+            "Properties": [
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ExclusiveIndexRange",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "ProviderQualified",
+                "Data": false
+              },
+              {
+                "MutagenObjectType": "ScriptBoolProperty",
+                "Name": "StaticPoseAccepted",
+                "Data": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Property": {
+          "Object": "000800:CLAW - Physics.esp",
+          "Alias": 16
+        },
+        "Scripts": [
+          {
+            "Name": "CLAWPhysicsLoadRelay"
+          }
+        ]
+      }
+    ]
+  },
+  "Name": {
+    "TargetLanguage": "English",
+    "Value": "CLAW optional physics host"
+  },
+  "Priority": 10,
+  "NextAliasID": 17,
+  "Aliases": [
+    {
+      "ID": 0,
+      "Name": "CLAWPhysicsActor00",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 1,
+      "Name": "CLAWPhysicsActor01",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 2,
+      "Name": "CLAWPhysicsActor02",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 3,
+      "Name": "CLAWPhysicsActor03",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 4,
+      "Name": "CLAWPhysicsActor04",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 5,
+      "Name": "CLAWPhysicsActor05",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 6,
+      "Name": "CLAWPhysicsActor06",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 7,
+      "Name": "CLAWPhysicsActor07",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 8,
+      "Name": "CLAWPhysicsActor08",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 9,
+      "Name": "CLAWPhysicsActor09",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 10,
+      "Name": "CLAWPhysicsActor10",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 11,
+      "Name": "CLAWPhysicsActor11",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 12,
+      "Name": "CLAWPhysicsActor12",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 13,
+      "Name": "CLAWPhysicsActor13",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 14,
+      "Name": "CLAWPhysicsActor14",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 15,
+      "Name": "CLAWPhysicsActor15",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "Null"
+    },
+    {
+      "ID": 16,
+      "Name": "CLAWPhysicsPlayerLoad",
+      "Flags": [
+        "Optional",
+        "AllowReuseInQuest"
+      ],
+      "ForcedReference": "000014:Skyrim.esm"
+    }
+  ],
+  "Flags": [
+    "StartGameEnabled"
+  ]
+}
