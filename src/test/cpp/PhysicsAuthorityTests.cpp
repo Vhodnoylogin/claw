@@ -2,6 +2,7 @@
 #include "claw/PhysicsContactRoute.h"
 #include "claw/PhysicsObserver.h"
 #undef NDEBUG
+#include <array>
 #include <cassert>
 #include <iostream>
 #include <limits>
@@ -26,6 +27,113 @@ static_assert(!contactRoute(equipped, equipped, true, true, equippedContactModel
 static_assert(!contactRoute(equipped, equipped, true, true, R"(Actors\WerewolfBeast\CLAW\FirstPerson\male\Body_1.nif)", false));
 static_assert(equippedWorldMarker(false) == "CLAW_VR_DISPATCH_PROBE_W_M");
 static_assert(equippedWorldMarker(true) == "CLAW_VR_DISPATCH_PROBE_W_F");
+
+struct AliasRouteFixture {
+    std::array<PhysicsAliasShapeObservation, 22> storage;
+    PhysicsAliasObservation observation;
+
+    explicit AliasRouteFixture(bool female) : storage{}, observation{
+        0x14, 7, 0xCDD84, true, true, true, true, true, {}, playerAliasContactPins(female)} {
+        std::size_t used{};
+        for (const auto& shape : playerAliasContactShapes) {
+            const auto extent = female ? shape.female : shape.male;
+            if (extent.vertices) storage[used++] = {shape.name, playerAliasContactTri(female), extent, shape.visible};
+        }
+        observation.shapes = std::span(storage).first(used);
+    }
+};
+
+void fixedProfileAliasRequiresExactOwnRouteAndEvaluator() {
+    for (bool female : {false, true}) {
+        AliasRouteFixture fixture{female};
+        assert(fixture.observation.shapes.size() == (female ? 21U : 22U));
+        const auto stockWorldPath = female ? R"(Actors\WerewolfBeast\Character Assets\FemaleBodyWereWolf_1.NIF)" :
+                                             R"(Actors\WerewolfBeast\Character Assets\MaleBodyWereWolf_1.NIF)";
+        constexpr std::string_view observedTri = "actors/werewolfbeast/claw/firstperson/FEMALE/BODY.TRI";
+        fixture.storage[0].name = "BODY";
+        if (female) fixture.storage[0].bodyTri = observedTri;
+        std::swap(fixture.storage[0], fixture.storage[1]);
+        const auto unavailable = selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
+                                                     female, &fixture.observation);
+        assert(!unavailable.route && unavailable.aliasAdmission == PhysicsAliasAdmission::evaluatorUnavailable);
+        const auto wrongEvaluator = selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
+                                                        female, &fixture.observation, "another-model");
+        assert(!wrongEvaluator.route && wrongEvaluator.aliasAdmission == PhysicsAliasAdmission::evaluatorMismatch);
+        const auto ready = selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
+                                               female, &fixture.observation, playerAliasContactModel);
+        assert(ready.route == PhysicsContactRoute::playerAlias && ready.aliasAdmission == PhysicsAliasAdmission::admitted);
+        assert(!selectContactRoute(stockContactForms, std::nullopt, false, true, stockWorldPath,
+                                   female, &fixture.observation, playerAliasContactModel).route);
+        assert(!selectContactRoute(stockContactForms, std::nullopt, true, false, stockWorldPath,
+                                   female, &fixture.observation, playerAliasContactModel).route);
+        assert(!selectContactRoute(equipped, equipped, true, true, equippedContactModelPath(female),
+                                   female, &fixture.observation, playerAliasContactModel).route);
+        // An alias build cannot change previous NPC/SE or equipped selections by its presence alone.
+        const auto stock = selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
+                                               female, nullptr, playerAliasContactModel);
+        assert(stock.route == PhysicsContactRoute::stock && stock.aliasAdmission == PhysicsAliasAdmission::unobserved);
+        const auto ordinary = selectContactRoute(equipped, equipped, true, true, equippedContactModelPath(female),
+                                                  female, nullptr, playerAliasContactModel);
+        assert(ordinary.route == PhysicsContactRoute::equipped);
+    }
+}
+
+void fixedProfileAliasRejectsPartialOrForeignEvidence() {
+    AliasRouteFixture fixture{true};
+    auto& observation = fixture.observation;
+    const auto status = [&] { return admitPlayerAliasContact(true, observation, playerAliasContactModel); };
+    const auto original = observation;
+    const auto body = fixture.storage[0];
+    for (auto member : {&PhysicsAliasObservation::vrRuntime, &PhysicsAliasObservation::completeActiveClone,
+                        &PhysicsAliasObservation::worldCloneAttached, &PhysicsAliasObservation::distinctViewRoots,
+                        &PhysicsAliasObservation::alternateBodyEmpty}) {
+        observation.*member = false;
+        assert(status() == PhysicsAliasAdmission::actorOrRouteMismatch);
+        observation = original;
+    }
+    observation.player = 0xFF000800;
+    assert(status() == PhysicsAliasAdmission::actorOrRouteMismatch);
+    observation = original;
+    for (auto member : {&PhysicsAliasAssetPins::lowNif, &PhysicsAliasAssetPins::highNif, &PhysicsAliasAssetPins::legacyNif,
+                        &PhysicsAliasAssetPins::tri}) {
+        observation.assets.*member = "wrong-digest";
+        assert(status() == PhysicsAliasAdmission::assetMismatch);
+        observation = original;
+    }
+    for (std::string_view path : {R"(Actors\WerewolfBeast\Character Assets\FemaleBodyWereWolf.tri)",
+                                  R"(Actors\WerewolfBeast\CLAW\FirstPerson\male\Body.tri)",
+                                  R"(Actors\WerewolfBeast\CLAW\FirstPerson\female\Other.tri)"}) {
+        fixture.storage[0].bodyTri = path;
+        assert(status() == PhysicsAliasAdmission::shapeMismatch);
+    }
+    fixture.storage[0] = fixture.storage[1];
+    fixture.storage[0].name = "BoDy_CLaWChest";
+    assert(status() == PhysicsAliasAdmission::shapeMismatch);
+    fixture.storage[0] = body;
+    fixture.storage[0].name = "ExtraSkin";
+    assert(status() == PhysicsAliasAdmission::shapeMismatch);
+    fixture.storage[0] = body;
+    fixture.storage[0].visible = std::nullopt;
+    assert(status() == PhysicsAliasAdmission::shapeMismatch);
+    fixture.storage[0] = body;
+    fixture.storage[0].extent.vertices = 0;
+    assert(status() == PhysicsAliasAdmission::shapeMismatch);
+    fixture.storage[0] = body;
+    fixture.storage[0].extent.bones = 64;
+    assert(status() == PhysicsAliasAdmission::shapeMismatch);
+    fixture.storage[0] = body;
+    observation.shapes = observation.shapes.first(20);
+    assert(status() == PhysicsAliasAdmission::shapeMismatch);
+
+    AliasRouteFixture male{false};
+    male.observation.assets = playerAliasContactPins(true);
+    assert(admitPlayerAliasContact(true, male.observation, playerAliasContactModel) == PhysicsAliasAdmission::shapeMismatch);
+    const auto head = std::ranges::find(male.storage, "head", &PhysicsAliasShapeObservation::name);
+    assert(head != male.storage.end() && head->visible == false);
+    head->visible = true;
+    male.observation.assets = playerAliasContactPins(false);
+    assert(admitPlayerAliasContact(false, male.observation, playerAliasContactModel) == PhysicsAliasAdmission::shapeMismatch);
+}
 
 constexpr PhysicsOwner owner{10, 20};
 constexpr PhysicsBodyStamp beastA = [] {
@@ -206,6 +314,8 @@ void finiteObservationPathIsUnchanged() {
 }
 }
 int main() {
+    fixedProfileAliasRequiresExactOwnRouteAndEvaluator();
+    fixedProfileAliasRejectsPartialOrForeignEvidence();
     rejectionSurvivesDroppedReceiptsAndLifecycle(); cleanupRevocationIsIndependentOfFirstTerminalReason();
     pendingAndStaleAdmissionsCannotRestoreAuthority(); observedContextChangesInvalidateTicketsAndOldSnapshots();
     populationInitialIsNotAHiddenFreshQualification(); finiteObservationPathIsUnchanged();
