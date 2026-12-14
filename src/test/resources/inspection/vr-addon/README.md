@@ -22,9 +22,14 @@ the registered bind target from a provider-observed update write. Record the
 same registration identity on both paths and an advancing provider write
 sequence. Its opaque object identities must be comparable to the matching
 Body32 palette census.
-Keep the sampling steps on either side of the contact holds and compare
-checkpoints for subject, receiver and world continuity. Pass the measured
-wand poses and CBPC callbacks to the separate contact scorer.
+Keep the sampling steps before Arm and after the detached hold before Seal.
+Measure the world pose of the receiver CBPC actually updates in each hold.
+Use an ordinary scene pose only if independent evidence identifies it as the
+same receiver object. Attach the capsule to `CLAWContactChestReceiver` and
+use the isolated right virtual wand. After verifying the five hold windows
+and the attachment acknowledgements, pass the windows and sealed callbacks
+to `score_contact_window`. It checks the new receiver in the callback payload
+and retains Spine2 as the independent skinned Body32 attachment witness.
 
 Autotest `7e8b17f` can match a typed extension's subject to its frozen request
 and guard the separate polling reads of the wolf race and natural human return.

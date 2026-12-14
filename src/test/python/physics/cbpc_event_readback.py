@@ -6,6 +6,7 @@ import struct
 _VR_SCHEMA = "claw-vr-cbpc-events/1"
 _VR_PLAYER_SCHEMA = "claw-vr-cbpc-player-events/1"
 _VR_STOCK_EAR_SCHEMA = "claw-vr-cbpc-stock-split-ear-events/1"
+VR_CHEST_EVENT_SCHEMA = "claw-vr-cbpc-alias-0140-female-chest-events/1"
 _SE_SCHEMA = "claw-se-cbpc-events/1"
 _SE_RUNTIME = "SkyrimSE-1.7.104"
 PLAYER_BODY_CONTACT_NODES = {"NPC EarL [EarL]Bone01": (88, 89, 90, 91), "TailBone02": (108, 109, 110, 111)}
@@ -36,8 +37,8 @@ def positive_int(value):
 def matches_snapshot(snapshot, audience, *, schema=_VR_SCHEMA):
     identity = (audience.pid, audience.nonce, audience.generation, audience.actor, audience.base, audience.cell)
     keys = ("pid", "nonce", "generation", "actorFormId", "baseFormId", "cellFormId")
-    allowed = (audience.actor == 0x14 and audience.base == 7 if schema in (_VR_PLAYER_SCHEMA, _VR_STOCK_EAR_SCHEMA)
-               else 0xFF000000 <= audience.actor < 0xFFFFFFFF)
+    is_player = schema in (_VR_PLAYER_SCHEMA, _VR_STOCK_EAR_SCHEMA, VR_CHEST_EVENT_SCHEMA)
+    allowed = (audience.actor, audience.base) == (0x14, 7) if is_player else 0xFF000000 <= audience.actor < 0xFFFFFFFF
     require(all(positive_int(value) for value in identity) and allowed
             and audience.sex in ("Male", "Female") and type(audience.bone) is str and audience.bone.strip(),
             "Explicit disposable actor and event scope required")
@@ -150,8 +151,9 @@ def _score_holds(snapshot, audience, holds, minimum_duration, minimum_hold_ticks
         qpc, duration = row.get("qpc"), row.get("numArg")
         require(positive_int(row.get("sequence")) and row["sequence"] == sequence
                 and positive_int(qpc) and last <= qpc <= closed, "Out-of-order local callback")
+        sender = row.get("senderFormId")
         require(row.get("eventName") == event_name and row.get("strArg") == audience.bone
-                and row.get("senderFormId") == audience.actor, "Unexpected actor, event or group payload")
+                and positive_int(sender) and sender == audience.actor, "Unexpected actor, event or group payload")
         require(type(duration) in (int, float) and math.isfinite(duration) and duration >= minimum_duration,
                 "Unqualified provider duration payload")
         phase = next((name for name, (begin, end) in holds.items() if begin <= qpc <= end), None)

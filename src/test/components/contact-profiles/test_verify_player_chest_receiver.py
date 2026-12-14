@@ -1,7 +1,10 @@
 import copy
 import unittest
 
-from verify_player_chest_receiver import SCHEMA, admit_checkpoint, match_checkpoints
+from verify_player_chest_receiver import (
+    BODY_TRI, HOLDS, MODEL_PATH, RECEIVER_NODE, SCHEMA, SKIN_CARRIER, VR_CHEST_EVENT_SCHEMA,
+    admit_checkpoint, match_checkpoints, score_contact_window,
+)
 
 
 class ReceiverCheckpointTests(unittest.TestCase):
@@ -107,3 +110,67 @@ class ReceiverCheckpointTests(unittest.TestCase):
         next_reply["chestReceiver"]["update"]["receiver"] = "recreated-proxy"
         with self.assertRaisesRegex(ValueError, "changed while contact"):
             match_checkpoints(start, self.admit(next_reply))
+
+    def callback_fixture(self):
+        generation, nonce = 5, 77
+        readiness = dict(schema=VR_CHEST_EVENT_SCHEMA, status="idle", pid=self.process["pid"],
+                         generation=generation, sinkRegistered=True, loading=False)
+        holds = {name: (130 + index * 20, 140 + index * 20) for index, name in enumerate(HOLDS)}
+        events = [dict(sequence=index, qpc=hold_start + 1, numArg=.4, strArg=RECEIVER_NODE,
+                       senderFormId=self.subject["actor"], eventName="CBPCPlayerCollisionWithFemaleEvent")
+                  for index, (hold_start, _) in enumerate((holds["nearBefore"], holds["nearAfter"]), 1)]
+        snapshot = dict(readiness, status="sealed", nonce=nonce, actorFormId=self.subject["actor"],
+                        baseFormId=self.subject["base"], cellFormId=self.subject["cell"], dropped=0, unattributed=0,
+                        observation="skse_mod_callback", sealedWithoutLocalDrops=True, qpcFrequency=100,
+                        requestedQpc=100, armedQpc=105, closedQpc=250, lastSequence=2, events=events)
+        snapshot["body32"] = dict(item=self.subject["armor"], addon=self.subject["addon"],
+                                  runtimeHandle=self.subject["runtimeHandle"], female=True, checkedAtSeal=True,
+                                  modelPath=MODEL_PATH, bodyTriPath=BODY_TRI, attachmentNode=SKIN_CARRIER,
+                                  skinPaletteCount=20, chestBonePaletteSlot=0)
+        return snapshot, readiness, holds
+
+    def score_callbacks(self, snapshot, readiness, holds, after=None):
+        start = self.admit(self.reply)
+        end = self.admit(self.next_reply() if after is None else after)
+        return score_contact_window(snapshot, readiness, start, end, holds, capture_nonce=77,
+                                    capture_generation=5, minimum_hold_ticks=10)
+
+    def test_callbacks_require_the_proxy_and_keep_the_spine_as_carrier(self):
+        snapshot, readiness, holds = self.callback_fixture()
+        self.assertEqual(self.score_callbacks(snapshot, readiness, holds)["contact"]["status"],
+                         "qualified-emission-contrast")
+        snapshot["events"][0]["strArg"] = SKIN_CARRIER
+        with self.assertRaisesRegex(ValueError, "Unexpected actor, event or group"):
+            self.score_callbacks(snapshot, readiness, holds)
+        snapshot["events"][0]["strArg"] = RECEIVER_NODE
+        snapshot["body32"]["attachmentNode"] = RECEIVER_NODE
+        with self.assertRaisesRegex(ValueError, "exact skinned Body32 carrier"):
+            self.score_callbacks(snapshot, readiness, holds)
+
+    def test_callbacks_require_all_silent_controls_and_a_fresh_provider_write(self):
+        snapshot, readiness, holds = self.callback_fixture()
+        after = self.next_reply()
+        after["chestReceiver"]["update"]["writeSequence"] -= 1
+        with self.assertRaisesRegex(ValueError, "did not publish a fresh write"):
+            self.score_callbacks(snapshot, readiness, holds, after)
+        snapshot["events"][1]["qpc"] = holds["far"][0] + 1
+        self.assertEqual(self.score_callbacks(snapshot, readiness, holds)["contact"]["status"],
+                         "insufficient-emission-contrast")
+        holds.pop("nearDetached")
+        with self.assertRaisesRegex(ValueError, "Complete contact hold set"):
+            self.score_callbacks(snapshot, readiness, holds)
+
+    def test_callback_join_requires_exact_json_types_for_identity(self):
+        snapshot, readiness, holds = self.callback_fixture()
+        for row, field, invalid, error in (
+            (readiness, "loading", 0, "initial listener admission"),
+            (readiness, "generation", 5.0, "initial listener admission"),
+            (snapshot["events"][0], "senderFormId", 20.0, "Unexpected actor"),
+            (snapshot["body32"], "runtimeHandle", 1200.0, "exact skinned Body32 carrier"),
+        ):
+            with self.subTest(field=field):
+                old = row[field]
+                row[field] = invalid
+                with self.assertRaisesRegex(ValueError, error):
+                    self.score_callbacks(snapshot, readiness, holds)
+                row[field] = old

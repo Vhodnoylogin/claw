@@ -1,10 +1,17 @@
 """Admit a typed CBPC receiver observation before using a contact result."""
 
 from dataclasses import dataclass
+
 from stage_player_contact import require
+from cbpc_event_readback import Audience, VR_CHEST_EVENT_SCHEMA, _score_holds, matches_snapshot
 
 
 SCHEMA = "claw-vr-cbpc-chest-receiver/1"
+RECEIVER_NODE = "CLAWContactChestReceiver"
+SKIN_CARRIER = "NPC Spine2 [Spn2]"
+MODEL_PATH = "actors/werewolfbeast/character assets/femalebodywerewolf_1.nif"
+BODY_TRI = "actors/werewolfbeast/claw/firstperson/female/body.tri"
+HOLDS = ("unattachedNear", "nearBefore", "far", "nearAfter", "nearDetached")
 SUBJECT_KEYS = ("actor", "base", "race", "cell", "runtimeHandle", "loadGeneration",
                 "modelGeneration", "bodyClone", "armor", "addon")
 IDENTITY_KEYS = ("root", "receiver", "parent")
@@ -104,6 +111,8 @@ def admit_checkpoint(result, *, subject, process, vfs, stage, body_assets):
             "Running CBPC overlay, configuration, DLL or Body32 assets differ from the staged trial")
 
     expected = stage["receiver"]
+    require((expected.get("node"), expected.get("parent")) == (RECEIVER_NODE, SKIN_CARRIER),
+            "Expected the isolated unweighted chest receiver fixture")
     bind_row = witness.get("bind", {})
     bind = read_route(bind_row, expected, "loadedState.node", "registered")
     update_row = witness.get("update", {})
@@ -140,3 +149,38 @@ def match_checkpoints(before_arm, before_seal):
     require(before_arm.write_sequence < before_seal.write_sequence,
             "CBPC did not publish a fresh write on the sealed receiver")
     return {"status": "qualified-receiver-brackets", "sameBindAndUpdateRoot": before_arm.paths[0][0] == before_arm.paths[1][0]}
+
+
+def score_contact_window(snapshot, readiness, before_arm, before_seal, holds, *,
+                         capture_nonce, capture_generation, minimum_hold_ticks):
+    """Join provider checkpoints to callbacks in independently measured hand holds.
+
+    The caller takes the typed checkpoints on either side of the holds, before
+    Arm and before Seal. It separately verifies the hand geometry and capsule
+    attachment, since the callback carries a receiver name but no wand ID.
+    """
+    receiver = match_checkpoints(before_arm, before_seal)
+    subject = dict(zip(SUBJECT_KEYS, before_arm.subject, strict=True))
+    pid, _ = before_arm.process
+    audience = Audience(pid, capture_nonce, capture_generation, subject["actor"],
+                        subject["base"], subject["cell"], "Female", RECEIVER_NODE)
+    matches_snapshot(snapshot, audience, schema=VR_CHEST_EVENT_SCHEMA)
+    require(readiness == {"schema": VR_CHEST_EVENT_SCHEMA, "status": "idle", "pid": pid,
+                          "generation": capture_generation, "sinkRegistered": True, "loading": False}
+            and readiness["sinkRegistered"] is True and readiness["loading"] is False
+            and all(positive_integer(readiness[key]) for key in ("pid", "generation")),
+            "Missing initial listener admission for this process")
+    body = snapshot.get("body32", {})
+    body_keys = ("item", "addon", "runtimeHandle")
+    model_paths = (body.get("modelPath"), body.get("bodyTriPath"))
+    require(all(positive_integer(body.get(key)) for key in body_keys)
+            and tuple(body[key] for key in body_keys) == (subject["armor"], subject["addon"], subject["runtimeHandle"])
+            and body.get("female") is True and body.get("checkedAtSeal") is True
+            and all(isinstance(path, str) and path.replace("\\", "/").casefold() == expected
+                    for path, expected in zip(model_paths, (MODEL_PATH, BODY_TRI), strict=True))
+            and all(type(body.get(key)) is int for key in ("skinPaletteCount", "chestBonePaletteSlot"))
+            and (body.get("attachmentNode"), body.get("skinPaletteCount"), body.get("chestBonePaletteSlot")) ==
+            (SKIN_CARRIER, 20, 0), "Callback listener did not retain the exact skinned Body32 carrier")
+    require(set(holds) == set(HOLDS), "Complete contact hold set required")
+    contact = _score_holds(snapshot, audience, holds, .3, minimum_hold_ticks)
+    return {"receiver": receiver, "contact": contact}
