@@ -1,0 +1,85 @@
+{
+  "source": "https://github.com/DaymareOn/hdtSMP64/tree/a17372c5ae66a95916c26c4f835ac6caeba76e40",
+  "release": "https://github.com/DaymareOn/hdtSMP64/releases/tag/v4.2.0-beta.2",
+  "archiveSha256": "2f604e5e0c423b67917fbf6fdcb8f89224be00c1e8fa7b037269525c723e8a50",
+  "method": "Match official PE/PDB RSDS identifiers and ages. Compare used interface slots, SkyrimBone, Bullet and world layouts against the stock 4.1.1 control. Check the PostStep public callback contract. Acceptance is separate for each live configuration.",
+  "scope": "Public beta API 2.2.0, Bullet interface 3.24.0. Built against the compatible portion of the 2.0 header. Reject unknown images or mismatched reported version.",
+  "variants": [
+    {
+      "variant": "noavx",
+      "dllSha256": "51ea58b25684a6e7ca4be1335e9cfc5870ef5fc31305f789f3bd72a7561ae713",
+      "pdbSha256": "7d533fedecb4e9f8f133d5ec73ca832b7c2d925d16e12e45cda17943f08b678e",
+      "guid": "B3CCF852-B4FD-449C-995B-41D1B191DB8F",
+      "age": 1,
+      "vtableRva": "0x2f1320",
+      "writeTransform": "0xbabf0",
+      "pluginInterfaceVftable": "0x2edc28",
+      "usedInterfaceSlots": {
+        "removeListenerPostStep": 4,
+        "addListenerPreStep": 3,
+        "removeListenerPreStep": 5,
+        "getVersionInfo": 1,
+        "addListenerPostStep": 2
+      },
+      "layoutSha256": "a746c4a596cda35b3449f0fcb7057c7ace661afc01f36458a7692717797c2dab",
+      "unchangedRows": 137
+    },
+    {
+      "variant": "avx",
+      "dllSha256": "7ef1eaf339ea07210abbcb71d8bd134570da4e44c600065d207dfbdb449d85c8",
+      "pdbSha256": "e3c22955ba7468a910d61c8039516c5e295653109c123875938f6d168b50f125",
+      "guid": "37CABC02-60C9-41C8-9403-463A0DB4E44D",
+      "age": 1,
+      "vtableRva": "0x2f2380",
+      "writeTransform": "0xbb9e0",
+      "pluginInterfaceVftable": "0x2eec88",
+      "usedInterfaceSlots": {
+        "removeListenerPostStep": 4,
+        "addListenerPreStep": 3,
+        "removeListenerPreStep": 5,
+        "getVersionInfo": 1,
+        "addListenerPostStep": 2
+      },
+      "layoutSha256": "a746c4a596cda35b3449f0fcb7057c7ace661afc01f36458a7692717797c2dab",
+      "unchangedRows": 137
+    },
+    {
+      "variant": "avx2",
+      "dllSha256": "e3bfd82ff533729eab7e17abd2d455cd14cf1b5225541aef2f276a5a93fbad86",
+      "pdbSha256": "508ced93f0f76798c046208753765b8fdb25b1c94b75a2d40868c3ac3aedd901",
+      "guid": "D90337F5-1DCB-487C-AF7F-7DF1A12A2730",
+      "age": 1,
+      "vtableRva": "0x2f1380",
+      "writeTransform": "0xbb080",
+      "pluginInterfaceVftable": "0x2edc88",
+      "usedInterfaceSlots": {
+        "removeListenerPostStep": 4,
+        "addListenerPreStep": 3,
+        "removeListenerPreStep": 5,
+        "getVersionInfo": 1,
+        "addListenerPostStep": 2
+      },
+      "layoutSha256": "a746c4a596cda35b3449f0fcb7057c7ace661afc01f36458a7692717797c2dab",
+      "unchangedRows": 137
+    },
+    {
+      "variant": "avx512",
+      "dllSha256": "59063b11b8b4445e138f9d2ebf606015ef8131a8e60a56eb3ed80812d30b2fc7",
+      "pdbSha256": "d025b8b381ca329791a6d6d0b1c4e6bd72353558b7b41fedfb87d67904aab10e",
+      "guid": "97DFEBF2-5A34-4989-BB8B-BE1B60593A46",
+      "age": 1,
+      "vtableRva": "0x2ef380",
+      "writeTransform": "0xba8a0",
+      "pluginInterfaceVftable": "0x2ebc88",
+      "usedInterfaceSlots": {
+        "removeListenerPostStep": 4,
+        "addListenerPreStep": 3,
+        "removeListenerPreStep": 5,
+        "getVersionInfo": 1,
+        "addListenerPostStep": 2
+      },
+      "layoutSha256": "a746c4a596cda35b3449f0fcb7057c7ace661afc01f36458a7692717797c2dab",
+      "unchangedRows": 137
+    }
+  ]
+}

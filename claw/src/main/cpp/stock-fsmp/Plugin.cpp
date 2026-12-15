@@ -88,7 +88,19 @@ constexpr std::array<std::string_view, 7> outcome{
     "awaiting-scope", "array-bounds", "signature", "peers", "ambiguous", "topology", "complete"
 };
 
+// Only identity tokens cross the solver/main-thread boundary. Native objects
+// are never dereferenced using the retained scope, including after a long frame.
+bool sameBinding(const Scope& before, const Scope& after)
+{
+    return before.generation && before.skeleton && before.mask &&
+           before.generation == after.generation && before.skeleton == after.skeleton &&
+           before.mask == after.mask && before.male == after.male && before.pelvis == after.pelvis &&
+           before.nodes == after.nodes && before.anchors == after.anchors &&
+           before.scale == after.scale && before.anchorScale == after.anchorScale;
+}
+
 struct Receipt {
+    Scope observed{};
     std::uint64_t generation{};
     std::uint64_t step{};
     Clock::time_point at{};
@@ -454,7 +466,10 @@ Receipt collect(const hdt::PostStepEvent& event, const Scope& scope, std::uint64
     result.step = id;
     result.generation = scope.generation;
     result.at = Clock::now();
-    if (!scope.generation || !scope.skeleton || result.at - scope.at > sampleFreshness) return result;
+    // A slow *previous* game frame is not the age of this solution.
+    // The live binding must match again on the main thread before every write.
+    if (!scope.generation || !scope.skeleton || result.at < scope.at) return result;
+    result.observed = scope;
     result.scopeAgeMs = std::chrono::duration<float, std::milli>{result.at - scope.at}.count();
 
     const auto& objects = event.objects;
@@ -549,9 +564,8 @@ Receipt collect(const hdt::PostStepEvent& event, const Scope& scope, std::uint64
     return result;
 }
 
-bool publishScope(RE::NiAVObject& root)
+bool publishScope(RE::NiAVObject& root, Scope& next)
 {
-    Scope next{};
     next.at = Clock::now();
     next.generation = state.generation;
     next.mask = state.mask;
@@ -663,7 +677,8 @@ void update(const Receipt& step)
     }
     if (!state.accepted) return;
     state.monitoring = true;
-    if (!publishScope(*root)) {
+    Scope current{};
+    if (!publishScope(*root, current)) {
         restore("broken actor hierarchy", false);
         return;
     }
@@ -675,6 +690,10 @@ void update(const Receipt& step)
             restore("heartbeat solver receipt expired", true);
             state.recovery = 3;
         }
+        return;
+    }
+    if (step.match == Match::complete && !sameBinding(step.observed, current)) {
+        rejectMain(step, "changed binding during solver sample");
         return;
     }
     const auto solverAge = Clock::now() - step.at;
@@ -921,7 +940,8 @@ bool exactImage()
     if (!layout) return false;
     state.providerLayout = *layout;
     const auto variant = claw::fsmp::providerVariant(actual);
-    state.log << "PROVIDER stock-4.1.1 isa=" << variant << std::endl;
+    state.log << "PROVIDER stock-" << (layout->apiMinor == 2 ? "4.2.0-beta.2" : "4.1.1")
+              << " isa=" << variant << std::endl;
     return true;
 }
 
@@ -961,14 +981,17 @@ void providerMessage(SKSE::MessagingInterface::Message* msg)
         msg->type != hdt::PluginInterface::MSG_STARTUP || msg->dataLen != 0 || !msg->data || state.providerSeen) return;
     state.providerSeen = true;
     if (!exactImage()) {
-        state.log << "REFUSE FSMP image differs from the four verified stock 4.1.1 layouts" << std::endl;
+        state.log << "REFUSE unrecognized FSMP image or layout" << std::endl;
         return;
     }
     auto* provider = static_cast<hdt::PluginInterface*>(msg->data);
     const auto& [version, bullet] = provider->getVersionInfo();
     state.log << "FSMP API " << version.major << '.' << version.minor << '.' << version.patch << std::endl;
-    if (version.major != 2 || version.minor != 0 || version.patch != 0 ||
-        bullet.major != 3 || bullet.minor != 24 || bullet.patch != 0) return;
+    if (!state.providerLayout.matches(version.major, version.minor, version.patch,
+                                      bullet.major, bullet.minor, bullet.patch)) {
+        state.log << "REFUSE API or Bullet version differs from pinned FSMP image" << std::endl;
+        return;
+    }
     const auto exe = modulePath(nullptr);
     if (exe.empty()) return;
     const auto data = exe.parent_path() / "Data";
@@ -1049,7 +1072,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
         if (!logs || !tasks || !SKSE::GetMessagingInterface()) return false;
         state.log.open(*logs / "CLAWStockFsmpMatrixReader.log", std::ios::trunc);
         if (!state.log) return false;
-        state.log << "SE 1.7.104 local carry via stock FSMP 4.1.1 public PostStep" << std::endl;
+        state.log << "SE 1.7.104 local carry via pinned FSMP public PostStep" << std::endl;
         return SKSE::GetMessagingInterface()->RegisterListener(skseMessage);
     } catch (...) {
         return false;

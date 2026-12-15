@@ -96,3 +96,34 @@ known background matches. It does not validate body visibility, eye freshness,
 simultaneous display or physical headset quality. Inspect the whole image for
 missing hands, distorted seams and clipping. Do not accept an intervention
 that simply removes the player's body.
+
+## Direction and deep pitch regression
+
+Keep the same owned 3BA actor, live body clone, neutral hand positions and
+initial HMD position for the entire sequence. Rotate only the HMD. In the
+OpenVR coordinate system use positive yaw to look left and positive pitch
+to look down. The ordered controls are in
+`src/test/components/vr-body/gaze_sweep.py` in this add-on.
+
+| Test | Ordered pitch or yaw in degrees |
+| --- | --- |
+| Directional | 0, up 35, left 55, right 55, down 25, down 60, 0 |
+| Pitch isolation | 0, down 25, 40, 50, 60, 75, 0 |
+
+Use the body snapshot before the first hold, after hold four and after the
+return to neutral. Save three unscaled pairs per pose in claw-camera-eyes.
+Keep the first attempt for transport diagnosis and exclude it from the two
+held observations. Require valid HMD matrices and game identity, advancing
+compositor times and independently verified original files for both eyes.
+Observe reversion and profile restoration. Never change the global skeleton
+on an installed profile to run this test.
+
+Run `python -B gaze_sweep.py RUN_FOLDER` with the original state, result,
+CLAW-0140-LIFECYCLE.json and eye directory. For a pitch control use
+`--pitch-sweep --hide` followed by the exact additional shape names.
+Review all edges at full resolution as well as the center. Reject opaque
+or transparent cards between the eye and the scene, stretched polygons,
+the inside of the head, or a missing arm. The front paws may enter from
+the lower corners. At steep angles the outer torso should be visible without
+the camera crossing its surface. A restored session and matching matrices
+cannot establish visual acceptance. Record that judgment separately.

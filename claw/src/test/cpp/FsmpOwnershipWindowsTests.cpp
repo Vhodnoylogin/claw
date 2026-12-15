@@ -9,6 +9,25 @@ using claw::fsmp::detail::decodeBone;
 
 int main()
 {
+    // A compatible family name must not authorize the other family's API.
+    unsigned stable{}, preview{};
+    for (const auto& pin : claw::fsmp::detail::providerPins) {
+        const ProviderLayout known{pin.skyrimBoneVtableRva, pin.apiMinor};
+        if (pin.apiMinor == 0) ++stable;
+        else if (pin.apiMinor == 2) ++preview;
+        else return 3;
+        if (!known.matches(2, pin.apiMinor, 0, 3, 24, 0) ||
+            known.matches(2, 2 - pin.apiMinor, 0, 3, 24, 0) ||
+            known.matches(2, pin.apiMinor, 1, 3, 24, 0) ||
+            known.matches(2, pin.apiMinor, 0, 3, 25, 0) ||
+            claw::fsmp::providerVariant(pin.digest) != pin.isa) return 4;
+        for (auto i = 0U; i < pin.digest.size(); ++i) {
+            auto changed = pin.digest;
+            changed[i] ^= 1;
+            if (!claw::fsmp::providerVariant(changed).empty()) return 5;
+        }
+    }
+    if (stable != 4 || preview != 4 || ProviderLayout{0, 2}.matches(2, 2, 0, 3, 24, 0)) return 6;
     constexpr SIZE_T bytes = 4096;
     auto* const buffer = static_cast<unsigned char*>(
         VirtualAlloc(nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
