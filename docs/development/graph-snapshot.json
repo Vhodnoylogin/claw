@@ -1469,6 +1469,21 @@
       "relation": "reports",
       "source_id": "claw-se-smp-and-gaze-1215",
       "target_id": "claw-xml-export-compatibility-1215"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-vr-sightline-feedback-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-camera-crossing-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-vr-sightline-feedback-1215",
+      "target_id": "claw-vr-camera-crossing-1215"
     }
   ],
   "nodes": [
@@ -3387,6 +3402,24 @@
       "kind": "issue",
       "payload": {
         "title": "The companion currently accepts exact XML only. Morphbench roundtrip can change the selected file and block 10/10 anatomy routes. Changes require qualified pin updates.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-sightline-feedback-1215",
+      "kind": "observation",
+      "payload": {
+        "title": "TEST VR. The chest remains attached. On stock XP32 with the diagnostic player-only hand attachment, 6ffbe2 restored the human, the settings and the profile, exit 0. The HMD center lines at 60 and 75 degrees exited the back of the reconstructed chest. VRIK 16/23 cleared the center but left the exterior hard to see and the left hand displaced. The control pose was not acceptable. No shipping calibration. 66 held mirror pairs across five runs plus the separate failed a83230 helper observation. 130 offline tests passed, 11 skipped. Test fixture only, no release.",
+        "commit": "a05813c0c79cfcd8a965c057a08a8e2bb3ea620c",
+        "artifact": "94c33ab23c5fc1a95722cfa02b02cdf995f330c06f1023a3d4b21a3da9955754",
+        "locator": "Local/chats/claw/acceptance-1215/claw-lens.json"
+      }
+    },
+    {
+      "id": "claw-vr-camera-crossing-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "The player looks out through the retained chest in the downward views. Retain the entire upper body while keeping both eyes outside. Do not infer a correct pose from a clear floor, a loaded actor, or a near-sphere margin. Preserve controls, all NPCs and the human view.",
         "state": "open"
       }
     }
