@@ -1,0 +1,193 @@
+--- a/claw/src/main/cpp/src/Plugin.cpp
++++ b/claw/src/main/cpp/src/Plugin.cpp
+@@ -150,6 +150,7 @@
+     std::array<RE::NiPointer<RE::NiAVObject>, claw::vrBipedPartCount> parts;
+     std::array<RE::NiPointer<RE::BSGeometry>, claw::targetModelRoles.size()> worldRoles;
+ };
++void releasePlayerArm();
+ auto& vrBodyRetention = *new VRBodyRetention();
+ std::uint64_t nextPinSerial{1}, nextRuntimeSerial{1};
+ std::recursive_mutex mutex;
+@@ -368,7 +369,7 @@
+         const auto state = states.find(vrBodyRetention.actor);
+         const bool owned = enabled && vrBodyRetention.world == epoch && state != states.end() &&
+             !state->second.quarantined && state->second.runtimeSerial == vrBodyRetention.runtime && state->second.vrBody;
+-        if (!owned) vrBodyRetention = {}; // Main-task-only release of stale graph/clone identities.
++        if (!owned) {releasePlayerArm();vrBodyRetention = {};} // Main-task-only release of stale graph/clone identities.
+     }
+     for (auto it = physicsRoots.begin(); it != physicsRoots.end();) {
+         const auto binding = physicsBindings.find(it->first);
+@@ -1576,6 +1577,164 @@
+     return actual;
+ }
+
++// VR player only, main task. Never modify a race, shared resource or a first-person root.
++class PlayerArmLease {
++    using Node = RE::NiNode;
++    using Pin = RE::NiPointer<Node>;
++    using Object = RE::NiAVObject;
++    struct Change {
++        Pin leaf, parent;
++        RE::BSFixedString initial, temporary;
++    };
++    std::array<Change,19> names{};
++    RE::NiPointer<Object> root, body, first;
++    Pin marker, handParent;
++    bool logged{};
++    unsigned checks{};
++    static bool empty(Node* node) {
++        return node && std::ranges::none_of(node->GetChildren(), [](auto& p) { return p.get()!=nullptr; });
++    }
++    static Node* find(Object* from, const char* name) {
++        auto* object = from ? from->GetObjectByName(RE::BSFixedString(name)) : nullptr;
++        return object ? object->AsNode() : nullptr;
++    }
++    static bool knownRig() {
++        static const bool ok=[] {
++            BCRYPT_ALG_HANDLE provider{};
++            if (BCryptOpenAlgorithmProvider(&provider, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0) return false;
++            const bool result = claw::matchesPhysicsAliasFile(provider,
++                "Data/meshes/actors/werewolfbeast/character assets/skeleton.nif",51942,
++                "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0");
++            BCryptCloseAlgorithmProvider(provider,0);
++            return result;
++        }();
++        return ok;
++    }
++public:
++    void release(RE::PlayerCharacter* player) {
++        if (!root) return;
++        for (auto& change:names) {
++            if (change.leaf && change.leaf->name==change.temporary && change.leaf->parent==change.parent.get())
++                change.leaf->name=change.initial;
++        }
++        if (marker && marker->parent==handParent.get() && empty(marker.get()) && marker->name=="SHIELD")
++            handParent->DetachChild(marker.get());
++        SKSE::log::warn("CLAW player rig released");
++        *this=PlayerArmLease{};
++    }
++    void refresh(RE::PlayerCharacter* p, bool wolf, bool female, const TargetModelSample* target) {
++        auto* world=target ? target->root.get() : nullptr;
++        auto* fp=p->Get3D(true);
++        auto biped=p->GetBiped(false);
++        auto* part=biped ? biped->objects[RE::BIPED_OBJECTS::kBody].partClone.get() : nullptr;
++        if (root && (!wolf || root.get()!=world || first.get()!=fp || body.get()!=part)) release(p);
++        if (root && wolf && world) {
++            auto* v=p->GetVRNodeData();
++            if (v && (checks==0 || checks==3 || checks==12 || checks==25)) {
++                Node* cur=find(world,"NPC Spine2 [Spn2]");
++                unsigned chain=0;
++                for (unsigned i=0;cur && i<4;i++) {
++                    const auto& a=names[i];
++                    auto* n=find(cur,a.initial.c_str());
++                    cur=n?n:find(cur,a.parent->name.c_str());
++                    if (cur!=a.parent.get())break;
++                    ++chain;
++                }
++                SKSE::log::warn("CLAW rig route: consecutive={} rootMap={} selectedHandShield={}",chain,
++                    world->GetExtraData("BOM")!=nullptr,cur && find(cur,"SHIELD")==marker.get());
++                SKSE::log::warn("CLAW retained hand sample {}: preserved={} branch={} alias={} viaCache={} viaArm={} hidden={}",
++                    checks,v->NPCLHnd==names[3].leaf,find(find(world,"NPC Spine2 [Spn2]"),"NPC L Clavicle [LClv]")==nullptr,
++                    find(world,"NPC L Hand [LHnd]")==names[3].leaf.get(),find(v->NPCLHnd.get(),"SHIELD")==marker.get(),
++                    find(names[3].parent.get(),"SHIELD")==marker.get(),fp->GetAppCulled());
++            }
++            ++checks;
++            return;
++        }
++        if (!wolf || !world || !fp || world==fp || !part || root || !knownRig()) return;
++        auto* data=p->GetVRNodeData();
++        if (!data || !data->NPCLHnd || !data->NPCLClv) return;
++        // Independent of CBPC. Require the active player add-on and the exact
++        // visible/hide roster in the sole equipped world clone before IK.
++        auto* plugin = RE::TESDataHandler::GetSingleton();
++        const auto& third=biped->objects[RE::BIPED_OBJECTS::kBody];
++        const auto other=p->GetBiped(true);
++        const auto* base=p->GetActorBase();
++        if (!plugin || !plugin->LookupModByName("CLAW - VR Body.esp") || !other || biped==other ||
++            p->GetFormID()!=0x14 || !base || base->GetFormID()!=7 || !p->GetRace() ||
++            p->GetRace()->GetFormID()!=0xCDD84 || !third.item || !third.addon ||
++            third.item->GetFormID()!=0xCDD86 || third.addon->GetFormID()!=0xCDD87 ||
++            other->objects[RE::BIPED_OBJECTS::kBody].partClone ||
++            other->bufferedObjects[RE::BIPED_OBJECTS::kBody].partClone ||
++            biped->bufferedObjects[RE::BIPED_OBJECTS::kBody].partClone ||
++            p->Get3D(false)!=world || !reciprocalPoseRoute(part,world)) return;
++        const auto* node=part->AsNode();
++        if (!node) return;
++        std::size_t count{};
++        std::array<bool,22> seen{};
++        for(const auto& child: node->GetChildren()) {
++            if (!child) continue;
++            auto* geometry=child->AsGeometry();
++            if (!geometry) return;
++            const auto name=boundedPhysicsAliasText(geometry->name.c_str());
++            const auto& lookup=claw::playerAliasContactShapes;
++            const auto it=std::ranges::find_if(lookup,[&](const auto& spec){
++                return std::ranges::equal(name,spec.name,{},claw::physicsAsciiLower);
++            });
++            if (it==lookup.end() || seen[it-lookup.begin()] || (female && it->name=="genitals") ||
++                geometry->GetAppCulled() == it->visible ||
++                !claw::samePhysicsAssetPath(physicsAliasBodyTri(geometry),claw::playerAliasContactTri(female))) {
++                if (!logged) SKSE::log::warn("CLAW view waiting on {} tri={} cull={}", name,physicsAliasBodyTri(geometry),geometry->GetAppCulled());
++                logged=true;
++                return;
++            }
++            seen[it-lookup.begin()]=true;
++            ++count;
++        }
++        if(count!=(female?21u:22u))return;
++        SKSE::log::warn("CLAW VR player view validated shapes={}",count);
++        static constexpr std::array keys{
++            "NPC L Clavicle [LClv]", "NPC L UpperArm [LUar]", "NPC L Forearm [LLar]", "NPC L Hand [LHnd]",
++            "NPC L Finger00 [LF00]", "NPC L Finger01 [LF01]", "NPC L Finger02 [LF02]",
++            "NPC L Finger10 [LF10]", "NPC L Finger11 [LF11]", "NPC L Finger12 [LF12]",
++            "NPC L Finger20 [LF20]", "NPC L Finger21 [LF21]", "NPC L Finger22 [LF22]",
++            "NPC L Finger30 [LF30]", "NPC L Finger31 [LF31]", "NPC L Finger32 [LF32]",
++            "NPC L Finger40 [LF40]", "NPC L Finger41 [LF41]", "NPC L Finger42 [LF42]"};
++        std::array<Change,keys.size()> changes{};
++        for (unsigned i=0;i<keys.size();++i) {
++            auto* leaf=find(world,keys[i]);
++            if (!leaf && i>=4) continue;
++            std::string name(keys[i]);
++            auto pos=name.rfind('[')+1;
++            name[pos]='R';
++            auto* parent=find(world,name.c_str());
++            name[pos]='X';
++            if (!parent || !empty(leaf) || leaf->parent!=parent || !reciprocalPoseRoute(leaf,world) ||
++                    reciprocalPoseRoute(leaf,fp) || find(world,name.c_str())) { SKSE::log::warn("CLAW VR rig refused alias {}",keys[i]); return; }
++            changes[i]={Pin{leaf},Pin{parent},leaf->name,RE::BSFixedString(name.c_str())};
++        }
++        Node* anchor=changes[3].leaf.get();
++        if (!anchor || anchor->parent!=changes[3].parent.get() || find(world,"SHIELD") ||
++            data->NPCLHnd!=changes[3].leaf || data->NPCLClv!=changes[0].leaf) { SKSE::log::warn("CLAW VR rig refused hand cache"); return; }
++        Pin owned{Node::Create()};
++        if (!owned) return;
++        owned->name=RE::BSFixedString("SHIELD");
++        owned->local=RE::NiTransform{};
++        anchor->AttachChild(owned.get(),true);
++        if (owned->parent!=anchor) return;
++        root.reset(world); first.reset(fp); body.reset(part);
++        names=changes;
++        marker=owned;
++        handParent.reset(anchor);
++        for (auto& change:names) if (change.leaf) change.leaf->name=change.temporary;
++        if (find(data->NPCLHnd.get(),"SHIELD")!=marker.get() || find(names[3].parent.get(),"SHIELD")!=marker.get()) {
++            release(p); return;
++        }
++        SKSE::log::warn("CLAW player rig applied: actor=14 aliases={} marker={}",std::count_if(names.begin(),names.end(),[](auto& v){return bool(v.leaf);}),find(data->NPCLHnd.get(),"SHIELD")==marker.get());
++    }
++};
++auto& playerArm=*new PlayerArmLease();
++void releasePlayerArm() { playerArm.release(RE::PlayerCharacter::GetSingleton()); }
++
+ bool clearOwnMorphs(RE::Actor* actor) {
+     // Snapshot first, then mutate only this exact key. Removed/custom names do
+     // not depend on whichever matrix or compiled public list is installed now.
+@@ -1611,6 +1770,8 @@
+     if (REL::Module::IsVR() && actor == RE::PlayerCharacter::GetSingleton()) {
+         if (!state->vrBody) state->vrBody = std::make_unique<claw::VRBodyState>();
+         if (beast) vrTargetModel = sampleTargetModel(actor);
++        playerArm.refresh(RE::PlayerCharacter::GetSingleton(), beast && enabled && !state->suppressed,
++                          actorSex == RE::SEX::kFemale, vrTargetModel ? &*vrTargetModel : nullptr);
+         auto& policy = *state->vrBody;
+         const auto graphTransition = policy.observe(vrBodyInput(actor, *state, beast, vrTargetModel ? &*vrTargetModel : nullptr));
+         if (graphTransition.changed || vrBodyRetention.runtime != state->runtimeSerial || vrBodyRetention.world != epoch) {

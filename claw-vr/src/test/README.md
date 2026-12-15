@@ -34,3 +34,22 @@ Positive depth on a back face means a ray exits the locally oriented surface.
 Depth below the near plane explains clipping only for the given camera.
 A center proxy, back face, missing hit or sphere margin alone cannot certify
 eye containment, visible pixels or headset comfort.
+
+## Player attachment diagnostic
+
+The [test-only patch](resources/inspection/vr-addon/player-hand-attachment.patch)
+is an isolated comparison against the original XP32 skeleton. Apply to a
+disposable copy of CLAW 428fc68 with git apply from the project root. The
+target Plugin.cpp SHA-256 with LF endings is
+6f3e8027b150a28f16557a71f864d082395879fea2b6b352685ab58208b1df40.
+It is excluded from normal builds. It renames unweighted leaf nodes on the
+owned player graph and attaches a temporary empty hand marker. It neither
+rewrites the shared skeleton nor edits VRIK's bone lookup table.
+
+Use the same human and wolf control above. Compare the default VRIK values
+10/13 with temporary headInFrontDistance 16 and headAboveDistance 23 on the
+wolf only. Recheck all 15 influential nodes of body_CLAWChest from its actual
+palette, compare controller tracking, and restore all settings before reversion.
+The camera diagnostics used a build without the optional adaptive contact
+header. The left arm is asymmetric, and exterior body coverage remains open.
+Do not install this patch as a player fix.
