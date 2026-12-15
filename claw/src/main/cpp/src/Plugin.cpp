@@ -150,6 +150,7 @@ struct VRBodyRetention {
     std::array<RE::NiPointer<RE::NiAVObject>, claw::vrBipedPartCount> parts;
     std::array<RE::NiPointer<RE::BSGeometry>, claw::targetModelRoles.size()> worldRoles;
 };
+void releasePlayerRig();
 auto& vrBodyRetention = *new VRBodyRetention();
 std::uint64_t nextPinSerial{1}, nextRuntimeSerial{1};
 std::recursive_mutex mutex;
@@ -368,7 +369,7 @@ void collectPins() {
         const auto state = states.find(vrBodyRetention.actor);
         const bool owned = enabled && vrBodyRetention.world == epoch && state != states.end() &&
             !state->second.quarantined && state->second.runtimeSerial == vrBodyRetention.runtime && state->second.vrBody;
-        if (!owned) vrBodyRetention = {}; // Main-task-only release of stale graph/clone identities.
+        if (!owned) { releasePlayerRig(); vrBodyRetention = {}; } // Main-task-only release of stale graph/clone identities.
     }
     for (auto it = physicsRoots.begin(); it != physicsRoots.end();) {
         const auto binding = physicsBindings.find(it->first);
@@ -1576,6 +1577,8 @@ claw::VRBodyInput vrBodyInput(RE::Actor* actor, const State& state, bool beast, 
     return actual;
 }
 
+#include "VRPlayerRig.inl"
+
 bool clearOwnMorphs(RE::Actor* actor) {
     // Snapshot first, then mutate only this exact key. Removed/custom names do
     // not depend on whichever matrix or compiled public list is installed now.
@@ -1632,6 +1635,12 @@ void refreshActor(RE::Actor* actor, bool force = false) {
     const auto desiredSex = actorSex == RE::SEX::kFemale ? claw::Sex::female : claw::Sex::male;
     const bool bindingMismatch = !state->link.bindingError(state->sex, desiredSex).empty();
     if (bindingMismatch) revokeSourceBootstrap(*state);
+    if (REL::Module::IsVR() && actor == RE::PlayerCharacter::GetSingleton()) {
+        vrPlayerRig.refresh(RE::PlayerCharacter::GetSingleton(),
+            beast && vrLease.has_value() && !bindingMismatch && !state->suppressed,
+            actorSex == RE::SEX::kFemale, vrTargetModel ? &*vrTargetModel : nullptr,
+            state->runtimeSerial, epoch.load());
+    }
     const auto* weightBase = actor->GetActorBase();
     const float rawNPCWeight = weightBase ? weightBase->weight : std::numeric_limits<float>::quiet_NaN();
     const float observedWeight = std::isfinite(rawNPCWeight) && rawNPCWeight >= 0 && rawNPCWeight <= 100 ? rawNPCWeight / 100.0F : -1.0F;

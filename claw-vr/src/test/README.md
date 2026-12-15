@@ -53,3 +53,39 @@ palette, compare controller tracking, and restore all settings before reversion.
 The camera diagnostics used a build without the optional adaptive contact
 header. The left arm is asymmetric, and exterior body coverage remains open.
 Do not install this patch as a player fix.
+
+## TEST VR player posture and source colour controls
+
+Use the right-handed 3BA test scene with VRIK, the stock XP32 skeleton
+(b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0)
+and separate ordinary Beast Form casts in fresh worlds. The main-task adapter
+in [VRPlayerRig.inl](../../../claw/src/main/cpp/src/VRPlayerRig.inl) connects
+the two empty left tracking anchors while leaving the skinned chain and
+camera alone. The approved comparison baseline uses VRIK forward 16 and
+above 23 temporarily. The runtime does not write global calibration. Restore
+and check the user's original settings before the ordinary human return.
+
+Use the native preview build define CLAW_VR_READY_STANCE=1 to test six local
+rotations on identity CME helpers. The normal build excludes this additional
+idle pose. Actor refresh is too slow to qualify a step or running transition.
+A measured foot point does not demonstrate ground contact. Preserve the
+existing NPC, human, skeleton and VRIK configuration. Check mode changes,
+motion, contact, both body families and a real headset before promotion.
+
+* [Hand and stance replay](components/vr-body/player_pose_readback.py)
+  takes one CLAW-0140-LIFECYCLE.json. Hold 0°, 60°, 60° with only the left
+  controller raised 0.16 m, 60° with only the right raised, 75°, then 88°.
+  Restore both controllers to baseline between steps. Keep the same virtual
+  tracking origin and test at 77 game units per metre. Record the wand nodes,
+  weighted wrists, thighs, calves and feet from World Observer under each
+  trial-*-limbs sample. Verify the two held OpenVR mirror pairs independently.
+* [Colour replay](components/vr-body/player_colour_contrast.py) takes three
+  lifecycle captures in order. Use the reference female Nord, then only skin
+  tint 000EB616, then only hair 000A0431. The initial hair is 000A042F.
+  Capture the rendered human colours before and after each input change.
+  Keep weight 50, Belly 0.8 and Breasts 0.45. Record the two active wolf
+  surface audits with a blank override. This checks diffuse selection
+  for this fixture, not the entire palette or pixels on the hidden head.
+
+Both tools read captures without connecting to the game. Pair a result with
+the runner exit status, VFS pins and restoration receipt.

@@ -1,0 +1,79 @@
+"""Verify the held player hand controls and report stance, without inferring ground contact."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+from gaze_sweep import require
+
+SIDES = ("left", "right")
+
+
+def read_pose(frame):
+    """Return actor bone and wand offsets in the horizontal HMD frame, in game units."""
+    vr = frame["vrPicking"]["nodes"]
+    head = vr["uprightHmd"]["world"]
+    rotation = head["rotationRowMajor"]
+
+    def relative(world):
+        v = [x - y for x, y in zip(world["translation"], head["translation"], strict=True)]
+        require(len(v) == 3 and len(rotation) == 9 and all(math.isfinite(x) for x in v + rotation),
+                "Invalid pose")
+        return [sum(v[i] * rotation[i * 3 + j] for i in range(3)) for j in range(3)]
+
+    def limb(key):
+        node, = (n for n in frame["nodes"] if n["name"] == key and not n.get("firstPerson"))
+        require(node["status"] == "available", "Unavailable limb " + key)
+        return relative(node["world"])
+
+    result = {}
+    for side in SIDES:
+        prefix = "NPC " + side[0].upper() + " "
+        # These are XP32 skin joints. The symmetric human names include unweighted aliases.
+        hand = limb(prefix + "Hand [RHnd]")
+        hip = limb(prefix + "Thigh [LThg]")
+        knee = limb(prefix + "Calf [LClf]")
+        foot = limb(prefix + "Foot [Lft ]")
+        result[side] = dict(wrist=hand, wand=relative(vr[side + "Wand"]["world"]),
+                            hip=hip, knee=knee, foot=foot,
+                            lengths=[math.dist(hip, knee), math.dist(knee, foot)])
+    result["footSpan"] = result["right"]["foot"][0] - result["left"]["foot"][0]
+    return result
+
+
+def verify_step(base, raised, side):
+    """A 16 cm move at the measured 77 GU/m must not lift the other paw."""
+    for arm in SIDES:
+        target = (0., 0., 12.32 if side == arm else 0.)
+        for channel in ("wand", "wrist"):
+            delta = [b - a for a, b in zip(base[arm][channel], raised[arm][channel], strict=True)]
+            require(math.dist(delta, target) < .15, "Unexpected " + arm + " " + channel + " delta")
+
+
+def analyse(m):
+    require(m["original-parameters"] == m["restored-parameters"], "Unrestored calibration")
+    settings = m["trial-parameters"]
+    require((settings["headInFrontDistance"], settings["headAboveDistance"]) == (16, 23),
+            "Different test camera")
+    ref = m["human-state"]["incarnation"]
+    poses = {}
+    previous = -1
+    for tag, angle in (("neutral", 0), ("deep", 60), ("left", 60), ("right", 60),
+                       ("steep", 75), ("floor", 88)):
+        label = "trial-" + tag
+        sample = m[label + "-limbs"]
+        require(all(sample[k] == ref[k] for k in ("sessionId", "loadGeneration"))
+                and sample["producerFrame"] > previous, "Stale frame or different world")
+        previous = sample["producerFrame"]
+        require(m["sweep-" + label]["target"] == [angle, 0], "Unexpected gaze command")
+        poses[tag] = read_pose(sample)
+    for side in SIDES:
+        verify_step(poses["deep"], poses[side], side)
+    return poses
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path)
+    capture = json.loads(parser.parse_args().capture.read_bytes())
+    print(json.dumps(analyse(capture["measurements"]), indent=2))
