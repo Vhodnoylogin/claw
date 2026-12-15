@@ -1484,6 +1484,36 @@
       "relation": "reports",
       "source_id": "claw-vr-sightline-feedback-1215",
       "target_id": "claw-vr-camera-crossing-1215"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-vr-player-posture-colour-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-vr-player-posture-colour-1215",
+      "target_id": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-ready-transition-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-vr-player-posture-colour-1215",
+      "target_id": "claw-vr-ready-transition-1215"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-restore-trace-1215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-vr-player-posture-colour-1215",
+      "target_id": "claw-vr-restore-trace-1215"
     }
   ],
   "nodes": [
@@ -3420,6 +3450,32 @@
       "kind": "issue",
       "payload": {
         "title": "The player looks out through the retained chest in the downward views. Retain the entire upper body while keeping both eyes outside. Do not infer a correct pose from a clear floor, a loaded actor, or a near-sphere margin. Preserve controls, all NPCs and the human view.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-player-posture-colour-1215",
+      "kind": "observation",
+      "payload": {
+        "title": "TEST VR, stock XP32 and female Nord. Three isolated player trials kept 16/23 during captures. White/Timber baseline, skin alone gave Valley Brown/Timber, hair alone White/Brown. Two fresh audits of 13 managed surfaces per trial. Final native preview fbd911 reproduced independently tracked hands and widened median lateral foot span from 28.265 to 41.62 GU in six held poses. No automatic VRIK settings writes. No gait, full contact bank, HMD or release qualification.",
+        "commit": "6813a61328bd5a71747e4d434427ea9f6b189c6b",
+        "artifact": "fde18218b78493829ce5be3efbf6a353f7a0a64db5f07a6f7e78916f578eb865",
+        "locator": "Local/chats/claw/acceptance-1215/claw-posture.json"
+      }
+    },
+    {
+      "id": "claw-vr-ready-transition-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "Preserve accepted eye control and hand tracking. Prove stationary to locomotion transitions and toe floor contact on both sexes before enabling CLAW_VR_READY_STANCE by default. Poll cadence too slow for phase transitions. Revalidate attachment contacts and occlusion.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-restore-trace-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "Release of six owned joints is reported in 644095. In fbd911 the final native log ends at shape validation even though the observer confirms actor reversion and restoration. Flush the small post-release receipt and distinguish it from actor cleanup.",
         "state": "open"
       }
     }
