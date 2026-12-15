@@ -1434,6 +1434,41 @@
       "relation": "reports",
       "source_id": "claw-live-avatar-measurements-1215",
       "target_id": "claw-vr-guardian-transient-1215"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-se-smp-and-gaze-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-se-smp-and-gaze-1215",
+      "target_id": "claw-fsmp-mass-correspondence"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-se-smp-and-gaze-1215",
+      "target_id": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-deep-pitch-strip-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-se-smp-and-gaze-1215",
+      "target_id": "claw-deep-pitch-strip-1215"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-xml-export-compatibility-1215",
+      "target_id": "claw-fsmp-mass-correspondence"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-se-smp-and-gaze-1215",
+      "target_id": "claw-xml-export-compatibility-1215"
     }
   ],
   "nodes": [
@@ -3326,6 +3361,32 @@
       "kind": "issue",
       "payload": {
         "title": "Autotest controller reported a transient SteamVR child and refused custody in 63d4db. Preserve the partial results and original failure, do not disable ownership checks.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-se-smp-and-gaze-1215",
+      "kind": "observation",
+      "payload": {
+        "title": "Skyrim SE 1.7.104 on stock FSMP No AVX. Old scope gave 24/38 downward samples on 4.1.1 and 26/38 on public beta. Revalidating bindings on beta.2 gave 38/38. Matched zero-gravity control, both idle and repositioning, not walking. VR 2626fa had neutral artifacts and 60 degree occlusion. Suppressing upper fur and fur_belly cleared center in 917846 but exposed a strip. Diagnostic player rig c9c477 failed visually. No shipment.",
+        "commit": "dbfb33434c60129beac7a60538fed21197ba95dc",
+        "artifact": "b62e80688d555dcac26bb4765acee01f92dde3850f17b4fd3ee24968f38f0856",
+        "locator": "Local/chats/claw/acceptance-1215/claw-gaze.json"
+      }
+    },
+    {
+      "id": "claw-deep-pitch-strip-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "Separate near clipping from normal chest and paws in both eyes. At 75 degrees the player still sees a dark strip in the controlled pose. Keep all torso, paw, core and NPC geometry.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-xml-export-compatibility-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "The companion currently accepts exact XML only. Morphbench roundtrip can change the selected file and block 10/10 anatomy routes. Changes require qualified pin updates.",
         "state": "open"
       }
     }
