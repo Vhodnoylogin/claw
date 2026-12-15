@@ -1,5 +1,8 @@
 # CLAW VR add-on 0.5.0 inspection scene
 
+For the 0.14.0-core camera issue use the [sightline controls](sightline/README.md)
+to distinguish supplemental fur, the body, the separate chest, and the skeleton.
+
 [Scene inputs](scene.json) define the operator checkpoints and the controlled
 profile changes for this nonshipping inspection. They are consumed as a run
 sheet. The existing runners cover the listed individual diagnostic arms.

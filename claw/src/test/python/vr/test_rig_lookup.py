@@ -5,6 +5,7 @@ import unittest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[4] / 'src/main/python/vr')))
 from rig_lookup import LEFT_ARM, alias_plan, renamed_graph, trace_left_arm
+from prepare_ik_aliases import _complete_path, check_arm_patch
 
 
 class RigLookupTests(unittest.TestCase):
@@ -31,6 +32,26 @@ class RigLookupTests(unittest.TestCase):
         weights[LEFT_ARM[0][0]] = 1
         with self.assertRaisesRegex(ValueError, 'weighted or non-leaf'):
             alias_plan(parents, weights)
+
+    def test_arm_diagnostic_requires_twist_and_hand_attachment(self):
+        parents, weights = self.fixture()
+        twist = 'NPC L UpperarmTwist1 [RUt1]'
+        magic = 'NPC L MagicNode [LMag]'
+        parents[twist] = LEFT_ARM[1][1]
+        parents[magic] = LEFT_ARM[-1][1]
+        plan = alias_plan(parents, weights)
+        for bits in range(16):
+            subset = [row for i, row in enumerate(plan) if bits & (1 << i)]
+            with self.subTest(bits=bits):
+                self.assertEqual(_complete_path(renamed_graph(parents, subset)), bits == 15)
+        for missing in (twist, magic):
+            graph = renamed_graph(parents, plan)
+            del graph[missing]
+            self.assertFalse(_complete_path(graph))
+
+    def test_unreviewed_binary_is_rejected_before_patching(self):
+        with self.assertRaisesRegex(ValueError, 'reviewed XP32'):
+            check_arm_patch(bytes(51942), b'', {}, [])
 
     def test_nonleaf_or_reparented_alias_refused(self):
         for mode in ('child', 'reparent'):
