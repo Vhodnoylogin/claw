@@ -1389,6 +1389,51 @@
       "relation": "reports",
       "source_id": "claw-subject-read-contract-20261215",
       "target_id": "claw-preset-and-matrix-adapter-20261215"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-live-avatar-measurements-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-live-avatar-measurements-1215",
+      "target_id": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-live-avatar-measurements-1215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-obstruction-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-live-avatar-measurements-1215",
+      "target_id": "claw-vr-obstruction-1215"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-tail-readback-1215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-live-avatar-measurements-1215",
+      "target_id": "claw-vr-tail-readback-1215"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-guardian-transient-1215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-live-avatar-measurements-1215",
+      "target_id": "claw-vr-guardian-transient-1215"
     }
   ],
   "nodes": [
@@ -3247,6 +3292,40 @@
       "kind": "issue",
       "payload": {
         "title": "Move preset and matrix evaluation and morph session policy to a consumer extension with archive compatibility.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-live-avatar-measurements-1215",
+      "kind": "observation",
+      "payload": {
+        "title": "CLAW VR. The obstruction involved the torso and separate chest, not just fur. Solo 3BA in Skyrim VR, normal Beast Form, 25 degree tilt. XP32 18-32/81 central reference patches, SHIELD alone 17-33, 19 alias renames alone 0-6. Together b0b668 matched 81/81 twice per eye with all 10 surfaces. Only skeleton.nif differed in 64 observed paths. Natural return, exit 0, restore. No permanent installation. NPC and HMD acceptance open.",
+        "commit": "943a02a4c55d630e508903d0b89b486631135a6b",
+        "artifact": "a0c06182899d1a16aead02a9c24bd7890ba5241c6492fc6012ebb77242d8b340",
+        "locator": "Local/chats/claw/acceptance-1215/claw.json"
+      }
+    },
+    {
+      "id": "claw-vr-obstruction-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "With XP32 the torso and chest enter the player view. XP32 combined control b0b668 clears both views with all surfaces, and reverts. Scope the correction to player only and test hands, controller contact, motion, male rig and NPC coexistence before release.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-tail-readback-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "ec9d8f has independent FSMP routes. Its local test shadowed the path function. The post-run lease review matched thirteen NPC surfaces. Check a nonzero morph fixture.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-guardian-transient-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "Autotest controller reported a transient SteamVR child and refused custody in 63d4db. Preserve the partial results and original failure, do not disable ownership checks.",
         "state": "open"
       }
     }
