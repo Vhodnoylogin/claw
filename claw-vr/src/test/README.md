@@ -65,12 +65,14 @@ camera alone. The approved comparison baseline uses VRIK forward 16 and
 above 23 temporarily. The runtime does not write global calibration. Restore
 and check the user's original settings before the ordinary human return.
 
-Use the native preview build define CLAW_VR_READY_STANCE=1 to test six local
-rotations on identity CME helpers. The normal build excludes this additional
-idle pose. Actor refresh is too slow to qualify a step or running transition.
-A measured foot point does not demonstrate ground contact. Preserve the
-existing NPC, human, skeleton and VRIK configuration. Check mode changes,
-motion, contact, both body families and a real headset before promotion.
+Check all six CME helpers after 350 ms of stable idle. Only the active player
+rig requests a main-task update at a nominal 16 ms interval. Motion or combat
+must retire the pose. Capture the actor position before, during and after
+a short virtual left stick movement and compare the local CME thigh rotations.
+An input acknowledgment alone does not establish gait. Call verify_rig_log on
+the fresh CLAWDistribution log and require complete angle, wrist slot, alias
+and marker restoration. Check both body families, NPC isolation, contacts
+and real headset clearance separately before publication.
 
 * [Hand and stance replay](components/vr-body/player_pose_readback.py)
   takes one CLAW-0140-LIFECYCLE.json. Hold 0°, 60°, 60° with only the left

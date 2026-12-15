@@ -1639,7 +1639,7 @@ void refreshActor(RE::Actor* actor, bool force = false) {
         vrPlayerRig.refresh(RE::PlayerCharacter::GetSingleton(),
             beast && vrLease.has_value() && !bindingMismatch && !state->suppressed,
             actorSex == RE::SEX::kFemale, vrTargetModel ? &*vrTargetModel : nullptr,
-            state->runtimeSerial, epoch.load());
+            state->runtimeSerial, epoch.load(), vrLease ? vrLease->generation : 0);
     }
     const auto* weightBase = actor->GetActorBase();
     const float rawNPCWeight = weightBase ? weightBase->weight : std::numeric_limits<float>::quiet_NaN();
@@ -3289,18 +3289,29 @@ void message(SKSE::MessagingInterface::Message* event) {
         startPhysicsWorker();
 #endif
         timer = std::jthread([](std::stop_token stop) {
-#if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
             if (vrRuntime) {
-                unsigned ticks{};
+                using Clock = std::chrono::steady_clock;
+                auto nextScan = Clock::now() + std::chrono::seconds(2);
+#if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
+                auto nextPose = Clock::now() + claw::physics::vrPosePeriod;
+#endif
                 while (!stop.stop_requested()) {
-                    std::this_thread::sleep_for(claw::physics::vrPosePeriod);
+                    auto wake = nextScan;
+#if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
+                    wake = std::min(wake,nextPose);
+#endif
+                    // Bound the first tick after a new player rig, even during an ordinary idle scan.
+                    std::this_thread::sleep_until(std::min(wake,Clock::now()+std::chrono::milliseconds(rigActive ? 16 : 200)));
                     if (stop.stop_requested()) return;
-                    queuePhysicsPoseScan();
-                    if (++ticks == 8) { ticks = 0; queueScan(); }
+                    const auto now = Clock::now();
+                    queueRigTick();
+#if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
+                    if (now >= nextPose) { nextPose = now + claw::physics::vrPosePeriod; queuePhysicsPoseScan(); }
+#endif
+                    if (now >= nextScan) { nextScan = now + std::chrono::seconds(2); queueScan(); }
                 }
                 return;
             }
-#endif
             while (!stop.stop_requested()) { std::this_thread::sleep_for(std::chrono::seconds(2)); if (!stop.stop_requested()) queueScan(); }
         });
         break;
@@ -3336,7 +3347,7 @@ void message(SKSE::MessagingInterface::Message* event) {
 
 extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Version = [] {
     SKSE::PluginVersionData version;
-    version.PluginVersion({0, 12, 0, 0});
+    version.PluginVersion({0, 14, 0, 0});
     version.PluginName("CLAWDistribution");
     version.AuthorName("CLAW contributors");
     version.versionIndependenceEx = SKSE::PluginVersionData::kVersionIndependentEx_AddressLibraryV5;

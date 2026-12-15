@@ -1,8 +1,11 @@
 """Offline input and provenance checks using generated model and PE headers."""
 import argparse
+from hashlib import sha256
 import importlib.util
+from itertools import product
 import json
 from pathlib import Path
+from runpy import run_path
 import struct
 import tempfile
 import unittest
@@ -155,3 +158,92 @@ class PreviewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Pin differs"):
                     core.native_image(core.NATIVE, pair)
                 path.write_bytes(old)
+
+    def test_direct_build_tracks_the_rig_header_and_the_compiled_physics_model(self):
+        folder = self.args.out.parent
+        header = folder / "stock-vr-physics-model.h"
+        header.write_bytes(b"model")
+        rig = prepare.CPP / "src/VRPlayerRig.inl"
+        sources = {str(ROOT / path): digest for path, digest in prepare.source_hashes().items()
+                   if Path(path).suffix in (".h", ".cpp", ".hpp", ".inl")}
+        sources[str(header)] = core.content(header)["sha256"]
+        tools = {}
+        for name in ("cl.exe", "link.exe", "IPluginInterface.h", "CommonLibSSE.lib"):
+            path = folder / name
+            path.write_bytes(name.encode())
+            tools[str(path)] = core.content(path)["sha256"]
+        build = dict(sourceSha256=sources, toolAndLibrarySha256=tools,
+                     generatedPhysicsModelHeader=dict(path=str(header), sha256=sources[str(header)]))
+        inputs = dict(Source=str(prepare.CPP / "src/Plugin.cpp"), Includes=[str(header), str(rig)])
+        dependencies = folder / "Plugin-dependencies.json"
+        core.write(dependencies, {"Data": inputs})
+        prepare.check_direct_runtime(build, folder)
+        del sources[str(rig)]
+        with self.assertRaisesRegex(ValueError, "source inventory"):
+            prepare.check_direct_runtime(build, folder)
+        sources[str(rig)] = core.content(rig)["sha256"]
+        inputs["Includes"].remove(str(header))
+        core.write(dependencies, {"Data": inputs})
+        with self.assertRaisesRegex(ValueError, "omitted"):
+            prepare.check_direct_runtime(build, folder)
+
+    def test_rc_replaces_preview_text_and_retains_exact_provider_notices(self):
+        folder = self.args.out.parent
+        (folder / "fomod").mkdir()
+        (folder / "NOTICES").mkdir()
+        xml = folder / "fomod/ModuleConfig.xml"
+        xml.write_bytes(b"<config><moduleName>CLAW 0.13.0</moduleName><groups /></config>")
+        (folder / "README.md").write_bytes(b"superseded source reference")
+        readme = prepare.verified("readme", core.RC_README)
+        files = core.release_text(folder, "0.14.0-rc1", core.pinned(readme).read_bytes())
+        self.assertEqual(xml.read_bytes(), b"<config><moduleName>CLAW 0.14.0-rc1</moduleName><groups /></config>")
+        text = (folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Version 0.14.0-rc1", text)
+        self.assertNotIn("superseded", text)
+        self.assertNotIn("@VERSION@", text)
+        self.assertEqual(len(files), 3)
+        upstream = {x["file"]: x["sha256"] for x in core.read(core.STOCK / "UPSTREAM.json")}
+        for name in files:
+            self.assertEqual(sha256((folder / name).read_bytes()).hexdigest(),
+                             upstream["upstream/" + Path(name).name])
+
+    def test_rc_checks_exported_version_and_reader_identity_without_loading_either_dll(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["pe_fixture"]
+        runtime, reader = self.args.runtime, self.args.reader
+        data = bytearray(fixture())
+        data[0x608:0x608 + len(reader.stem)] = reader.stem.encode()
+        reader.write_bytes(data)
+        runtime.write_bytes(fixture())
+        with self.assertRaisesRegex(ValueError, "Expected CLAW 0.14.0"):
+            core.check_rc_binaries(runtime, reader)
+        runtime_data = bytearray(fixture())
+        struct.pack_into("<I", runtime_data, 0x604, 14 << 16)
+        runtime.write_bytes(runtime_data)
+        self.assertEqual(len(core.check_rc_binaries(runtime, reader)), 2)
+        reader.write_bytes(runtime_data)
+        with self.assertRaisesRegex(ValueError, "SKSE identity"):
+            core.check_rc_binaries(runtime, reader)
+
+    def test_zero_gravity_and_wrong_weight_cannot_replace_installer_routes(self):
+        catalog = {(row["male"], variant): row for row in core.read(core.STOCK / "ROUTE-PINS.json")
+                   for variant in row["variants"]}
+        members, routes = {}, {}
+        for flags in product(("off", "on"), repeat=3):
+            variant = "fsmp" + "".join("-" + label for label, value in
+                                        zip(("tail", "abdomen", "breast"), flags) if value == "on")
+            files = routes["/".join(flags)] = {}
+            for sex, xml in (("female", "CLAWAnatomyFemale.xml"), ("male", "CLAWAbdomenTrial.xml")):
+                if not (row := catalog.get((sex == "male", variant))):
+                    continue
+                for key, path in (("xml", f"SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/{xml}"),
+                                  ("nif0", f"{core.MESH}/{sex}PlayerWerewolf_0.nif"),
+                                  ("nif1", f"{core.MESH}/{sex}PlayerWerewolf_1.nif")):
+                    source = files[path] = variant + "/" + path
+                    members[source] = {"sha256": row[key]}
+        core.check_reader_routes(routes, members)
+        for suffix, substitute in (("xml", catalog[False, "fsmp-breast-zero"]["xml"]),
+                                   ("1.nif", catalog[True, "fsmp-abdomen"]["nif1"])):
+            source = next(v for v in routes["off/off/on"].values() if v.endswith(suffix))
+            with self.subTest(suffix=suffix), patch.dict(members, {source: {"sha256": substitute}}):
+                with self.assertRaisesRegex(ValueError, "Unexpected motion"):
+                    core.check_reader_routes(routes, members)

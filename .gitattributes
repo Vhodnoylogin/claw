@@ -4,6 +4,7 @@
 *.cpp text eol=lf
 *.h text eol=lf
 *.hpp text eol=lf
+*.inl text eol=lf
 *.psc text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf

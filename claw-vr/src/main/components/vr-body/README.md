@@ -1,28 +1,47 @@
 # CLAW VR body component
 
-The 0.5.0 development candidate requires the CLAW 0.14.0 core and VRIK. The
-fixed-profile installer checks that the core's `CLAW.esp` and `vrik.esp` are active.
+The 0.5.0-rc1 body package requires the CLAW 0.14.0-rc1 core and VRIK. The
+fixed-profile installer checks that `CLAW.esp`, `vrik.esp` and `RaceMenu.esp` are
+active. Check the core version separately.
 The add-on supplies the VR armor override, meshes and their matching TRI files.
 The core supplies morph evaluation, coat selection and the ordinary werewolf
 models. Install the original Elegant resources separately through the core's
 standard dependency setup.
 
-The optional hand-contact route uses CBPC for Skyrim VR. The isolated tests
+The hand-contact work uses CBPC for Skyrim VR. The isolated tests
 use stock CBPC 1.7.2 and its controller nodes. HIGGS remains optional for its
 own VR interaction features. Current in-game evidence includes morph and
 automatic coat changes on the active 3BA and HIMBO player bodies, and individual
 CBPC touches on scoped fixtures. The full contact bank and headset view remain
 under acceptance.
 
-The release design inherits optional FSMP tail motion for NPC werewolves
-from the core. The player's VR meshes leave FSMP unbound. CBPC supplies the
-separate hand-contact route for the player's own wolf. The sections below
+The body installer preserves the core model paths for NPCs, including the
+core's optional FSMP tail route. Player meshes leave FSMP unbound. This
+archive contains no CBPC activation files or host. The sections below
 retain the older diagnostic packages, including the CLAW 0.11.0 inherited-tail
 fixture and the ear and chest motion trials.
 
 Keep component-specific C++, authoring tools and resources in this directory.
 Put corresponding tests and fixtures under `src/test/components/vr-body/`.
 Keep build outputs in ignored `target/` or the external workspace build directory.
+
+### Build the fixed-profile 0.5.0-rc1 body package
+
+Use the verified body output from the `current-014-chest.json` recipe and
+the two-range-disabled override built by `vr_dispatch.py`. From `claw-vr/`
+run the following command. Choose a fresh archive in an external directory.
+
+```powershell
+python -B src/main/components/vr-body/package_vr.py --resources '<body-output>' --esp '<dispatch-output>/package/CLAW - VR Body.esp' --seven-zip '<7z.exe>' --out '<external>/CLAW-VR-0.5.0-rc1.7z'
+```
+
+The packager reopens the armor override and checks the five distinct
+runtime files by SHA-256. It tests and extracts the 7z, checks both
+installer choices and writes their nine destination hashes per profile to a
+separate JSON receipt. Both weight paths use one source per sex. Only the
+legacy player mesh depends on that choice. See [the installed setup
+guide](CLAW-VR.txt) for the manual right-handed XP32 view settings. Packaging
+does not run MO2 or qualify gameplay.
 
 ### Optional hand-contact qualification
 

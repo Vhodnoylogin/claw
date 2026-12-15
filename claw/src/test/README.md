@@ -310,3 +310,14 @@ Run `python -B claw/src/test/python/integration/subject_reads.py <autotest-root>
 from the repository root against a trusted checkout or the extracted portable
 package. This checks SE and VR configuration and synthetic replies. It does
 not start the game or certify an installed plugin.
+
+## Split chest in the 0.14 game scene
+
+With the selected FOMOD and a disposable HIMBO or 3BA actor, cast Beast Form once
+and collect the world surface audit after the morph update. Run
+`python -B src/test/python/integration/torso_readback.py <result.json>` from
+the core directory. Supply the Skyrim Autotest result with the named
+`read-wolf-world-surface-audit-chunks` observation. Mixed case in NIF names is
+normal. Require distinct positive geometry identities within this single audit.
+The material on the separate chest may still match the head. Verify motion,
+the human return and the process result independently.

@@ -50,6 +50,36 @@ def verify_step(base, raised, side):
             require(math.dist(delta, target) < .15, "Unexpected " + arm + " " + channel + " delta")
 
 
+
+def verify_rig_log(lines):
+    """Accept only full player-owned lease cycles, including any move/idle transitions."""
+    import re
+    lease = spread = restored = False
+    cycles = holds = 0
+    for line in lines:
+        if "CLAW player rig applied" in line:
+            require(not lease and "actor=14 aliases=22 marker=true" in line, "Invalid rig attachment")
+            lease = True
+        elif "CLAW grounded stance applied" in line:
+            require(lease and not restored and not spread and "applied 6/6" in line, "Invalid stance")
+            holds += 1
+            spread = True
+        elif "CLAW grounded stance restored" in line:
+            require(lease and spread and "restored 6/6" in line, "Incomplete stance restoration")
+            spread = False
+        elif "CLAW restored child route" in line:
+            require(lease and not restored and not spread and
+                    re.search(r"route true slot=[0-9]+ original=true\b", line), "Wrong wrist route")
+            restored = True
+        elif "CLAW player rig released" in line:
+            require(lease and restored and not spread and
+                    "aliases=22/22 markerDetached=true" in line, "Incomplete rig restoration")
+            cycles += 1
+            lease = restored = False
+    require(not lease and cycles and holds, "Missing or incomplete rig trace")
+    return {"leases": cycles, "idleEntries": holds}
+
+
 def analyse(m):
     require(m["original-parameters"] == m["restored-parameters"], "Unrestored calibration")
     settings = m["trial-parameters"]

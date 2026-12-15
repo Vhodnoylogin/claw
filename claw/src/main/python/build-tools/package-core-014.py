@@ -1,16 +1,22 @@
 """Assemble one CLAW SE core archive from a pinned 0.13 template and 0.14 outputs."""
 from argparse import ArgumentParser
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 from itertools import product
 import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
+from runpy import run_path
 import stat
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
+MAIN = Path(__file__).resolve().parents[2]
+CPP = MAIN / "cpp"
+STOCK = CPP / "stock-fsmp"
+RC_README = MAIN / "resources/publication/preview-014/RC-README.md"
+NOTICE_FILES = ("FSMP-LICENSE", "FSMP-EXCEPTIONS", "Bullet-LICENSE")
 MESH = "Meshes/Actors/WerewolfBeast/Character Assets"
 NATIVE = "10 Native/SKSE/Plugins/CLAWDistribution.dll"
 READER = "40 Motion/Stock FSMP support/SKSE/Plugins/CLAWStockFsmpMatrixReader.dll"
@@ -108,7 +114,7 @@ def changed_geometry(root, report):
 
 def check_installer(folder, members, changed):
     module = ET.parse(folder / "fomod/ModuleConfig.xml")
-    require(module.find(".//fileDependency[@file='RaceMenu.esp'][@state='Active']") is not None,
+    require(module.find("./moduleDependencies[@operator='And']/fileDependency[@file='RaceMenu.esp'][@state='Active']") is not None,
             "Missing RaceMenu hard gate")
     for file in module.findall(".//file"):
         source, dest = file.get("source"), file.get("destination")
@@ -127,7 +133,9 @@ def check_installer(folder, members, changed):
             continue
         selection = tuple(flags[name] for name in MOVEMENT)
         require(selection not in routes, f"Duplicate motion route: {selection}")
-        destinations = {r.get("destination"): r.get("source") for r in node.findall("files/file")}
+        files = node.findall("files/file")
+        destinations = {r.get("destination"): r.get("source") for r in files}
+        require(len({s.casefold() for s in destinations}) == len(files), "Duplicate motion destination")
         require(aliases.keys() <= destinations.keys(), f"Missing player or NPC alias: {selection}")
         for dest, sex in aliases.items():
             source = destinations[dest]
@@ -140,6 +148,62 @@ def check_installer(folder, members, changed):
         routes[selection] = destinations
     require(set(routes) == set(product(("off", "on"), repeat=3)), "Expected all eight motion choices")
     return {"/".join(k): v for k, v in routes.items()}
+
+def check_reader_routes(routes, members):
+    """Join the installed XML and both NIF endpoints to the reader's compiled table."""
+    table = (STOCK / "RoutePins.inc").read_text(encoding="utf-8")
+    variants = {(x["male"], name): x for x in read(STOCK / "ROUTE-PINS.json") for name in x["variants"]}
+    counts = 0
+    for key, files in routes.items():
+        switches = key.split("/")
+        _, abdomen, breast = (int(v == "on") for v in switches)
+        variant = "fsmp" + "".join("-" + flag.removesuffix("Motion") for flag, state in
+                                    zip(MOVEMENT, switches, strict=True) if state == "on")
+        for sex, mask, xml in (("female", 3 * abdomen + 12 * breast, "CLAWAnatomyFemale.xml"),
+                               ("male", abdomen, "CLAWAbdomenTrial.xml")):
+            if not mask:
+                continue
+            config = files[f"SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/{xml}"]
+            endpoints = [files[f"{MESH}/{sex}PlayerWerewolf_{i}.nif"] for i in (0, 1)]
+            hashes = [members[p]["sha256"] for p in [config, *endpoints]]
+            route = variants[sex == "male", variant]
+            require(mask == route["roleMask"] and hashes == [route[k] for k in ("xml", "nif0", "nif1")],
+                    f"Unexpected motion data for {key} {sex}")
+            entry = "RoutePin{" + ", ".join([str(sex == "male").lower(), str(mask),
+                                              *(f'"{h}"' for h in hashes)]) + "}"
+            require(table.count(entry) == 1, f"No matching FSMP reader route for {key} {sex}")
+            counts += 1
+    require(counts == 10, "Missing stock anatomy routes")
+
+def check_rc_binaries(runtime, reader):
+    """Read the real SKSE exports without loading either DLL."""
+    metadata = run_path(str(Path(__file__).with_name("package-distribution.py")))["pe_metadata"]
+    result = {}
+    for path in (runtime, reader):
+        record = metadata(path)
+        require(record and record["pluginName"] == path.stem, f"Unexpected SKSE identity: {path.name}")
+        result[path.stem] = record
+    require(result[runtime.stem]["pluginVersionPacked"] == 14 << 16, "Expected CLAW 0.14.0 in SKSE metadata")
+    return result
+
+def release_text(stage, version, readme):
+    """Keep the reviewed install choices intact and replace obsolete version/source text."""
+    module = stage / "fomod/ModuleConfig.xml"
+    original = module.read_bytes()
+    old = b" 0.13.0</moduleName>"
+    require(original.count(old) == 1, "Template FOMOD module name differs")
+    module.write_bytes(original.replace(old, f" {version}</moduleName>".encode()))
+    require(ET.parse(module).findtext("moduleName").endswith(" " + version), "Installer name mismatch")
+    require(readme == RC_README.read_bytes() and readme.count(b"@VERSION@") == 1, "Expected reviewed RC instructions")
+    (stage / "README.md").write_bytes(readme.replace(b"@VERSION@", version.encode()))
+    upstream = {item["file"]: item["sha256"] for item in read(STOCK / "UPSTREAM.json")}
+    for name in NOTICE_FILES:
+        path = "upstream/" + name
+        data = (STOCK / path).read_bytes().replace(b"\r\n", b"\n")
+        require(sha256(data).hexdigest() == upstream[path], f"Modified upstream notice: {name}")
+        with (stage / "NOTICES" / name).open("xb") as stream:
+            stream.write(data)
+    return {"NOTICES/" + name for name in NOTICE_FILES}
 
 def native_image(name, pair):
     artifact = pinned(pair["image"])
@@ -165,7 +229,10 @@ def build(spec, output, expected=None):
         replacements[name], _ = native_image(name, spec[key])
     require(spec["runtime"]["image"]["sha256"] != spec["stockFsmpReader"]["image"]["sha256"],
             "Runtime and stock reader must be distinct")
-    readme_prefix = pinned(spec["readmePrefix"]).read_bytes()
+    preview = spec["version"] == "0.14.0-dev"
+    text_key = "readmePrefix" if preview else "readme"
+    instructions = pinned(spec[text_key]).read_bytes()
+    metadata = {} if preview else check_rc_binaries(replacements[NATIVE], replacements[READER])
     with TemporaryDirectory(dir=output.parent) as td:
         stage, checked, reference = (Path(td) / name for name in ("stage", "checked", "reference"))
         names = archive_inventory(tool, template)
@@ -181,14 +248,22 @@ def build(spec, output, expected=None):
         require(info.read_bytes().count(version) == 1, "Template FOMOD version differs")
         info.write_bytes(info.read_bytes().replace(version, ("<Version>" + spec["version"] + "</Version>").encode()))
         require(ET.parse(info).findtext("Version") == spec["version"], "Rebuilt FOMOD metadata differs")
-        readme = stage / "README.md"
-        readme.write_bytes(readme_prefix + readme.read_bytes())
+        edits = set(replacements) | {"fomod/info.xml", "README.md"}
+        additions = set()
+        if preview:
+            readme = stage / "README.md"
+            readme.write_bytes(instructions + readme.read_bytes())
+        else:
+            additions = release_text(stage, spec["version"], instructions)
+            edits.add("fomod/ModuleConfig.xml")
         expected_tree, stage_names = tree(stage)
-        changed = {member: values for member, values in expected_tree.items() if original[member] != values}
-        require(original_names == stage_names and original.keys() == expected_tree.keys()
-                and changed.keys() == set(replacements) | {"fomod/info.xml", "README.md"},
+        changed = {member: values for member, values in expected_tree.items() if original.get(member) != values}
+        require(original_names | {p.casefold() for p in additions} == stage_names
+                and original.keys() | additions == expected_tree.keys() and changed.keys() == edits | additions,
                 "Unreviewed path or payload difference")
         route_table = check_installer(stage, expected_tree, changed)
+        if not preview:
+            check_reader_routes(route_table, expected_tree)
         if expected is not None:
             known = pinned(expected["image"])
             report = read(pinned(expected["manifest"]))
@@ -207,7 +282,8 @@ def build(spec, output, expected=None):
         staged_archive.rename(output)
     return {"archive": str(output), **content(output), "template": spec["template"],
             "native": spec["runtime"], "reader": spec["stockFsmpReader"], "splitReceipt": spec["splitReceipt"],
-            "readmePrefix": spec["readmePrefix"], "sevenZip": spec["sevenZip"],
+            text_key: spec[text_key], "sevenZip": spec["sevenZip"],
+            **({"skseMetadata": metadata, "members": expected_tree} if not preview else {}),
             "sourceSplitCommit": spec["sourceSplitCommit"], "version": spec["version"], "memberCount": len(expected_tree),
             "changedMembers": changed, "motionRoutes": route_table, "exactReferenceMemberParity": expected is not None,
             "gameQualified": False}
