@@ -91,3 +91,24 @@ and real headset clearance separately before publication.
 
 Both tools read captures without connecting to the game. Pair a result with
 the runner exit status, VFS pins and restoration receipt.
+
+### RC body motion and two-wolf ownership
+
+The [paired scenes](resources/inspection/vr-addon/paired-routing) run independently.
+Copy the scene files beside the disposable test harness and its local signed-off
+STAGED-INPUTS.json. No profile or save data belongs in this repository.
+
+* On the female 3BA camera fixture, call gait.move_trial with the owned diagnostic,
+  the public controller-frame copier and the controller publisher that requires
+  current driver ownership and acknowledgment. Use direct movement with quick
+  teleport disabled in the disposable profile. Observe a neutral pose, two samples
+  of left Vive north pressed and touched, then restore input and observe the
+  stationary body. Run player_pose_readback.gait on the resulting measurements.
+  A touched-only sample is a negative control for travel in this setup.
+* On the male HIMBO scene, use the tail-only core, the male legacy mesh,
+  DynamicHDT, and the test_CLAW VR CBPC Contact Fixture actor base 0x800.
+  Run tail_role.verified_tail_configs before launch. Call tail_role.measure
+  after observing the player's Beast Form and tail_role.returned after human
+  reversion. Require the same two loaded identities, independent Body32 entries,
+  an active tail on the NPC, no player FSMP and a disabled disposable NPC.
+  The XML registration and console output cannot establish solver motion.

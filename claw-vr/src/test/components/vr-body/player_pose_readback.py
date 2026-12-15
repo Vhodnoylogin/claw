@@ -80,6 +80,45 @@ def verify_rig_log(lines):
     return {"leases": cycles, "idleEntries": holds}
 
 
+def gait(samples):
+    """Verify an idle to direct-wand motion to idle transition on the active player."""
+    require(samples.get("forward-settings") == [True, False] and not samples.get("gait-source-error"),
+            "Direct movement was not established")
+    identity = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+    actor = None
+    previous = -1
+    held, travelled = {}, []
+    for key in ("before", "moving", "moving2", "after"):
+        sample = samples["gait-" + key]
+        player, = sample["refs"]
+        who = (sample["sessionId"], sample["loadGeneration"], player["identity"], player["cellForm"])
+        if actor is None:
+            actor, start = who, player["position"]
+        require(actor == who and player["identity"]["form"] == "0x00000014" and
+                player["baseForm"] == "0x00000007" and player["loaded3D"] is True and
+                previous < sample["producerFrame"], "Player, world or frame mismatch")
+        previous = sample["producerFrame"]
+        pos = player["position"]
+        require(len(pos) == 3 and all(math.isfinite(v) for v in pos), "Invalid position")
+        travelled.append(math.dist(start[:2], pos[:2]))
+        angles = []
+        for name in ("CME L Thigh [LThg]", "CME R Thigh [RThg]"):
+            joint, = (node for node in sample["nodes"] if node["name"] == name)
+            require(joint["identity"] == player["identity"] and joint["status"] == "available"
+                    and joint["firstPerson"] is False, "Unowned stance helper")
+            rotation = joint["local"]["rotationRowMajor"]
+            require(len(rotation) == 9 and all(math.isfinite(v) for v in rotation), "Invalid rotation")
+            angles.append(rotation)
+        held[key] = angles
+    require(travelled[2] > travelled[1] > 0 and travelled[2] >= 10, "No observed forward progress")
+    for i in (0, 1):
+        require(math.dist(held["before"][i], identity) > .01 and
+                math.dist(held["before"][i], held["after"][i]) < 1e-5, "Did not resume the same idle pose")
+        require(all(math.dist(held[k][i], identity) < 1e-5 for k in ("moving", "moving2")),
+                "An idle rotation remained during movement")
+    return {"travelGU": travelled, "lastFrame": previous}
+
+
 def analyse(m):
     require(m["original-parameters"] == m["restored-parameters"], "Unrestored calibration")
     settings = m["trial-parameters"]

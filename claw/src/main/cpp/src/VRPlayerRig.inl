@@ -89,10 +89,15 @@ class VRPlayerRig {
             }
             lower[i]={Pin{joint},Pin{parent},joint->local,joint->local};
         }
-        constexpr float rate = 1.5f * 0.01745329252f;
-        constexpr float rv[6][3]={{.9122f,2.3047f,.8408f},{-.2092f,-2.2456f,-.8120f},
-            {.6112f,-1.0540f,0.f},{1.7150f,.2242f,0.f},
-            {-1.3021f,-.2039f,1.0102f},{-1.4396f,.4712f,-.8151f}};
+        // XP32 helper axes, in degrees. VRIK already staggers the right foot.
+        // Open the lead knee, bring the rear knee forward and compensate at
+        // the hocks. Do not spread the toes by simply scaling the whole pose.
+        constexpr float rate = 0.01745329252f;
+        constexpr float rv[6][3] = {
+            { 5.5374f, 11.4736f,  0.2699f}, {-4.3132f, -5.3416f, -0.6245f}, // thighs
+            { 1.5775f,  0.6721f,  0.0001f}, { 8.1108f,  5.0023f,  0.0006f}, // feet
+            {-6.2770f,-12.2287f, -0.3535f}, { 0.4511f,  5.0297f, -2.4667f}  // knees
+        };
         for(unsigned i=0;i<6;i++){
             auto& a=rv[i];
             float r=std::sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]);

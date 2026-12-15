@@ -36,3 +36,24 @@ class HandStepTests(unittest.TestCase):
         ] + [rows + rows[:1]]:
             with self.assertRaises(ValueError):
                 verify_rig_log(sample)
+
+    def test_stance_needs_real_motion_and_same_player(self):
+        from player_pose_readback import gait
+        actor = dict(form="0x00000014", runtimeHandle=20, loadGeneration=1)
+        rest = [1., 0., 0., 0., 1., 0., 0., 0., 1.]
+        held = [0., -1., 0., 1., 0., 0., 0., 0., 1.]
+        m = {"forward-settings": [True, False]}
+        for i, key in enumerate(("before", "moving", "moving2", "after")):
+            player = dict(identity=actor, baseForm="0x00000007", cellForm="cell", loaded3D=True,
+                          position=[min(i, 2)*8., 0., 0.])
+            joints = [dict(name=name, identity=actor, status="available", firstPerson=False,
+                           local={"rotationRowMajor": rest if i in (1, 2) else held})
+                      for name in ("CME L Thigh [LThg]", "CME R Thigh [RThg]")]
+            m["gait-" + key] = dict(refs=[player], nodes=joints, sessionId="game", loadGeneration=1, producerFrame=i)
+        self.assertEqual(gait(m)["travelGU"], [0, 8, 16, 16])
+        for prop, value in (("sessionId", "other"), ("producerFrame", 0),
+                            ("refs", m["gait-before"]["refs"]), ("nodes", m["gait-after"]["nodes"])):
+            bad = deepcopy(m)
+            bad["gait-moving"][prop] = value
+            with self.assertRaises(ValueError):
+                gait(bad)

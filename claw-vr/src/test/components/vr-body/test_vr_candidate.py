@@ -25,8 +25,8 @@ class FixedProfileCandidate(unittest.TestCase):
     def test_both_profiles_share_every_destination_except_player_mesh(self):
         profiles = rc.project(self.config, self.info, self.members)
         self.assertEqual(self.info.findtext("Name"), "CLAW - VR Werewolf Body")
-        self.assertEqual(self.info.findtext("Version"), "0.5.0-rc1")
-        self.assertIn("0.14.0-rc1", self.info.findtext("Description"))
+        self.assertEqual(self.info.findtext("Version"), "0.5.0-rc2")
+        self.assertIn("0.14.0-rc2", self.info.findtext("Description"))
         self.assertNotRegex(b"".join(self.files.values()).lower(), b"diagnostic|preview|-dev|experimental")
         for sex, layout in profiles.items():
             self.assertEqual(len(layout), 9)
