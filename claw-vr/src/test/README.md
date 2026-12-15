@@ -48,7 +48,7 @@ rewrites the shared skeleton nor edits VRIK's bone lookup table.
 
 Use the same human and wolf control above. Compare the default VRIK values
 10/13 with temporary headInFrontDistance 16 and headAboveDistance 23 on the
-wolf only. Recheck all 15 influential nodes of body_CLAWChest from its actual
+wolf only. Recheck all influential nodes of body_CLAWChest from its actual
 palette, compare controller tracking, and restore all settings before reversion.
 The camera diagnostics used a build without the optional adaptive contact
 header. The left arm is asymmetric, and exterior body coverage remains open.
