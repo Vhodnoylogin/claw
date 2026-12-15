@@ -1,5 +1,5 @@
-CLAW - VR Werewolf Body 0.5.0-rc2
-For Skyrim VR 1.4.15 with CLAW 0.14.0-rc2
+CLAW - VR Werewolf Body 0.5.0-rc3
+For Skyrim VR 1.4.15 with CLAW 0.14.0-rc3
 
 Install
 

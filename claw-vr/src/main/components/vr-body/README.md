@@ -1,6 +1,6 @@
 # CLAW VR body component
 
-The 0.5.0-rc2 body package requires the CLAW 0.14.0-rc2 core and VRIK. The
+The 0.5.0-rc3 body package requires the CLAW 0.14.0-rc3 core and VRIK. The
 fixed-profile installer checks that `CLAW.esp`, `vrik.esp` and `RaceMenu.esp` are
 active. Check the core version separately.
 The add-on supplies the VR armor override, meshes and their matching TRI files.
@@ -25,14 +25,14 @@ Keep component-specific C++, authoring tools and resources in this directory.
 Put corresponding tests and fixtures under `src/test/components/vr-body/`.
 Keep build outputs in ignored `target/` or the external workspace build directory.
 
-### Build the fixed-profile 0.5.0-rc2 body package
+### Build the fixed-profile 0.5.0-rc3 body package
 
 Use the verified body output from the `current-014-chest.json` recipe and
 the two-range-disabled override built by `vr_dispatch.py`. From `claw-vr/`
 run the following command. Choose a fresh archive in an external directory.
 
 ```powershell
-python -B src/main/components/vr-body/package_vr.py --resources '<body-output>' --esp '<dispatch-output>/package/CLAW - VR Body.esp' --seven-zip '<7z.exe>' --out '<external>/CLAW-VR-0.5.0-rc2.7z'
+python -B src/main/components/vr-body/package_vr.py --resources '<body-output>' --esp '<dispatch-output>/package/CLAW - VR Body.esp' --seven-zip '<7z.exe>' --out '<external>/CLAW-VR-0.5.0-rc3.7z'
 ```
 
 The packager reopens the armor override and checks the five distinct

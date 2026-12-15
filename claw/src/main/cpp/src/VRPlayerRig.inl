@@ -94,9 +94,9 @@ class VRPlayerRig {
         // the hocks. Do not spread the toes by simply scaling the whole pose.
         constexpr float rate = 0.01745329252f;
         constexpr float rv[6][3] = {
-            { 5.5374f, 11.4736f,  0.2699f}, {-4.3132f, -5.3416f, -0.6245f}, // thighs
-            { 1.5775f,  0.6721f,  0.0001f}, { 8.1108f,  5.0023f,  0.0006f}, // feet
-            {-6.2770f,-12.2287f, -0.3535f}, { 0.4511f,  5.0297f, -2.4667f}  // knees
+            { 8.1961f, 16.9097f,  0.9054f}, {-4.9243f, -6.1694f, -1.6907f}, // thighs
+            { 5.9007f,  1.0089f, -0.0123f}, {12.6798f,  4.2542f, -0.1529f}, // feet
+            {-10.0571f,-13.5744f, 1.0661f}, {-1.3031f,  4.1964f, -3.7994f}  // knees
         };
         for(unsigned i=0;i<6;i++){
             auto& a=rv[i];
