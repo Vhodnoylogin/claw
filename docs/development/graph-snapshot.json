@@ -1369,6 +1369,26 @@
       "relation": "observed-on",
       "source_id": "claw-portable-core-0140-20261215",
       "target_id": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-subject-read-contract-20261215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-subject-read-contract-20261215",
+      "target_id": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-preset-and-matrix-adapter-20261215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-subject-read-contract-20261215",
+      "target_id": "claw-preset-and-matrix-adapter-20261215"
     }
   ],
   "nodes": [
@@ -3210,6 +3230,24 @@
         "commit": "2452643352d9ac1eccde9f125ef8171002498759",
         "locator": "Builds/claw-transition-20261215/core-preview/VERIFICATION.json",
         "title": "CLAW 0.14.0-dev SE packaging produced byte-identical 7z 1da5b2bec794e5bc3b931148abac3f468297049b7b8586234643f0754718c699 on a clean clone after moving the verified split. All 56 members and eight installation routes matched. Native DLLs came from 4abcaae, chest split from af02c9e. The offline suite passed 1103 checks and skipped 30. Gameplay remains open."
+      }
+    },
+    {
+      "id": "claw-subject-read-contract-20261215",
+      "kind": "observation",
+      "payload": {
+        "title": "CLAW owns four single-actor reads. Portable Autotest passed 10 configuration checks and 16 synthetic SE and VR replies. Unit discovery ran 448 with 13 skips. Never used a live actor.",
+        "commit": "8a559c0ddb58f5ab725c6e41117a3be244638827",
+        "artifact": "e640c05229a95b145f34a0d768ad69ad6cc85a030c5908b2b4ab2c7f24293431",
+        "locator": "Local/chats/claw/delivery-20261215/claw.json"
+      }
+    },
+    {
+      "id": "claw-preset-and-matrix-adapter-20261215",
+      "kind": "issue",
+      "payload": {
+        "title": "Move preset and matrix evaluation and morph session policy to a consumer extension with archive compatibility.",
+        "state": "open"
       }
     }
   ],
