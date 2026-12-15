@@ -36,6 +36,8 @@ downward-held-1 shows the intended downward view. Keep both pairs unmodified.
 | isolate-rig-arm | none, four renamed XP32 aliases | 10 |
 | isolate-rig-all | none, 19 renamed XP32 aliases including fingers | 10 |
 | isolate-rig-name | none, one lookup name changed in the working reference skeleton | 10 |
+| isolate-rig-marker | none, XP32 with an empty SHIELD attachment | 10 |
+| isolate-rig-combined | none, XP32 with 19 aliases renamed and the same attachment | 10 |
 
 For isolate-rig-arm generate an external copy using
 `claw/src/main/python/vr/prepare_ik_aliases.py --arm-only` and the skeleton,
@@ -57,6 +59,24 @@ SHIELD name to X at offset 10605 in a fresh copy of the reference.
 Validate the original string table entry against the named NiNode first.
 The node, extra data and controller stay in place. This isolates the name
 lookup and cannot establish the effect of entirely removing the branch.
+
+## Reproducing the XP32 controls
+
+Use the installed XP32 skeleton as a read-only input. Generate the 19-name
+variant with `prepare_ik_aliases.py` without `--arm-only`. Its SHA-256 must be
+`cf437c111391a3be08e411c63596a5116acb966cd26fdd072f3e691919fa4e5b`.
+Run `claw/src/main/python/vr/prepare_xp32_marker.py` once on each input.
+Supply `--skeleton`, a fresh `--out-dir`, `--pynifly`, `--morphbench` and
+four `--body` arguments for the male and female core and first-person high
+weight bodies. Keep each proof.json with its output. The tool verifies all
+345 original transforms and the exact byte reversal. Each candidate adds
+one empty identity child of the left hand. It adds no skin weights.
+
+Compare the original, aliases alone, attachment alone and both changes in
+four separate sessions. Use a temporary overlay on the same path each time
+and verify the actual winning file. The only varied asset is shared with
+other werewolves, so keep these controls in an isolated solo session.
+The reference skeleton supplies no bytes to either generated control.
 
 ## Observations
 
