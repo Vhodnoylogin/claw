@@ -8,6 +8,8 @@ import sys
 
 import numpy as np
 
+from surface_probe import sightline
+
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / 'src/main/components/vr-body'))
 sys.path.insert(0, str(ROOT.parent / 'claw/src/test/components/contact-profiles'))
@@ -88,7 +90,7 @@ def captured_bones(observation, virtual_tri, *, layout):
     return observation['torsoBones']
 
 
-def clearance(shape, records, observation, *, virtual_tri=None, layout=LEGACY_LAYOUT):
+def clearance(shape, records, observation, *, virtual_tri=None, layout=LEGACY_LAYOUT, world_forward=None):
     """Consume one actor-bound native observation, including its effective TRI values.
 
     The caller verifies the subject, archive winner and native capture provenance.
@@ -118,6 +120,7 @@ def clearance(shape, records, observation, *, virtual_tri=None, layout=LEGACY_LA
     distance = float(contact_fit.triangle_distance([camera], surface)[0])
     return {'triangles': len(surface), 'closestReconstructedTorsoDistanceGu': distance,
             'leftCameraBallMarginGu': distance - near, 'torsoSeparatesFromBall': distance > near,
+            'orientedCenterLine': None if world_forward is None else sightline(surface, camera, world_forward, near),
             'renderedPixelsVerified': False}
 
 
@@ -129,7 +132,11 @@ def main():
     parser.add_argument('--layout', choices=TORSO_SHAPES, default=LEGACY_LAYOUT,
                         help='Select split-chest-0140 for the current first-person split body')
     parser.add_argument('--observation', type=Path, help='One already admitted native avatar envelope')
+    parser.add_argument('--world-forward', type=float, nargs=3, metavar=('X', 'Y', 'Z'),
+                        help='World direction from the same camera sample, normal to its near plane')
     args = parser.parse_args()
+    if args.world_forward and not args.observation:
+        parser.error('--world-forward requires --observation')
     assets = read_json(args.assets)
     shape, records = retained_torso(assets['nif'], assets['tri'], args.pynifly, layout=args.layout)
     result = observation_plan(shape, records)
@@ -138,7 +145,8 @@ def main():
         require(observation.get('schema') == 'claw-vr-vrik-world-avatar/1' and observation.get('status') == 'ready',
                 'Expected a ready native avatar envelope')
         result['clearance'] = clearance(shape, records, observation['sample'],
-                                        virtual_tri=assets['tri']['virtualPath'], layout=args.layout)
+                                        virtual_tri=assets['tri']['virtualPath'], layout=args.layout,
+                                        world_forward=args.world_forward)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

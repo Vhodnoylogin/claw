@@ -96,6 +96,16 @@ class AvatarTorsoTests(unittest.TestCase):
         self.assertFalse(changed['torsoSeparatesFromBall'])
         self.assertFalse(changed['renderedPixelsVerified'])
 
+    def test_camera_axis_exits_through_back_even_when_ball_clears(self):
+        shape, records, sample = case()
+        sample['camera'] = pose([50, 20, -3])
+        self.assertIsNone(clearance(shape, records, sample)['orientedCenterLine'])
+        result = clearance(shape, records, sample, world_forward=[0, 0, 1])
+        self.assertTrue(result['torsoSeparatesFromBall'])
+        hit, = result['orientedCenterLine']['hits']
+        self.assertEqual((hit['side'], hit['zone'], hit['depthGu']), ('back', 'beyond-near', 3.0))
+        self.assertFalse(result['renderedPixelsVerified'])
+
     def test_rejects_incomplete_or_culled_observations(self):
         shape, records, sample = case()
         sample['bones'].pop('spine')
