@@ -297,3 +297,16 @@ and group commands. Wild actors appear only on an explicit group command after
 the paired group is hidden. Group removal hides same-run owned references;
 showing a group reuses them without duplication or a new preset roll. No saved
 FF reference or assumed load-order prefix is reusable across sessions.
+
+## Reviewed actor reads
+
+[The product declaration](resources/autotest/subject-reads.json) lists the four
+global getters for the transformation status and coat. Review the actual
+implementation before allowing those functions to repeat. The operator supplies
+the reviewed document, its canonical digest and the allowed actors in the frozen
+Autotest configuration. A scenario alone grants no access.
+
+Run `python -B claw/src/test/python/integration/subject_reads.py <autotest-root>`
+from the repository root against a trusted checkout or the extracted portable
+package. This checks SE and VR configuration and synthetic replies. It does
+not start the game or certify an installed plugin.

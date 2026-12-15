@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "editions": [
+    "se",
+    "vr"
+  ],
+  "script": "CLAWDistributionNative",
+  "reads": {
+    "GetStatus": "int",
+    "GetAppliedCoatPattern": "string",
+    "GetCoatPatternStatus": "string",
+    "GetCoatSurfaceAuditChunks": "string[]"
+  }
+}
