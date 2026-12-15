@@ -1514,6 +1514,71 @@
       "relation": "reports",
       "source_id": "claw-vr-player-posture-colour-1215",
       "target_id": "claw-vr-restore-trace-1215"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-test-environment-operations"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-se-anatomy-and-motion-feature"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-open-knee-visual-review-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-open-knee-visual-review-1215"
+    },
+    {
+      "relation": "affects",
+      "source_id": "claw-vr-rc3-payload-contact-1215",
+      "target_id": "claw-vr-extension-feature"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-rc3-payload-contact-1215"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-ready-transition-1215"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-restore-trace-1215"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-050-contact-payload-gap"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-player-self-contact-release-profile"
+    },
+    {
+      "relation": "reports",
+      "source_id": "claw-0140-paired-knee-rc3-1215",
+      "target_id": "claw-vr-stock-contact-bank-activation-request"
     }
   ],
   "nodes": [
@@ -3467,7 +3532,7 @@
       "id": "claw-vr-ready-transition-1215",
       "kind": "issue",
       "payload": {
-        "title": "Preserve accepted eye control and hand tracking. Prove stationary to locomotion transitions and toe floor contact on both sexes before enabling CLAW_VR_READY_STANCE by default. Poll cadence too slow for phase transitions. Revalidate attachment contacts and occlusion.",
+        "title": "RC3 direct-wand travel retired the idle stance on both measured thighs. Confirm male travel and feet against the actual ground, inspect the leading knee and transitions in a physical headset.",
         "state": "open"
       }
     },
@@ -3475,7 +3540,33 @@
       "id": "claw-vr-restore-trace-1215",
       "kind": "issue",
       "payload": {
-        "title": "Release of six owned joints is reported in 644095. In fbd911 the final native log ends at shape validation even though the observer confirms actor reversion and restoration. Flush the small post-release receipt and distinguish it from actor cleanup.",
+        "title": "The VR rig flushes an explicit release trace. RC3 gameplay recorded original wrist slot, 22/22 alias names, removed marker and 6/6 helper restoration. This is separate from profile recovery.",
+        "state": "resolved"
+      }
+    },
+    {
+      "id": "claw-0140-paired-knee-rc3-1215",
+      "kind": "observation",
+      "payload": {
+        "title": "CLAW 0.14.0-rc3 and VR body 0.5.0-rc3, local byte-reproduced 7z. Stock XP32 female 3BA at VRIK 16/23. Across six samples median knee span 32.02 to 47.53, feet 42.37 to 56.45, stagger 23.76 to 10.46 GU. Neutral thigh helpers for observed travel of 395.79 GU and returned to idle. Human reversion restored 6 helpers, 22 aliases and original wrist slot. SE 3BA and HIMBO checked with the two pinned providers. VR simultaneous HIMBO player and NPC, no player FSMP, NPC tail registered and fallback coat matched. No full CBPC bank, nonzero wild morph, physical HMD or shipping claim.",
+        "commit": "b6cec74890c726054fdd393a7dccd65365b9dc42",
+        "artifact": "f96dee9503ce2ee8b83daa77565d4b23317d4d9ab3c4f71d5ac79594408c52c7",
+        "locator": "Local/chats/claw/acceptance-1215/claw-paired.json"
+      }
+    },
+    {
+      "id": "claw-vr-open-knee-visual-review-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "Inspect leading knee silhouette in both headset eyes. Held first-person captures establish a wider support stance, not toe loading, all locomotion, floor collision or a headset verdict.",
+        "state": "open"
+      }
+    },
+    {
+      "id": "claw-vr-rc3-payload-contact-1215",
+      "kind": "issue",
+      "payload": {
+        "title": "Candidate installer is VR body only. Receiver skeleton SHA 136386c0 from additive chest proof differs from supported b64b614d. Retain the latter and prove private actor registration before adding CBPC.",
         "state": "open"
       }
     }
