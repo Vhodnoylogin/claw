@@ -1584,6 +1584,11 @@
       "relation": "observed-on",
       "source_id": "task-f781d63c4b8349b1bdca1477de7a150c-635c8b57",
       "target_id": "claw-shared-matrix-projection"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "task-270e3e6e5bf84c45899e31ba46e381a1-635c8b57",
+      "target_id": "claw-regional-coat-feature"
     }
   ],
   "nodes": [
@@ -3583,6 +3588,16 @@
         "commit": "32abb30d667fa428183556595f2b3e4a3c16d2d5",
         "artifact": "96f7289d379a347136ffe4c8e52b30615b59138c616bf1ebab7cb2996a84c06e",
         "locator": "workspace/task-f781d63c4b8349b1bdca1477de7a150c"
+      }
+    },
+    {
+      "id": "task-270e3e6e5bf84c45899e31ba46e381a1-635c8b57",
+      "kind": "observation",
+      "payload": {
+        "title": "W4 preflight only on ddd89d8db4154392088bd990b6ce36fef506c954. Journal b4e631f389372366cc08a1c962631cad6d49748c. Z3 proved query predicates and exposed the quarantine omission. Lean proved audit access and eight oracle cases. Missing owner inputs and unsupported C++ accounting. No W4 plan admission, implementation, native execution or game qualification.",
+        "commit": "ddd89d8db4154392088bd990b6ce36fef506c954",
+        "artifact": "5391e236e7cea10cc6b0fc1b154457da8e84a7eccc4aa4a500319c549f4deb04",
+        "locator": "workspace/task-270e3e6e5bf84c45899e31ba46e381a1"
       }
     }
   ],
