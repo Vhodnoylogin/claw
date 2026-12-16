@@ -21,7 +21,7 @@
 
 ## Browse from any checkout
 
-Use the `graph/` directory of the repository or open the JSON file on GitHub. Stable IDs are searchable in both graph data and the [core documentation](../claw/src/main/docs/), [VR add-on documentation](../claw-vr/README.md) and [continuation notes](current-state.md). Run these read-only commands at the root of a local checkout.
+Use the `graph/` directory of the repository or open the JSON file on GitHub. Stable IDs are searchable in both graph data and the [core documentation](../claw/src/docs/), [VR add-on documentation](../claw%20vr/README.md) and [continuation notes](current-state.md). Run these read-only commands at the root of a local checkout.
 
 ```sh
 rg -n '"claw-vr-extension-feature"' graph/dependency-graph.json

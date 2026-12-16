@@ -1,16 +1,27 @@
 # CLAW development workspace
 
-This repository contains three separately maintained parts.
+Each module keeps code in `src/`, checks and fixtures in `test/` and authored inputs in `resources/`.
 
 | Directory | Contents |
 | --- | --- |
-| [claw/](claw/README.md) | Main mod, shared native runtime, models, morph matrices, coat selection, and SE acceptance fixtures. |
-| [claw-vr/](claw-vr/README.md) | Optional add-on, first-person body and installer tooling, and VR acceptance scenes. Requires the main mod. |
-| [graph/](graph/README.md) | CLAW's portable development graph and evidence index. |
+| [common part](common%20part/README.md) | Shared C++ projection and matrix ABI, compiled by the game and editor. |
+| [claw](claw/README.md) | Main mod, SKSE runtime, Papyrus, authoring tools and Morphbench editor. |
+| [claw vr](claw%20vr/README.md) | First-person assets, VR dispatch and inspection scenes. Requires CLAW. |
+| [release-builder](release-builder/src/) | Core and VR archive builders, provenance checks and package tests. |
+| [graph](graph/README.md) | Development graph and versioned evidence. |
 
-Run python -B build.py test for the main mod and python -B claw-vr/build.py test
-for the add-on. Use separate generated output directories. Live sessions,
-game saves, screenshots, tool logs and crash dumps are local.
+Run these commands at the repository root with Python 3.12. Archive inputs and output paths should be absolute.
+
+    python -B build.py test
+    python -B build.py test-vr
+    python -B build.py test-release
+    python -B build.py prepare-core --help
+    python -B build.py package-core --help
+    python -B build.py vr --help
+    python -B build.py package-vr --help
+
+The core and VR test commands replace the former per-module build scripts. The vr action prepares resources and package-vr creates the candidate archive.
+For offline native tests configure CMake with -DCLAW_BUILD_TESTS=ON -DCLAW_BUILD_PLUGIN=OFF and run CTest in the generated build tree.
 
 develop contains development work. Released builds and their source revisions
 are available from [GitHub Releases](https://github.com/Vhodnoylogin/claw/releases)

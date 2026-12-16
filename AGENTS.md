@@ -4,19 +4,18 @@ Repository: https://github.com/Vhodnoylogin/claw
 Default branch: main
 
 Read the top-level README and the affected component README before editing.
-The main mod is under claw/, the optional VR add-on is under claw-vr/, and
-portable graph data are under graph/. The shared runtime and asset tools live
-in claw/. Paths below are relative to the affected component unless noted.
+The main mod is under claw/, the optional VR add-on is under claw vr/, and
+portable graph data are under graph/. The runtime and authoring tools live in claw/. Archive builders live in release-builder/. Paths below are relative to the affected component unless noted.
 The active development branch is develop.
-Production source, authored resources and documentation live under `src/main/`;
-all tests and reusable inspection fixtures live under `src/test/`. Generated
+Production code and documentation live under src/ and authored inputs under resources/.
+all tests and reusable inspection fixtures live under `test/`. Generated
 output belongs in ignored `target/` or a configured external build directory.
 Keep the root clean. Do not commit generated DLL/PEX/ESP/ZIP or release payloads,
 including through LFS; authored binary inputs need origin/hash/licence records.
-Machine paths belong in ignored `build.local.json`; see `src/main/docs/rebuild.md`.
+Machine paths belong in ignored `build.local.json`; see `src/docs/rebuild.md`.
 
-CLAW owns the shared C++ matrix kernel in `src/main/cpp/shared/` and the
-paired editor in `claw/src/main/morphbench-plugin/`. Keep the editor's four
+CLAW owns the shared C++ matrix kernel in `common part/src/` and the
+paired editor in `claw/src/morphbench-plugin/`. Keep the editor's four
 input digests current after verifying kernel and matrix compatibility.
 The Morphbench host remains a separate product.
 
@@ -24,7 +23,7 @@ Released source and reusable test source reach `main`; unfinished work uses one
 active development branch based on latest released main. Verify fresh remote
 refs, unique commits and worktree ownership before removing merged task branches.
 Preserve historical tags/assets, owner work and required upstream/service branches.
-Read `src/main/docs/release-workflow.md` before packaging or publication.
+Read `src/docs/release-workflow.md` before packaging or publication.
 End-user archives contain ready runtime/install files, required notices and brief
 user instructions only. Keep developer sources, build instructions/toolchains
 and test fixtures outside the working mod archive; publish matching source and
@@ -52,8 +51,8 @@ Do not commit credentials, external model weights, live sessions or local caches
   settings, expected positions and measurements. Save native game logs and the
   corresponding bone, collider, contact or motion measurements for each SE/VR
   run. Morphbench owns tool fixes. Keep offline checks and game results distinct.
-- Keep reusable scene scripts, placements and fixture inputs in `src/test/` and
-  list each scene in `src/test/README.md`. Keep MO2, Morphbench and Autotest
+- Keep reusable scene scripts, placements and fixture inputs in `test/` and
+  list each scene in `test/README.md`. Keep MO2, Morphbench and Autotest
   logs in separate local collections outside Git. Retain their evidence and
   improvement notes for batch handoff when the owner requests it.
 - Update the compact checkpoint after verified milestones. Keep it within 6 KiB
