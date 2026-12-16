@@ -1579,6 +1579,11 @@
       "relation": "reports",
       "source_id": "claw-0140-paired-knee-rc3-1215",
       "target_id": "claw-vr-stock-contact-bank-activation-request"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "task-f781d63c4b8349b1bdca1477de7a150c-635c8b57",
+      "target_id": "claw-shared-matrix-projection"
     }
   ],
   "nodes": [
@@ -3568,6 +3573,16 @@
       "payload": {
         "title": "Candidate installer is VR body only. Receiver skeleton SHA 136386c0 from additive chest proof differs from supported b64b614d. Retain the latter and prove private actor registration before adding CBPC.",
         "state": "open"
+      }
+    },
+    {
+      "id": "task-f781d63c4b8349b1bdca1477de7a150c-635c8b57",
+      "kind": "observation",
+      "payload": {
+        "title": "CLAW four-module refactor 32abb30d667fa428183556595f2b3e4a3c16d2d5. Shared projection and editor pins, one build CLI and 7z roundtrip. Core, VR and release tests 1252 passed 41 skipped, 26 native passes. Z3 claim claw-layout-contracts-1216. No SKSE or live qualification.",
+        "commit": "32abb30d667fa428183556595f2b3e4a3c16d2d5",
+        "artifact": "96f7289d379a347136ffe4c8e52b30615b59138c616bf1ebab7cb2996a84c06e",
+        "locator": "workspace/task-f781d63c4b8349b1bdca1477de7a150c"
       }
     }
   ],
