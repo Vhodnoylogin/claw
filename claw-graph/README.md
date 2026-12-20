@@ -21,13 +21,13 @@
 
 ## Browse from any checkout
 
-Use the `graph/` directory of the repository or open the JSON file on GitHub. Stable IDs are searchable in both graph data and the [core documentation](../claw/src/docs/), [VR add-on documentation](../claw%20vr/README.md) and [continuation notes](current-state.md). Run these read-only commands at the root of a local checkout.
+Use the `claw-graph/` directory of the repository or open the JSON file on GitHub. Stable IDs are searchable in both graph data and the [core documentation](../claw/src/docs/), [VR add-on documentation](../claw%20vr/README.md) and [continuation notes](current-state.md). Run these read-only commands at the root of a local checkout.
 
 ```sh
-rg -n '"claw-vr-extension-feature"' graph/dependency-graph.json
-rg -n '"claw-vr-posed-skin-and-provider-frames"' graph/dependency-graph.json
-git log -1 -- graph/dependency-graph.json
-git show <revision>:graph/dependency-graph.json
+rg -n '"claw-vr-extension-feature"' claw-graph/dependency-graph.json
+rg -n '"claw-vr-posed-skin-and-provider-frames"' claw-graph/dependency-graph.json
+git log -1 -- claw-graph/dependency-graph.json
+git show <revision>:claw-graph/dependency-graph.json
 ```
 
 Read the graph at the revision under review. Use the branch's present source to find the current implementation and a node's recorded commit to identify earlier verified inputs, when that commit is available. To follow an issue or requirement, search its ID, inspect edges with that ID as either endpoint, then open the neighboring nodes. A newer implementation calls for its own applicable evidence.

@@ -5,7 +5,7 @@ Default branch: main
 
 Read the top-level README and the affected component README before editing.
 The main mod is under claw/, the optional VR add-on is under claw vr/, and
-portable graph data are under graph/. The runtime and authoring tools live in claw/. Archive builders live in release-builder/. Paths below are relative to the affected component unless noted.
+portable graph data are under claw-graph/. The runtime and authoring tools live in claw/. Archive builders live in release-builder/. Paths below are relative to the affected component unless noted.
 The active development branch is develop.
 Production code and documentation live under src/ and authored inputs under resources/.
 all tests and reusable inspection fixtures live under `test/`. Generated

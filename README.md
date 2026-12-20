@@ -8,7 +8,7 @@ Each module keeps code in `src/`, checks and fixtures in `test/` and authored in
 | [claw](claw/README.md) | Main mod, SKSE runtime, Papyrus, authoring tools and Morphbench editor. |
 | [claw vr](claw%20vr/README.md) | First-person assets, VR dispatch and inspection scenes. Requires CLAW. |
 | [release-builder](release-builder/src/) | Core and VR archive builders, provenance checks and package tests. |
-| [graph](graph/README.md) | Development graph and versioned evidence. |
+| [claw-graph](claw-graph/README.md) | Development graph and versioned evidence. |
 
 Run these commands at the repository root with Python 3.12. Archive inputs and output paths should be absolute.
 

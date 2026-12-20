@@ -12,7 +12,7 @@ Elegant texture dependency.
 | Build the add-on | [VR body builder and packaging](src/components/vr-body/README.md) |
 | Qualify the geometry and first-person body | [Technical notes](src/docs/vr-body.md) |
 | Inspect both body families and contact | [Saved test scenes](test/resources/inspection/vr-addon/README.md) |
-| Continue development | [Graph and acceptance evidence](../graph/README.md) |
+| Continue development | [Graph and acceptance evidence](../claw-graph/README.md) |
 
 From the repository root, run python -B build.py test-vr. Run
 python -B build.py vr --help for exact archive inputs and an

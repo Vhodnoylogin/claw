@@ -12,7 +12,7 @@ The ordinary positive control discovered the player and an independent NPC
 from an installed opt-in quest. The single-byte mismatched configuration
 refused both registrations and the same scenario exited normally with the
 appearance lifetime fix. The live production bank was still refused at the
-stock ear matrix attribution check. See the [portable graph](../../../graph/README.md)
+stock ear matrix attribution check. See the [portable graph](../../../claw-graph/README.md)
 for the supported boundary and outstanding requirements.
 
 For the next integrated build, pin the public CBPC 1.7.2 Skyrim VR bytes,
