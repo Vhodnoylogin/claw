@@ -1589,6 +1589,11 @@
       "relation": "observed-on",
       "source_id": "task-270e3e6e5bf84c45899e31ba46e381a1-635c8b57",
       "target_id": "claw-regional-coat-feature"
+    },
+    {
+      "relation": "observed-on",
+      "source_id": "task-797446f5e926454aa7a668869a231582-635c8b57",
+      "target_id": "claw-shared-matrix-projection"
     }
   ],
   "nodes": [
@@ -3598,6 +3603,16 @@
         "commit": "ddd89d8db4154392088bd990b6ce36fef506c954",
         "artifact": "5391e236e7cea10cc6b0fc1b154457da8e84a7eccc4aa4a500319c549f4deb04",
         "locator": "workspace/task-270e3e6e5bf84c45899e31ba46e381a1"
+      }
+    },
+    {
+      "id": "task-797446f5e926454aa7a668869a231582-635c8b57",
+      "kind": "observation",
+      "payload": {
+        "title": "Proposed 19 feature links and 57 W4 evidence contracts. Lean and Z3 checked abstract gates only. Review knowledge/product-plans/w4-coverage-1220/README.md before historical reconciliation and product model binding. No authority change.",
+        "commit": "9b06eff8735ec87f5816549aa76308977124c402",
+        "artifact": "2a87a0a9b86e6624613b03d20405ee82282945b0ab7dce213eabb7fefe58270c",
+        "locator": "workspace/task-797446f5e926454aa7a668869a231582"
       }
     }
   ],
