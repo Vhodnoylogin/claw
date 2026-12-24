@@ -64,14 +64,14 @@ artifacts and MO2, Morphbench and Autotest logs outside the repository.
   checks moved out of the default unit suite without changing their assertions:
   ten historical FOMOD checks, three actual surface-repair checks, one six-resource
   hash inventory and two compiled wild-NPC fixture checks.
-- `cpp/`: native CTest source, built through the root CMake project.
+- `cpp/`: native CTest source, built through the workspace CMake project.
 - `resources/`: human preset XML, Spriggit NPC sources and the portable inspection
   kit. `papyrus/` contains scripts used only by test plugins.
 
 From repository root, default source checks are:
 
 ```powershell
-python ../build.py test
+python development/tools/build/build.py test
 ```
 
 The wrapper runs unit, physics, VR and contact-profile suites. Run the
@@ -115,7 +115,7 @@ The compiled wild fixture must exist at
 Spriggit YAML from resources/plugins using the configured external Spriggit tool:
 
 ```powershell
-python ../build.py plugins 'test_CLAW - Wild Preset Fixture'
+python development/tools/build/build.py plugins 'test_CLAW - Wild Preset Fixture'
 ```
 
 The historical FOMOD class additionally requires the exact retained

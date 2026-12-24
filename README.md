@@ -14,17 +14,27 @@ See [build instructions](development/docs/core/rebuild.md), [engineering notes](
 
 Run these commands at the repository root with Python 3.12. Archive inputs and output paths should be absolute.
 
-    python -B build.py test
-    python -B build.py test-vr
-    python -B build.py test-release
-    python -B build.py prepare-core --help
-    python -B build.py package-core --help
-    python -B build.py vr --help
-    python -B build.py package-vr --help
+    python -B development/tools/build/build.py test
+    python -B development/tools/build/build.py test-vr
+    python -B development/tools/build/build.py test-release
+    python -B development/tools/build/build.py prepare-core --help
+    python -B development/tools/build/build.py package-core --help
+    python -B development/tools/build/build.py vr --help
+    python -B development/tools/build/build.py package-vr --help
 
 The core and VR test commands replace the former per-module build scripts. The vr action prepares resources and package-vr creates the candidate archive.
-For offline native tests configure CMake with -DCLAW_BUILD_TESTS=ON -DCLAW_BUILD_PLUGIN=OFF and run CTest in the generated build tree.
+For offline native tests use a fresh build directory.
+
+    cmake -S development/tools/build -B target/native -DCLAW_BUILD_TESTS=ON -DCLAW_BUILD_PLUGIN=OFF
+    cmake --build target/native --config Release
+    ctest --test-dir target/native -C Release --output-on-failure
 
 develop contains development work. Released builds and their source revisions
 are available from [GitHub Releases](https://github.com/Vhodnoylogin/claw/releases)
 and [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/194798).
+
+## License
+
+CLAW's own code is available under MIT. Original assets and documentation
+are available under CC BY-SA 4.0. Both are free of charge. Resources from
+other mods remain subject to their authors' terms. See [LICENSE](LICENSE).

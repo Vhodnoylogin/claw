@@ -54,15 +54,15 @@ The game mod and the separately packaged plugin compile the same evaluator.
 Run the following commands from the repository root.
 
 ```text
-python build.py test
-python build.py test-integration
-python build.py bodies --help
-python build.py native -?
-python build.py plugins --help
-python build.py package --help
+python development/tools/build/build.py test
+python development/tools/build/build.py test-integration
+python development/tools/build/build.py bodies --help
+python development/tools/build/build.py native -?
+python development/tools/build/build.py plugins --help
+python development/tools/build/build.py package --help
 ```
 
-The root CMake project also supports ordinary `cmake -S . -B target/native`
+The workspace CMake project also supports ordinary `cmake -S development/tools/build -B target/native`
 configuration. Native builds use an external pinned CommonLibSSE-NG SDK and the
 official SKEE/OBody headers. Local tool paths go in ignored `build.local.json`.
 Read the [build instructions](../docs/core/rebuild.md) for exact prerequisites,

@@ -21,7 +21,7 @@ available, run the following commands. Use `--wasm-compiler <path>` if
 Clang is outside the search path.
 
 ```sh
-python -B build.py morphbench-plugin
+python -B development/tools/build/build.py morphbench-plugin
 python -B -m unittest discover -s development/claw/test/morphbench-plugin
 node --require ./development/claw/target/plugin/matrix-kernel.js development/claw/test/morphbench-plugin/sdk-integration.cjs development/claw/target/plugin/catalog.json <morphbench>/development/src/main/application/web/addon-sdk.js
 ```

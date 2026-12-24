@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parent / "development"
+ROOT = Path(__file__).resolve().parents[2]
 CORE, VR, RELEASE = (ROOT / name for name in ("claw", "claw vr", "release-builder"))
 TOOLS = CORE / "src/python/build-tools"
 SUITES = {

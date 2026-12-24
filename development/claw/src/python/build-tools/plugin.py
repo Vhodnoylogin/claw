@@ -5,7 +5,7 @@ Reusable test sources: test/resources/plugins/<name>/.
 Generated ESPs: target/plugins/released/ and target/test-assets/plugins/.
 No compiled ESP is an authoring input or tracked source.
 
-python build.py plugins [name ...]
+python development/tools/build/build.py plugins [name ...]
 python src/python/build-tools/plugin.py check [name ...]
 
 The default compiler is the external Spriggit CLI on PATH, or the explicit

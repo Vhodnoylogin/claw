@@ -1,7 +1,7 @@
 # CLAW Distribution development companion
 
 The native source now lives in `src/cpp`; its independent regression tests
-live in `test/cpp`. The repository-root CMake entry point delegates here.
+live in `test/cpp`. The CMake entry point in `development/tools/build/` delegates here.
 Use a fresh `target/native` or external build directory. Generated DLLs, object
 files, executables and reports are not source resources and are not tracked.
 The runtime implementation has not changed as part of this layout migration.

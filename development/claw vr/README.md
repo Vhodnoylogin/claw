@@ -14,7 +14,7 @@ Elegant texture dependency.
 | Inspect both body families and contact | [Saved test scenes](test/resources/inspection/vr-addon/README.md) |
 | Continue development | [Graph and acceptance evidence](../../architecture/graph/README.md) |
 
-From the repository root, run python -B build.py test-vr. Run
-python -B build.py vr --help for exact archive inputs and an
+From the repository root, run python -B development/tools/build/build.py test-vr. Run
+python -B development/tools/build/build.py vr --help for exact archive inputs and an
 external output path. The diagnostic scenes use the TEST VR stand and
 disposable actors. Generated archives and sessions stay outside Git.

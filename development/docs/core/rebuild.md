@@ -3,7 +3,7 @@
 The current source layout separates maintained inputs from generated output.
 Production sources live in `src/`, every test and reusable fixture in
 `test/`, and generated files in ignored `target/` or an explicit external
-build directory. Run direct `src/` commands inside `development/claw/`. Run `python build.py` and top-level CMake commands at the repository root.
+build directory. Run direct `src/` commands inside `development/claw/`. Run `python development/tools/build/build.py` and top-level CMake commands at the repository root.
 
 The released 0.7.0.0 runtime has its own [recorded game evidence](verification-20261031.md).
 The reorganized donor pipeline has now passed a fresh Steam Blender 5.2.3 LTS
@@ -105,12 +105,12 @@ and DLL outputs never become source through LFS.
 ## Checks and packaging
 
 The root build entrypoint exposes `test`, `test-integration`, `bodies`, `native`,
-`plugins`, `package` and `package-core` actions. `python build.py test` runs the source-level unit,
+`plugins`, `package` and `package-core` actions. `python development/tools/build/build.py test` runs the source-level unit,
 physics and VR Python suites; it does not run the compiled inspection validator.
 Native CTest checks are part of the native build contract. All test code and
 fixtures are under [test](../../claw/test/README.md).
 
-`python build.py test-integration` runs the prepared-resource tests and inspection
+`python development/tools/build/build.py test-integration` runs the prepared-resource tests and inspection
 validator. Compile the wild fixture from
 `test/resources/plugins/` before its record tests and inspection validator.
 Real-body regression cases also require their declared generated inputs, while
@@ -145,7 +145,7 @@ below to absolute paths. `$split` contains the original verified
 file and `$sevenZip` is the reviewed 7-Zip executable.
 
 ```powershell
-python build.py prepare-core `
+python development/tools/build/build.py prepare-core `
   --template "$template" --seven-zip "$sevenZip" `
   --split-receipt "$split/core-chest-split.json" `
   --runtime "$native/core/src/cpp/Release/CLAWDistribution.dll" `
@@ -153,7 +153,7 @@ python build.py prepare-core `
   --reader "$native/reader/Release/CLAWStockFsmpMatrixReader.dll" `
   --reader-receipt "$native/reader/BUILD.json" --out "$out/INPUTS.json"
 if ($LASTEXITCODE) { throw "Core input verification failed" }
-python build.py package-core --inputs "$out/INPUTS.json" --out "$out/CLAW-0.14.0-dev-SE.7z"
+python development/tools/build/build.py package-core --inputs "$out/INPUTS.json" --out "$out/CLAW-0.14.0-dev-SE.7z"
 ```
 
 The [preparation script](../../release-builder/src/prepare-core-014.py) pins the
