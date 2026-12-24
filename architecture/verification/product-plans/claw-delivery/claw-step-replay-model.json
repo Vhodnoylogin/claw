@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_player": "Bool",
+    "b_travel": "Bool",
+    "c_restoration": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_player",
+    "b_travel",
+    "c_restoration"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_player b_travel",
+      "rationale": "Require active leg identity and observed world motion."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_restoration",
+      "rationale": "Stale samples or no movement are not passing observations."
+    }
+  ],
+  "witness": {
+    "a_player": "true",
+    "b_travel": "true",
+    "c_restoration": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "claw-step-replay-requirement",
+      "kind": "requirement",
+      "title": "Require an owned player, measured movement and pose recovery before a step passes",
+      "entry": "claw-step-replay-requirement"
+    },
+    {
+      "id": "claw-step-replay-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "claw-step-replay-validate",
+      "kind": "module",
+      "title": "validate claw-step-replay"
+    },
+    {
+      "id": "claw-step-replay-validate-contract",
+      "kind": "module-contract",
+      "title": "Require active leg identity and observed world motion."
+    },
+    {
+      "id": "claw-step-replay-validate-function",
+      "kind": "function",
+      "title": "gait",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/player_pose_readback.py",
+        "symbol": "gait"
+      }
+    },
+    {
+      "id": "claw-step-replay-publish",
+      "kind": "module",
+      "title": "publish claw-step-replay"
+    },
+    {
+      "id": "claw-step-replay-publish-contract",
+      "kind": "module-contract",
+      "title": "Stale samples or no movement are not passing observations."
+    },
+    {
+      "id": "claw-step-replay-publish-function",
+      "kind": "function",
+      "title": "verify_rig_log",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/player_pose_readback.py",
+        "symbol": "verify_rig_log"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "claw-step-replay-architecture"
+    },
+    {
+      "source_id": "claw-step-replay-requirement",
+      "relation": "allocates",
+      "target_id": "claw-step-replay-architecture"
+    },
+    {
+      "source_id": "claw-step-replay-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-step-replay-validate"
+    },
+    {
+      "source_id": "claw-step-replay-validate",
+      "relation": "exposes-contract",
+      "target_id": "claw-step-replay-validate-contract"
+    },
+    {
+      "source_id": "claw-step-replay-validate",
+      "relation": "contains-function",
+      "target_id": "claw-step-replay-validate-function"
+    },
+    {
+      "source_id": "claw-step-replay-validate-function",
+      "relation": "implements-contract",
+      "target_id": "claw-step-replay-validate-contract"
+    },
+    {
+      "source_id": "claw-step-replay-validate",
+      "relation": "addresses",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw-step-replay-validate-contract",
+      "relation": "addresses",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw-step-replay-validate-function",
+      "relation": "addresses",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw-step-replay-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-step-replay-publish"
+    },
+    {
+      "source_id": "claw-step-replay-publish",
+      "relation": "exposes-contract",
+      "target_id": "claw-step-replay-publish-contract"
+    },
+    {
+      "source_id": "claw-step-replay-publish",
+      "relation": "contains-function",
+      "target_id": "claw-step-replay-publish-function"
+    },
+    {
+      "source_id": "claw-step-replay-publish-function",
+      "relation": "implements-contract",
+      "target_id": "claw-step-replay-publish-contract"
+    },
+    {
+      "source_id": "claw-step-replay-publish",
+      "relation": "addresses",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw-step-replay-publish-contract",
+      "relation": "addresses",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw-step-replay-publish-function",
+      "relation": "addresses",
+      "target_id": "claw-step-replay-requirement"
+    },
+    {
+      "source_id": "claw-step-replay-publish",
+      "relation": "uses-module",
+      "target_id": "claw-step-replay-validate"
+    },
+    {
+      "source_id": "claw-step-replay-publish-function",
+      "relation": "calls",
+      "target_id": "claw-step-replay-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "claw-step-replay-validate-function",
+      "claim": "Bool.and a_player b_travel = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "claw-step-replay-publish-function",
+      "claim": "Bool.and valid c_restoration = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "claw-step-replay-validate-contract",
+      "claim": "valid = Bool.true → a_player = Bool.true ∧ b_travel = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "claw-step-replay-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_restoration = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "claw-step-replay-requirement",
+      "claim": "accepted = Bool.true → (a_player = Bool.true ∧ b_travel = Bool.true) ∧ c_restoration = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "claw-step-replay-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_player b_travel) c_restoration = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_player": "true",
+              "b_travel": "false",
+              "c_restoration": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_player b_travel) c_restoration = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_player": "true",
+              "b_travel": "true",
+              "c_restoration": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_player": "true",
+          "b_travel": "false",
+          "c_restoration": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

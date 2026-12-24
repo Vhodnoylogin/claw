@@ -1,0 +1,290 @@
+{
+  "version": 2,
+  "product": "morphbench",
+  "parameters": {
+    "candidate": "Nat",
+    "complete": "Bool",
+    "previous": "Nat",
+    "result": "Nat",
+    "snapshot": "Nat"
+  },
+  "inputParameters": [
+    "candidate",
+    "complete",
+    "previous"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.eq_false_or_eq_true",
+      "Eq.trans",
+      "Eq.symm",
+      "Nat.noConfusion",
+      "Or.symm",
+      "True.intro",
+      "rfl",
+      "congrArg",
+      "cond",
+      "candidate",
+      "snapshot"
+    ],
+    "allowedAxioms": []
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "snapshot = previous",
+      "rationale": "The previously owned slider and vertex buffers stay detached from the candidate."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "result = cond complete candidate snapshot",
+      "rationale": "If a synchronous refresh or draw fails, swap back the detached buffers. The state excludes GPU contents."
+    }
+  ],
+  "witness": {
+    "candidate": "1",
+    "complete": "true",
+    "previous": "0",
+    "snapshot": "0",
+    "result": "1"
+  },
+  "nodes": [
+    {
+      "id": "morphbench",
+      "kind": "product",
+      "title": "morphbench"
+    },
+    {
+      "id": "mb-rollback-requirement",
+      "kind": "requirement",
+      "title": "A failed synchronous preview operation restores the original in-memory state",
+      "entry": "mb-rollback-requirement"
+    },
+    {
+      "id": "mb-rollback-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "mb-rollback-validate",
+      "kind": "module",
+      "title": "Slider buffer exchange"
+    },
+    {
+      "id": "mb-rollback-validate-contract",
+      "kind": "module-contract",
+      "title": "Retain the previous state without mutating its buffers"
+    },
+    {
+      "id": "mb-rollback-validate-function",
+      "kind": "function",
+      "title": "BenchMirror._swapSliderState",
+      "locator": {
+        "path": "src/main/web/js/bench.js",
+        "symbol": "BenchMirror._swapSliderState"
+      }
+    },
+    {
+      "id": "mb-rollback-publish",
+      "kind": "module",
+      "title": "Preview transaction"
+    },
+    {
+      "id": "mb-rollback-publish-contract",
+      "kind": "module-contract",
+      "title": "Restore the snapshot if upload or draw scheduling fails"
+    },
+    {
+      "id": "mb-rollback-publish-function",
+      "kind": "function",
+      "title": "AddonPreviewHost.commitMorphs",
+      "locator": {
+        "path": "src/main/web/js/addon_preview_host.js",
+        "symbol": "AddonPreviewHost.commitMorphs"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "morphbench",
+      "relation": "declares",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "morphbench",
+      "relation": "designed-as",
+      "target_id": "mb-rollback-architecture"
+    },
+    {
+      "source_id": "mb-rollback-requirement",
+      "relation": "allocates",
+      "target_id": "mb-rollback-architecture"
+    },
+    {
+      "source_id": "mb-rollback-architecture",
+      "relation": "decomposes-into",
+      "target_id": "mb-rollback-validate"
+    },
+    {
+      "source_id": "mb-rollback-validate",
+      "relation": "exposes-contract",
+      "target_id": "mb-rollback-validate-contract"
+    },
+    {
+      "source_id": "mb-rollback-validate",
+      "relation": "contains-function",
+      "target_id": "mb-rollback-validate-function"
+    },
+    {
+      "source_id": "mb-rollback-validate-function",
+      "relation": "implements-contract",
+      "target_id": "mb-rollback-validate-contract"
+    },
+    {
+      "source_id": "mb-rollback-validate",
+      "relation": "addresses",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "mb-rollback-validate-contract",
+      "relation": "addresses",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "mb-rollback-validate-function",
+      "relation": "addresses",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "mb-rollback-architecture",
+      "relation": "decomposes-into",
+      "target_id": "mb-rollback-publish"
+    },
+    {
+      "source_id": "mb-rollback-publish",
+      "relation": "exposes-contract",
+      "target_id": "mb-rollback-publish-contract"
+    },
+    {
+      "source_id": "mb-rollback-publish",
+      "relation": "contains-function",
+      "target_id": "mb-rollback-publish-function"
+    },
+    {
+      "source_id": "mb-rollback-publish-function",
+      "relation": "implements-contract",
+      "target_id": "mb-rollback-publish-contract"
+    },
+    {
+      "source_id": "mb-rollback-publish",
+      "relation": "addresses",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "mb-rollback-publish-contract",
+      "relation": "addresses",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "mb-rollback-publish-function",
+      "relation": "addresses",
+      "target_id": "mb-rollback-requirement"
+    },
+    {
+      "source_id": "mb-rollback-publish",
+      "relation": "uses-module",
+      "target_id": "mb-rollback-validate"
+    },
+    {
+      "source_id": "mb-rollback-publish-function",
+      "relation": "calls",
+      "target_id": "mb-rollback-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "mb-rollback-validate-function",
+      "claim": "previous = snapshot",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "mb-rollback-publish-function",
+      "claim": "cond complete candidate snapshot = result",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "mb-rollback-validate-contract",
+      "claim": "snapshot = previous",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "mb-rollback-publish-contract",
+      "claim": "complete = Bool.false → result = snapshot",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "mb-rollback-requirement",
+      "claim": "complete = Bool.false → result = previous",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "mb-restore-previous",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "complete = Bool.false",
+            "outcome": "result = previous",
+            "witness": {
+              "candidate": "1",
+              "previous": "0",
+              "complete": "false"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "complete = Bool.true",
+            "outcome": "result = candidate",
+            "witness": {
+              "candidate": "1",
+              "previous": "0",
+              "complete": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "candidate": "1",
+          "previous": "0",
+          "complete": "false",
+          "snapshot": "1",
+          "result": "1"
+        },
+        "rationale": "If edits overwrite the backup in place, even a correctly restored snapshot can differ from the preimage."
+      }
+    }
+  ]
+}

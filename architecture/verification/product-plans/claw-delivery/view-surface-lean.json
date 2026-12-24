@@ -1,0 +1,72 @@
+{
+  "method": "lean-kernel",
+  "status": "proved-model",
+  "leanVersion": "4.29.1",
+  "sourceSha256": "766f923c7f88aaede16028f0e5c9f2143102e07588d91cc5b409b691bd86c216",
+  "modelSha256": "fe6de3a566be5ed4d706eedc9110063770d3ed48c5d279135dce641eb1e7350f",
+  "proofsSha256": "19db60dc8bd08f39c37a06205a492507181bd4dd48db50ef691413c3d6c1a12e",
+  "admission": "proved",
+  "judgments": [
+    "commit-safety",
+    "input-safety",
+    "publish-law",
+    "result-safety",
+    "validation-law"
+  ],
+  "negativeControls": [
+    "commit-safety"
+  ],
+  "compositions": [
+    "commit-safety"
+  ],
+  "coverage": [
+    {
+      "id": "view-surface-requirement",
+      "node": "view-surface-requirement",
+      "status": "modeled",
+      "obligations": [
+        {
+          "id": "view-surface-no-false-success",
+          "classes": [
+            "denied",
+            "permitted"
+          ],
+          "status": "proved-model"
+        }
+      ]
+    }
+  ],
+  "domainTheorems": [
+    "covers:commit-safety",
+    "reachable:commit-safety:denied",
+    "reachable:commit-safety:permitted",
+    "total:commit-safety:denied",
+    "total:commit-safety:permitted"
+  ],
+  "leanExecutableSha256": "ab2545b2704f9d7845aa2bb1f410c6a7f28f04eb85e3708b4e82a4376b5e7fbb",
+  "axioms": {
+    "admission": [],
+    "validation-law": [],
+    "publish-law": [],
+    "input-safety": [
+      "propext"
+    ],
+    "result-safety": [
+      "propext"
+    ],
+    "commit-safety": [],
+    "reachable:commit-safety:denied": [],
+    "total:commit-safety:denied": [
+      "propext"
+    ],
+    "reachable:commit-safety:permitted": [],
+    "total:commit-safety:permitted": [
+      "propext"
+    ],
+    "covers:commit-safety": [],
+    "negative:commit-safety": [],
+    "composed:commit-safety": [
+      "propext"
+    ]
+  }
+}

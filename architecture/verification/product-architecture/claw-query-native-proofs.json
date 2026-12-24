@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "admission": "⟨fun h => rfl, fun h => Bool.noConfusion h⟩",
+  "derivations": {
+    "selector-law": "fun success failure => ⟨fun h => Eq.symm (success h), fun h => Eq.symm (failure h)⟩",
+    "read-law": "fun step => ⟨And.right step, And.left step⟩",
+    "query-contract": "fun step b h => Or.elim (Or.symm (Bool.eq_false_or_eq_true b)) (fun no => Eq.trans (And.left step (Eq.trans h no)) (Eq.symm (congrArg (fun x => cond x 1 0) no))) (fun yes => Eq.trans (And.right step (Eq.trans h yes)) (Eq.symm (congrArg (fun x => cond x 1 0) yes)))",
+    "query-equivalence": "fun select => select (Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1))) rfl",
+    "policy-denial": "fun h => And.right h"
+  },
+  "counterexamples": {
+    "query-equivalence": "⟨True.intro, rfl, fun broken => Bool.noConfusion (congrArg (fun x => Nat.beq x 1) broken)⟩"
+  },
+  "domains": {
+    "query-equivalence": {
+      "covers": "fun n t v domain => Or.symm (Bool.eq_false_or_eq_true (Bool.and (Nat.beq n 1) (Bool.and (Nat.beq t 1) (Nat.beq v 1))))",
+      "reachable": {
+        "denied": "⟨True.intro, rfl⟩",
+        "permitted": "⟨True.intro, rfl⟩"
+      },
+      "total": {
+        "permitted": "fun n t v domain chosen => ⟨cond (Bool.and (Nat.beq n 1) (Bool.and (Nat.beq t 1) (Nat.beq v 1))) 1 0, (fun h => Eq.symm (congrArg (fun b => cond b 1 0) h)), (fun h => Eq.symm (congrArg (fun b => cond b 1 0) h)), rfl, congrArg (fun b => cond b 1 0) chosen⟩",
+        "denied": "fun n t v domain chosen => ⟨cond (Bool.and (Nat.beq n 1) (Bool.and (Nat.beq t 1) (Nat.beq v 1))) 1 0, (fun h => Eq.symm (congrArg (fun b => cond b 1 0) h)), (fun h => Eq.symm (congrArg (fun b => cond b 1 0) h)), rfl, congrArg (fun b => cond b 1 0) chosen⟩"
+      }
+    }
+  }
+}

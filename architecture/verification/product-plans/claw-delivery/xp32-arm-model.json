@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_reviewedFourBytes": "Bool",
+    "b_weightedArm": "Bool",
+    "c_sameFingers": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_reviewedFourBytes",
+    "b_weightedArm",
+    "c_sameFingers"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_reviewedFourBytes b_weightedArm",
+      "rationale": "Require an exact input and output pair and all weighted links of the intended beast arm."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_sameFingers",
+      "rationale": "Verify the same fifteen finger selections after serialization."
+    }
+  ],
+  "witness": {
+    "a_reviewedFourBytes": "true",
+    "b_weightedArm": "true",
+    "c_sameFingers": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "xp32-arm-requirement",
+      "kind": "requirement",
+      "title": "Only admit the reviewed four-name patch with no finger changes",
+      "entry": "xp32-arm-requirement"
+    },
+    {
+      "id": "xp32-arm-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "xp32-arm-validate",
+      "kind": "module",
+      "title": "validate xp32-arm"
+    },
+    {
+      "id": "xp32-arm-validate-contract",
+      "kind": "module-contract",
+      "title": "Require an exact input and output pair and all weighted links of the intended beast arm."
+    },
+    {
+      "id": "xp32-arm-validate-function",
+      "kind": "function",
+      "title": "check_arm_patch",
+      "locator": {
+        "path": "claw/src/main/python/vr/prepare_ik_aliases.py",
+        "symbol": "check_arm_patch"
+      }
+    },
+    {
+      "id": "xp32-arm-publish",
+      "kind": "module",
+      "title": "publish xp32-arm"
+    },
+    {
+      "id": "xp32-arm-publish-contract",
+      "kind": "module-contract",
+      "title": "Verify the same fifteen finger selections after serialization."
+    },
+    {
+      "id": "xp32-arm-publish-function",
+      "kind": "function",
+      "title": "main",
+      "locator": {
+        "path": "claw/src/main/python/vr/prepare_ik_aliases.py",
+        "symbol": "main"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "xp32-arm-architecture"
+    },
+    {
+      "source_id": "xp32-arm-requirement",
+      "relation": "allocates",
+      "target_id": "xp32-arm-architecture"
+    },
+    {
+      "source_id": "xp32-arm-architecture",
+      "relation": "decomposes-into",
+      "target_id": "xp32-arm-validate"
+    },
+    {
+      "source_id": "xp32-arm-validate",
+      "relation": "exposes-contract",
+      "target_id": "xp32-arm-validate-contract"
+    },
+    {
+      "source_id": "xp32-arm-validate",
+      "relation": "contains-function",
+      "target_id": "xp32-arm-validate-function"
+    },
+    {
+      "source_id": "xp32-arm-validate-function",
+      "relation": "implements-contract",
+      "target_id": "xp32-arm-validate-contract"
+    },
+    {
+      "source_id": "xp32-arm-validate",
+      "relation": "addresses",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "xp32-arm-validate-contract",
+      "relation": "addresses",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "xp32-arm-validate-function",
+      "relation": "addresses",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "xp32-arm-architecture",
+      "relation": "decomposes-into",
+      "target_id": "xp32-arm-publish"
+    },
+    {
+      "source_id": "xp32-arm-publish",
+      "relation": "exposes-contract",
+      "target_id": "xp32-arm-publish-contract"
+    },
+    {
+      "source_id": "xp32-arm-publish",
+      "relation": "contains-function",
+      "target_id": "xp32-arm-publish-function"
+    },
+    {
+      "source_id": "xp32-arm-publish-function",
+      "relation": "implements-contract",
+      "target_id": "xp32-arm-publish-contract"
+    },
+    {
+      "source_id": "xp32-arm-publish",
+      "relation": "addresses",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "xp32-arm-publish-contract",
+      "relation": "addresses",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "xp32-arm-publish-function",
+      "relation": "addresses",
+      "target_id": "xp32-arm-requirement"
+    },
+    {
+      "source_id": "xp32-arm-publish",
+      "relation": "uses-module",
+      "target_id": "xp32-arm-validate"
+    },
+    {
+      "source_id": "xp32-arm-publish-function",
+      "relation": "calls",
+      "target_id": "xp32-arm-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "xp32-arm-validate-function",
+      "claim": "Bool.and a_reviewedFourBytes b_weightedArm = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "xp32-arm-publish-function",
+      "claim": "Bool.and valid c_sameFingers = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "xp32-arm-validate-contract",
+      "claim": "valid = Bool.true → a_reviewedFourBytes = Bool.true ∧ b_weightedArm = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "xp32-arm-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_sameFingers = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "xp32-arm-requirement",
+      "claim": "accepted = Bool.true → (a_reviewedFourBytes = Bool.true ∧ b_weightedArm = Bool.true) ∧ c_sameFingers = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "xp32-arm-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_reviewedFourBytes b_weightedArm) c_sameFingers = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_reviewedFourBytes": "true",
+              "b_weightedArm": "false",
+              "c_sameFingers": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_reviewedFourBytes b_weightedArm) c_sameFingers = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_reviewedFourBytes": "true",
+              "b_weightedArm": "true",
+              "c_sameFingers": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_reviewedFourBytes": "true",
+          "b_weightedArm": "false",
+          "c_sameFingers": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

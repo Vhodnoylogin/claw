@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "requirement": "claw-regional-coat",
+  "obligation": "claw-coat-distribution-check",
+  "observable": "The forbidden body/mane rectangle is unreachable at the paired output. Preserving both uniform group marginals requires that the prohibited-side shares sum to at most one. Runtime frequency and fallback remain separate checks.",
+  "entrypoints": [
+    {
+      "repository": "https://github.com/Vhodnoylogin/claw",
+      "locator": "src/main/cpp/include/claw/CoatMapping.h:selectForAppearance"
+    }
+  ],
+  "assumptions": "(declare-const body-share Real)\n(declare-const mane-share Real)\n(assert (and (<= 0 body-share 1) (<= 0 mane-share 1)))\n",
+  "approved": "(<= (+ body-share mane-share) 1)",
+  "witness": "(and (= body-share (/ 2 5)) (= mane-share (/ 1 3)))"
+}

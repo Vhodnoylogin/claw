@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "requirement": "claw-audit-visibility",
+  "obligation": "claw-audit-visibility-check",
+  "observable": "For each GetCoatSurfaceAudit call count Runtime::surfaceAudit invocations under the lock. Exactly one on a bound eligible actor, even for empty data, returning that exact byte sequence. Otherwise zero and an empty result. Scope is the cached string before VM transport.",
+  "entrypoints": [
+    {
+      "repository": "https://github.com/Vhodnoylogin/claw",
+      "locator": "claw/src/cpp/src/Plugin.cpp:coatSurfaceAudit"
+    }
+  ],
+  "assumptions": "(declare-const enabled Bool)\n(declare-const present Bool)\n(declare-const hit Bool)\n(declare-const bound Bool)\n(declare-const clear Bool)\n(declare-const loaded Bool)\n(declare-const reads Int)\n(declare-const payload (Seq (_ BitVec 8)))\n(declare-const reply (Seq (_ BitVec 8)))\n",
+  "approved": "(ite (and enabled present hit bound clear loaded) (and (= reads 1) (= reply payload)) (and (= reads 0) (= reply (as seq.empty (Seq (_ BitVec 8))))))",
+  "witness": "(and (and enabled present hit bound clear loaded) (= reads 1) (= payload (seq.unit #x41)) (= reply payload))"
+}

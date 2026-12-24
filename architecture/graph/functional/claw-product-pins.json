@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "repository": "https://github.com/Vhodnoylogin/claw",
+  "baseline": {
+    "commit": "6594d537f3324d950c2653dbe771a279e186db6f",
+    "files": [
+      {
+        "path": "src/main/cpp/include/claw/CoatMapping.h",
+        "gitBlob": "eb01161e145bd5295a4fc8f75612fdb005143019",
+        "sha256": "2d6b5d2c1e69706c4de88008f7cef9bb7c4d5a20ddd647f84f42da15e15a5322"
+      },
+      {
+        "path": "src/main/cpp/include/claw/CoatPolicy.h",
+        "gitBlob": "b7860abd189483dc29d29cfad3d3d896baa41e39",
+        "sha256": "ddd3427beadeb1ecb28fbb43f4abcd1aa354f6beb27f68512d336c994742c7c5"
+      },
+      {
+        "path": "src/main/python/build-tools/coat_library.py",
+        "gitBlob": "ac8a650d3d31148cd6125c4bde9f0cfa5cf5086e",
+        "sha256": "e480908f350b6175aa8bb16a2255c29685233488ce51ec4690d8a35666960353"
+      },
+      {
+        "path": "src/main/cpp/include/claw/MorphLink.h",
+        "gitBlob": "ef632d58f995bd3e2c31964b21b2fbaf0cd97f59",
+        "sha256": "ff301a5562a23a6952e9cb5dd66cff28cdcb6d795a7eef61f724d0adcadb1191"
+      },
+      {
+        "path": "src/main/cpp/include/claw/BodyFamilyBindings.h",
+        "gitBlob": "346efe71c2c8b98898801b29f358d31313498b3e",
+        "sha256": "2bef7f04612bc5fbff880aba484875d1d438530d38648acbc3b7d06362bcf25d"
+      },
+      {
+        "path": "src/main/cpp/src/Plugin.cpp",
+        "gitBlob": "3a2205e0c63452fe3e21b95f7780c210f1d02f90",
+        "sha256": "7ce10b93d12941ae8ade7ca2e8b35e6fb0d57dcb99b2efe6cd8c511e768ba576"
+      }
+    ]
+  },
+  "candidateSE": {
+    "commit": "f486381e402abf37ae9c25666bb232fbe2a1e68b",
+    "files": [
+      {
+        "path": "src/main/python/build-tools/package-source-build.py",
+        "gitBlob": "006c5f7e421ad61e36253cef121981e6a5213ce3",
+        "sha256": "61a694347f981a871e5662d4987a031b469fc91112024c9d150d3068b17576c2"
+      }
+    ]
+  },
+  "candidateVR": {
+    "commit": "94118f2620e47a36f8629a9a7668fbdb034cb900",
+    "files": [
+      {
+        "path": "src/main/components/vr-body/vr_dispatch.py",
+        "gitBlob": "87a434eb643fdd86c15b12a66202db8b5877f9d9",
+        "sha256": "f4d4968936ed19b616451fd7d8b741c60980e892c5d669fe4eada7abdbb84b2e"
+      },
+      {
+        "path": "src/main/components/vr-body/world_motion.py",
+        "gitBlob": "7d22311f60d10f1e873d0783a607c1c20fc8363f",
+        "sha256": "dd2a03ec91bfebfc9013e186d77de4364f9794a797cbea36504691842f78c1e5"
+      }
+    ]
+  },
+  "development": {
+    "commit": "0bf871f514cb26f5370014669971403f63034672",
+    "files": [
+      {
+        "path": "src/main/components/adult-anatomy/python/package.py",
+        "gitBlob": "c3e9ef4675454bca92d1990d0f2eba1867403517",
+        "sha256": "eca24dac85fcfc2a23773e8bff555eeec7a82867b5d70d0de11b6ea20aced861"
+      }
+    ]
+  },
+  "artifacts": {
+    "nexusCoreArchive": {
+      "pathFromWorkspace": "Builds/claw-abdomen-motion-fix-20261129/CLAW-0.12.0-RC1/CLAW-0.12.0-RC1.zip",
+      "sha256": "8051dfda2077f24e9f4464a467526aad95384bba25da5cf407f4d6fbf8957cb0",
+      "bytes": 34283425
+    },
+    "seCandidateArchive": {
+      "pathFromWorkspace": "Builds/claw-0121-release-candidate-20261130/CLAW-0.12.1-RC1.zip",
+      "sha256": "d3f20574857831324d3608098853ecd9c61ba49b215d55da3ff6c9c0c9b67e34",
+      "bytes": 24356168
+    },
+    "vrCandidateArchive": {
+      "pathFromWorkspace": "Builds/claw-vr-050-core0120-20261130/dispatch/CLAW VR Body 0.5.0 - CLAW 0.12.0 Review.zip",
+      "sha256": "6ab807b268dc747785d738f40a514323b4c00df94853560f346c484acf187129",
+      "bytes": 23616182
+    },
+    "reviewedCoatMapping": {
+      "pathFromWorkspace": "Builds/claw-0120-coat-tones-r2-20261129/reviewed-profile/SKSE/Plugins/CLAW/CoatMapping.xml",
+      "sha256": "b1bb7eb467fdc4419fe51e0abf7bc72b0f0caac33bed583069d733de55e22758",
+      "bytes": 9876
+    },
+    "reviewedCoatLibrary": {
+      "pathFromWorkspace": "Builds/claw-0120-coat-tones-r2-20261129/reviewed-profile/SKSE/Plugins/CLAW/CoatLibrary.xml",
+      "sha256": "de94bea69eb2600bcb9b3760e0c482be955dfc5036b52779aff2e5c151a34dce",
+      "bytes": 71141
+    },
+    "reviewedCoatFrequencyLog": {
+      "pathFromWorkspace": "Builds/claw-0120-coat-tones-r2-20261129/seed-distribution.log",
+      "sha256": "8da1882823c3202eda93762c37da4017dae78a336679d6ae2e287c6eecf24686",
+      "bytes": 948
+    },
+    "seCandidateAudit": {
+      "pathFromWorkspace": "Builds/claw-0121-release-candidate-20261130/archive-audit.json",
+      "sha256": "ddf829dbe23e656c1b31d4e8fa74df90c2c29dee83a1c85233d9d80b7c250114",
+      "bytes": 2098
+    },
+    "seStockPhysics": {
+      "pathFromWorkspace": "Builds/claw-0120-stock-fsmp-se-20261130/SE-stock-FSMP-on-off.json",
+      "sha256": "594a95099089d142b74f4cbfcda50b374826b931327d340dbb112f5c286a1967",
+      "bytes": 11006
+    },
+    "seSingleNif": {
+      "pathFromWorkspace": "Builds/claw-single-nif-SE-20261130/SE-single-NIF-results.json",
+      "sha256": "1b63715615df847bdbab04376e3353051519088b27949810221d0367e49a58db",
+      "bytes": 29090
+    },
+    "seSingleNifAttachment": {
+      "pathFromWorkspace": "Builds/claw-single-nif-SE-20261130/static-attachment-male.female.json",
+      "sha256": "588cd36cc885695e5313d6532ebfbe8bdac39942d94576e7e3d03d9f0adabd0d",
+      "bytes": 1552
+    },
+    "seR1Replay": {
+      "pathFromWorkspace": "Builds/claw-0121-abdomen-tuning-20261130/BELLY-WORLD-REPLAY.json",
+      "sha256": "8a7449da54ad815a00e9240811044c17c8101e53e1a3760cb4f7acbe86ce9858",
+      "bytes": 12118
+    },
+    "vrOffline": {
+      "pathFromWorkspace": "Builds/claw-vr-050-core0120-20261130/VR-OFFLINE-PROOF.json",
+      "sha256": "fdf8cf727851fcfb378423d22453e36e97c691595e7b604e3c083a68dbc76b5e",
+      "bytes": 3100
+    },
+    "adultOffline": {
+      "pathFromWorkspace": "Builds/claw-adult-anatomy-package-20261123-01/package-report.json",
+      "sha256": "2f87deba08cd4a1c2c2efdeb1f92b721d42f0959ac39dda793613e33d7efe898",
+      "bytes": 157270
+    },
+    "seFamilyLifecycle": {
+      "pathFromWorkspace": "Builds/claw-development-20261118/DIRECT-FAMILY-ACCEPTANCE.json",
+      "sha256": "c6619213dab446e37d8166baa4f4533f3086f6efc8b8e587fd7e0ee107ed0b5a",
+      "bytes": 39869
+    }
+  },
+  "paletteXml": {
+    "nexusCoreArchive": {
+      "sha256": "a5c61869cadaf605fc58e7aac50065b7026c8952b90dd01f4b5afc68c42e1a0c",
+      "seedMode": null,
+      "skinGroups": {
+        "deep": 1,
+        "dark": 1,
+        "tan": 1,
+        "warm": 1,
+        "medium": 1,
+        "grey-neutral": 1,
+        "fair-neutral": 1,
+        "pale": 1
+      },
+      "hairGroups": {
+        "black": 1,
+        "auburn": 1,
+        "blond": 1,
+        "grey": 1,
+        "platinum": 1,
+        "white": 1
+      },
+      "restrictedPairs": []
+    },
+    "seCandidateArchive": {
+      "sha256": "a5c61869cadaf605fc58e7aac50065b7026c8952b90dd01f4b5afc68c42e1a0c",
+      "seedMode": null,
+      "skinGroups": {
+        "deep": 1,
+        "dark": 1,
+        "tan": 1,
+        "warm": 1,
+        "medium": 1,
+        "grey-neutral": 1,
+        "fair-neutral": 1,
+        "pale": 1
+      },
+      "hairGroups": {
+        "black": 1,
+        "auburn": 1,
+        "blond": 1,
+        "grey": 1,
+        "platinum": 1,
+        "white": 1
+      },
+      "restrictedPairs": []
+    },
+    "reviewedCoatMapping": {
+      "sha256": "b1bb7eb467fdc4419fe51e0abf7bc72b0f0caac33bed583069d733de55e22758",
+      "seedMode": "reference",
+      "skinGroups": {
+        "pale": 5,
+        "medium": 5,
+        "warm": 4,
+        "tan": 5,
+        "dark": 5,
+        "deep": 5,
+        "grey-neutral": 1
+      },
+      "hairGroups": {
+        "black": 3,
+        "auburn": 2,
+        "brown": 1,
+        "red": 1,
+        "gold": 4,
+        "ash": 2,
+        "grey": 5
+      },
+      "restrictedPairs": [
+        {
+          "skinGroup": "medium",
+          "body": "elegant-2k-2.1/dust",
+          "hair": "elegant-2k-2.1/ashen"
+        },
+        {
+          "skinGroup": "warm",
+          "body": "elegant-2k-2.1/dust elegant-2k-2.1/himalayan elegant-2k-2.1/shepherd",
+          "hair": "elegant-2k-2.1/ashen"
+        },
+        {
+          "skinGroup": "tan",
+          "body": "elegant-2k-2.1/himalayan elegant-2k-2.1/shepherd",
+          "hair": "elegant-2k-2.1/ashen"
+        }
+      ]
+    }
+  }
+}

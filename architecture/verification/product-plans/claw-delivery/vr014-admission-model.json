@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "skyrim-autotest",
+  "parameters": {
+    "a_queueAndMutex": "Bool",
+    "b_exactVfs": "Bool",
+    "c_actorObservation": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_queueAndMutex",
+    "b_exactVfs",
+    "c_actorObservation"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_queueAndMutex b_exactVfs",
+      "rationale": "The operator gate checks the queue inside the native mutex. The executor must then attest the actual winning paths."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_actorObservation",
+      "rationale": "Require a matching observation, not just return code zero."
+    }
+  ],
+  "witness": {
+    "a_queueAndMutex": "true",
+    "b_exactVfs": "true",
+    "c_actorObservation": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "skyrim-autotest",
+      "kind": "product",
+      "title": "skyrim-autotest"
+    },
+    {
+      "id": "vr014-admission-requirement",
+      "kind": "requirement",
+      "title": "Exclusive admission and exact VFS are prerequisites for an owned actor observation",
+      "entry": "vr014-admission-requirement"
+    },
+    {
+      "id": "vr014-admission-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "vr014-admission-validate",
+      "kind": "module",
+      "title": "validate vr014-admission"
+    },
+    {
+      "id": "vr014-admission-validate-contract",
+      "kind": "module-contract",
+      "title": "The operator gate checks the queue inside the native mutex. The executor must then attest the actual winning paths."
+    },
+    {
+      "id": "vr014-admission-validate-function",
+      "kind": "function",
+      "title": "configured_plan",
+      "locator": {
+        "path": "skyrim_autotest/launch_vfs.py",
+        "symbol": "configured_plan"
+      }
+    },
+    {
+      "id": "vr014-admission-publish",
+      "kind": "module",
+      "title": "publish vr014-admission"
+    },
+    {
+      "id": "vr014-admission-publish-contract",
+      "kind": "module-contract",
+      "title": "Require a matching observation, not just return code zero."
+    },
+    {
+      "id": "vr014-admission-publish-function",
+      "kind": "function",
+      "title": "run",
+      "locator": {
+        "path": "skyrim_autotest/runner.py",
+        "symbol": "run"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "skyrim-autotest",
+      "relation": "declares",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "skyrim-autotest",
+      "relation": "designed-as",
+      "target_id": "vr014-admission-architecture"
+    },
+    {
+      "source_id": "vr014-admission-requirement",
+      "relation": "allocates",
+      "target_id": "vr014-admission-architecture"
+    },
+    {
+      "source_id": "vr014-admission-architecture",
+      "relation": "decomposes-into",
+      "target_id": "vr014-admission-validate"
+    },
+    {
+      "source_id": "vr014-admission-validate",
+      "relation": "exposes-contract",
+      "target_id": "vr014-admission-validate-contract"
+    },
+    {
+      "source_id": "vr014-admission-validate",
+      "relation": "contains-function",
+      "target_id": "vr014-admission-validate-function"
+    },
+    {
+      "source_id": "vr014-admission-validate-function",
+      "relation": "implements-contract",
+      "target_id": "vr014-admission-validate-contract"
+    },
+    {
+      "source_id": "vr014-admission-validate",
+      "relation": "addresses",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "vr014-admission-validate-contract",
+      "relation": "addresses",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "vr014-admission-validate-function",
+      "relation": "addresses",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "vr014-admission-architecture",
+      "relation": "decomposes-into",
+      "target_id": "vr014-admission-publish"
+    },
+    {
+      "source_id": "vr014-admission-publish",
+      "relation": "exposes-contract",
+      "target_id": "vr014-admission-publish-contract"
+    },
+    {
+      "source_id": "vr014-admission-publish",
+      "relation": "contains-function",
+      "target_id": "vr014-admission-publish-function"
+    },
+    {
+      "source_id": "vr014-admission-publish-function",
+      "relation": "implements-contract",
+      "target_id": "vr014-admission-publish-contract"
+    },
+    {
+      "source_id": "vr014-admission-publish",
+      "relation": "addresses",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "vr014-admission-publish-contract",
+      "relation": "addresses",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "vr014-admission-publish-function",
+      "relation": "addresses",
+      "target_id": "vr014-admission-requirement"
+    },
+    {
+      "source_id": "vr014-admission-publish",
+      "relation": "uses-module",
+      "target_id": "vr014-admission-validate"
+    },
+    {
+      "source_id": "vr014-admission-publish-function",
+      "relation": "calls",
+      "target_id": "vr014-admission-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "vr014-admission-validate-function",
+      "claim": "Bool.and a_queueAndMutex b_exactVfs = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "vr014-admission-publish-function",
+      "claim": "Bool.and valid c_actorObservation = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "vr014-admission-validate-contract",
+      "claim": "valid = Bool.true → a_queueAndMutex = Bool.true ∧ b_exactVfs = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "vr014-admission-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_actorObservation = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "vr014-admission-requirement",
+      "claim": "accepted = Bool.true → (a_queueAndMutex = Bool.true ∧ b_exactVfs = Bool.true) ∧ c_actorObservation = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "vr014-admission-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_queueAndMutex b_exactVfs) c_actorObservation = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_queueAndMutex": "true",
+              "b_exactVfs": "false",
+              "c_actorObservation": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_queueAndMutex b_exactVfs) c_actorObservation = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_queueAndMutex": "true",
+              "b_exactVfs": "true",
+              "c_actorObservation": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_queueAndMutex": "true",
+          "b_exactVfs": "false",
+          "c_actorObservation": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

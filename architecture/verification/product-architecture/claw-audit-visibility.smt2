@@ -1,0 +1,1 @@
+(and (= reads (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) 1 0)) (= reply (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) payload (as seq.empty (Seq (_ BitVec 8))))))

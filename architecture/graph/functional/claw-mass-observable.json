@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "requirement": "claw-tool-game-correspondence",
+  "obligation": "claw-single-mass-replay",
+  "observable": "Byte-exact no-edit export and one-span edit; archived unit-scale left/right P1 inverse masses 10/20 in both paused observations. The draft SMT statement formalizes scalar correspondence only.",
+  "entrypoints": [
+    {
+      "repository": "https://github.com/Vhodnoylogin/claw",
+      "locator": "src/test/python/integration/fsmp_mass_readback.py:pair"
+    }
+  ],
+  "assumptions": "(declare-const sourceLeft Real)\n(declare-const sourceRight Real)\n(declare-const observedInverseLeft Real)\n(declare-const observedInverseRight Real)\n(assert (= sourceLeft (/ 1.0 10.0)))\n(assert (= sourceRight (/ 1.0 20.0)))\n",
+  "approved": "(and (= observedInverseLeft 10.0) (= observedInverseRight 20.0))",
+  "witness": "(and (= observedInverseLeft 10.0) (= observedInverseRight 20.0))"
+}

@@ -1,0 +1,62 @@
+{
+  "method": "lean-kernel",
+  "status": "proved-model",
+  "leanVersion": "4.29.1",
+  "sourceSha256": "c4318ca72200161cfa723f00e50db5e15cdd0287171a959485b8bb2fb0412436",
+  "modelSha256": "4348399a75cfc91730c60f549d0086fab4d8fbaaac4c5e43580053937e8c592a",
+  "proofsSha256": "6bdaa443d865fb63e0c6d7837497c53565cc05cc452961ce68cf15a2411c8608",
+  "admission": "proved",
+  "judgments": [
+    "commit-safety",
+    "input-safety",
+    "publish-law",
+    "result-safety",
+    "validation-law"
+  ],
+  "negativeControls": [
+    "commit-safety"
+  ],
+  "compositions": [
+    "commit-safety"
+  ],
+  "coverage": [
+    {
+      "id": "mb-rollback-requirement",
+      "node": "mb-rollback-requirement",
+      "status": "modeled",
+      "obligations": [
+        {
+          "id": "mb-restore-previous",
+          "classes": [
+            "denied",
+            "permitted"
+          ],
+          "status": "proved-model"
+        }
+      ]
+    }
+  ],
+  "domainTheorems": [
+    "covers:commit-safety",
+    "reachable:commit-safety:denied",
+    "reachable:commit-safety:permitted",
+    "total:commit-safety:denied",
+    "total:commit-safety:permitted"
+  ],
+  "leanExecutableSha256": "ab2545b2704f9d7845aa2bb1f410c6a7f28f04eb85e3708b4e82a4376b5e7fbb",
+  "axioms": {
+    "admission": [],
+    "validation-law": [],
+    "publish-law": [],
+    "input-safety": [],
+    "result-safety": [],
+    "commit-safety": [],
+    "reachable:commit-safety:denied": [],
+    "total:commit-safety:denied": [],
+    "reachable:commit-safety:permitted": [],
+    "total:commit-safety:permitted": [],
+    "covers:commit-safety": [],
+    "negative:commit-safety": [],
+    "composed:commit-safety": []
+  }
+}

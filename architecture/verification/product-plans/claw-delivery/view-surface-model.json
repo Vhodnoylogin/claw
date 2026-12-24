@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_heldPair": "Bool",
+    "b_retainedTorso": "Bool",
+    "c_outsideVerified": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_heldPair",
+    "b_retainedTorso",
+    "c_outsideVerified"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_heldPair b_retainedTorso",
+      "rationale": "Review both eyes on the unchanged avatar."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_outsideVerified",
+      "rationale": "An estimate must stay distinct from strict per-eye acceptance."
+    }
+  ],
+  "witness": {
+    "a_heldPair": "true",
+    "b_retainedTorso": "true",
+    "c_outsideVerified": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "view-surface-requirement",
+      "kind": "requirement",
+      "title": "A clear center ray does not qualify a retained exterior view",
+      "entry": "view-surface-requirement"
+    },
+    {
+      "id": "view-surface-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "view-surface-validate",
+      "kind": "module",
+      "title": "validate view-surface"
+    },
+    {
+      "id": "view-surface-validate-contract",
+      "kind": "module-contract",
+      "title": "Review both eyes on the unchanged avatar."
+    },
+    {
+      "id": "view-surface-validate-function",
+      "kind": "function",
+      "title": "pose",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/gaze_sweep.py",
+        "symbol": "pose"
+      }
+    },
+    {
+      "id": "view-surface-publish",
+      "kind": "module",
+      "title": "publish view-surface"
+    },
+    {
+      "id": "view-surface-publish-contract",
+      "kind": "module-contract",
+      "title": "An estimate must stay distinct from strict per-eye acceptance."
+    },
+    {
+      "id": "view-surface-publish-function",
+      "kind": "function",
+      "title": "verify",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/gaze_sweep.py",
+        "symbol": "verify"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "view-surface-architecture"
+    },
+    {
+      "source_id": "view-surface-requirement",
+      "relation": "allocates",
+      "target_id": "view-surface-architecture"
+    },
+    {
+      "source_id": "view-surface-architecture",
+      "relation": "decomposes-into",
+      "target_id": "view-surface-validate"
+    },
+    {
+      "source_id": "view-surface-validate",
+      "relation": "exposes-contract",
+      "target_id": "view-surface-validate-contract"
+    },
+    {
+      "source_id": "view-surface-validate",
+      "relation": "contains-function",
+      "target_id": "view-surface-validate-function"
+    },
+    {
+      "source_id": "view-surface-validate-function",
+      "relation": "implements-contract",
+      "target_id": "view-surface-validate-contract"
+    },
+    {
+      "source_id": "view-surface-validate",
+      "relation": "addresses",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "view-surface-validate-contract",
+      "relation": "addresses",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "view-surface-validate-function",
+      "relation": "addresses",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "view-surface-architecture",
+      "relation": "decomposes-into",
+      "target_id": "view-surface-publish"
+    },
+    {
+      "source_id": "view-surface-publish",
+      "relation": "exposes-contract",
+      "target_id": "view-surface-publish-contract"
+    },
+    {
+      "source_id": "view-surface-publish",
+      "relation": "contains-function",
+      "target_id": "view-surface-publish-function"
+    },
+    {
+      "source_id": "view-surface-publish-function",
+      "relation": "implements-contract",
+      "target_id": "view-surface-publish-contract"
+    },
+    {
+      "source_id": "view-surface-publish",
+      "relation": "addresses",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "view-surface-publish-contract",
+      "relation": "addresses",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "view-surface-publish-function",
+      "relation": "addresses",
+      "target_id": "view-surface-requirement"
+    },
+    {
+      "source_id": "view-surface-publish",
+      "relation": "uses-module",
+      "target_id": "view-surface-validate"
+    },
+    {
+      "source_id": "view-surface-publish-function",
+      "relation": "calls",
+      "target_id": "view-surface-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "view-surface-validate-function",
+      "claim": "Bool.and a_heldPair b_retainedTorso = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "view-surface-publish-function",
+      "claim": "Bool.and valid c_outsideVerified = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "view-surface-validate-contract",
+      "claim": "valid = Bool.true → a_heldPair = Bool.true ∧ b_retainedTorso = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "view-surface-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_outsideVerified = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "view-surface-requirement",
+      "claim": "accepted = Bool.true → (a_heldPair = Bool.true ∧ b_retainedTorso = Bool.true) ∧ c_outsideVerified = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "view-surface-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_heldPair b_retainedTorso) c_outsideVerified = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_heldPair": "true",
+              "b_retainedTorso": "false",
+              "c_outsideVerified": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_heldPair b_retainedTorso) c_outsideVerified = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_heldPair": "true",
+              "b_retainedTorso": "true",
+              "c_outsideVerified": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_heldPair": "true",
+          "b_retainedTorso": "false",
+          "c_outsideVerified": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

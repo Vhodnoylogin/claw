@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "requirement": "claw-audit-visibility",
+  "obligation": "claw-audit-visibility-check",
+  "observable": "The GetCoatSurfaceAudit callback reads one cached payload exactly when the cache is enabled, identity is bound, quarantine is clear and actor status is not unloaded. Permission to read does not imply nonempty payload.",
+  "entrypoints": [
+    {
+      "repository": "https://github.com/Vhodnoylogin/claw",
+      "locator": "claw/src/cpp/src/Plugin.cpp:coatSurfaceAudit"
+    }
+  ],
+  "assumptions": "(declare-const boundCache Bool)\n(declare-const clear Bool)\n(declare-const loaded Bool)\n(declare-const reads Bool)\n",
+  "approved": "(and (=> reads (and boundCache clear loaded)) (=> (and boundCache clear loaded) reads))",
+  "witness": "(and boundCache clear loaded reads)"
+}

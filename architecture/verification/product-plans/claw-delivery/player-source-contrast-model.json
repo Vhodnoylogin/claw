@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_oneChangedChannel": "Bool",
+    "b_sameActiveBody": "Bool",
+    "c_readBackDiffuse": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_oneChangedChannel",
+    "b_sameActiveBody",
+    "c_readBackDiffuse"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_oneChangedChannel b_sameActiveBody",
+      "rationale": "Check rendered skin and hair on the same avatar."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_readBackDiffuse",
+      "rationale": "Do not attribute colours from appearance alone."
+    }
+  ],
+  "witness": {
+    "a_oneChangedChannel": "true",
+    "b_sameActiveBody": "true",
+    "c_readBackDiffuse": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "player-source-contrast-requirement",
+      "kind": "requirement",
+      "title": "Two changed inputs cannot isolate the cause of a coat change",
+      "entry": "player-source-contrast-requirement"
+    },
+    {
+      "id": "player-source-contrast-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "player-source-contrast-validate",
+      "kind": "module",
+      "title": "validate player-source-contrast"
+    },
+    {
+      "id": "player-source-contrast-validate-contract",
+      "kind": "module-contract",
+      "title": "Check rendered skin and hair on the same avatar."
+    },
+    {
+      "id": "player-source-contrast-validate-function",
+      "kind": "function",
+      "title": "visible_source_colours",
+      "locator": {
+        "path": "claw-vr/src/test/resources/inspection/vr-addon/player-mirror/run.py",
+        "symbol": "visible_source_colours"
+      }
+    },
+    {
+      "id": "player-source-contrast-publish",
+      "kind": "module",
+      "title": "publish player-source-contrast"
+    },
+    {
+      "id": "player-source-contrast-publish-contract",
+      "kind": "module-contract",
+      "title": "Do not attribute colours from appearance alone."
+    },
+    {
+      "id": "player-source-contrast-publish-function",
+      "kind": "function",
+      "title": "form_id",
+      "locator": {
+        "path": "claw-vr/src/test/resources/inspection/vr-addon/player-mirror/run.py",
+        "symbol": "form_id"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "player-source-contrast-architecture"
+    },
+    {
+      "source_id": "player-source-contrast-requirement",
+      "relation": "allocates",
+      "target_id": "player-source-contrast-architecture"
+    },
+    {
+      "source_id": "player-source-contrast-architecture",
+      "relation": "decomposes-into",
+      "target_id": "player-source-contrast-validate"
+    },
+    {
+      "source_id": "player-source-contrast-validate",
+      "relation": "exposes-contract",
+      "target_id": "player-source-contrast-validate-contract"
+    },
+    {
+      "source_id": "player-source-contrast-validate",
+      "relation": "contains-function",
+      "target_id": "player-source-contrast-validate-function"
+    },
+    {
+      "source_id": "player-source-contrast-validate-function",
+      "relation": "implements-contract",
+      "target_id": "player-source-contrast-validate-contract"
+    },
+    {
+      "source_id": "player-source-contrast-validate",
+      "relation": "addresses",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "player-source-contrast-validate-contract",
+      "relation": "addresses",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "player-source-contrast-validate-function",
+      "relation": "addresses",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "player-source-contrast-architecture",
+      "relation": "decomposes-into",
+      "target_id": "player-source-contrast-publish"
+    },
+    {
+      "source_id": "player-source-contrast-publish",
+      "relation": "exposes-contract",
+      "target_id": "player-source-contrast-publish-contract"
+    },
+    {
+      "source_id": "player-source-contrast-publish",
+      "relation": "contains-function",
+      "target_id": "player-source-contrast-publish-function"
+    },
+    {
+      "source_id": "player-source-contrast-publish-function",
+      "relation": "implements-contract",
+      "target_id": "player-source-contrast-publish-contract"
+    },
+    {
+      "source_id": "player-source-contrast-publish",
+      "relation": "addresses",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "player-source-contrast-publish-contract",
+      "relation": "addresses",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "player-source-contrast-publish-function",
+      "relation": "addresses",
+      "target_id": "player-source-contrast-requirement"
+    },
+    {
+      "source_id": "player-source-contrast-publish",
+      "relation": "uses-module",
+      "target_id": "player-source-contrast-validate"
+    },
+    {
+      "source_id": "player-source-contrast-publish-function",
+      "relation": "calls",
+      "target_id": "player-source-contrast-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "player-source-contrast-validate-function",
+      "claim": "Bool.and a_oneChangedChannel b_sameActiveBody = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "player-source-contrast-publish-function",
+      "claim": "Bool.and valid c_readBackDiffuse = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "player-source-contrast-validate-contract",
+      "claim": "valid = Bool.true → a_oneChangedChannel = Bool.true ∧ b_sameActiveBody = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "player-source-contrast-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_readBackDiffuse = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "player-source-contrast-requirement",
+      "claim": "accepted = Bool.true → (a_oneChangedChannel = Bool.true ∧ b_sameActiveBody = Bool.true) ∧ c_readBackDiffuse = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "player-source-contrast-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_oneChangedChannel b_sameActiveBody) c_readBackDiffuse = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_oneChangedChannel": "true",
+              "b_sameActiveBody": "false",
+              "c_readBackDiffuse": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_oneChangedChannel b_sameActiveBody) c_readBackDiffuse = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_oneChangedChannel": "true",
+              "b_sameActiveBody": "true",
+              "c_readBackDiffuse": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_oneChangedChannel": "true",
+          "b_sameActiveBody": "false",
+          "c_readBackDiffuse": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

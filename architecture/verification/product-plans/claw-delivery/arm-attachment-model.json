@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_verifiedRig": "Bool",
+    "b_sameAvatar": "Bool",
+    "c_registeredSightline": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_verifiedRig",
+    "b_sameAvatar",
+    "c_registeredSightline"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_verifiedRig b_sameAvatar",
+      "rationale": "Check file identity and the observable shape inventory."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_registeredSightline",
+      "rationale": "Require comparable tilted mirrors."
+    }
+  ],
+  "witness": {
+    "a_verifiedRig": "true",
+    "b_sameAvatar": "true",
+    "c_registeredSightline": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "arm-attachment-requirement",
+      "kind": "requirement",
+      "title": "A visible model alone cannot prove view clearance",
+      "entry": "arm-attachment-requirement"
+    },
+    {
+      "id": "arm-attachment-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "arm-attachment-validate",
+      "kind": "module",
+      "title": "validate arm-attachment"
+    },
+    {
+      "id": "arm-attachment-validate-contract",
+      "kind": "module-contract",
+      "title": "Check file identity and the observable shape inventory."
+    },
+    {
+      "id": "arm-attachment-validate-function",
+      "kind": "function",
+      "title": "check_series",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/visibility_intervention.py",
+        "symbol": "check_series"
+      }
+    },
+    {
+      "id": "arm-attachment-publish",
+      "kind": "module",
+      "title": "publish arm-attachment"
+    },
+    {
+      "id": "arm-attachment-publish-contract",
+      "kind": "module-contract",
+      "title": "Require comparable tilted mirrors."
+    },
+    {
+      "id": "arm-attachment-publish-function",
+      "kind": "function",
+      "title": "review",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/visibility_optics.py",
+        "symbol": "review"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "arm-attachment-architecture"
+    },
+    {
+      "source_id": "arm-attachment-requirement",
+      "relation": "allocates",
+      "target_id": "arm-attachment-architecture"
+    },
+    {
+      "source_id": "arm-attachment-architecture",
+      "relation": "decomposes-into",
+      "target_id": "arm-attachment-validate"
+    },
+    {
+      "source_id": "arm-attachment-validate",
+      "relation": "exposes-contract",
+      "target_id": "arm-attachment-validate-contract"
+    },
+    {
+      "source_id": "arm-attachment-validate",
+      "relation": "contains-function",
+      "target_id": "arm-attachment-validate-function"
+    },
+    {
+      "source_id": "arm-attachment-validate-function",
+      "relation": "implements-contract",
+      "target_id": "arm-attachment-validate-contract"
+    },
+    {
+      "source_id": "arm-attachment-validate",
+      "relation": "addresses",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "arm-attachment-validate-contract",
+      "relation": "addresses",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "arm-attachment-validate-function",
+      "relation": "addresses",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "arm-attachment-architecture",
+      "relation": "decomposes-into",
+      "target_id": "arm-attachment-publish"
+    },
+    {
+      "source_id": "arm-attachment-publish",
+      "relation": "exposes-contract",
+      "target_id": "arm-attachment-publish-contract"
+    },
+    {
+      "source_id": "arm-attachment-publish",
+      "relation": "contains-function",
+      "target_id": "arm-attachment-publish-function"
+    },
+    {
+      "source_id": "arm-attachment-publish-function",
+      "relation": "implements-contract",
+      "target_id": "arm-attachment-publish-contract"
+    },
+    {
+      "source_id": "arm-attachment-publish",
+      "relation": "addresses",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "arm-attachment-publish-contract",
+      "relation": "addresses",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "arm-attachment-publish-function",
+      "relation": "addresses",
+      "target_id": "arm-attachment-requirement"
+    },
+    {
+      "source_id": "arm-attachment-publish",
+      "relation": "uses-module",
+      "target_id": "arm-attachment-validate"
+    },
+    {
+      "source_id": "arm-attachment-publish-function",
+      "relation": "calls",
+      "target_id": "arm-attachment-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "arm-attachment-validate-function",
+      "claim": "Bool.and a_verifiedRig b_sameAvatar = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "arm-attachment-publish-function",
+      "claim": "Bool.and valid c_registeredSightline = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "arm-attachment-validate-contract",
+      "claim": "valid = Bool.true → a_verifiedRig = Bool.true ∧ b_sameAvatar = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "arm-attachment-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_registeredSightline = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "arm-attachment-requirement",
+      "claim": "accepted = Bool.true → (a_verifiedRig = Bool.true ∧ b_sameAvatar = Bool.true) ∧ c_registeredSightline = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "arm-attachment-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_verifiedRig b_sameAvatar) c_registeredSightline = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_verifiedRig": "true",
+              "b_sameAvatar": "false",
+              "c_registeredSightline": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_verifiedRig b_sameAvatar) c_registeredSightline = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_verifiedRig": "true",
+              "b_sameAvatar": "true",
+              "c_registeredSightline": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_verifiedRig": "true",
+          "b_sameAvatar": "false",
+          "c_registeredSightline": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1530 @@
+{
+  "flags": [
+    "enabled",
+    "present",
+    "hit",
+    "bound",
+    "clear",
+    "loaded"
+  ],
+  "cases": [
+    {
+      "bits": "000000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "000111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "001111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "010111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "011111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "100111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "101111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110111",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "110111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111000",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111000",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111000",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111001",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111001",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111001",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111010",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111010",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111010",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111011",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111011",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111011",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111100",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111100",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111100",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111101",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111101",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111101",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111110",
+      "payloadHex": "",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111110",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111110",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 0,
+      "replyHex": ""
+    },
+    {
+      "bits": "111111",
+      "payloadHex": "",
+      "reads": 1,
+      "replyHex": ""
+    },
+    {
+      "bits": "111111",
+      "payloadHex": "7b226167654d73223a377d",
+      "reads": 1,
+      "replyHex": "7b226167654d73223a377d"
+    },
+    {
+      "bits": "111111",
+      "payloadHex": "7b226167654d73223a387d",
+      "reads": 1,
+      "replyHex": "7b226167654d73223a387d"
+    }
+  ],
+  "differingCaseIndices": {
+    "candidate": [],
+    "double": [
+      189,
+      190,
+      191
+    ],
+    "skipEmpty": [
+      189
+    ],
+    "wrongBytes": [
+      189,
+      190,
+      191
+    ],
+    "deniedRead": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188
+    ],
+    "leak": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      13,
+      14,
+      16,
+      17,
+      19,
+      20,
+      22,
+      23,
+      25,
+      26,
+      28,
+      29,
+      31,
+      32,
+      34,
+      35,
+      37,
+      38,
+      40,
+      41,
+      43,
+      44,
+      46,
+      47,
+      49,
+      50,
+      52,
+      53,
+      55,
+      56,
+      58,
+      59,
+      61,
+      62,
+      64,
+      65,
+      67,
+      68,
+      70,
+      71,
+      73,
+      74,
+      76,
+      77,
+      79,
+      80,
+      82,
+      83,
+      85,
+      86,
+      88,
+      89,
+      91,
+      92,
+      94,
+      95,
+      97,
+      98,
+      100,
+      101,
+      103,
+      104,
+      106,
+      107,
+      109,
+      110,
+      112,
+      113,
+      115,
+      116,
+      118,
+      119,
+      121,
+      122,
+      124,
+      125,
+      127,
+      128,
+      130,
+      131,
+      133,
+      134,
+      136,
+      137,
+      139,
+      140,
+      142,
+      143,
+      145,
+      146,
+      148,
+      149,
+      151,
+      152,
+      154,
+      155,
+      157,
+      158,
+      160,
+      161,
+      163,
+      164,
+      166,
+      167,
+      169,
+      170,
+      172,
+      173,
+      175,
+      176,
+      178,
+      179,
+      181,
+      182,
+      184,
+      185,
+      187,
+      188
+    ],
+    "omit-enabled": [
+      93,
+      94,
+      95
+    ],
+    "omit-present": [
+      141,
+      142,
+      143
+    ],
+    "omit-hit": [
+      165,
+      166,
+      167
+    ],
+    "omit-bound": [
+      177,
+      178,
+      179
+    ],
+    "omit-clear": [
+      183,
+      184,
+      185
+    ],
+    "omit-loaded": [
+      186,
+      187,
+      188
+    ]
+  },
+  "solver": "4.16.0"
+}

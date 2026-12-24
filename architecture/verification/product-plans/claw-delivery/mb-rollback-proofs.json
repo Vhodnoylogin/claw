@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "admission": "⟨rfl, rfl⟩",
+  "derivations": {
+    "validation-law": "fun h => Eq.symm h",
+    "publish-law": "fun h => Eq.symm h",
+    "input-safety": "fun h => Eq.symm h",
+    "result-safety": "fun h nope => Eq.trans (Eq.symm h) (congrArg (fun b => cond b candidate snapshot) nope)",
+    "commit-safety": "fun intact restore failed => Eq.trans (restore failed) intact"
+  },
+  "counterexamples": {
+    "commit-safety": "⟨True.intro, rfl, rfl, rfl, fun h => rfl, fun bad => Nat.noConfusion (bad rfl)⟩"
+  },
+  "domains": {
+    "commit-safety": {
+      "covers": "fun new ok old domain => Or.symm (Bool.eq_false_or_eq_true ok)",
+      "reachable": {
+        "denied": "⟨True.intro, rfl⟩",
+        "permitted": "⟨True.intro, rfl⟩"
+      },
+      "total": {
+        "denied": "fun new ok old domain chosen => ⟨cond ok new old, old, rfl, rfl, fun fail => congrArg (fun b => cond b new old) fail, congrArg (fun b => cond b new old) chosen⟩",
+        "permitted": "fun new ok old domain chosen => ⟨cond ok new old, old, rfl, rfl, fun fail => congrArg (fun b => cond b new old) fail, congrArg (fun b => cond b new old) chosen⟩"
+      }
+    }
+  }
+}

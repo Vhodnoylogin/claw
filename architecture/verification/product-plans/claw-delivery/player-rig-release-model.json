@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_actorBound": "Bool",
+    "b_cloneLeaseCurrent": "Bool",
+    "c_stationary": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_actorBound",
+    "b_cloneLeaseCurrent",
+    "c_stationary"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_actorBound b_cloneLeaseCurrent",
+      "rationale": "Reject an invalidated actor or stale lease before writing."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_stationary",
+      "rationale": "Grant idle only on the current live player after the stationary interval."
+    }
+  ],
+  "witness": {
+    "a_actorBound": "true",
+    "b_cloneLeaseCurrent": "true",
+    "c_stationary": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "player-rig-release-requirement",
+      "kind": "requirement",
+      "title": "Only a live, owned and stationary player rig may acquire the idle pose",
+      "entry": "player-rig-release-requirement"
+    },
+    {
+      "id": "player-rig-release-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "player-rig-release-validate",
+      "kind": "module",
+      "title": "validate player-rig-release"
+    },
+    {
+      "id": "player-rig-release-validate-contract",
+      "kind": "module-contract",
+      "title": "Reject an invalidated actor or stale lease before writing."
+    },
+    {
+      "id": "player-rig-release-validate-function",
+      "kind": "function",
+      "title": "refresh",
+      "locator": {
+        "path": "claw/src/main/cpp/src/VRPlayerRig.inl",
+        "symbol": "refresh"
+      }
+    },
+    {
+      "id": "player-rig-release-publish",
+      "kind": "module",
+      "title": "publish player-rig-release"
+    },
+    {
+      "id": "player-rig-release-publish-contract",
+      "kind": "module-contract",
+      "title": "Grant idle only on the current live player after the stationary interval."
+    },
+    {
+      "id": "player-rig-release-publish-function",
+      "kind": "function",
+      "title": "stance",
+      "locator": {
+        "path": "claw/src/main/cpp/src/VRPlayerRig.inl",
+        "symbol": "stance"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "player-rig-release-architecture"
+    },
+    {
+      "source_id": "player-rig-release-requirement",
+      "relation": "allocates",
+      "target_id": "player-rig-release-architecture"
+    },
+    {
+      "source_id": "player-rig-release-architecture",
+      "relation": "decomposes-into",
+      "target_id": "player-rig-release-validate"
+    },
+    {
+      "source_id": "player-rig-release-validate",
+      "relation": "exposes-contract",
+      "target_id": "player-rig-release-validate-contract"
+    },
+    {
+      "source_id": "player-rig-release-validate",
+      "relation": "contains-function",
+      "target_id": "player-rig-release-validate-function"
+    },
+    {
+      "source_id": "player-rig-release-validate-function",
+      "relation": "implements-contract",
+      "target_id": "player-rig-release-validate-contract"
+    },
+    {
+      "source_id": "player-rig-release-validate",
+      "relation": "addresses",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "player-rig-release-validate-contract",
+      "relation": "addresses",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "player-rig-release-validate-function",
+      "relation": "addresses",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "player-rig-release-architecture",
+      "relation": "decomposes-into",
+      "target_id": "player-rig-release-publish"
+    },
+    {
+      "source_id": "player-rig-release-publish",
+      "relation": "exposes-contract",
+      "target_id": "player-rig-release-publish-contract"
+    },
+    {
+      "source_id": "player-rig-release-publish",
+      "relation": "contains-function",
+      "target_id": "player-rig-release-publish-function"
+    },
+    {
+      "source_id": "player-rig-release-publish-function",
+      "relation": "implements-contract",
+      "target_id": "player-rig-release-publish-contract"
+    },
+    {
+      "source_id": "player-rig-release-publish",
+      "relation": "addresses",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "player-rig-release-publish-contract",
+      "relation": "addresses",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "player-rig-release-publish-function",
+      "relation": "addresses",
+      "target_id": "player-rig-release-requirement"
+    },
+    {
+      "source_id": "player-rig-release-publish",
+      "relation": "uses-module",
+      "target_id": "player-rig-release-validate"
+    },
+    {
+      "source_id": "player-rig-release-publish-function",
+      "relation": "calls",
+      "target_id": "player-rig-release-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "player-rig-release-validate-function",
+      "claim": "Bool.and a_actorBound b_cloneLeaseCurrent = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "player-rig-release-publish-function",
+      "claim": "Bool.and valid c_stationary = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "player-rig-release-validate-contract",
+      "claim": "valid = Bool.true → a_actorBound = Bool.true ∧ b_cloneLeaseCurrent = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "player-rig-release-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_stationary = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "player-rig-release-requirement",
+      "claim": "accepted = Bool.true → (a_actorBound = Bool.true ∧ b_cloneLeaseCurrent = Bool.true) ∧ c_stationary = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "player-rig-release-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_actorBound b_cloneLeaseCurrent) c_stationary = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_actorBound": "true",
+              "b_cloneLeaseCurrent": "false",
+              "c_stationary": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_actorBound b_cloneLeaseCurrent) c_stationary = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_actorBound": "true",
+              "b_cloneLeaseCurrent": "true",
+              "c_stationary": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_actorBound": "true",
+          "b_cloneLeaseCurrent": "false",
+          "c_stationary": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

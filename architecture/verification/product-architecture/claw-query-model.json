@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_boundCache": "Bool",
+    "b_notQuarantined": "Bool",
+    "c_loaded": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_boundCache",
+    "b_notQuarantined",
+    "c_loaded"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_boundCache b_notQuarantined",
+      "rationale": "Require an enabled cache hit on the bound actor and exclude quarantined state."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_loaded",
+      "rationale": "Allow a single cached audit read only when the actor is also loaded."
+    }
+  ],
+  "witness": {
+    "a_boundCache": "true",
+    "b_notQuarantined": "true",
+    "c_loaded": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "claw-audit-visibility",
+      "kind": "requirement",
+      "title": "Only read the coat audit for a bound, nonquarantined, loaded actor",
+      "entry": "claw-audit-visibility"
+    },
+    {
+      "id": "claw-query-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "claw-query-validate",
+      "kind": "module",
+      "title": "Actor cache visibility"
+    },
+    {
+      "id": "claw-query-validate-contract",
+      "kind": "module-contract",
+      "title": "Require an enabled cache hit on the bound actor and exclude quarantined state."
+    },
+    {
+      "id": "claw-query-validate-function",
+      "kind": "function",
+      "title": "visibleState",
+      "locator": {
+        "path": "claw/src/cpp/src/Plugin.cpp",
+        "symbol": "visibleState"
+      }
+    },
+    {
+      "id": "claw-query-publish",
+      "kind": "module",
+      "title": "Audit reader"
+    },
+    {
+      "id": "claw-query-publish-contract",
+      "kind": "module-contract",
+      "title": "Allow a single cached audit read only when the actor is also loaded."
+    },
+    {
+      "id": "claw-query-publish-function",
+      "kind": "function",
+      "title": "coatSurfaceAudit",
+      "locator": {
+        "path": "claw/src/cpp/src/Plugin.cpp",
+        "symbol": "coatSurfaceAudit"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "claw-query-architecture"
+    },
+    {
+      "source_id": "claw-audit-visibility",
+      "relation": "allocates",
+      "target_id": "claw-query-architecture"
+    },
+    {
+      "source_id": "claw-query-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-query-validate"
+    },
+    {
+      "source_id": "claw-query-validate",
+      "relation": "exposes-contract",
+      "target_id": "claw-query-validate-contract"
+    },
+    {
+      "source_id": "claw-query-validate",
+      "relation": "contains-function",
+      "target_id": "claw-query-validate-function"
+    },
+    {
+      "source_id": "claw-query-validate-function",
+      "relation": "implements-contract",
+      "target_id": "claw-query-validate-contract"
+    },
+    {
+      "source_id": "claw-query-validate",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-validate-contract",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-validate-function",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-query-publish"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "exposes-contract",
+      "target_id": "claw-query-publish-contract"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "contains-function",
+      "target_id": "claw-query-publish-function"
+    },
+    {
+      "source_id": "claw-query-publish-function",
+      "relation": "implements-contract",
+      "target_id": "claw-query-publish-contract"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-publish-contract",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-publish-function",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "uses-module",
+      "target_id": "claw-query-validate"
+    },
+    {
+      "source_id": "claw-query-publish-function",
+      "relation": "calls",
+      "target_id": "claw-query-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "claw-query-validate-function",
+      "claim": "Bool.and a_boundCache b_notQuarantined = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "claw-query-publish-function",
+      "claim": "Bool.and valid c_loaded = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "claw-query-validate-contract",
+      "claim": "valid = Bool.true → a_boundCache = Bool.true ∧ b_notQuarantined = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "claw-query-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_loaded = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "claw-audit-visibility",
+      "claim": "accepted = Bool.true → (a_boundCache = Bool.true ∧ b_notQuarantined = Bool.true) ∧ c_loaded = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "claw-audit-visibility-check",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_boundCache b_notQuarantined) c_loaded = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_boundCache": "true",
+              "b_notQuarantined": "false",
+              "c_loaded": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_boundCache b_notQuarantined) c_loaded = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_boundCache": "true",
+              "b_notQuarantined": "true",
+              "c_loaded": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_boundCache": "true",
+          "b_notQuarantined": "false",
+          "c_loaded": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "A bound quarantined actor would expose its audit."
+      }
+    }
+  ]
+}

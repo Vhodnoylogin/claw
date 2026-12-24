@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_byteDeltaOnly": "Bool",
+    "b_observedCloneMask": "Bool",
+    "c_registeredEyeComparison": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_byteDeltaOnly",
+    "b_observedCloneMask",
+    "c_registeredEyeComparison"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_byteDeltaOnly b_observedCloneMask",
+      "rationale": "Require an exact hidden bit ledger and observed clone changes."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_registeredEyeComparison",
+      "rationale": "Require an aligned independent comparison in both eyes."
+    }
+  ],
+  "witness": {
+    "a_byteDeltaOnly": "true",
+    "b_observedCloneMask": "true",
+    "c_registeredEyeComparison": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "view-isolation-requirement",
+      "kind": "requirement",
+      "title": "Do not infer obstruction from an unconfirmed input",
+      "entry": "view-isolation-requirement"
+    },
+    {
+      "id": "view-isolation-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "view-isolation-validate",
+      "kind": "module",
+      "title": "validate view-isolation"
+    },
+    {
+      "id": "view-isolation-validate-contract",
+      "kind": "module-contract",
+      "title": "Require an exact hidden bit ledger and observed clone changes."
+    },
+    {
+      "id": "view-isolation-validate-function",
+      "kind": "function",
+      "title": "flags_offset",
+      "locator": {
+        "path": "claw/src/main/python/vr/body_resource.py",
+        "symbol": "flags_offset"
+      }
+    },
+    {
+      "id": "view-isolation-publish",
+      "kind": "module",
+      "title": "publish view-isolation"
+    },
+    {
+      "id": "view-isolation-publish-contract",
+      "kind": "module-contract",
+      "title": "Require an aligned independent comparison in both eyes."
+    },
+    {
+      "id": "view-isolation-publish-function",
+      "kind": "function",
+      "title": "check_mask",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/visibility_intervention.py",
+        "symbol": "check_mask"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "view-isolation-architecture"
+    },
+    {
+      "source_id": "view-isolation-requirement",
+      "relation": "allocates",
+      "target_id": "view-isolation-architecture"
+    },
+    {
+      "source_id": "view-isolation-architecture",
+      "relation": "decomposes-into",
+      "target_id": "view-isolation-validate"
+    },
+    {
+      "source_id": "view-isolation-validate",
+      "relation": "exposes-contract",
+      "target_id": "view-isolation-validate-contract"
+    },
+    {
+      "source_id": "view-isolation-validate",
+      "relation": "contains-function",
+      "target_id": "view-isolation-validate-function"
+    },
+    {
+      "source_id": "view-isolation-validate-function",
+      "relation": "implements-contract",
+      "target_id": "view-isolation-validate-contract"
+    },
+    {
+      "source_id": "view-isolation-validate",
+      "relation": "addresses",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "view-isolation-validate-contract",
+      "relation": "addresses",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "view-isolation-validate-function",
+      "relation": "addresses",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "view-isolation-architecture",
+      "relation": "decomposes-into",
+      "target_id": "view-isolation-publish"
+    },
+    {
+      "source_id": "view-isolation-publish",
+      "relation": "exposes-contract",
+      "target_id": "view-isolation-publish-contract"
+    },
+    {
+      "source_id": "view-isolation-publish",
+      "relation": "contains-function",
+      "target_id": "view-isolation-publish-function"
+    },
+    {
+      "source_id": "view-isolation-publish-function",
+      "relation": "implements-contract",
+      "target_id": "view-isolation-publish-contract"
+    },
+    {
+      "source_id": "view-isolation-publish",
+      "relation": "addresses",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "view-isolation-publish-contract",
+      "relation": "addresses",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "view-isolation-publish-function",
+      "relation": "addresses",
+      "target_id": "view-isolation-requirement"
+    },
+    {
+      "source_id": "view-isolation-publish",
+      "relation": "uses-module",
+      "target_id": "view-isolation-validate"
+    },
+    {
+      "source_id": "view-isolation-publish-function",
+      "relation": "calls",
+      "target_id": "view-isolation-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "view-isolation-validate-function",
+      "claim": "Bool.and a_byteDeltaOnly b_observedCloneMask = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "view-isolation-publish-function",
+      "claim": "Bool.and valid c_registeredEyeComparison = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "view-isolation-validate-contract",
+      "claim": "valid = Bool.true → a_byteDeltaOnly = Bool.true ∧ b_observedCloneMask = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "view-isolation-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_registeredEyeComparison = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "view-isolation-requirement",
+      "claim": "accepted = Bool.true → (a_byteDeltaOnly = Bool.true ∧ b_observedCloneMask = Bool.true) ∧ c_registeredEyeComparison = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "view-isolation-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_byteDeltaOnly b_observedCloneMask) c_registeredEyeComparison = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_byteDeltaOnly": "true",
+              "b_observedCloneMask": "false",
+              "c_registeredEyeComparison": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_byteDeltaOnly b_observedCloneMask) c_registeredEyeComparison = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_byteDeltaOnly": "true",
+              "b_observedCloneMask": "true",
+              "c_registeredEyeComparison": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_byteDeltaOnly": "true",
+          "b_observedCloneMask": "false",
+          "c_registeredEyeComparison": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

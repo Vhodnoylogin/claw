@@ -1,0 +1,13 @@
+{
+  "double": "(and (= reads (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) 2 0)) (= reply (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "skipEmpty": "(and (= reads (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) (ite (= payload (as seq.empty (Seq (_ BitVec 8)))) 0 1) 0)) (= reply (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "wrongBytes": "(and (= reads (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) 1 0)) (= reply (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) (seq.unit #x42) (as seq.empty (Seq (_ BitVec 8))))))",
+  "deniedRead": "(and (= reads (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) 1 1)) (= reply (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "leak": "(and (= reads (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) 1 0)) (= reply (ite (and (and enabled present hit bound) (not (or (not clear) (not loaded)))) payload payload)))",
+  "omit-enabled": "(and (= reads (ite (and present hit bound clear loaded) 1 0)) (= reply (ite (and present hit bound clear loaded) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "omit-present": "(and (= reads (ite (and enabled hit bound clear loaded) 1 0)) (= reply (ite (and enabled hit bound clear loaded) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "omit-hit": "(and (= reads (ite (and enabled present bound clear loaded) 1 0)) (= reply (ite (and enabled present bound clear loaded) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "omit-bound": "(and (= reads (ite (and enabled present hit clear loaded) 1 0)) (= reply (ite (and enabled present hit clear loaded) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "omit-clear": "(and (= reads (ite (and enabled present hit bound loaded) 1 0)) (= reply (ite (and enabled present hit bound loaded) payload (as seq.empty (Seq (_ BitVec 8))))))",
+  "omit-loaded": "(and (= reads (ite (and enabled present hit bound clear) 1 0)) (= reply (ite (and enabled present hit bound clear) payload (as seq.empty (Seq (_ BitVec 8))))))"
+}

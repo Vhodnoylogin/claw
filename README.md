@@ -1,14 +1,16 @@
 # CLAW development workspace
 
-Each module keeps code in `src/`, checks and fixtures in `test/` and authored inputs in `resources/`.
+Inside `development/`, each module keeps code in `src/`, checks and fixtures in `test/` and authored inputs in `resources/`.
 
 | Directory | Contents |
 | --- | --- |
-| [common part](common%20part/README.md) | Shared C++ projection and matrix ABI, compiled by the game and editor. |
-| [claw](claw/README.md) | Main mod, SKSE runtime, Papyrus, authoring tools and Morphbench editor. |
-| [claw vr](claw%20vr/README.md) | First-person assets, VR dispatch and inspection scenes. Requires CLAW. |
-| [release-builder](release-builder/src/) | Core and VR archive builders, provenance checks and package tests. |
-| [claw-graph](claw-graph/README.md) | Development graph and versioned evidence. |
+| [common part](development/common%20part/README.md) | Shared C++ projection and matrix ABI, compiled by the game and editor. |
+| [claw](development/claw/README.md) | Main mod, SKSE runtime, Papyrus, authoring tools and Morphbench editor. |
+| [claw vr](development/claw%20vr/README.md) | First-person assets, VR dispatch and inspection scenes. Requires CLAW. |
+| [release-builder](development/release-builder/src/) | Core and VR archive builders, provenance checks and package tests. |
+| [Architecture graph](architecture/graph/README.md) | Development graph and versioned evidence. |
+
+See [build instructions](development/docs/core/rebuild.md), [engineering notes](development/docs/maintenance.md) and [formal models](architecture/verification/README.md).
 
 Run these commands at the repository root with Python 3.12. Archive inputs and output paths should be absolute.
 

@@ -1,0 +1,296 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "boundCache": "Nat",
+    "clear": "Nat",
+    "loaded": "Nat",
+    "reads": "Nat"
+  },
+  "inputParameters": [
+    "boundCache",
+    "clear",
+    "loaded"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.noConfusion",
+      "Bool.eq_false_or_eq_true",
+      "Bool.and",
+      "Nat.beq",
+      "Nat.noConfusion",
+      "cond",
+      "Eq.symm",
+      "Eq.trans",
+      "And.left",
+      "And.right",
+      "True.intro",
+      "rfl",
+      "congrArg",
+      "Or.elim",
+      "boundCache",
+      "clear",
+      "loaded",
+      "Or.symm",
+      "Bool.and_eq_false_iff",
+      "Iff.mpr",
+      "Or.inr",
+      "Or.inl"
+    ],
+    "allowedAxioms": []
+  },
+  "assumptions": [
+    {
+      "id": "accepted-selection",
+      "scope": "component",
+      "claim": "Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.true → 1 = reads",
+      "rationale": "A permitted call makes one cached read."
+    },
+    {
+      "id": "rejected-selection",
+      "scope": "component",
+      "claim": "Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.false → 0 = reads",
+      "rationale": "Every other flag combination makes zero reads."
+    }
+  ],
+  "witness": {
+    "boundCache": "1",
+    "clear": "1",
+    "loaded": "1",
+    "reads": "1"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "claw-audit-visibility",
+      "kind": "requirement",
+      "title": "Only read the coat audit for a bound, nonquarantined, loaded actor",
+      "entry": "claw-audit-visibility"
+    },
+    {
+      "id": "claw-query-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "claw-query-validate",
+      "kind": "module",
+      "title": "Actor cache visibility"
+    },
+    {
+      "id": "claw-query-validate-contract",
+      "kind": "module-contract",
+      "title": "Decide permission from the bound, clear and loaded flags"
+    },
+    {
+      "id": "claw-query-validate-function",
+      "kind": "function",
+      "title": "clawAuditReadable",
+      "locator": {
+        "path": "claw/src/cpp/src/AuditPolicy.cpp",
+        "symbol": "clawAuditReadable"
+      }
+    },
+    {
+      "id": "claw-query-publish",
+      "kind": "module",
+      "title": "Audit reader"
+    },
+    {
+      "id": "claw-query-publish-contract",
+      "kind": "module-contract",
+      "title": "Allow a single cached audit read only when the actor is also loaded."
+    },
+    {
+      "id": "claw-query-publish-function",
+      "kind": "function",
+      "title": "coatSurfaceAudit",
+      "locator": {
+        "path": "claw/src/cpp/src/Plugin.cpp",
+        "symbol": "coatSurfaceAudit"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "claw-query-architecture"
+    },
+    {
+      "source_id": "claw-audit-visibility",
+      "relation": "allocates",
+      "target_id": "claw-query-architecture"
+    },
+    {
+      "source_id": "claw-query-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-query-validate"
+    },
+    {
+      "source_id": "claw-query-validate",
+      "relation": "exposes-contract",
+      "target_id": "claw-query-validate-contract"
+    },
+    {
+      "source_id": "claw-query-validate",
+      "relation": "contains-function",
+      "target_id": "claw-query-validate-function"
+    },
+    {
+      "source_id": "claw-query-validate-function",
+      "relation": "implements-contract",
+      "target_id": "claw-query-validate-contract"
+    },
+    {
+      "source_id": "claw-query-validate",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-validate-contract",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-validate-function",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-query-publish"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "exposes-contract",
+      "target_id": "claw-query-publish-contract"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "contains-function",
+      "target_id": "claw-query-publish-function"
+    },
+    {
+      "source_id": "claw-query-publish-function",
+      "relation": "implements-contract",
+      "target_id": "claw-query-publish-contract"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-publish-contract",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-publish-function",
+      "relation": "addresses",
+      "target_id": "claw-audit-visibility"
+    },
+    {
+      "source_id": "claw-query-publish",
+      "relation": "uses-module",
+      "target_id": "claw-query-validate"
+    },
+    {
+      "source_id": "claw-query-publish-function",
+      "relation": "calls",
+      "target_id": "claw-query-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "selector-law",
+      "node": "claw-query-validate-function",
+      "claim": "(Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.true → reads = 1) ∧ (Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.false → reads = 0)",
+      "premises": [
+        "accepted-selection",
+        "rejected-selection"
+      ]
+    },
+    {
+      "id": "read-law",
+      "node": "claw-query-publish-function",
+      "claim": "(Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.false → reads = 0) ∧ (Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.true → reads = 1)",
+      "premises": [
+        "selector-law"
+      ]
+    },
+    {
+      "id": "query-contract",
+      "node": "claw-query-publish-contract",
+      "claim": "∀ b : Bool, Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = b → reads = cond b 1 0",
+      "premises": [
+        "read-law"
+      ]
+    },
+    {
+      "id": "query-equivalence",
+      "node": "claw-audit-visibility",
+      "claim": "reads = cond (Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1))) 1 0",
+      "premises": [
+        "query-contract"
+      ],
+      "obligation": "claw-audit-visibility-check",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.false",
+            "outcome": "reads = 0",
+            "witness": {
+              "boundCache": "1",
+              "clear": "0",
+              "loaded": "1"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.true",
+            "outcome": "reads = 1",
+            "witness": {
+              "boundCache": "1",
+              "clear": "1",
+              "loaded": "1"
+            }
+          }
+        ]
+      },
+      "control": {
+        "class": "denied",
+        "drop": "query-contract",
+        "witness": {
+          "boundCache": "1",
+          "clear": "0",
+          "loaded": "1",
+          "reads": "1"
+        },
+        "rationale": "Removing the gate permits reading a quarantined actor."
+      }
+    },
+    {
+      "id": "policy-denial",
+      "node": "claw-query-validate-contract",
+      "claim": "Bool.and (Nat.beq boundCache 1) (Bool.and (Nat.beq clear 1) (Nat.beq loaded 1)) = Bool.false → reads = 0",
+      "premises": [
+        "selector-law"
+      ]
+    }
+  ]
+}

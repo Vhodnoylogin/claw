@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "living-physique",
+  "parameters": {
+    "a_reviewedMembers": "Bool",
+    "b_noBodyFiles": "Bool",
+    "c_stockProfile": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_reviewedMembers",
+    "b_noBodyFiles",
+    "c_stockProfile"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_reviewedMembers b_noBodyFiles",
+      "rationale": "Inspect both development inventories and member signatures before trusting the profile."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_stockProfile",
+      "rationale": "Compare the shipped runtime coefficients to the regular source."
+    }
+  ],
+  "witness": {
+    "a_reviewedMembers": "true",
+    "b_noBodyFiles": "true",
+    "c_stockProfile": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "living-physique",
+      "kind": "product",
+      "title": "living-physique"
+    },
+    {
+      "id": "lp-demo-requirement",
+      "kind": "requirement",
+      "title": "Block a packaged body or demonstration profile during review of both development archives",
+      "entry": "lp-demo-requirement"
+    },
+    {
+      "id": "lp-demo-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "lp-demo-validate",
+      "kind": "module",
+      "title": "validate lp-demo"
+    },
+    {
+      "id": "lp-demo-validate-contract",
+      "kind": "module-contract",
+      "title": "Inspect both development inventories and member signatures before trusting the profile."
+    },
+    {
+      "id": "lp-demo-validate-function",
+      "kind": "function",
+      "title": "inspect_archive",
+      "locator": {
+        "path": "src/test/python/demo_resources.py",
+        "symbol": "inspect_archive"
+      }
+    },
+    {
+      "id": "lp-demo-publish",
+      "kind": "module",
+      "title": "publish lp-demo"
+    },
+    {
+      "id": "lp-demo-publish-contract",
+      "kind": "module-contract",
+      "title": "Compare the shipped runtime coefficients to the regular source."
+    },
+    {
+      "id": "lp-demo-publish-function",
+      "kind": "function",
+      "title": "check_packages",
+      "locator": {
+        "path": "src/test/python/demo_resources.py",
+        "symbol": "check_packages"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "living-physique",
+      "relation": "declares",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "living-physique",
+      "relation": "designed-as",
+      "target_id": "lp-demo-architecture"
+    },
+    {
+      "source_id": "lp-demo-requirement",
+      "relation": "allocates",
+      "target_id": "lp-demo-architecture"
+    },
+    {
+      "source_id": "lp-demo-architecture",
+      "relation": "decomposes-into",
+      "target_id": "lp-demo-validate"
+    },
+    {
+      "source_id": "lp-demo-validate",
+      "relation": "exposes-contract",
+      "target_id": "lp-demo-validate-contract"
+    },
+    {
+      "source_id": "lp-demo-validate",
+      "relation": "contains-function",
+      "target_id": "lp-demo-validate-function"
+    },
+    {
+      "source_id": "lp-demo-validate-function",
+      "relation": "implements-contract",
+      "target_id": "lp-demo-validate-contract"
+    },
+    {
+      "source_id": "lp-demo-validate",
+      "relation": "addresses",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "lp-demo-validate-contract",
+      "relation": "addresses",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "lp-demo-validate-function",
+      "relation": "addresses",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "lp-demo-architecture",
+      "relation": "decomposes-into",
+      "target_id": "lp-demo-publish"
+    },
+    {
+      "source_id": "lp-demo-publish",
+      "relation": "exposes-contract",
+      "target_id": "lp-demo-publish-contract"
+    },
+    {
+      "source_id": "lp-demo-publish",
+      "relation": "contains-function",
+      "target_id": "lp-demo-publish-function"
+    },
+    {
+      "source_id": "lp-demo-publish-function",
+      "relation": "implements-contract",
+      "target_id": "lp-demo-publish-contract"
+    },
+    {
+      "source_id": "lp-demo-publish",
+      "relation": "addresses",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "lp-demo-publish-contract",
+      "relation": "addresses",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "lp-demo-publish-function",
+      "relation": "addresses",
+      "target_id": "lp-demo-requirement"
+    },
+    {
+      "source_id": "lp-demo-publish",
+      "relation": "uses-module",
+      "target_id": "lp-demo-validate"
+    },
+    {
+      "source_id": "lp-demo-publish-function",
+      "relation": "calls",
+      "target_id": "lp-demo-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "lp-demo-validate-function",
+      "claim": "Bool.and a_reviewedMembers b_noBodyFiles = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "lp-demo-publish-function",
+      "claim": "Bool.and valid c_stockProfile = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "lp-demo-validate-contract",
+      "claim": "valid = Bool.true → a_reviewedMembers = Bool.true ∧ b_noBodyFiles = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "lp-demo-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_stockProfile = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "lp-demo-requirement",
+      "claim": "accepted = Bool.true → (a_reviewedMembers = Bool.true ∧ b_noBodyFiles = Bool.true) ∧ c_stockProfile = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "lp-demo-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_reviewedMembers b_noBodyFiles) c_stockProfile = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_reviewedMembers": "true",
+              "b_noBodyFiles": "false",
+              "c_stockProfile": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_reviewedMembers b_noBodyFiles) c_stockProfile = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_reviewedMembers": "true",
+              "b_noBodyFiles": "true",
+              "c_stockProfile": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_reviewedMembers": "true",
+          "b_noBodyFiles": "false",
+          "c_stockProfile": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_identityReconfirmed": "Bool",
+    "b_freshSolver": "Bool",
+    "c_validAnchors": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_identityReconfirmed",
+    "b_freshSolver",
+    "c_validAnchors"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_identityReconfirmed b_freshSolver",
+      "rationale": "Require a fresh solver even if actor binding was last seen before a gap."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_validAnchors",
+      "rationale": "Check the same-generation scope and transforms on main."
+    }
+  ],
+  "witness": {
+    "a_identityReconfirmed": "true",
+    "b_freshSolver": "true",
+    "c_validAnchors": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "solver-old-scope-requirement",
+      "kind": "requirement",
+      "title": "A new solution requires fresh proof of the participating bones",
+      "entry": "solver-old-scope-requirement"
+    },
+    {
+      "id": "solver-old-scope-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "solver-old-scope-validate",
+      "kind": "module",
+      "title": "validate solver-old-scope"
+    },
+    {
+      "id": "solver-old-scope-validate-contract",
+      "kind": "module-contract",
+      "title": "Require a fresh solver even if actor binding was last seen before a gap."
+    },
+    {
+      "id": "solver-old-scope-validate-function",
+      "kind": "function",
+      "title": "collect",
+      "locator": {
+        "path": "claw/src/main/cpp/stock-fsmp/Plugin.cpp",
+        "symbol": "collect"
+      }
+    },
+    {
+      "id": "solver-old-scope-publish",
+      "kind": "module",
+      "title": "publish solver-old-scope"
+    },
+    {
+      "id": "solver-old-scope-publish-contract",
+      "kind": "module-contract",
+      "title": "Check the same-generation scope and transforms on main."
+    },
+    {
+      "id": "solver-old-scope-publish-function",
+      "kind": "function",
+      "title": "update",
+      "locator": {
+        "path": "claw/src/main/cpp/stock-fsmp/Plugin.cpp",
+        "symbol": "update"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "solver-old-scope-architecture"
+    },
+    {
+      "source_id": "solver-old-scope-requirement",
+      "relation": "allocates",
+      "target_id": "solver-old-scope-architecture"
+    },
+    {
+      "source_id": "solver-old-scope-architecture",
+      "relation": "decomposes-into",
+      "target_id": "solver-old-scope-validate"
+    },
+    {
+      "source_id": "solver-old-scope-validate",
+      "relation": "exposes-contract",
+      "target_id": "solver-old-scope-validate-contract"
+    },
+    {
+      "source_id": "solver-old-scope-validate",
+      "relation": "contains-function",
+      "target_id": "solver-old-scope-validate-function"
+    },
+    {
+      "source_id": "solver-old-scope-validate-function",
+      "relation": "implements-contract",
+      "target_id": "solver-old-scope-validate-contract"
+    },
+    {
+      "source_id": "solver-old-scope-validate",
+      "relation": "addresses",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "solver-old-scope-validate-contract",
+      "relation": "addresses",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "solver-old-scope-validate-function",
+      "relation": "addresses",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "solver-old-scope-architecture",
+      "relation": "decomposes-into",
+      "target_id": "solver-old-scope-publish"
+    },
+    {
+      "source_id": "solver-old-scope-publish",
+      "relation": "exposes-contract",
+      "target_id": "solver-old-scope-publish-contract"
+    },
+    {
+      "source_id": "solver-old-scope-publish",
+      "relation": "contains-function",
+      "target_id": "solver-old-scope-publish-function"
+    },
+    {
+      "source_id": "solver-old-scope-publish-function",
+      "relation": "implements-contract",
+      "target_id": "solver-old-scope-publish-contract"
+    },
+    {
+      "source_id": "solver-old-scope-publish",
+      "relation": "addresses",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "solver-old-scope-publish-contract",
+      "relation": "addresses",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "solver-old-scope-publish-function",
+      "relation": "addresses",
+      "target_id": "solver-old-scope-requirement"
+    },
+    {
+      "source_id": "solver-old-scope-publish",
+      "relation": "uses-module",
+      "target_id": "solver-old-scope-validate"
+    },
+    {
+      "source_id": "solver-old-scope-publish-function",
+      "relation": "calls",
+      "target_id": "solver-old-scope-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "solver-old-scope-validate-function",
+      "claim": "Bool.and a_identityReconfirmed b_freshSolver = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "solver-old-scope-publish-function",
+      "claim": "Bool.and valid c_validAnchors = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "solver-old-scope-validate-contract",
+      "claim": "valid = Bool.true → a_identityReconfirmed = Bool.true ∧ b_freshSolver = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "solver-old-scope-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_validAnchors = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "solver-old-scope-requirement",
+      "claim": "accepted = Bool.true → (a_identityReconfirmed = Bool.true ∧ b_freshSolver = Bool.true) ∧ c_validAnchors = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "solver-old-scope-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_identityReconfirmed b_freshSolver) c_validAnchors = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_identityReconfirmed": "true",
+              "b_freshSolver": "false",
+              "c_validAnchors": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_identityReconfirmed b_freshSolver) c_validAnchors = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_identityReconfirmed": "true",
+              "b_freshSolver": "true",
+              "c_validAnchors": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_identityReconfirmed": "true",
+          "b_freshSolver": "false",
+          "c_validAnchors": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

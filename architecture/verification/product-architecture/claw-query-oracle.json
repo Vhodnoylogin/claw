@@ -1,0 +1,100 @@
+{
+  "id": "claw-query-oracle",
+  "functions": [
+    "claw-query-validate-function"
+  ],
+  "target": "claw-audit-visibility",
+  "obligation": "claw-audit-visibility-check",
+  "locator": {
+    "path": "claw/test/cpp/AuditPolicyTests.cpp",
+    "symbol": "main"
+  },
+  "efficacy": {
+    "profile": "cpp-integer-oracle-v1",
+    "native": {
+      "header": "claw/src/cpp/include/claw/AuditPolicy.h",
+      "sources": [
+        "claw/src/cpp/src/AuditPolicy.cpp"
+      ],
+      "parameters": [
+        "int",
+        "int",
+        "int"
+      ]
+    },
+    "cases": [
+      {
+        "args": [
+          0,
+          0,
+          0
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          0,
+          0,
+          1
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          0,
+          1,
+          0
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          0,
+          1,
+          1
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          1,
+          0,
+          0
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          1,
+          0,
+          1
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          1,
+          1,
+          0
+        ],
+        "expected": 0,
+        "violating": 1
+      },
+      {
+        "args": [
+          1,
+          1,
+          1
+        ],
+        "expected": 1,
+        "violating": 0
+      }
+    ]
+  }
+}

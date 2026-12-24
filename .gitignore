@@ -1,13 +1,13 @@
-# Sources and authored resources live in src/; all generated output is ignored.
+# Modules live in development/; all generated output is ignored.
 /target/
-/claw/target/
-/claw vr/target/
+/development/claw/target/
+/development/claw vr/target/
 /.venv/
 **/__pycache__/
 *.py[cod]
 /build.local.json
-/claw/build.local.json
-/claw vr/build.local.json
+/development/claw/build.local.json
+/development/claw vr/build.local.json
 *.log
 *-token.txt
 session.jsonl
@@ -24,7 +24,7 @@ session.jsonl
 *.pex
 *.esp
 *.esm
-!/claw/test/resources/inspection/lighting/source/Cells/1/9/QASmoke - 032AE7_Skyrim.esm/
+!/development/claw/test/resources/inspection/lighting/source/Cells/1/9/QASmoke - 032AE7_Skyrim.esm/
 *.esl
 *.zip
 *.7z
@@ -32,6 +32,6 @@ session.jsonl
 *.ba2
 
 # Spriggit uses plugin-named folders for authored record overrides.
-!/claw/resources/plugins/**/
-!/claw/test/resources/plugins/**/
-!/claw vr/test/resources/plugins/**/
+!/development/claw/resources/plugins/**/
+!/development/claw/test/resources/plugins/**/
+!/development/claw vr/test/resources/plugins/**/

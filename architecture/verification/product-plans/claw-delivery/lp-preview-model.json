@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "living-physique",
+  "parameters": {
+    "a_distinctHandles": "Bool",
+    "b_ackMatches": "Bool",
+    "c_stillCurrent": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_distinctHandles",
+    "b_ackMatches",
+    "c_stillCurrent"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_distinctHandles b_ackMatches",
+      "rationale": "Validate distinct preview handles and acknowledged TRI names and values."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_stillCurrent",
+      "rationale": "Check revision and cancellation after awaiting the SDK before marking applied."
+    }
+  ],
+  "witness": {
+    "a_distinctHandles": "true",
+    "b_ackMatches": "true",
+    "c_stillCurrent": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "living-physique",
+      "kind": "product",
+      "title": "living-physique"
+    },
+    {
+      "id": "lp-preview-requirement",
+      "kind": "requirement",
+      "title": "Only the current result on two distinct previews can be committed after exact acknowledgement",
+      "entry": "lp-preview-requirement"
+    },
+    {
+      "id": "lp-preview-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "lp-preview-validate",
+      "kind": "module",
+      "title": "validate lp-preview"
+    },
+    {
+      "id": "lp-preview-validate-contract",
+      "kind": "module-contract",
+      "title": "Validate distinct preview handles and acknowledged TRI names and values."
+    },
+    {
+      "id": "lp-preview-validate-function",
+      "kind": "function",
+      "title": "verifyPreviewWrite",
+      "locator": {
+        "path": "src/main/morphbench-plugin/src/main/web/workbench.js",
+        "symbol": "verifyPreviewWrite"
+      }
+    },
+    {
+      "id": "lp-preview-publish",
+      "kind": "module",
+      "title": "publish lp-preview"
+    },
+    {
+      "id": "lp-preview-publish-contract",
+      "kind": "module-contract",
+      "title": "Check revision and cancellation after awaiting the SDK before marking applied."
+    },
+    {
+      "id": "lp-preview-publish-function",
+      "kind": "function",
+      "title": "PreviewPair.apply",
+      "locator": {
+        "path": "src/main/morphbench-plugin/src/main/web/workbench.js",
+        "symbol": "PreviewPair.apply"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "living-physique",
+      "relation": "declares",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "living-physique",
+      "relation": "designed-as",
+      "target_id": "lp-preview-architecture"
+    },
+    {
+      "source_id": "lp-preview-requirement",
+      "relation": "allocates",
+      "target_id": "lp-preview-architecture"
+    },
+    {
+      "source_id": "lp-preview-architecture",
+      "relation": "decomposes-into",
+      "target_id": "lp-preview-validate"
+    },
+    {
+      "source_id": "lp-preview-validate",
+      "relation": "exposes-contract",
+      "target_id": "lp-preview-validate-contract"
+    },
+    {
+      "source_id": "lp-preview-validate",
+      "relation": "contains-function",
+      "target_id": "lp-preview-validate-function"
+    },
+    {
+      "source_id": "lp-preview-validate-function",
+      "relation": "implements-contract",
+      "target_id": "lp-preview-validate-contract"
+    },
+    {
+      "source_id": "lp-preview-validate",
+      "relation": "addresses",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "lp-preview-validate-contract",
+      "relation": "addresses",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "lp-preview-validate-function",
+      "relation": "addresses",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "lp-preview-architecture",
+      "relation": "decomposes-into",
+      "target_id": "lp-preview-publish"
+    },
+    {
+      "source_id": "lp-preview-publish",
+      "relation": "exposes-contract",
+      "target_id": "lp-preview-publish-contract"
+    },
+    {
+      "source_id": "lp-preview-publish",
+      "relation": "contains-function",
+      "target_id": "lp-preview-publish-function"
+    },
+    {
+      "source_id": "lp-preview-publish-function",
+      "relation": "implements-contract",
+      "target_id": "lp-preview-publish-contract"
+    },
+    {
+      "source_id": "lp-preview-publish",
+      "relation": "addresses",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "lp-preview-publish-contract",
+      "relation": "addresses",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "lp-preview-publish-function",
+      "relation": "addresses",
+      "target_id": "lp-preview-requirement"
+    },
+    {
+      "source_id": "lp-preview-publish",
+      "relation": "uses-module",
+      "target_id": "lp-preview-validate"
+    },
+    {
+      "source_id": "lp-preview-publish-function",
+      "relation": "calls",
+      "target_id": "lp-preview-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "lp-preview-validate-function",
+      "claim": "Bool.and a_distinctHandles b_ackMatches = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "lp-preview-publish-function",
+      "claim": "Bool.and valid c_stillCurrent = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "lp-preview-validate-contract",
+      "claim": "valid = Bool.true → a_distinctHandles = Bool.true ∧ b_ackMatches = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "lp-preview-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_stillCurrent = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "lp-preview-requirement",
+      "claim": "accepted = Bool.true → (a_distinctHandles = Bool.true ∧ b_ackMatches = Bool.true) ∧ c_stillCurrent = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "lp-preview-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_distinctHandles b_ackMatches) c_stillCurrent = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_distinctHandles": "true",
+              "b_ackMatches": "false",
+              "c_stillCurrent": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_distinctHandles b_ackMatches) c_stillCurrent = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_distinctHandles": "true",
+              "b_ackMatches": "true",
+              "c_stillCurrent": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_distinctHandles": "true",
+          "b_ackMatches": "false",
+          "c_stillCurrent": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

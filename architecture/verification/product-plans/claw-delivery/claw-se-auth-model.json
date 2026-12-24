@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_knownLayout": "Bool",
+    "b_matchingAPI": "Bool",
+    "c_matchingAssetRoute": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_knownLayout",
+    "b_matchingAPI",
+    "c_matchingAssetRoute"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_knownLayout b_matchingAPI",
+      "rationale": "Check known unmodified image, supported ABI and lifetime."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_matchingAssetRoute",
+      "rationale": "Only register on a qualified file pair."
+    }
+  ],
+  "witness": {
+    "a_knownLayout": "true",
+    "b_matchingAPI": "true",
+    "c_matchingAssetRoute": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "claw-se-auth-requirement",
+      "kind": "requirement",
+      "title": "Refuse unknown FSMP layouts or mismatched versions",
+      "entry": "claw-se-auth-requirement"
+    },
+    {
+      "id": "claw-se-auth-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "claw-se-auth-validate",
+      "kind": "module",
+      "title": "validate claw-se-auth"
+    },
+    {
+      "id": "claw-se-auth-validate-contract",
+      "kind": "module-contract",
+      "title": "Check known unmodified image, supported ABI and lifetime."
+    },
+    {
+      "id": "claw-se-auth-validate-function",
+      "kind": "function",
+      "title": "providerLayout",
+      "locator": {
+        "path": "claw/src/main/cpp/stock-fsmp/FsmpOwnership.h",
+        "symbol": "providerLayout"
+      }
+    },
+    {
+      "id": "claw-se-auth-publish",
+      "kind": "module",
+      "title": "publish claw-se-auth"
+    },
+    {
+      "id": "claw-se-auth-publish-contract",
+      "kind": "module-contract",
+      "title": "Only register on a qualified file pair."
+    },
+    {
+      "id": "claw-se-auth-publish-function",
+      "kind": "function",
+      "title": "providerMessage",
+      "locator": {
+        "path": "claw/src/main/cpp/stock-fsmp/Plugin.cpp",
+        "symbol": "providerMessage"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "claw-se-auth-architecture"
+    },
+    {
+      "source_id": "claw-se-auth-requirement",
+      "relation": "allocates",
+      "target_id": "claw-se-auth-architecture"
+    },
+    {
+      "source_id": "claw-se-auth-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-se-auth-validate"
+    },
+    {
+      "source_id": "claw-se-auth-validate",
+      "relation": "exposes-contract",
+      "target_id": "claw-se-auth-validate-contract"
+    },
+    {
+      "source_id": "claw-se-auth-validate",
+      "relation": "contains-function",
+      "target_id": "claw-se-auth-validate-function"
+    },
+    {
+      "source_id": "claw-se-auth-validate-function",
+      "relation": "implements-contract",
+      "target_id": "claw-se-auth-validate-contract"
+    },
+    {
+      "source_id": "claw-se-auth-validate",
+      "relation": "addresses",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw-se-auth-validate-contract",
+      "relation": "addresses",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw-se-auth-validate-function",
+      "relation": "addresses",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw-se-auth-architecture",
+      "relation": "decomposes-into",
+      "target_id": "claw-se-auth-publish"
+    },
+    {
+      "source_id": "claw-se-auth-publish",
+      "relation": "exposes-contract",
+      "target_id": "claw-se-auth-publish-contract"
+    },
+    {
+      "source_id": "claw-se-auth-publish",
+      "relation": "contains-function",
+      "target_id": "claw-se-auth-publish-function"
+    },
+    {
+      "source_id": "claw-se-auth-publish-function",
+      "relation": "implements-contract",
+      "target_id": "claw-se-auth-publish-contract"
+    },
+    {
+      "source_id": "claw-se-auth-publish",
+      "relation": "addresses",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw-se-auth-publish-contract",
+      "relation": "addresses",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw-se-auth-publish-function",
+      "relation": "addresses",
+      "target_id": "claw-se-auth-requirement"
+    },
+    {
+      "source_id": "claw-se-auth-publish",
+      "relation": "uses-module",
+      "target_id": "claw-se-auth-validate"
+    },
+    {
+      "source_id": "claw-se-auth-publish-function",
+      "relation": "calls",
+      "target_id": "claw-se-auth-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "claw-se-auth-validate-function",
+      "claim": "Bool.and a_knownLayout b_matchingAPI = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "claw-se-auth-publish-function",
+      "claim": "Bool.and valid c_matchingAssetRoute = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "claw-se-auth-validate-contract",
+      "claim": "valid = Bool.true → a_knownLayout = Bool.true ∧ b_matchingAPI = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "claw-se-auth-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_matchingAssetRoute = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "claw-se-auth-requirement",
+      "claim": "accepted = Bool.true → (a_knownLayout = Bool.true ∧ b_matchingAPI = Bool.true) ∧ c_matchingAssetRoute = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "claw-se-auth-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_knownLayout b_matchingAPI) c_matchingAssetRoute = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_knownLayout": "true",
+              "b_matchingAPI": "false",
+              "c_matchingAssetRoute": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_knownLayout b_matchingAPI) c_matchingAssetRoute = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_knownLayout": "true",
+              "b_matchingAPI": "true",
+              "c_matchingAssetRoute": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_knownLayout": "true",
+          "b_matchingAPI": "false",
+          "c_matchingAssetRoute": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

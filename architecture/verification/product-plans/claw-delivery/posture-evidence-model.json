@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "claw",
+  "parameters": {
+    "a_sameTrackedRig": "Bool",
+    "b_exteriorVisible": "Bool",
+    "c_bothHandsTracked": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_sameTrackedRig",
+    "b_exteriorVisible",
+    "c_bothHandsTracked"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_sameTrackedRig b_exteriorVisible",
+      "rationale": "Require eye and controller inputs from the same avatar."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_bothHandsTracked",
+      "rationale": "Keep pose and reach independently observable."
+    }
+  ],
+  "witness": {
+    "a_sameTrackedRig": "true",
+    "b_exteriorVisible": "true",
+    "c_bothHandsTracked": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "claw",
+      "kind": "product",
+      "title": "claw"
+    },
+    {
+      "id": "posture-evidence-requirement",
+      "kind": "requirement",
+      "title": "An unobstructed floor alone cannot justify the player body correction",
+      "entry": "posture-evidence-requirement"
+    },
+    {
+      "id": "posture-evidence-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "posture-evidence-validate",
+      "kind": "module",
+      "title": "validate posture-evidence"
+    },
+    {
+      "id": "posture-evidence-validate-contract",
+      "kind": "module-contract",
+      "title": "Require eye and controller inputs from the same avatar."
+    },
+    {
+      "id": "posture-evidence-validate-function",
+      "kind": "function",
+      "title": "pose",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/gaze_sweep.py",
+        "symbol": "pose"
+      }
+    },
+    {
+      "id": "posture-evidence-publish",
+      "kind": "module",
+      "title": "publish posture-evidence"
+    },
+    {
+      "id": "posture-evidence-publish-contract",
+      "kind": "module-contract",
+      "title": "Keep pose and reach independently observable."
+    },
+    {
+      "id": "posture-evidence-publish-function",
+      "kind": "function",
+      "title": "verify",
+      "locator": {
+        "path": "claw-vr/src/test/components/vr-body/gaze_sweep.py",
+        "symbol": "verify"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "claw",
+      "relation": "declares",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "claw",
+      "relation": "designed-as",
+      "target_id": "posture-evidence-architecture"
+    },
+    {
+      "source_id": "posture-evidence-requirement",
+      "relation": "allocates",
+      "target_id": "posture-evidence-architecture"
+    },
+    {
+      "source_id": "posture-evidence-architecture",
+      "relation": "decomposes-into",
+      "target_id": "posture-evidence-validate"
+    },
+    {
+      "source_id": "posture-evidence-validate",
+      "relation": "exposes-contract",
+      "target_id": "posture-evidence-validate-contract"
+    },
+    {
+      "source_id": "posture-evidence-validate",
+      "relation": "contains-function",
+      "target_id": "posture-evidence-validate-function"
+    },
+    {
+      "source_id": "posture-evidence-validate-function",
+      "relation": "implements-contract",
+      "target_id": "posture-evidence-validate-contract"
+    },
+    {
+      "source_id": "posture-evidence-validate",
+      "relation": "addresses",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "posture-evidence-validate-contract",
+      "relation": "addresses",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "posture-evidence-validate-function",
+      "relation": "addresses",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "posture-evidence-architecture",
+      "relation": "decomposes-into",
+      "target_id": "posture-evidence-publish"
+    },
+    {
+      "source_id": "posture-evidence-publish",
+      "relation": "exposes-contract",
+      "target_id": "posture-evidence-publish-contract"
+    },
+    {
+      "source_id": "posture-evidence-publish",
+      "relation": "contains-function",
+      "target_id": "posture-evidence-publish-function"
+    },
+    {
+      "source_id": "posture-evidence-publish-function",
+      "relation": "implements-contract",
+      "target_id": "posture-evidence-publish-contract"
+    },
+    {
+      "source_id": "posture-evidence-publish",
+      "relation": "addresses",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "posture-evidence-publish-contract",
+      "relation": "addresses",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "posture-evidence-publish-function",
+      "relation": "addresses",
+      "target_id": "posture-evidence-requirement"
+    },
+    {
+      "source_id": "posture-evidence-publish",
+      "relation": "uses-module",
+      "target_id": "posture-evidence-validate"
+    },
+    {
+      "source_id": "posture-evidence-publish-function",
+      "relation": "calls",
+      "target_id": "posture-evidence-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "posture-evidence-validate-function",
+      "claim": "Bool.and a_sameTrackedRig b_exteriorVisible = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "posture-evidence-publish-function",
+      "claim": "Bool.and valid c_bothHandsTracked = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "posture-evidence-validate-contract",
+      "claim": "valid = Bool.true → a_sameTrackedRig = Bool.true ∧ b_exteriorVisible = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "posture-evidence-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_bothHandsTracked = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "posture-evidence-requirement",
+      "claim": "accepted = Bool.true → (a_sameTrackedRig = Bool.true ∧ b_exteriorVisible = Bool.true) ∧ c_bothHandsTracked = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "posture-evidence-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_sameTrackedRig b_exteriorVisible) c_bothHandsTracked = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_sameTrackedRig": "true",
+              "b_exteriorVisible": "false",
+              "c_bothHandsTracked": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_sameTrackedRig b_exteriorVisible) c_bothHandsTracked = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_sameTrackedRig": "true",
+              "b_exteriorVisible": "true",
+              "c_bothHandsTracked": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_sameTrackedRig": "true",
+          "b_exteriorVisible": "false",
+          "c_bothHandsTracked": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "version": 2,
+  "product": "skyrim-autotest",
+  "parameters": {
+    "a_schemaExact": "Bool",
+    "b_typeKnown": "Bool",
+    "c_valueMatches": "Bool",
+    "valid": "Bool",
+    "accepted": "Bool"
+  },
+  "inputParameters": [
+    "a_schemaExact",
+    "b_typeKnown",
+    "c_valueMatches"
+  ],
+  "lean": {
+    "version": "4.29.1",
+    "proofIdentifiers": [
+      "Bool.true",
+      "Bool.false",
+      "Bool.noConfusion",
+      "Bool.and",
+      "Bool.and_eq_true_iff",
+      "Bool.eq_false_or_eq_true",
+      "Iff.mp",
+      "And.left",
+      "And.right",
+      "Eq.symm",
+      "Eq.trans",
+      "Or.symm",
+      "True.intro",
+      "rfl"
+    ],
+    "allowedAxioms": [
+      "propext"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "admit-input",
+      "scope": "component",
+      "claim": "valid = Bool.and a_schemaExact b_typeKnown",
+      "rationale": "The plan checks integer schema and whitelisted result types before any array traversal."
+    },
+    {
+      "id": "final-check",
+      "scope": "component",
+      "claim": "accepted = Bool.and valid c_valueMatches",
+      "rationale": "The result combines validation with the actual observation."
+    }
+  ],
+  "witness": {
+    "a_schemaExact": "true",
+    "b_typeKnown": "true",
+    "c_valueMatches": "true",
+    "valid": "true",
+    "accepted": "true"
+  },
+  "nodes": [
+    {
+      "id": "skyrim-autotest",
+      "kind": "product",
+      "title": "skyrim-autotest"
+    },
+    {
+      "id": "at-observations-requirement",
+      "kind": "requirement",
+      "title": "A held typed result requires a valid schema, a supported type and a matching observation",
+      "entry": "at-observations-requirement"
+    },
+    {
+      "id": "at-observations-architecture",
+      "kind": "architecture",
+      "title": "Separate validation from acceptance"
+    },
+    {
+      "id": "at-observations-validate",
+      "kind": "module",
+      "title": "validate at-observations"
+    },
+    {
+      "id": "at-observations-validate-contract",
+      "kind": "module-contract",
+      "title": "The plan checks integer schema and whitelisted result types before any array traversal."
+    },
+    {
+      "id": "at-observations-validate-function",
+      "kind": "function",
+      "title": "validate_spec",
+      "locator": {
+        "path": "skyrim_autotest/semantic_companion.py",
+        "symbol": "validate_spec"
+      }
+    },
+    {
+      "id": "at-observations-publish",
+      "kind": "module",
+      "title": "publish at-observations"
+    },
+    {
+      "id": "at-observations-publish-contract",
+      "kind": "module-contract",
+      "title": "The result combines validation with the actual observation."
+    },
+    {
+      "id": "at-observations-publish-function",
+      "kind": "function",
+      "title": "run_plan",
+      "locator": {
+        "path": "skyrim_autotest/semantic_companion.py",
+        "symbol": "run_plan"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "skyrim-autotest",
+      "relation": "declares",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "skyrim-autotest",
+      "relation": "designed-as",
+      "target_id": "at-observations-architecture"
+    },
+    {
+      "source_id": "at-observations-requirement",
+      "relation": "allocates",
+      "target_id": "at-observations-architecture"
+    },
+    {
+      "source_id": "at-observations-architecture",
+      "relation": "decomposes-into",
+      "target_id": "at-observations-validate"
+    },
+    {
+      "source_id": "at-observations-validate",
+      "relation": "exposes-contract",
+      "target_id": "at-observations-validate-contract"
+    },
+    {
+      "source_id": "at-observations-validate",
+      "relation": "contains-function",
+      "target_id": "at-observations-validate-function"
+    },
+    {
+      "source_id": "at-observations-validate-function",
+      "relation": "implements-contract",
+      "target_id": "at-observations-validate-contract"
+    },
+    {
+      "source_id": "at-observations-validate",
+      "relation": "addresses",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "at-observations-validate-contract",
+      "relation": "addresses",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "at-observations-validate-function",
+      "relation": "addresses",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "at-observations-architecture",
+      "relation": "decomposes-into",
+      "target_id": "at-observations-publish"
+    },
+    {
+      "source_id": "at-observations-publish",
+      "relation": "exposes-contract",
+      "target_id": "at-observations-publish-contract"
+    },
+    {
+      "source_id": "at-observations-publish",
+      "relation": "contains-function",
+      "target_id": "at-observations-publish-function"
+    },
+    {
+      "source_id": "at-observations-publish-function",
+      "relation": "implements-contract",
+      "target_id": "at-observations-publish-contract"
+    },
+    {
+      "source_id": "at-observations-publish",
+      "relation": "addresses",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "at-observations-publish-contract",
+      "relation": "addresses",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "at-observations-publish-function",
+      "relation": "addresses",
+      "target_id": "at-observations-requirement"
+    },
+    {
+      "source_id": "at-observations-publish",
+      "relation": "uses-module",
+      "target_id": "at-observations-validate"
+    },
+    {
+      "source_id": "at-observations-publish-function",
+      "relation": "calls",
+      "target_id": "at-observations-validate-function"
+    }
+  ],
+  "judgments": [
+    {
+      "id": "validation-law",
+      "node": "at-observations-validate-function",
+      "claim": "Bool.and a_schemaExact b_typeKnown = valid",
+      "premises": [
+        "admit-input"
+      ]
+    },
+    {
+      "id": "publish-law",
+      "node": "at-observations-publish-function",
+      "claim": "Bool.and valid c_valueMatches = accepted",
+      "premises": [
+        "final-check"
+      ]
+    },
+    {
+      "id": "input-safety",
+      "node": "at-observations-validate-contract",
+      "claim": "valid = Bool.true → a_schemaExact = Bool.true ∧ b_typeKnown = Bool.true",
+      "premises": [
+        "validation-law"
+      ]
+    },
+    {
+      "id": "result-safety",
+      "node": "at-observations-publish-contract",
+      "claim": "accepted = Bool.true → valid = Bool.true ∧ c_valueMatches = Bool.true",
+      "premises": [
+        "publish-law"
+      ]
+    },
+    {
+      "id": "commit-safety",
+      "node": "at-observations-requirement",
+      "claim": "accepted = Bool.true → (a_schemaExact = Bool.true ∧ b_typeKnown = Bool.true) ∧ c_valueMatches = Bool.true",
+      "premises": [
+        "input-safety",
+        "result-safety"
+      ],
+      "obligation": "at-observations-no-false-success",
+      "domain": {
+        "admissible": "True",
+        "classes": [
+          {
+            "id": "denied",
+            "condition": "Bool.and (Bool.and a_schemaExact b_typeKnown) c_valueMatches = Bool.false",
+            "outcome": "accepted = Bool.false",
+            "witness": {
+              "a_schemaExact": "true",
+              "b_typeKnown": "false",
+              "c_valueMatches": "true"
+            }
+          },
+          {
+            "id": "permitted",
+            "condition": "Bool.and (Bool.and a_schemaExact b_typeKnown) c_valueMatches = Bool.true",
+            "outcome": "accepted = Bool.true",
+            "witness": {
+              "a_schemaExact": "true",
+              "b_typeKnown": "true",
+              "c_valueMatches": "true"
+            }
+          }
+        ]
+      },
+      "control": {
+        "drop": "input-safety",
+        "class": "denied",
+        "witness": {
+          "a_schemaExact": "true",
+          "b_typeKnown": "false",
+          "c_valueMatches": "true",
+          "valid": "true",
+          "accepted": "true"
+        },
+        "rationale": "Without admission a failed second check could still be reported as success."
+      }
+    }
+  ]
+}

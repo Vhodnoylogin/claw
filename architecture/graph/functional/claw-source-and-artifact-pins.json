@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "commonToolingCommit": "424807e342863c03b898d6745c463b5caca59874",
+  "case": "20261118-155945-8dbb99",
+  "ownerProvenance": {
+    "repository": "https://github.com/Vhodnoylogin/ai-project-meta",
+    "commit": "a335cfc8846006e3e15f0618405ae925dda9eecc",
+    "path": "projects/claude-skyrim-vr/chats/claw/report.md",
+    "line": 3,
+    "kind": "recorded-owner-instruction"
+  },
+  "claw": {
+    "repository": "https://github.com/Vhodnoylogin/claw",
+    "commit": "3a8983cf5bb050a79cf943a190a867caf0f0f0ed",
+    "interface": "src/test/python/integration/fsmp_mass_readback.py:pair",
+    "sources": [
+      {
+        "path": "src/test/python/integration/fsmp_mass_readback.py",
+        "gitBlob": "985ec12e31860d4700f5b964c31df93ab71ac632",
+        "sha256": "0e08b511ca2b3c661653b90c34a5e9b5042c0721ae2abec7944eedbffd2aae67"
+      },
+      {
+        "path": "src/test/python/integration/test_fsmp_mass_readback.py",
+        "gitBlob": "6998bb0e55203e954497a9b020cd83f1989b8667",
+        "sha256": "edec7ebcfaadfa6d48b7d16ca72873e9ee24075465cc73278b75da7012ff923b"
+      },
+      {
+        "path": "src/test/python/integration/fsmp_probe.py",
+        "gitBlob": "7cdab78b2bf6cd519e491f5070f22979ea33948c",
+        "sha256": "fd1d74209f91fffd0d97e062c51313aa4725480d49b56020501c1c0118dbe1d8"
+      },
+      {
+        "path": "src/test/python/integration/fsmp_cached_world.py",
+        "gitBlob": "6ca342dc988f3181674cf1d9af54e53fa14b926f",
+        "sha256": "209783a0f9194101adc785a7cabb21d4877cf844394cc985ae742aaf73a69b59"
+      },
+      {
+        "path": "src/test/cpp/fsmp_step_witness/validate_snapshot.py",
+        "gitBlob": "23ebe41527bc3dbb1fa7fd4d6bc68c7b5be9b5c1",
+        "sha256": "361eafcbda3ae9f91fb0c9a3bb34858f25a458a30f926adcf25bf7af8014579e"
+      }
+    ]
+  },
+  "morphbench": {
+    "repository": "https://github.com/Vhodnoylogin/morphbench",
+    "commit": "623c2e28144ad8d4251601e187e51f20aa047fde",
+    "version": "v0.8.9",
+    "sources": [
+      {
+        "path": "src/main/build-nifly.py",
+        "gitBlob": "38dc0aeb3cf5ee47dfa16ac3ebfa5440955eb054",
+        "sha256": "db082a12b1035ca49b012b913d0d339e4a838da8ed44ecf83819935234391bc2"
+      },
+      {
+        "path": "src/main/launcher/make-icon.py",
+        "gitBlob": "36544cad91987008cef243644456aad59d5dacdc",
+        "sha256": "035a39513f2b4c4252362aaffb489e817fe739035eb7c9e7b9ad767e4a918893"
+      },
+      {
+        "path": "src/main/launcher/mb.py",
+        "gitBlob": "7c497f82526adb425cbe6cafde505fe9a1f9afa4",
+        "sha256": "dd19cea12cca23352a57c703870eafd90d7bd9b6d8c80896c63a096c5df10f71"
+      },
+      {
+        "path": "src/main/mb.py",
+        "gitBlob": "74174df67327136f1df04d3114692db7893a32cd",
+        "sha256": "12ff402f28767eef4778848860f1018477584980838dbd4e2acd2a5a0a86b087"
+      },
+      {
+        "path": "src/main/mb_distribution.py",
+        "gitBlob": "caad79185cba7826b5383549911ff80e20f69a5a",
+        "sha256": "41c6bf0c5d427b451005f43c4406f6a605f06282ec1a6805723ace9a2a0f4fbb"
+      },
+      {
+        "path": "src/main/mb_paths.py",
+        "gitBlob": "e55d7fca65798adfc36699b05b9e94b2b4e1ab19",
+        "sha256": "61e142f4da96b8ac22f4a435923b19e1f0c18e844cfd010e3545e212a6130f8d"
+      },
+      {
+        "path": "src/main/morphbench/__init__.py",
+        "gitBlob": "602052c144801b3b9e022cc30453823045b73b17",
+        "sha256": "d7d930f4f4c96ffbc96509f682758c16e9994b4c184eb93b621c65731215b837"
+      },
+      {
+        "path": "src/main/morphbench/addon_session.py",
+        "gitBlob": "6ea7b9602e5cde2169f324a7e12a7b5bda5bb280",
+        "sha256": "da271d0603554354615c59fd542f98e021e97574e8bde67a40a52d7c1b6ccac2"
+      },
+      {
+        "path": "src/main/morphbench/addons.py",
+        "gitBlob": "05cf829fc11ab3d440ef21bb909d0470e333d2f1",
+        "sha256": "09fc4b387b8659ed422e364bbed5832656d029b374b348422722882a033587b6"
+      },
+      {
+        "path": "src/main/morphbench/analysis.py",
+        "gitBlob": "ab4d8acdc69f2f6e339ef5ae827216a4a59c6cdd",
+        "sha256": "872467465b7302452532fa25010472fe441330e50fd43e19c5880384ca6dd70c"
+      },
+      {
+        "path": "src/main/morphbench/api.py",
+        "gitBlob": "a3f6346688ba34f055290fd7df70564f22385f56",
+        "sha256": "eb983197bd381eddd19304e2a222e958c307f38a0454359f91a6a8a56efd1ae3"
+      },
+      {
+        "path": "src/main/morphbench/bounds.py",
+        "gitBlob": "6ebd6bc5a2186c219f07a7bf961856bef31c4686",
+        "sha256": "43225022d7806f7915d2b64556e76bae60fa2f66971e29eb3f25060a192392e5"
+      },
+      {
+        "path": "src/main/morphbench/catalog.py",
+        "gitBlob": "57eda012629a419b4f4aaf48e797ba838156cebb",
+        "sha256": "3fc97620efdd10c33a5c31543a1e27068735d6f133e3fdc6202eec12400d05d6"
+      },
+      {
+        "path": "src/main/morphbench/chains.py",
+        "gitBlob": "91e72e9e3906d9453d004ca111dcdcfb36552054",
+        "sha256": "5f3eef7295f6d3d294db5642034bfcf1f71130d0dd0e261b107b7fcd1b5786da"
+      },
+      {
+        "path": "src/main/morphbench/colliders.py",
+        "gitBlob": "a113d28e5993ae45ca5ffb1be88df932d129b842",
+        "sha256": "76e7cba64008328dd413ae84fb3158021b5cd869c45f5d7c077133e2b5830159"
+      },
+      {
+        "path": "src/main/morphbench/config.py",
+        "gitBlob": "fab0914afcb055fb116133eaf524fa3ba4818a69",
+        "sha256": "ae2569b910d4c37826e1c8eae6f01ef1b7dd69cfc29b4c349540dbb22c9592b8"
+      },
+      {
+        "path": "src/main/morphbench/environment.py",
+        "gitBlob": "5225bf9891ec9ce9f8f85e5eebd67c59d25583a0",
+        "sha256": "200b1a82d52624bdeffa8ef8004207b85c8379a84016f364ae40d2a74afd5201"
+      },
+      {
+        "path": "src/main/morphbench/file_visibility.py",
+        "gitBlob": "363b3fc906a46fa2f3a2d51506f1d65ca5d1dc55",
+        "sha256": "c3b2ff5766ee9ffe57d8d561768fae8c4712f20071f628888cda38791c0618f5"
+      },
+      {
+        "path": "src/main/morphbench/i18n.py",
+        "gitBlob": "aed9a3bf91205f53058a11641724098aa23becca",
+        "sha256": "64022d59b8198b8e88790f6039ed1ae345a9fbab4f127274059b0a58d036c752"
+      },
+      {
+        "path": "src/main/morphbench/journal.py",
+        "gitBlob": "175286a5629d06d615df7c402204262762aa4642",
+        "sha256": "88b4d100b27ec9db093ed387859f3508bc06e6c4b6550c4a89c15146dd33c851"
+      },
+      {
+        "path": "src/main/morphbench/model.py",
+        "gitBlob": "23adf6ba2f8a090e6e31eb6fae6bc767c8b9187c",
+        "sha256": "a9d75b292849702ed492f2a2ed4ec776aa32008ec10cbd8481710467088e9860"
+      },
+      {
+        "path": "src/main/morphbench/morphs.py",
+        "gitBlob": "4b77fba1580500d2b34a6ae4db5011774135a13d",
+        "sha256": "e1aca633186fdd6d9ce43c94c1bfae23b51f587ffc6d021486d77674cbd71dac"
+      },
+      {
+        "path": "src/main/morphbench/nifpatch.py",
+        "gitBlob": "2331518945c5ada202f88d7f5790ae163d936263",
+        "sha256": "258a764c6d51dc548bee5e3ac0445d52c9023b1534ac9bde2de22f7371a94c69"
+      },
+      {
+        "path": "src/main/morphbench/physics_workspace.py",
+        "gitBlob": "db69405e672cefe77c3ffdc737a4cff01e0a74f8",
+        "sha256": "fdeb49b1742ace5de13ec4c0e4ceef0d8d93e221e1ca5f1edbe080bc0d3f53af",
+        "observedWindowsBytes": 26223,
+        "observedWindowsSha256": "70808dc07ffd3d116c93a81df4f39c527db5355ea33bdc997b0fe323cf4afbbc"
+      },
+      {
+        "path": "src/main/morphbench/placements.py",
+        "gitBlob": "071c4eb36b98a932dd713e3ddcc1d4cc3561e592",
+        "sha256": "23e42febcb441157a1d302e695b6381afbd4ed633317647b3f208d057e87c4b5"
+      },
+      {
+        "path": "src/main/morphbench/ragdoll.py",
+        "gitBlob": "33f3667b6a550db7ab6bf68de085059e656fb58f",
+        "sha256": "42768e14e7a7aea25af64f4a95362c653f03a9c25c2f83bd056292450b4198f7"
+      },
+      {
+        "path": "src/main/morphbench/view.py",
+        "gitBlob": "b34a5b0f1c57722c88a46897b4d1466a2cfe8770",
+        "sha256": "d3f3b1f9d8a7325d84e8d1739faf4f7673db4b2f07efcb41563ed05ee9475d48"
+      },
+      {
+        "path": "src/main/morphbench/workspace.py",
+        "gitBlob": "aa8476bcd6c46ab00614508e2f4a0012d810344f",
+        "sha256": "4ab8832b0ba19fab5afad6e99f5639c05344526ca565fe0a5cce3d60f5869932"
+      },
+      {
+        "path": "src/main/presenters/__init__.py",
+        "gitBlob": "c8807490f3bb3e678ce6c3746dc28aad617a34e6",
+        "sha256": "edc0d510d6726c225e5b947ec21e03100389928dc569320acc2dfd5019d23c33"
+      },
+      {
+        "path": "src/main/presenters/assets.py",
+        "gitBlob": "db07b1a0bd75cc9aea00e2815201b456d843ade4",
+        "sha256": "237d17e972f7871ca66ac9d6244923138884551bb06e5620912ede4c6e0cdf6c"
+      },
+      {
+        "path": "src/main/presenters/body_slots.py",
+        "gitBlob": "db5e243518b3fcc4a4b15d0ac04bf32c84ad281d",
+        "sha256": "9890ca03704f6100b38392e73c9cbd5844ea0205b1d714bbd872558bf8b52abb"
+      },
+      {
+        "path": "src/main/presenters/cbpc.py",
+        "gitBlob": "d2cc5962e5391ad353c0baf4022c957bd7ecdeab",
+        "sha256": "a74d0b890425f3e80e72b825fd6fc55553d7ad19717db413a00243b575b7f2a1"
+      },
+      {
+        "path": "src/main/presenters/launcher.py",
+        "gitBlob": "ad6ed88245cc974f8f2275b9567313533013aef1",
+        "sha256": "a6ac739c58eefddfe0775c80ae83db2cc27f4136165231ef513dde428c5552ab"
+      },
+      {
+        "path": "src/main/presenters/launcher_window.py",
+        "gitBlob": "ac0af6ee5f0f5f9f172f91f51f3bd81b96184058",
+        "sha256": "1a178af055e8b101d8957142d0aebc686fa8608474026c5032357b332c22e1b1"
+      },
+      {
+        "path": "src/main/presenters/physics_document.py",
+        "gitBlob": "12ed2a443275c98d7463667cb5229b6a5fa85633",
+        "sha256": "aaaa78924bdbe06cd60d18d2a2cb4f8ca486130758dc997636d854075e5ddcec",
+        "observedWindowsBytes": 18959,
+        "observedWindowsSha256": "08f1c8a155ecb60be24086bc43e671e8280f68ad6b969275a660c56a493b4979"
+      },
+      {
+        "path": "src/main/presenters/ppb.py",
+        "gitBlob": "0e43591e7e54b8d739a10d08b1ccb5d32b3b9b40",
+        "sha256": "3b5ca658c77f3e3671cd5e4dc2e22a75a82de7c6b03e6f7daa635e66bdb8375f"
+      },
+      {
+        "path": "src/main/presenters/ppb_document.py",
+        "gitBlob": "7bebd3e3c3a503a27d37666c4a7665f5d26cbe53",
+        "sha256": "086b93b0c8a78b70c1b13ed0d5f89a95baf16b292d6efc577862d1b1630291aa"
+      },
+      {
+        "path": "src/main/presenters/raster.py",
+        "gitBlob": "7dcb06d1da3e6dbb3ccc1266264503e39c43f6c0",
+        "sha256": "2bbe4804e32a28cb7cda9e3e9ed801daf754d9295ead7a32a3c2cbf7062b3a61"
+      },
+      {
+        "path": "src/main/presenters/serve.py",
+        "gitBlob": "b621826367163ef000dfd4b2b800b69674e6e146",
+        "sha256": "4a006897dd5c2ff04c085d3cbe5ce75306c368c58693713ba153b6d4bf2d93f9"
+      },
+      {
+        "path": "src/main/presenters/smp.py",
+        "gitBlob": "de283d2c1104c0f032d51d6596f705e60f20bf04",
+        "sha256": "61710fbd8bc46d9c581b64c45ae5552ac2447e835993587d8ffae490a05a2a22"
+      },
+      {
+        "path": "src/main/presenters/text.py",
+        "gitBlob": "bb6b3dc56174c77d340b2bdbef48fa41a76d1ad6",
+        "sha256": "0f538b957d0b6b2080f040e16052205afb4aee367c124d9c22238cac308b7de9"
+      },
+      {
+        "path": "src/main/presenters/web.py",
+        "gitBlob": "dfee5934734023da1c43208cefe15a6efabc58de",
+        "sha256": "7f574fa0510247586125cadeb1f9c6ad83cbf55fb597ded4c01035df346b09d4"
+      },
+      {
+        "path": "src/main/release.py",
+        "gitBlob": "1aa648c17700aeb329c12cf6005521ef511bbecc",
+        "sha256": "e121342e0ab1bb3974d27a3dacf6c8fe738b3c8e0a189d0e9e6800bf17442ad3"
+      },
+      {
+        "path": "src/main/update.py",
+        "gitBlob": "74344f563654c028b2a972f93b7f6ab68d922571",
+        "sha256": "33b4d2d64b90a9b9d5dc6b1d3d35db2de0ae0097e045d1cb806f249bc60b04e8"
+      }
+    ],
+    "binding": "Both recorded consumed source modules match this tag after Git LF to Windows CRLF checkout transformation. The historical receipt does not pin the whole application or installed package."
+  },
+  "readOnlyWitness": {
+    "protocol": "claw-fsmp-step-witness/2",
+    "providerInterfaceVersion": "2.0.0",
+    "binary": {
+      "pathFromWorkspace": "Builds/claw-fsmp-step-witness-20261113/build-02/final-native/Release/CLAWFSMPWitness.dll",
+      "sha256": "adfd1e34bb544a384a23c800065a7b76c4c7062b8e841b5526431f9f1c35d294",
+      "bytes": 710144
+    }
+  },
+  "artifacts": {
+    "sourceXml": {
+      "pathFromWorkspace": "Builds/claw-breast-attachment-20261118/fsmp-root578-composition/private-adapter/package/SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWMotionFemale.xml",
+      "sha256": "8d3a1fd08901e0ef2a9a2defe34548ba0cf4112f352778c27832a4f85a697a35",
+      "bytes": 9544
+    },
+    "exportedXml": {
+      "pathFromWorkspace": "Builds/claw-breast-attachment-20261118/physics-next-case-analysis/morphbench-offline/PRIVATE-left-P1-mass-0p1-DO-NOT-INSTALL.xml",
+      "sha256": "3bf18d9b16b29754575a08450de448df0e1c02a6f3b329dd9627c7f896188cef",
+      "bytes": 9543
+    },
+    "gameCapture": {
+      "pathFromWorkspace": "Builds/claw-breast-attachment-20261118/physics-next-case-analysis/runtime-case-proposal-03/runtime/runs/20261118-155945-8dbb99/physics-correspondence/paused-mass-writeback.json",
+      "sha256": "22cde932829d345636c93c57073e20728e20b2972a27ecf5f345fab5fe057c25",
+      "bytes": 218870
+    },
+    "offlineProbe": {
+      "pathFromWorkspace": "Builds/claw-breast-attachment-20261118/physics-next-case-analysis/morphbench-offline/probe-receipt.json",
+      "sha256": "67c728f7534edc1214167b3063f96e8356f05c23e185f7b6fb190381637d6309",
+      "bytes": 23129
+    },
+    "stagingProposal": {
+      "pathFromWorkspace": "Builds/claw-breast-attachment-20261118/physics-next-case-analysis/runtime-case-proposal-03/proposal.json",
+      "sha256": "5908e7ca537fd61919af1a611bfae1df70a9b8c77d1dacbefba8d4e5c26d55eb",
+      "bytes": 73492
+    },
+    "independentAcceptance": {
+      "pathFromWorkspace": "Builds/claw-breast-attachment-20261118/physics-next-case-analysis/runtime-case-proposal-03/ROOT-ACCEPTANCE.json",
+      "sha256": "bf559838776c4c97ba96c7aefbf4ecbb234500a6c1e16904853f8dce1444220b",
+      "bytes": 34442
+    }
+  },
+  "result": {
+    "historicalCase": "passed bounded mass-only scenario",
+    "clawActualReplay": "8 tests passed including original actual archive and seven negative test methods",
+    "editorReplay": "unchanged export matched source and one-span left P1 mass edit matched staged bytes",
+    "releasedCapabilityObservation": "one SE parameter; use-test dependency",
+    "broaderReleaseObligation": "open"
+  }
+}
