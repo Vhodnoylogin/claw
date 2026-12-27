@@ -1,0 +1,167 @@
+"""Reject stale, split, hidden and look-alike player body captures."""
+from copy import deepcopy
+import unittest
+
+from active_view import LEGACY_ALIAS, RIG, SE_READER, compare
+
+
+def sample():
+    names = ['body', 'claws', 'body_CLAWChest', 'eyes', 'head', 'mouth']
+    body = dict(nif='mesh', visible=names[:3], hidden=names[3:], sizes={n: [15, 12] for n in names})
+    pins = [dict(path=LEGACY_ALIAS, real='D:/player', sha256='mesh'),
+            dict(path=RIG, real='D:/xp32', sha256='rig'), dict(path=SE_READER, absent=True)]
+    report = dict(scope='nif-file', runtimeEvaluated=False, skeletonSha256='rig',
+                  playerProfile=dict(sex='female', path=LEGACY_ALIAS, sha256='mesh'),
+                  installedProfile=dict(vfs_pins=pins),
+                  cases={f'female-{i}': dict(firstPerson=deepcopy(body)) for i in range(2)})
+    files = [dict(pin, status='not-found' if 'absent' in pin else 'verified') for pin in pins]
+    proof = dict(runId='owned', observation=dict(complete=True, files=files))
+    game = dict(pid=100, birth=200)
+    state = dict(id='owned', gameEdition='vr', game=game, vrSkseDispatch=dict(prelaunchVfs=proof))
+    rows = [dict(name=n.upper(), appCulled=i >= 3, path=f'0.7.{i}', skinned=True,
+                 vertexCount=15, triangleCount=12) for i, n in enumerate(names)]
+    rows.append(dict(name='Equipment', path='0.2.0'))
+    geo = dict(matches=rows, matchCount=len(rows), status='inventory', perspective='third-person',
+               origin='engine_world')
+    data = dict(available=True, ok=True, provider='autotest_geometry', geometry=geo, truncated=False,
+                producerFrame=35, actor=dict(form=20, runtimeHandle=29), lifecycleEpoch=3,
+                sample=dict(sequence=1, lifecycleEpoch=3), process=dict(pid=100, createdFileTime100ns=200))
+    source = dict(game=game, epoch=3, worldGeneration=1, sequence=1)
+    evidence = dict(game=game, runId='owned', gameEdition='vr', provider=dict(sample=source),
+                    worldGeneration=1, scenarioSha256='scenario')
+    step = dict(extension=dict(extension='autotest.geometry', operation='sample'), evidence=evidence, result=data)
+    return report, state, step
+
+
+class ActiveViewTests(unittest.TestCase):
+    def test_timer_must_finish_and_remain_off(self):
+        from player_run import verify_timer
+        from player_scene import RETURN_SAMPLES
+        rows = [True] * 3 + [False] * (RETURN_SAMPLES - 3)
+        verify_timer(rows)
+        for bad in (rows[:-1], [True] * len(rows), rows[:-2] + [True, False], rows[:-1] + [0]):
+            with self.assertRaises(ValueError):
+                verify_timer(bad)
+
+    def test_player_scene_observes_the_natural_lifecycle(self):
+        from player_scene import INPUTS, PROBES, RETURN_SAMPLES, scenario
+
+        for sex in INPUTS:
+            steps = scenario(sex)['steps']
+            by_name = {s['name']: s for s in steps}
+            self.assertEqual(len(steps), len(by_name))
+            calls = [s['args'].get('function') for s in steps]
+            self.assertEqual(calls.count('Cast'), 1)
+            self.assertTrue({'SetRace', 'VrikSetSetting', 'SetValue'}.isdisjoint(calls))
+            self.assertTrue(by_name['Nord restored']['guardWorld'])
+            self.assertEqual(sum(n.startswith('return-') for n in by_name), RETURN_SAMPLES)
+            for shape, ids in PROBES.items():
+                request = by_name['mesh ' + shape]['args']['request']
+                self.assertEqual(request['selection']['indices'], ids)
+                self.assertTrue(request['selection']['topology'])
+
+    def test_human_race_alone_does_not_prove_human_geometry(self):
+        from player_run import restoration
+        from player_scene import RETURN_SAMPLES
+
+        def snapshot(i, name):
+            row = dict(name=name, vertexCount=10, triangleCount=4)
+            return dict(truncated=False, producerFrame=i, geometry=dict(status='inventory',
+                        origin='engine_world', perspective='third-person', matches=[row], matchCount=1))
+
+        original = snapshot(1, '3BA')
+        delayed = [snapshot(i + 2, 'body' if i < 4 else '3BA') for i in range(RETURN_SAMPLES)]
+        self.assertEqual(restoration(original, delayed, 'female')['firstMatch'], 5)
+        for index in (7, -1):
+            invalid = deepcopy(delayed)
+            invalid[index]['geometry']['matches'][0]['name'] = 'wolf'
+            with self.assertRaisesRegex(ValueError, 'reappeared'):
+                restoration(original, invalid, 'female')
+        for invalid in (delayed[:-1], delayed[:1] * RETURN_SAMPLES,
+                        [snapshot(i + 1, 'body') for i in range(RETURN_SAMPLES)]):
+            with self.assertRaises(ValueError):
+                restoration(original, invalid, 'female')
+        with self.assertRaises(ValueError):
+            restoration(original, delayed, 'male')
+
+    def test_independent_of_name_case_and_order(self):
+        report, state, step = sample()
+        other = deepcopy(step)
+        other['result']['geometry']['matches'].reverse()
+        other['result']['producerFrame'] += 1
+        other['result']['sample']['sequence'] = other['evidence']['provider']['sample']['sequence'] = 2
+        verdict = compare(report, state, [step, other])
+        self.assertEqual((verdict['visible'], verdict['shapes'], verdict['frames']), (3, 6, [35, 36]))
+        self.assertFalse(verdict['eyeVisibilityEvaluated'])
+        self.assertTrue(verdict['sizesComplete'])
+
+    def test_missing_extent_is_partial_and_never_replaced_by_file_values(self):
+        report, state, step = sample()
+        row = step['result']['geometry']['matches'][0]
+        row.update(countSource='unavailable', vertexCount=0, triangleCount=0)
+        verdict = compare(report, state, [step])
+        self.assertFalse(verdict['sizesComplete'])
+        self.assertEqual(verdict['missingSizes'], {'body': [35]})
+        row['vertexCount'] = 15
+        with self.assertRaisesRegex(ValueError, 'geometry'):
+            compare(report, state, [step])
+
+    def test_reject_equal_totals_wrong_head(self):
+        report, state, step = sample()
+        rows = step['result']['geometry']['matches']
+        rows[1]['appCulled'], rows[4]['appCulled'] = True, False
+        with self.assertRaisesRegex(ValueError, 'visibility'):
+            compare(report, state, [step])
+
+    def test_reject_impostor_or_extra_shapes(self):
+        for index, patch in ((3, dict(name='wrong')), (0, dict(path='0.1.2')), (1, dict(skinned=False)),
+                             (4, dict(triangleCount=11)), (2, dict(vertexCount=14)), (1, dict(path='0.7.0')),
+                             (6, dict(name='Body')), (6, dict(path='0.7.6')), (6, dict(path='0.7.6.2'))):
+            report, state, step = sample()
+            step['result']['geometry']['matches'][index].update(patch)
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                compare(report, state, [step])
+
+    def test_reject_wrong_profile_or_runtime(self):
+        report, state, step = sample()
+        files = state['vrSkseDispatch']['prelaunchVfs']['observation']['files']
+        for row, changes in (
+                (files[0], dict(real='D:/other')), (files[1], dict(sha256='unreviewed')),
+                (files[2], dict(status='verified')), (report['playerProfile'], dict(sha256='opposite')),
+                (report['cases']['female-0']['firstPerson'], dict(nif='different')),
+                (step['result'], dict(truncated=True)), (step['result']['actor'], dict(form=21)),
+                (step['result']['geometry'], dict(perspective='first-person')),
+                (step['result']['process'], dict(pid=101)), (step['evidence'], dict(runId='foreign')),
+                (step['evidence']['provider']['sample'], dict(epoch=9))):
+            original = row.copy()
+            row.update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                compare(report, state, [step])
+            row.update(original)
+
+    def test_no_reused_frame_or_changed_root(self):
+        report, state, step = sample()
+        with self.assertRaises(ValueError):
+            compare(report, state, [step, step])
+        other = deepcopy(step)
+        other['result']['producerFrame'] += 1
+        with self.assertRaisesRegex(ValueError, 'out-of-order'):
+            compare(report, state, [step, other])
+        other['result']['sample']['sequence'] = other['evidence']['provider']['sample']['sequence'] = 2
+        other['result']['actor']['runtimeHandle'] += 1
+        with self.assertRaisesRegex(ValueError, 'Actor'):
+            compare(report, state, [step, other])
+
+    def test_batched_vfs_requires_each_pin_once(self):
+        report, state, step = sample()
+        proof = state['vrSkseDispatch']['prelaunchVfs']
+        rows = proof.pop('observation')['files']
+        groups = [dict(complete=True, files=[r]) for r in rows]
+        proof['batches'] = [dict(recheck=g) for g in groups]
+        self.assertEqual(compare(report, state, [step])['frames'], [35])
+        groups[-1]['files'] = [dict(rows[0], path=rows[0]['path'].upper())]
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            compare(report, state, [step])
+        groups[-1]['files'] = []
+        with self.assertRaisesRegex(ValueError, 'Unobserved'):
+            compare(report, state, [step])

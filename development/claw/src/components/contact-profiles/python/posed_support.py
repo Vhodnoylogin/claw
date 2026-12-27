@@ -29,7 +29,7 @@ def require(value, message):
 
 
 class Skin:
-    def __init__(self, shape):
+    def __init__(self, shape, *, skin_space=False):
         self.points = np.asarray(shape.verts, dtype=float)
         self.faces = np.asarray(shape.tris, dtype=int)
         self.bones = sorted(shape.bone_weights)
@@ -38,7 +38,9 @@ class Skin:
                 and self.faces.min() >= 0 and self.faces.max() < len(self.points), 'Invalid source skin topology')
         weights = read_weights(shape, self.bones)
         self.weights = weights / weights.sum(axis=1, keepdims=True)
-        frame = matrix(shape.global_to_skin)
+        # Raw BSTriShape vertices and TRI offsets already live in skin space.
+        # Only a model-space input needs the extra world-to-skin conversion.
+        frame = np.eye(4) if skin_space else matrix(shape.global_to_skin)
         self.binds = np.asarray([matrix(shape.get_shape_skin_to_bone(name)) @ frame for name in self.bones])
         require(np.isfinite(self.binds).all(), 'Nonfinite serialized support bind')
         self.bodytri = tuple(entry.string_data for entry in shape.extra_data('NiStringExtraData') if entry.name == 'BODYTRI')
@@ -150,9 +152,15 @@ def compose_sex(model, selected, sex, low, high, records):
             memberships.append(keys.setdefault(key, len(keys)))
         ranges.append((node, start, len(support), region['padding']))
 
+    return compose_vertices(model['morphs'], [index for index, _ in selected], low, high, records,
+                            keys, memberships, ranges)
+
+
+def compose_vertices(morphs, slot_indexes, low, high, records, keys, memberships, ranges):
+    """Compile one immutable set of skinned support points from resolved region memberships."""
     used = {name for name, _ in keys}
     displacement = {name: low[name].weight_delta(high[name]) for name in used}
-    fields = sparse_fields(records, keys, model['morphs'])
+    fields = sparse_fields(records, keys, morphs)
     used_bones = {node for node, _, _, _ in ranges}
     bind_indices, binds, influence_refs, vertices, deltas, vertex_fields = {}, [], [], [], [], []
     for shape, vertex in keys:
@@ -177,7 +185,7 @@ def compose_sex(model, selected, sex, low, high, records):
     return {'bones': bones, 'binds': binds, 'vertices': vertices, 'memberships': memberships,
             'influences': [(bone_index[bone], weight, point, bind) for bone, weight, point, bind in influence_refs],
             'ranges': [(bone_index[node], first, count, padding) for node, first, count, padding in ranges],
-            'fields': vertex_fields, 'deltas': deltas, 'slotIndexes': [index for index, _ in selected]}
+            'fields': vertex_fields, 'deltas': deltas, 'slotIndexes': slot_indexes}
 
 
 def values(row):
@@ -188,6 +196,30 @@ def values(row):
         return json.dumps(row)
     require(np.isfinite(row), 'Nonfinite generated pose support')
     return repr(float(row)) if isinstance(row, (float, np.floating)) else str(int(row))
+
+
+def render_arrays(data, route_type='PoseShapeRoute', *, compact=False):
+    lines = []
+    for kind, key in (('std::string_view', 'bones'), ('PoseInfluence', 'influences'), ('PoseVertex', 'vertices'),
+                      ('std::size_t', 'memberships'), ('std::size_t', 'slotIndexes'), ('PoseRegion', 'ranges'),
+                      ('PoseLinear', 'binds'), (route_type, 'shapes')):
+        rows = [(bind,) for bind in data[key]] if key == 'binds' else data[key]
+        lines.append(f'    static constexpr {kind} {key}[] = {{')
+        lines.extend('        ' + values(row) + ',' for row in rows)
+        lines.append('    };')
+    lines.append(f'    static constexpr std::array<PoseMorphDelta, {len(data["deltas"])}> deltas = {{{{')
+    lines.extend('        ' + values(row) + ',' for row in data['deltas'])
+    lines.append('    }};')
+    if compact:
+        lines.append('    static constexpr FieldRange spans[] = {')
+        lines.extend('        ' + values(row) + ',' for row in data['fields'])
+        lines.extend(['    };', '    static const auto fields = makeFields(spans, deltas);'])
+    else:
+        lines.append('    static constexpr PoseVertexFields fields[] = {')
+        for delta, begin, count in data['fields']:
+            lines.append(f'        {{{values(delta)}, std::span{{deltas}}.subspan({begin}, {count})}},')
+        lines.append('    };')
+    return lines
 
 
 def render(model, sexes, *, equipped=False, shared_types=False):
@@ -212,19 +244,8 @@ def render(model, sexes, *, equipped=False, shared_types=False):
                   'static constexpr std::string_view morphs[] = ' + values(model['morphs']) + ';'])
     for sex, data in sexes.items():
         lines.append(f'static const auto {sex} = [] {{')
-        for kind, key in (('std::string_view', 'bones'), ('PoseInfluence', 'influences'), ('PoseVertex', 'vertices'),
-                          ('std::size_t', 'memberships'), ('std::size_t', 'slotIndexes'), ('PoseRegion', 'ranges'),
-                          ('PoseLinear', 'binds'), (route_type, 'shapes')):
-            rows = [(bind,) for bind in data[key]] if key == 'binds' else data[key]
-            lines.append(f'    static constexpr {kind} {key}[] = {{')
-            lines.extend('        ' + values(row) + ',' for row in rows)
-            lines.append('    };')
-        lines.append(f'    static constexpr std::array<PoseMorphDelta, {len(data["deltas"])}> deltas = {{{{')
-        lines.extend('        ' + values(row) + ',' for row in data['deltas'])
-        lines.extend(['    }};', '    static constexpr PoseVertexFields fields[] = {'])
-        for delta, begin, count in data['fields']:
-            lines.append(f'        {{{values(delta)}, std::span{{deltas}}.subspan({begin}, {count})}},')
-        lines.extend(['    };', f'    return {support_type}{{{values(model["modelIdentity"])}, bones, morphs, slotIndexes,',
+        lines.extend(render_arrays(data, route_type))
+        lines.extend([f'    return {support_type}{{{values(model["modelIdentity"])}, bones, morphs, slotIndexes,',
                       '        {influences, vertices, memberships, ranges, std::size(bones), std::size(morphs), fields, binds}, shapes};',
                       '}();'])
     lines.extend(['    return female ? femaleData : maleData;', '}'])

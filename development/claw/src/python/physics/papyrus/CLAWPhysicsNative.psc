@@ -11,6 +11,8 @@ Bool Function RegisterInitialActor(Actor target, Int generation, String[] ordere
 String Function BeginSessionToken() Global Native
 String Function EndSession(String expectedSession) Global Native
 String Function GetSessionToken() Global Native
+String Function OrdinaryContactWorld() Global Native
+String Function BeginOrdinaryContactWorld(String expectedWorld) Global Native
 Bool Function ConditionCurrent(Actor target, String condition, String expectedSession) Global Native
 ; Read-only candidate events from Distribution's known loaded beast registry.
 Bool Function SetPopulationEnabled(Bool optIn, String expectedSession = "") Global Native
@@ -34,3 +36,11 @@ Float[] Function GetCapsule(Actor target, Int generation, Int token, Int slot) G
 ; An empty array means the accepted ledger's exact predecessor cannot be used.
 Int[] Function GetPoseChangedSlots(Actor target, Int generation, Int token, Int previousToken) Global Native
 String Function GetModelIdentity() Global Native
+
+; One entry per stable index. A hidden/unsupported receiver has an empty name.
+String[] Function GetContactNodes(Actor target, Int generation, Int token) Global Native
+; Tickets are scoped to the native binding. The alias polls until the exact
+; replacement is complete or retrieves the unresolved ledger on failure.
+Int Function BeginContactTransfer(Actor target, Int generation, Int token, Int previous, String[] nodes, Bool[] ledger) Global Native
+Int[] Function AdvanceContacts(ReferenceAlias owner, Actor target, Int ticket, Bool authorized) Global Native
+Bool Function ContactRigAbsent(Actor target) Global Native

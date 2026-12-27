@@ -407,6 +407,7 @@ def render_data(recipe, capsules, model=None, receiver_layout=None):
     if model and model["schemaVersion"] == 3: identity = model["modelIdentity"]
     lines = ['Scriptname CLAWPhysicsData Hidden', '; Generated from pinned own measurements; no NIF edits.',
              'String Function ModelIdentity() Global', f'  Return "{identity}"', 'EndFunction', '',
+             'Bool Function ContactMapRequired() Global', f'  Return {identity.startswith("CLAW.VR.")}', 'EndFunction', '',
              'Bool Function NativeFitRequired() Global', f'  Return {str(model is not None and model["schemaVersion"] == 3)}', 'EndFunction', '',
              'String Function Node(Int slot) Global']
     for index, name in enumerate(data_nodes(model)):

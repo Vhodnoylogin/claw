@@ -40,6 +40,66 @@ class FixedProfileCandidate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "only the static"):
             vr.fixed_profile_xml({}, {}, chest_preview=True, candidate=True)
 
+    def test_static_resources_exclude_only_the_replaced_dll(self):
+        from unittest.mock import patch
+        import json
+        from hashlib import sha256
+
+        paths = {vr.NATIVE: "old", "CLAW.esp": "esp", "Scripts/Example.pex": "pex"}
+        data = {"old": {"sha256": "A"}, "esp": {"sha256": "B"}, "pex": {"sha256": "C"}}
+        expected = sha256(json.dumps({"CLAW.esp": "B", "Scripts/Example.pex": "C"},
+                                     sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        with patch.object(rc, "STATIC_SELECTION", expected):
+            self.assertEqual(rc.static_selection(paths, data), expected)
+            data["old"]["sha256"] = "D"
+            self.assertEqual(rc.static_selection(paths, data), expected)
+            for changed in (paths | {"Extra.txt": "pex"}, paths | {"CLAW.esp": "pex"}):
+                with self.assertRaisesRegex(ValueError, "static SE resources"):
+                    rc.static_selection(changed, data)
+
+    def test_runtime_overlay_selects_one_vr_dll_and_one_player_alias(self):
+        shared = {p: f"shared/{p}" for p in (*rc.PINS, vr.NOTICE, vr.NATIVE)}
+        aliases = {sex: shared[vr.resource_paths(sex, 1)] for sex in vr.SEXES}
+        for sex in vr.SEXES:
+            shared[vr.resource_paths(sex, 0)] = aliases[sex]
+        with self.assertRaisesRegex(ValueError, "reviewed fixed profile"):
+            vr.fixed_profile_xml(shared, aliases)
+        files = vr.fixed_profile_xml(shared, aliases, candidate=True)
+        config, info = (ET.fromstring(files[name]) for name in (rc.CONFIG, rc.INFO))
+        runtime = "b" * 64
+        members = {**self.members, shared[vr.NATIVE]: {"sha256": runtime}}
+        self.assertEqual(info.findtext("Version"), "0.15.0-dev.1")
+        self.assertIn("CLAW 0.14.0.", info.findtext("Description"))
+        self.assertNotIn(b"-rc3", b"".join(files.values()))
+        profiles = rc.project(config, info, members, runtime_sha=runtime)
+        newer = "0.15.0-dev.1"
+        with self.assertRaisesRegex(ValueError, "core version"):
+            rc.project(config, info, members, runtime_sha=runtime, core_version=newer)
+        paired = vr.fixed_profile_xml(shared, aliases, candidate=True, core_version=newer)
+        second, metadata = (ET.fromstring(paired[name]) for name in (rc.CONFIG, rc.INFO))
+        self.assertEqual(metadata.findtext("Version"), "0.15.0-dev.2")
+        self.assertEqual(rc.project(second, metadata, members, runtime_sha=runtime, core_version=newer), profiles)
+        with self.assertRaisesRegex(ValueError, "installation instructions"):
+            rc.project(config, metadata, members, runtime_sha=runtime, core_version=newer)
+        with self.assertRaisesRegex(ValueError, "Unsupported"):
+            vr.fixed_profile_xml(shared, aliases, candidate=True, core_version="0.14.5")
+        for sex in vr.SEXES:
+            self.assertEqual(len(profiles[sex]), 10)
+            self.assertEqual(profiles[sex][vr.NATIVE], runtime)
+            self.assertEqual(profiles[sex][vr.LEGACY_ALIAS], rc.PINS[vr.resource_paths(sex, 1)])
+        for bad in (None, "a" * 64):
+            with self.subTest(pin=bad), self.assertRaises(ValueError):
+                rc.project(config, info, members, runtime_sha=bad)
+        with self.assertRaises(ValueError):
+            rc.project(config, info, self.members, runtime_sha=runtime)
+        config.find(".//plugin/typeDescriptor/type").set("name", "Recommended")
+        with self.assertRaisesRegex(ValueError, "player choice"):
+            rc.project(config, info, members, runtime_sha=runtime)
+
+    def test_legacy_body_cannot_be_presented_as_a_vr_native_build(self):
+        with self.assertRaisesRegex(ValueError, "version"):
+            rc.project(self.config, self.info, self.members, runtime_sha="0" * 64)
+
     def test_each_dependency_is_mandatory(self):
         for name in ("RaceMenu.esp", "vrik.esp", "CLAW.esp"):
             with self.subTest(name=name):

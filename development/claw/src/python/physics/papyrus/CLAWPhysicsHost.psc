@@ -5,6 +5,12 @@ Scriptname CLAWPhysicsHost extends Quest
 ; Configuration is copied once. Keep the quest/aliases alive until all ledgers clear.
 CLAWPhysicsActor[] Property ActorSlots Auto
 Bool Property IntegrationOptIn = False Auto
+; Set only in the optional, provider-qualified release contact host ESP.
+Bool Property OrdinaryContactsInstalled = False Auto
+Int _ordinaryAttempts = 0
+String _ordinaryRuntime = ""
+Bool _ordinaryPlayerBound = False
+Bool _ordinaryPopulationBound = False
 
 CLAWPhysicsActor[] _slots
 Int _slotCount = 0
@@ -28,6 +34,81 @@ String _populationModel = ""
 Bool[] _retirementPending
 Actor[] _retirementActors
 String[] _retirementRuntime
+
+Event OnInit()
+  ScheduleOrdinaryContacts()
+EndEvent
+
+Function ScheduleOrdinaryContacts()
+  If OrdinaryContactsInstalled
+    _ordinaryAttempts = 0
+    RegisterForSingleUpdate(1.0)
+  EndIf
+EndFunction
+
+Event OnUpdate()
+  If !OrdinaryContactsInstalled
+    Return
+  EndIf
+  _ordinaryAttempts += 1
+  If !StartOrdinaryContacts() && _ordinaryAttempts < 8
+    RegisterForSingleUpdate(1.0)
+  EndIf
+EndEvent
+
+Bool Function StartOrdinaryContacts()
+  If !OrdinaryContactsInstalled || _busy || !IsRunning() || Game.GetPlayer() == None
+    Return False
+  EndIf
+  If IntegrationEnabled() && _runtimeSession != _ordinaryRuntime
+    Return True ; Do not replace an existing explicit session.
+  EndIf
+  String world = CLAWPhysicsNative.OrdinaryContactWorld()
+  If world == ""
+    Return False ; No release provider witness yet.
+  EndIf
+  If _ordinaryRuntime == "" || !RuntimeCurrent(_ordinaryRuntime)
+    If HasRememberedCapsules()
+      ; A saved ledger is never a proof that the old provider containers reset.
+      Fail(-6, "Saved contacts require verified cleanup/reset before ordinary activation")
+      Return True
+    EndIf
+    String runtime = CLAWPhysicsNative.BeginOrdinaryContactWorld(world)
+    If runtime == ""
+      Return False
+    EndIf
+    If !NotifySessionChanged(runtime) || !EnableIntegration(GetSessionGeneration(), "CLAW ordinary stock VR contact", runtime)
+      CLAWPhysicsNative.EndSession(runtime)
+      Return False
+    EndIf
+    _ordinaryRuntime = runtime
+  EndIf
+  If !IntegrationEnabled()
+    Return False
+  EndIf
+  ; Player owns slot 0. Wait for the real native actor context if registration
+  ; is not ready. No NPC subscription is enabled ahead of the player.
+  Actor player = Game.GetPlayer()
+  If !_ordinaryPlayerBound
+    If Assign(0, player) != 0 || EnableAutomatic(0, player, "CLAW ordinary stock VR player", True, True, True, _ordinaryRuntime) != 0
+      Return False
+    EndIf
+    _ordinaryPlayerBound = True
+  EndIf
+  ; A bool from EnableAutomatic only admits a queued native request.
+  ; Population subscription waits for committed player ownership.
+  If !CLAWPhysicsNative.ActorCurrent(player)
+    _ordinaryPlayerBound = False
+    Return False
+  EndIf
+  If !_ordinaryPopulationBound
+    If EnableAutomaticPopulation("CLAW ordinary stock VR known-loaded beasts", True, True, True, _ordinaryRuntime) != 0
+      Return False
+    EndIf
+    _ordinaryPopulationBound = True
+  EndIf
+  Return True
+EndFunction
 
 Int Function GetSessionGeneration()
   Return _sessionGeneration
@@ -193,6 +274,12 @@ Function OnPhysicsCandidate(String eventName, String kind, Float unused, Form se
     Return
   EndIf
   Int index = 0
+  If _ordinaryRuntime != "" && expectedRuntime == _ordinaryRuntime
+    If target == Game.GetPlayer()
+      Return ; Slot 0 belongs to the separately qualified player route.
+    EndIf
+    index = 1
+  EndIf
   While index < _slotCount
     CLAWPhysicsActor helper = _slots[index]
     If helper.GetActorReference() == None && helper.GetTrackedActor() == None && helper.GetAcceptedLedgerCount() == 0
@@ -376,7 +463,9 @@ Function ProcessAutomatic(Int index, Actor target, String kind, Int token, Strin
     EndIf
     Float[] values = CLAWPhysicsNative.GetValues(target, generation, token)
     Int outcome
-    If kind == "pose"
+    ; Both initial and incremental VR offers carry posed geometry. Only a
+    ; true delta event has a predecessor and may report incremental acceptance.
+    If kind == "pose" || CLAWPhysicsData.ContactMapRequired()
       outcome = helper.SynchronizePose(target, values, _automaticEvidence[index], token)
     Else
       outcome = helper.SynchronizeMorphs(target, values, _automaticEvidence[index], True, token)
@@ -402,8 +491,10 @@ Function ProcessAutomatic(Int index, Actor target, String kind, Int token, Strin
       helper.CleanupGeneration(generation)
     EndIf
   ElseIf kind == "ready"
-    If helper.Cleanup() == 8 || helper.GetAcceptedLedgerCount() > 0
-      Return
+    If !helper.CanRenewContacts(target)
+      If helper.Cleanup() == 8 || helper.GetAcceptedLedgerCount() > 0
+        Return
+      EndIf
     EndIf
     If helper.QualifyForActor(target, generation, _automaticEvidence[index], _automaticProvider[index], _automaticIndices[index], _automaticFit[index])
       _automaticLifecycle[index] = ""
@@ -414,6 +505,11 @@ Function ProcessAutomatic(Int index, Actor target, String kind, Int token, Strin
     If _automaticLifecycle[index] != kind
       helper.MarkModelGenerationChanged()
       _automaticLifecycle[index] = kind
+    EndIf
+    If kind == "human" && helper.AwaitReceiverReturn(target)
+      ; This receipt describes a dormant graph. The saved ledger is retained.
+      CLAWPhysicsNative.AcknowledgeLifecycle(target, kind)
+      Return
     EndIf
     Int cleanup = helper.Cleanup()
     If cleanup != 8 && helper.GetAcceptedLedgerCount() == 0
@@ -755,6 +851,9 @@ Bool Function NotifySessionChanged(String expectedRuntime = "")
   ; Deliberately allowed while busy: in-flight helper sees generation invalidation.
   ; Retains all accepted ledgers. No assumption that native containers survived.
   IntegrationOptIn = False
+  _ordinaryRuntime = ""
+  _ordinaryPlayerBound = False
+  _ordinaryPopulationBound = False
   If _populationEnabled
     CLAWPhysicsNative.SetPopulationEnabled(False, _runtimeSession)
   EndIf

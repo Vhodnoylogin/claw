@@ -236,7 +236,7 @@ def inspect_plugin(path):
             "aliases": aliases, "vmad": vmad(unique[b"VMAD"])}
 
 
-def validate_plugin(path, value):
+def validate_plugin(path, value, *, ordinary=False):
     validate_recipe(value)
     result = inspect_plugin(path)
     quest_form = (len(value["masters"]) << 24) | 0x800
@@ -246,6 +246,8 @@ def validate_plugin(path, value):
         return {"name": name, "flags": 0, "properties": properties}
     host = script("CLAWPhysicsHost", [prop("ActorSlots", 11, [{"form": quest_form, "alias": a} for a in ACTOR_IDS]),
                                       prop("IntegrationOptIn", 5, False)])
+    if ordinary:
+        host["properties"].append(prop("OrdinaryContactsInstalled", 5, True))
     alias_scripts = [{"object": {"form": quest_form, "alias": a}, "version": 5, "format": 2,
                       "scripts": [script("CLAWPhysicsActor", [prop(n, 5, False) for n in GATES])
                                   if a != PLAYER_ID else script("CLAWPhysicsLoadRelay", [])]}
@@ -254,10 +256,10 @@ def validate_plugin(path, value):
                          "flags": 10, "forced": 0 if a != PLAYER_ID else 0x14} for a in (*ACTOR_IDS, PLAYER_ID)]
     if result["masters"] != value["masters"] or result["questForm"] != quest_form or result["editorId"] != EDITOR:
         raise ValueError("Wrong quest identity/masters; no overrides are allowed")
-    # DNAM begins with UInt16 flags and UInt8 priority. No StartGameEnabled bit.
+    # DNAM begins with UInt16 flags and UInt8 priority. Only the separate VR host starts automatically.
     raw_quest = bytes.fromhex(result["questData"])
-    if raw_quest != bytes.fromhex("00000aff0000000000000000"):
-        raise ValueError("Quest must be stopped by default with priority 10")
+    if raw_quest != bytes([int(ordinary)]) + bytes.fromhex("000aff0000000000000000"):
+        raise ValueError("Unexpected quest startup flags or priority")
     if result["nextAlias"] != 17 or result["aliases"] != expected_aliases:
         raise ValueError("Alias IDs/flags/explicit forced fills differ from the finite wiring contract")
     if result["vmad"] != {"version": 5, "format": 2, "bindVersion": 2, "scripts": [host], "aliases": alias_scripts}:

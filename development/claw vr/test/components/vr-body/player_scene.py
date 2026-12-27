@@ -1,0 +1,174 @@
+"""Build a disposable VR player scenario for Autotest. Never starts MO2 or the game."""
+import argparse
+import json
+from math import cos, radians, sin
+from pathlib import Path
+
+PLAYER = {'form': '0x00000014'}
+PLAYER_BASE = {'form': '0x00000007'}
+NORD, WOLF = '0x00013746', '0x000CDD84'
+INITIALIZER, TIMER = {'form': '0x0004B2D9'}, {'form': '0x0002BA16'}
+GEAR = {'form': '0x000CDD86'}
+NODES = ['NPC Root [Root]', 'NPC Head [Head]', 'NPC Neck [Neck]', 'NPC Spine2 [Spn2]',
+         'NPC L Hand [LHnd]', 'NPC R Hand [RHnd]', 'NPC L Hand [XHnd]', 'NPC L Clavicle [XClv]', 'SHIELD']
+# One deliberate input key. The distribution plugin owns the output key.
+INPUTS = {
+    'female': ('CLAW.3BA.2.48.Geometry1', 'Breasts', 0.25, 'CLAWTorsoBreastSize'),
+    'male': ('CLAW.HIMBO.5.8.Geometry1', 'ArmsSide', 0.5, 'CLAWArmGirth'),
+}
+KEY = 'CLAW.AdapterTest'
+OWNER = 'CLAW.Distribution'
+DIRECTIONS = (('forward', 0, 23), ('down', 25, 23), ('level', 0, 20))
+RETURN_SAMPLES = 24
+PROBES = {'body': [0, 700, 951, 9980, 12681], 'fur_arms': [0, 23, 524, 1055]}
+GEOMETRY_VERSION = '1.1.1'
+
+
+def step(name, tool, args, checks, **options):
+    return {'name': name, 'tool': tool, 'args': args, 'assert': [
+        {'path': field, 'equals': value} for field, value in checks.items()], **options}
+
+
+def call(name, script, function, *args, target=None, expected=None, wait=0):
+    command = dict(action='call', script=script, function=function, args=list(args), timeoutMs=6000)
+    if target:
+        command['self'] = target
+    checks = {'called': True}
+    if expected is not None:
+        checks['returned.formId' if function == 'GetRace' else 'returned'] = expected
+    return step(name, 'papyrus', command, checks, timeout=wait or 20,
+                **({'poll': True, 'guardWorld': True} if wait else {}))
+
+
+def claw(name, function, *args, **checks):
+    return call(name, 'CLAWDistributionNative', function, PLAYER, *args, **checks)
+
+
+def geometry(name, selection=None):
+    checks = {'result.actor.form': 20, 'result.truncated': False}
+    if selection is None:
+        selection = {'nodes': NODES}
+        checks['result.geometry.status'] = 'inventory'
+    request = dict(targetFormId=20, selection=selection)
+    args = dict(extension='autotest.geometry', version=GEOMETRY_VERSION, operation='sample', request=request)
+    row = step(name, 'test-extension', args, checks, timeout=20)
+    row['assert'].append({'path': 'result.actor.runtimeHandle', 'min': 1})
+    return row
+
+
+def driver_ok(name):
+    return step(name, 'driver', {'action': 'status'}, {
+        'acknowledgedByDriver': True, 'protocolVersion': 2, 'rolesUpdated': 7, 'errorRoles': 0, 'expired': False,
+    }, poll=True, timeout=8)
+
+
+def tracked(name):
+    return step(name, 'input', {'action': 'observe', 'device': 'vrTrackedSet'},
+                {f'frame.{device}.valid': True for device in ('hmd', 'left', 'right')})
+
+
+def gaze(angle, seq):
+    def device(x, y, z, pitch=0):
+        c, s = cos(radians(pitch)), sin(radians(pitch))
+        return dict(controller=dict(axes=[[0, 0]] * 5, pressed=0, touched=0),
+                    matrix=[1, 0, 0, x, 0, c, s, y, 0, -s, c, z])
+
+    frame = dict(hmd=device(0, 1.65, 0, angle), left=device(-0.3, 1.2, -0.35),
+                 right=device(0.3, 1.2, -0.35), originCode=1, seq=seq, tMs=0)
+    yield step(f'gaze {angle}', 'driver', dict(action='publish', frame=frame, holdSeconds=22),
+               {'published': True}, timeout=24)
+    yield driver_ok(f'ack {angle}')
+
+
+def settings(prefix):
+    for key, value in (('headInFrontDistance', 10.0), ('headAboveDistance', 13.0)):
+        yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
+
+
+def steps(sex):
+    family, source, value, channel = INPUTS[sex]
+    key = (PLAYER, source, KEY)
+    yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
+               {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, timeout=8)
+    yield driver_ok('driver ready')
+    yield tracked('tracked devices')
+    yield call('race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+    yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
+    yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
+    yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
+    yield claw('bound', 'GetStatus', expected=5, wait=30)
+    yield claw('refresh', 'Refresh', expected=True)
+    yield claw('human', 'GetStatus', expected=5, wait=30)
+    yield claw('family', 'GetMorphFamily', expected=family)
+    yield claw('human-error', 'GetLastError', expected='')
+    yield from settings('before ')
+    yield geometry('human meshes')
+
+    # A new-game quest can still be starting when the world first becomes readable.
+    ready = step('initial world settled', 'inspect', {'kind': 'scene'},
+                 {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, poll=True, guardWorld=True, timeout=100)
+    ready['assert'].append({'path': 'daysPassed', 'min': 0.3503})
+    yield ready
+    yield call('initializer-stage', 'Quest', 'GetCurrentStageID', target=INITIALIZER, expected=1)
+    yield call('initializer-active', 'Quest', 'IsRunning', target=INITIALIZER, expected=True)
+    for control in ('IsDead', 'IsInCombat', 'IsOnMount'):
+        yield call(control, 'Actor', control, target=PLAYER, expected=False)
+    yield call('ordinary-beast-form', 'Spell', 'Cast', PLAYER, None, target={'form': '0x00092C48'})
+    yield call('wolf-race', 'Actor', 'GetRace', target=PLAYER, expected=WOLF, wait=66)
+    # Default race skin need not appear in inventory as equipped. Inspect the attached 3D separately.
+    yield call('wolf-garment', 'Actor', 'IsEquipped', GEAR, target=PLAYER)
+    yield call('wolf sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+    yield claw('body', 'GetStatus', expected=2, wait=30)
+    yield claw('GetLastError', 'GetLastError', expected='')
+    for command in ('GetAppliedCoatPattern', 'GetCoatPatternStatus', 'GetHumanWeight', 'GetBeastWeight'):
+        yield claw(command, command)
+    for index, (direction, angle, count) in enumerate(DIRECTIONS):
+        if index:
+            yield from gaze(angle, index)
+        for i in range(count):
+            yield geometry(f'{direction}-{i}')
+            yield tracked(f'{direction}-devices-{i}')
+        if index == 0:
+            yield call('timer-running', 'Quest', 'IsRunning', target=TIMER, expected=True)
+            for name, output in [('morph', channel), ('torso', 'CLAWTorsoGirth')]:
+                yield claw(name, 'GetOwnMorph', output)
+                yield call(name + ' applied', 'NiOverride', 'GetBodyMorph', PLAYER, output, OWNER)
+    # The engine interns the body name in upper case on this fixture.
+    for name, indices in PROBES.items():
+        engine_name = 'BODY' if name == 'body' else name
+        yield geometry('mesh ' + name, dict(name=engine_name, topology=True, indices=indices))
+
+    yield call('timer confirmed', 'Quest', 'IsRunning', target=TIMER, expected=True)
+    yield call('Nord restored', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=180)
+    yield call('wolf-garment-off', 'Actor', 'IsEquipped', GEAR, target=PLAYER, expected=False)
+    yield claw('back', 'GetStatus', expected=5, wait=30)
+    for name, output in [('morph', channel), ('torso', 'CLAWTorsoGirth')]:
+        yield call('post ' + name, 'NiOverride', 'GetBodyMorph', PLAYER, output, OWNER, expected=0.0)
+    # The race and morph keys may already be human while the wolf mesh is still attached.
+    # Keep the transition observable, including any late reappearance of the wolf.
+    for i in range(RETURN_SAMPLES):
+        yield geometry(f'return-{i}')
+        yield call(f'return timer-{i}', 'Quest', 'IsRunning', target=TIMER)
+    yield call('final race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    yield claw('final status', 'GetStatus', expected=5)
+    yield call('final morph', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
+    yield claw('after-return-error', 'GetLastError', expected='')
+    yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
+    yield call('input cleared', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
+    yield from settings('after ')
+
+
+def scenario(sex):
+    return dict(name=f'CLAW VR {sex} timed Beast Form', schemaVersion=1, startMode='new-game',
+                cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex)))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('sex', choices=INPUTS)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
+    with args.output.open('x', encoding='utf8', newline='\n') as dest:
+        json.dump(scenario(args.sex), dest, indent=2)
+        dest.write('\n')

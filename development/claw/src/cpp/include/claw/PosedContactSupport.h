@@ -16,6 +16,15 @@ namespace claw::physics {
 using PoseAffine = std::array<double, 12>; // Row-major 3x4 matrix.
 using PoseLinear = std::array<Vec3, 3>;
 
+inline Vec3 TransformPosePoint(const PoseAffine& matrix, const Vec3& point) {
+    Vec3 result{};
+    for (std::size_t axis = 0; axis < result.size(); ++axis) {
+        const auto i = axis * 4;
+        result[axis] = matrix[i] * point[0] + matrix[i+1] * point[1] + matrix[i+2] * point[2] + matrix[i+3];
+    }
+    return result;
+}
+
 inline constexpr auto vrPosePeriod = std::chrono::milliseconds(250);
 inline constexpr auto vrPoseMaxAge = 2 * vrPosePeriod;
 inline constexpr std::size_t vrEarTailPoseSlots = 32;
@@ -108,6 +117,12 @@ inline Capsule ProviderPoseCapsule(const Capsule& fitted) {
     return {narrow(fitted.p1), narrow(fitted.p2), radius};
 }
 
+inline float EnclosingProviderRadius(double required) {
+    auto radius = ProviderPoseCoordinate(required);
+    if (radius < required) radius = std::nextafter(radius, std::numeric_limits<float>::infinity());
+    return radius;
+}
+
 inline Capsule EnclosingProviderPoseCapsule(const Capsule& fitted, std::span<const Vec3> support) {
     auto narrowed = ProviderPoseCapsule(fitted);
     const Capsule segment{narrowed.p1, narrowed.p2, 0.};
@@ -117,9 +132,7 @@ inline Capsule EnclosingProviderPoseCapsule(const Capsule& fitted, std::span<con
         if (!std::isfinite(distance)) throw std::invalid_argument("Nonfinite posed contact support distance");
         required = std::max(required, distance);
     }
-    auto radius = ProviderPoseCoordinate(required);
-    if (radius < required) radius = std::nextafter(radius, std::numeric_limits<float>::infinity());
-    narrowed.radius = radius;
+    narrowed.radius = EnclosingProviderRadius(required);
     return narrowed;
 }
 
@@ -229,7 +242,7 @@ public:
                     const auto& bind = model_.bindLinear[link.bind];
                     bindPoint = add(bindPoint, {dot(bind[0], delta), dot(bind[1], delta), dot(bind[2], delta)});
                 }
-                point = add(point, transformPoint(world[link.bone], bindPoint), link.weight);
+                point = add(point, TransformPosePoint(world[link.bone], bindPoint), link.weight);
             }
             if (!finite(point)) throw std::invalid_argument("Nonfinite posed contact world point");
             output[index] = point;
@@ -237,9 +250,17 @@ public:
     }
 
     // Use inverse transforms from the same pose and a scratch vector distinct from worldPoints.
+    struct DefaultFit {
+        Capsule operator()(std::size_t, const std::vector<Vec3>& points, double padding) const {
+            return Fit(points, padding);
+        }
+    };
+
+    template<class FitRegion = DefaultFit>
     void fit(std::span<const PoseAffine> worldToOwner, std::span<const Vec3> worldPoints,
              std::vector<Vec3>& ownerPoints, std::span<Capsule> output,
-             std::span<const Capsule> accepted = {}, PoseCapsulePrecision precision = PoseCapsulePrecision::fitted) const {
+             std::span<const Capsule> accepted = {}, PoseCapsulePrecision precision = PoseCapsulePrecision::fitted,
+             FitRegion fitRegion = {}) const {
         validateTransforms(worldToOwner);
         if (worldPoints.size() != model_.vertices.size() || output.size() != model_.regions.size() ||
             (!accepted.empty() && accepted.size() != output.size()))
@@ -248,8 +269,8 @@ public:
             const auto& region = model_.regions[index];
             ownerPoints.clear();
             for (const auto point : model_.slotPoints.subspan(region.first, region.count))
-                ownerPoints.push_back(transformPoint(worldToOwner[region.owner], worldPoints[point]));
-            const auto capsule = Fit(ownerPoints, region.padding);
+                ownerPoints.push_back(TransformPosePoint(worldToOwner[region.owner], worldPoints[point]));
+            const auto capsule = fitRegion(index, ownerPoints, region.padding);
             if (!finite(capsule.p1) || !finite(capsule.p2) || !std::isfinite(capsule.radius))
                 throw std::invalid_argument("Nonfinite posed contact capsule");
             if (!accepted.empty() && CanKeepPoseCapsule(accepted[index], capsule, ownerPoints))
@@ -277,15 +298,6 @@ private:
             if (!std::all_of(transform.begin(), transform.end(), [](double value) { return std::isfinite(value); }))
                 throw std::invalid_argument("Nonfinite posed contact bone transform");
         }
-    }
-
-    static Vec3 transformPoint(const PoseAffine& matrix, const Vec3& point) {
-        Vec3 result{};
-        for (std::size_t axis = 0; axis < result.size(); ++axis) {
-            const auto i = axis * 4;
-            result[axis] = matrix[i] * point[0] + matrix[i+1] * point[1] + matrix[i+2] * point[2] + matrix[i+3];
-        }
-        return result;
     }
 
     PosedContactModel model_;

@@ -171,6 +171,7 @@ class DispatchControls(unittest.TestCase):
             self.check_inherited_tail(root, esp, assets)
 
             self.check_chest_preview(root, esp, assets)
+            self.check_static_core(root, esp)
 
             target = dispatch.resource_paths("male", 1)
             manifest = root / "install-manifest.json"
@@ -226,6 +227,30 @@ class DispatchControls(unittest.TestCase):
                 alias, = plugin.findall("files/file")
                 self.assertEqual(alias.get("destination"), dispatch.LEGACY_ALIAS)
                 self.assertEqual(archive.read(alias.get("source")), pack_assets[dispatch.resource_paths(sex, 1)])
+
+    def check_static_core(self, root, esp):
+        manifest_path = root / "install-manifest.json"
+        original = manifest_path.read_bytes()
+        manifest = json.loads(original)
+        manifest.update(sourceVersion=dispatch.STATIC_CORE, maleAnatomy="hidden")
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        runtime = root / Path(dispatch.NATIVE).name
+        runtime.write_bytes(b"VR fixture")
+        path = root / "static.zip"
+        try:
+            for release in (False, True):
+                with self.subTest(release=release), self.assertRaisesRegex(ValueError, "matching VR runtime"):
+                    dispatch.assemble(esp, root, path, fixed_profile_fomod=True, release_candidate=release)
+                self.assertFalse(path.exists())
+            with patch.object(dispatch, "verify_record") as verify:
+                dispatch.assemble(esp, root, path, fixed_profile_fomod=True, release_candidate=True, runtime=runtime)
+                verify.assert_called_once_with(esp, frozenset(dispatch.SEXES))
+        finally:
+            manifest_path.write_bytes(original)
+        with ZipFile(path) as archive:
+            self.assertEqual(archive.read("shared/" + dispatch.NATIVE), runtime.read_bytes())
+            self.assertEqual(ET.fromstring(archive.read("fomod/info.xml")).findtext("Version"),
+                             dispatch.PREVIEW_VERSION)
 
     def check_inherited_tail(self, root, esp, assets):
         core = root / "claw-0.11.0.zip"

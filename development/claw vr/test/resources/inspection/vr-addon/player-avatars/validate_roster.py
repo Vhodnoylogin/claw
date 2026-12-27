@@ -8,13 +8,14 @@ import json
 import math
 from pathlib import Path
 import sys
-from xml.etree import ElementTree
 
 from run import HERE, ROSTER, require
 
 
 REPO = HERE.parents[5] / "claw"
 sys.path.insert(0, str(REPO / 'src/python/vr'))
+sys.path.insert(0, str(REPO / 'src/python/build-tools'))
+import matrix_parts
 import record_reader as records
 
 
@@ -59,7 +60,7 @@ def colors(master):
 
 
 def coefficients(matrix):
-    profile, = [row for row in ElementTree.parse(matrix).getroot().findall('Profile')
+    profile, = [row for row in matrix_parts.load(matrix).findall('Profile')
                 if row.get('id') == ROSTER['family'] and row.get('sex') == 'male']
     result = {}
     for name, slot in ROSTER['slots'].items():
@@ -112,5 +113,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps({'colours': colors(args.master), 'wolfCoefficients': coefficients(args.matrix),
                       'sourceDeltas': source_tri(args.human_tri, args.pynifly),
-                      'sha256': {k: hash_file(v) for k, v in vars(args).items() if v.is_file()}},
+                      'sha256': {k: matrix_parts.fingerprint(v) if k == 'matrix' else hash_file(v)
+                                 for k, v in vars(args).items() if v.is_file()}},
                      indent=2, allow_nan=False))

@@ -3,6 +3,76 @@
 The [scene catalogue](resources/inspection/vr-addon/README.md) lists the existing fixtures.
 Keep live profiles, saves, captures and measurement output outside this repository.
 
+## CBPC contact checks
+
+Use the [optional overlay build](../README.md#build-and-check) with diagnostic
+logging. Keep the test-only [Papyrus reader](components/contacts/CLAWContactReadback.psc)
+and its disposable actor fixture out of the player ZIP. Use the shared launch
+queue for each isolated session. Start with MorphBench, then exercise the
+matching VR files. Retain the exact provider and asset hashes for replay.
+
+- Check the actual player sex before transforming. The installed alias must
+  match the active body. Compare the full runtime shape roster and hidden
+  flags against MorphBench with file visibility enabled. Require the active
+  wrist, all 22 aliases and the posture helpers before inspecting the eyes.
+- For ordinary Beast Form, allow the Companions initializer to reach stage 1,
+  cast once, check the race, live biped, timer quest and morph status. Keep
+  reading lifecycle events during the transition. The race's skin can be
+  active even when inventory `IsEquipped` returns false. Verify the natural
+  return, loss of the wolf graph and the original VRIK values. Separately
+  exercise two fast transitions and require a new full bank each time.
+- For a stationary NPC, verify the actor ID, sex and registration on the
+  native acknowledgment. The Papyrus reader's `sex` field describes the
+  player even when querying an NPC slot. Calibrate unpressed virtual hands
+  against the live wand nodes. Hold both away, move one to a receiver, and
+  record the distant hand as a control. An idle animation can move the target
+  after aiming. Measure the signed gap on the *arrived* pose. Repeat after
+  moving away. A right-hand approach can open `WSActivateRollover` and
+  prevent further input. End the session if the driver refuses the move.
+  A far control before a contact cannot establish a later withdrawal.
+- Pair `CLAW wands` and `CLAW receivers` samples from the same observation.
+  The latter contains timestamp, actor and accepted token followed by each
+  receiver's name, 3×3 scaled rotation, world translation and scalar scale.
+  Reconstruct the accepted bank by actor, registration and generation from
+  `CLAW posed VR ACK` full records and deltas. Never bridge missing tokens.
+- Require an actual `CLAW CBPC event` for the actor, sex and receiver during
+  the held interval and a silent far control. Callbacks identify a node shared
+  by several slots. Attribute a hand only through isolation. Reception time
+  cannot establish the solver frame, per-slot registration or physical force.
+  The updated bank may be in flight even when the prior token is known.
+- Repeat without CBPC to check the appearance and return path. Verify the
+  production ZIP separately with trace recording disabled. Check the queue
+  receipt, restored files and removed temporary profile after every run.
+
+### Replay directed NPC contacts
+
+Add `--probes <path-to-json>` to `replay-vr-contacts` for a diagnostic
+trace. Supply a JSON array with one record per controller movement. For example,
+
+```json
+[
+  {"actor": 42, "slot": 20, "node": "CLAWContactNoseReceiver", "hand": "left",
+   "far": [1000000, 1750000], "hold": [2500000, 7500000]}
+]
+```
+
+Replace the example values with the decimal NPC form ID and measured
+microsecond timestamps of the first and last held `CLAW wands` samples.
+Choose the two windows from controller arrival and stability, independently
+of callbacks. Each must have at least two measured samples. Both wands
+must stay within 0.06 GU of the initial positions in each interval. Use the
+pinned stock wand spheres (radius 3 GU). Keep the other hand clear of all
+regions for the whole target interval. The control requires both hands
+clear of all regions and no provider events for the actor.
+
+The contact report records the number of overlapping samples, matching
+receiver callbacks, nearest time separation and independent control result.
+A callback and an overlap within a hold do not identify a solver tick or
+the specific primitive on a shared node. An unconfirmed probe fails the
+command after writing the report. A truncated receiver line from older
+traces can be ignored only after the last requested interval. The report
+records this in `ignoredPostProbeTail`.
+
 ## Looking down from the werewolf torso
 
 Use the disposable TEST VR female 3BA scene in QASmoke. Confirm the exact player,
@@ -59,7 +129,7 @@ Do not install this patch as a player fix.
 Use the right-handed 3BA test scene with VRIK, the stock XP32 skeleton
 (b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0)
 and separate ordinary Beast Form casts in fresh worlds. The main-task adapter
-in [VRPlayerRig.inl](../../claw/src/cpp/src/VRPlayerRig.inl) connects
+in [VRPlayerRig.cpp](../../claw/src/cpp/src/VRPlayerRig.cpp) connects
 the two empty left tracking anchors while leaving the skinned chain and
 camera alone. The approved comparison baseline uses VRIK forward 16 and
 above 23 temporarily. The runtime does not write global calibration. Restore

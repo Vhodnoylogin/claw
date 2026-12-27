@@ -13,6 +13,11 @@ The effects require Skyrim SE 1.7.104 and a separate Faster HDT-SMP 4.1.1
 installation. Replace the old installation completely when updating or
 changing options. This release omits tail physics, CBPC and VR.
 
+## VR development
+
+The [0.15.0 VR add-on](development/claw%20vr/README.md) uses the static
+assets from 0.14.0 with both effects off and a separate VR-only DLL.
+
 ## Development workspace
 
 Inside `development/`, each module keeps code in `src/`, checks and fixtures in `test/` and authored inputs in `resources/`.

@@ -5,7 +5,7 @@
 #include <memory>
 
 #if !defined(ENABLE_SKYRIM_SE) || !defined(ENABLE_SKYRIM_AE) || !defined(ENABLE_SKYRIM_VR) || !defined(HAS_SKYRIM_MULTI_TARGETING)
-#error Both CLAW builds use the multi-target CommonLib SDK layout.
+#error All CLAW builds use the multi-target CommonLib SDK layout.
 #endif
 
 namespace {
@@ -35,7 +35,13 @@ extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Ve
 
 extern "C" __declspec(dllexport) bool SKSEPlugin_Query(const SKSE::QueryInterface* skse, SKSE::PluginInfo* info) {
     if (!info) return false;
-    info->infoVersion = SKSE::PluginInfo::kVersion; info->name = "CLAWDistribution"; info->version = 1;
+    info->infoVersion = SKSE::PluginInfo::kVersion;
+    info->name = "CLAWDistribution";
+#ifdef CLAW_RUNTIME_VR
+    info->version = SKSEPlugin_Version.pluginVersion;
+#else
+    info->version = 1;
+#endif
     return runtimeTarget(skse) != nullptr;
 }
 
