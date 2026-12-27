@@ -16,9 +16,11 @@ inline constexpr std::uint32_t actorRecordByteLimit(std::uint32_t version) {
 inline bool legacyActorInputNeedsRebind(const MorphLink& link, std::uint32_t version) {
     if (version >= actorMatrixRecordVersion) return false;
     const auto reserved = [version](std::string_view name) {
-        const auto identity = morphProviderIdentity(name);
-        return morphNameIdentifier(name) && ((version < 6 && identity.starts_with("$actor.")) ||
-            (version < 7 && identity.starts_with("$human.")));
+        const auto startsWith = [&](std::string_view prefix) {
+            return MorphNameLess::compare(name.substr(0, prefix.size()), prefix) == 0;
+        };
+        return morphNameIdentifier(name) && ((version < 6 && startsWith("$actor.")) ||
+            (version < 7 && startsWith("$human.")));
     };
     return std::any_of(link.rules.begin(), link.rules.end(), [&](const auto& rule) {
         return reserved(rule.source) || reserved(rule.target);

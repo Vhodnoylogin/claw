@@ -1,5 +1,5 @@
 #include "claw/MaterialLease.h"
-#include "claw/CoatTextureRetry.h"
+#include "claw/TargetModelAvailability.h"
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -17,6 +17,7 @@ struct Property { Alpha alpha; const int* material{}; const int* fadeNode{}; int
 struct Node {
     const Node* parent{};
     std::vector<std::shared_ptr<Node>> children;
+    const Node* AsNode() const { return this; }
     const auto& GetChildren() const { return children; }
 };
 }
@@ -250,12 +251,21 @@ int main() {
 
         Node oldRoot, newRoot;
         auto geometry = std::make_shared<Node>(); geometry->parent = &oldRoot; oldRoot.children.push_back(geometry);
-        require(isMaterialGeometryAttached(geometry.get(), &oldRoot, 8), "Attached coat geometry was lost");
+        require(claw::hasModelPath(geometry.get(), &oldRoot, 8), "Attached coat geometry was lost");
+        require(!claw::hasModelPath(geometry.get(), &oldRoot, 1) && claw::hasModelPath(geometry.get(), &oldRoot, 2),
+            "Reciprocal route exceeded the depth budget");
         oldRoot.children.clear();
-        require(!isMaterialGeometryAttached(geometry.get(), &oldRoot, 8), "Detached geometry kept a stale reciprocal route");
+        require(!claw::hasModelPath(geometry.get(), &oldRoot, 8), "Detached geometry kept a stale reciprocal route");
         geometry->parent = &newRoot; newRoot.children.push_back(geometry);
-        require(isMaterialGeometryAttached(geometry.get(), &newRoot, 8) &&
-            !isMaterialGeometryAttached(geometry.get(), &oldRoot, 8), "Reparented geometry lost its current root identity");
+        require(claw::hasModelPath(geometry.get(), &newRoot, 8) &&
+            !claw::hasModelPath(geometry.get(), &oldRoot, 8), "Reparented geometry lost its current root identity");
+        newRoot.children = {nullptr, geometry, nullptr};
+        const auto describe = [](Node*) { return claw::TargetModelObject{}; };
+        const auto sparse = claw::collectTargetModel(&newRoot, describe, claw::visitModelChildren);
+        require(sparse.childLinks == 3 && sparse.objects == 2, "Sparse model slots bypassed the traversal budget");
+        const auto limited = claw::collectTargetModel<8, 8, 1>(&newRoot, describe, claw::visitModelChildren);
+        require(limited.collection == claw::TargetModelCollection::objectLimit && limited.childLinks == 2,
+            "Model traversal continued past the first rejected slot");
         std::cout << "Coat content guards remain strict; finite property fade and rollback alpha are preserved without shared-donor writes\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

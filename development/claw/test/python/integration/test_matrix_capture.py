@@ -97,6 +97,24 @@ class MatrixCaptureNativeIntegration(unittest.TestCase):
         self.assertFalse(result['globalOwnKeyAbsenceProven'])
         self.assertGreaterEqual(evaluator.invocations, 2)
 
+    def test_index_pin_includes_each_referenced_part(self):
+        index = self.folder / "MorphLinks.xml"
+        index.write_text('<MorphLinkProfiles schemaVersion="2"><Profile id="Test" family="HIMBO" '
+                         'version="1" sex="male" calibration="test"><Part name="morph-a"/>'
+                         '</Profile></MorphLinkProfiles>', encoding="ascii")
+        part = self.folder / "matrices/morph-a.xml"
+        part.parent.mkdir()
+        part.write_text('<MatrixPart name="morph-a" schemaVersion="1">'
+                        '<Rule source="HumanVolume" target="Ear.Size" gain="1" cap="1"/></MatrixPart>',
+                        encoding="ascii")
+        with self.assertRaisesRegex(ValueError, "Pinned file mismatch"):
+            capture.NativeMatrix(index, capture.digest(index), self.cli, self.cli_sha)
+        pin = capture.matrix_parts.fingerprint(index)
+        evaluator = capture.NativeMatrix(index, pin, self.cli, self.cli_sha)
+        part.write_bytes(part.read_bytes().replace(b'gain="1"', b'gain="0.5"'))
+        with self.assertRaisesRegex(ValueError, "Pinned file mismatch"):
+            evaluator.verify()
+
     def test_constant_only_profile_has_no_human_input_requirement(self):
         evaluator = self.evaluator('<Rule source="" target="Ear.Size" gain="1" cap="1" function="constant" value="0.25"/>')
         raw = snapshot(expected=0.25)

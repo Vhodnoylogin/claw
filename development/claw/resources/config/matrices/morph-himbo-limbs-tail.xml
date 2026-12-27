@@ -1,0 +1,19 @@
+<MatrixPart schemaVersion="1" name="morph-himbo-limbs-tail">
+  <Rule source="ArmsBiceps" target="CLAWArmBiceps" gain="0.517305242" cap="1" function="positive" />
+  <Rule source="ArmsBrachio" target="CLAWArmBiceps" gain="0.258652621" cap="1" function="positive" />
+  <Rule source="ArmsBicepsBack" target="CLAWArmTriceps" gain="0.478203688" cap="1" function="positive" />
+  <Rule source="Muscle" target="CLAWArmBiceps" gain="0.40414472" cap="1" function="positive" />
+  <Rule source="Muscle" target="CLAWArmTriceps" gain="0.478203688" cap="1" function="positive" />
+  <Rule source="ArmsDelts" target="CLAWTorsoShoulderGirth" gain="0.37971003" cap="1" function="positive" />
+  <Rule source="ArmsDeltsBack" target="CLAWTorsoShoulderGirth" gain="0.25314002" cap="1" function="positive" />
+  <Rule source="ArmsDeltsLower" target="CLAWTorsoShoulderGirth" gain="0.25314002" cap="1" function="positive" />
+  <Rule source="ArmsDeltsShape" target="CLAWTorsoShoulderGirth" gain="0.295330023" cap="1" function="positive" />
+  <Rule source="ArmsDeltsUpper" target="CLAWTorsoShoulderGirth" gain="0.25314002" cap="1" function="positive" />
+  <Rule source="ArmsShoulders" target="CLAWTorsoShoulderGirth" gain="0.25314002" cap="1" function="positive" />
+  <Rule source="Chubby" target="CLAWTailFluff" gain="0.18" cap="1" function="positive" />
+  <Rule source="BodyMass" target="CLAWTailFluff" gain="0.1" cap="1" function="positive" />
+  <Rule source="ArmsSide" target="CLAWTailFluff" gain="0.1" cap="1" function="positive" />
+  <Rule source="Muscle" target="CLAWTailFluff" gain="0.06" cap="1" function="positive" />
+  <Rule source="ArmsFore" target="CLAWArmClawLong" gain="0.08" cap="1" function="positive" />
+  <Rule source="LegsCalfSize" target="CLAWLegClawLong" gain="0.04" cap="1" function="positive" />
+</MatrixPart>

@@ -140,7 +140,7 @@ def load_tool(name, source):
 
 
 def build(release, out):
-    pack_path, reader_path = (TOOLS.parents[3] / "release-builder/src" / name for name in ("package-source-build.py", "build-unified-release.py"))
+    pack_path, reader_path = (TOOLS.parents[3] / "tools/release-builder/src" / name for name in ("package-source-build.py", "build-unified-release.py"))
     pack = load_tool("claw_attachment_package", pack_path)
     reader = load_tool("claw_attachment_fomod", reader_path)
     release = Path(release).resolve(strict=True)

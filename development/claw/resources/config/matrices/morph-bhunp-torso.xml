@@ -1,0 +1,29 @@
+<MatrixPart schemaVersion="1" name="morph-bhunp-torso">
+  <Rule source="Deltoid" target="CLAWTorsoShoulderGirth" gain="0.219385592" cap="1" function="positive" />
+  <Rule source="Waist" target="CLAWTorsoGirth" gain="0.11357208" cap="1" function="positive" />
+  <Rule source="Waist" target="CLAWTorsoWaistNarrow" gain="0.800556677" cap="1" function="negative" />
+  <Rule source="ChubbyWaist" target="CLAWTorsoGirth" gain="0.355252546" cap="1" function="positive" />
+  <Rule source="ChubbyWaist" target="CLAWTorsoWaistNarrow" gain="2" cap="1" function="negative" />
+  <Rule source="BigTorso" target="CLAWTorsoGirth" gain="0.396029835" cap="1" function="positive" />
+  <Rule source="BigTorso" target="CLAWTorsoLean" gain="0.528040649" cap="1" function="negative" />
+  <Rule source="Belly" target="CLAWTorsoBellyRound" gain="0.0417531282" cap="1" function="positive" />
+  <Rule source="Belly" target="CLAWTorsoLean" gain="0.126411889" cap="1" function="negative" />
+  <Rule source="BigBelly" target="CLAWTorsoBellyRound" gain="0.281470097" cap="1" function="positive" />
+  <Rule source="BigBelly" target="CLAWTorsoLean" gain="0.852179659" cap="1" function="negative" />
+  <Rule source="BellyObesity" target="CLAWTorsoBellyRound" gain="0.101240918" cap="1" function="positive" />
+  <Rule source="BellyObesity" target="CLAWTorsoLean" gain="0.306517288" cap="1" function="negative" />
+  <Rule source="BellyObesity" target="CLAWTorsoGirth" gain="0.240055405" cap="1" function="positive" />
+  <Rule source="BellyObesity" target="CLAWTorsoWaistNarrow" gain="1.69212326" cap="1" function="negative" />
+  <Rule source="Hips" target="CLAWTorsoFlankWidth" gain="0.219150992" cap="1" />
+  <Rule source="HipUpperWidth" target="CLAWTorsoFlankWidth" gain="0.144118974" cap="1" />
+  <Rule source="ChestWidth" target="CLAWTorsoRibcageWidth" gain="0.74" cap="1" function="positive" />
+  <Rule source="ShoulderWidth" target="CLAWTorsoShoulderGirth" gain="-0.0480216185" cap="1" />
+  <Rule source="Back" target="CLAWTorsoBackWide" gain="1.06194519" cap="1" />
+  <Rule source="ChestDepth" target="CLAWTorsoChestSize" gain="2" cap="1" />
+  <Rule source="" target="CLAWTorsoBreastSize" gain="0.4" cap="1" function="constant" value="1" />
+  <Rule source="Breasts" target="CLAWTorsoBreastSize" gain="-1.7143760500" cap="1" />
+  <Rule source="BreastsSmall" target="CLAWTorsoBreastSize" gain="-1.380833125" cap="1" />
+  <Rule source="BreastsGone" target="CLAWTorsoBreastSize" gain="-2.50" cap="1" />
+  <Rule source="BreastFlatness" target="CLAWTorsoBreastSize" gain="-2.50" cap="1" />
+  <Rule source="BreastWidth" target="CLAWTorsoBreastSize" gain="0.58551136500" cap="1" />
+</MatrixPart>

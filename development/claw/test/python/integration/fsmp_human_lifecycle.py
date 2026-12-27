@@ -6,6 +6,8 @@ from pathlib import Path
 import importlib.util,json,math,os,struct,sys,time,xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/python/build-tools"))
+import matrix_parts
 import fsmp_probe as probe
 import fsmp_cached_world as cached
 _witness_spec=importlib.util.spec_from_file_location("claw_fsmp_witness_snapshot",ROOT/"test/cpp/fsmp_step_witness/validate_snapshot.py")
@@ -68,7 +70,7 @@ def race_argument(target):
 
 def matrix_contract(config):
     path=next(r['source'] for r in config['staged_plugins'] if r['destination']=='SKSE/Plugins/CLAW/MorphLinks.xml')
-    root=ET.parse(path).getroot();defaults=root.find('Defaults').attrib
+    root=matrix_parts.load(path);defaults=root.find('Defaults').attrib
     result={}
     for spec in SPECS:
         profile=next(r for r in root.findall('Profile') if r.attrib['id']==defaults[spec['sex']])

@@ -32,7 +32,7 @@ the two-range-disabled override built by `vr_dispatch.py`. From `claw vr/`
 run the following command. Choose a fresh archive in an external directory.
 
 ```powershell
-python -B ../release-builder/src/package_vr.py --resources '<body-output>' --esp '<dispatch-output>/package/CLAW - VR Body.esp' --seven-zip '<7z.exe>' --out '<external>/CLAW-VR-0.5.0-rc3.7z'
+python -B ../tools/release-builder/src/package_vr.py --resources '<body-output>' --esp '<dispatch-output>/package/CLAW - VR Body.esp' --seven-zip '<7z.exe>' --out '<external>/CLAW-VR-0.5.0-rc3.7z'
 ```
 
 The packager reopens the armor override and checks the five distinct

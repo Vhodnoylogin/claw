@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location("claw_unified_release",ROOT.parent / 'release-builder/src/build-unified-release.py')
+spec = importlib.util.spec_from_file_location("claw_unified_release",ROOT.parent / 'tools/release-builder/src/build-unified-release.py')
 release = importlib.util.module_from_spec(spec); spec.loader.exec_module(release)
 
 

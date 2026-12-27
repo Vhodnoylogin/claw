@@ -3,7 +3,7 @@
 Design research and measured family conversion, 26 October 2026. The additional
 geometry targets below remain proposals. Existing targets now have measured
 CBBE2.0.3, 3BA2.48 and HIMBO5.8 family conversions in
-`resources/profiles/MorphLinks.xml`; see [transformation.md](transformation.md).
+`resources/config/MorphLinks.xml`; see [transformation.md](transformation.md).
 The public 24 shared / 25 female names and frozen live SE inputs remain unchanged.
 
 ## Rule

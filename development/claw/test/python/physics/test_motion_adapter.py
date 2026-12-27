@@ -17,7 +17,8 @@ spec.loader.exec_module(adapter)
 
 class MotionAdapterTests(unittest.TestCase):
     def fixture(self, directory, breast=True):
-        root = Path(directory)
+        # The adapter resolves inputs before passing their native spelling to NifFile.
+        root = Path(directory).resolve()
         inputs = root / "inputs"
         inputs.mkdir()
         resources = {}

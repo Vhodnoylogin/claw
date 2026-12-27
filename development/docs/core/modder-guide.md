@@ -1,7 +1,7 @@
-# CLAW Modder Guide — 0.10.0
+# CLAW Modder Guide — 0.14.0
 
 Practical configuration and integration notes for **CLAW — Customizable
-Lycanthrope Appearance and Weight**. This guide accompanies [CLAW 0.10.0](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.10.0).
+Lycanthrope Appearance and Weight**. This guide accompanies [CLAW 0.14.0](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.14.0).
 The release tag identifies its matching source and resource definitions.
 
 ## How the pipeline fits together
@@ -18,7 +18,7 @@ must supply the input, and the final adapter must support the output.
 
 Body conversion reads effective human SKEE coefficients and supported actor
 traits. It produces named wolf morph coefficients. Coat conversion reads human
-hair colour and a stable actor seed, produces a named selector, then resolves
+skin tone, hair colour and a stable actor seed, produces a named selector, then resolves
 that selector through material data. Human preset names do not select paired
 wolf presets.
 
@@ -29,8 +29,9 @@ a separate manager mod so their precedence and removal are clear.
 
 | File | Responsibility |
 |---|---|
-| `SKSE/Plugins/CLAW/MorphLinks.xml` | Versioned body-family profiles, transform rules and selected defaults |
-| `SKSE/Plugins/CLAW/CoatMatrix.xml` | Named coat inputs to named numeric outputs |
+| `SKSE/Plugins/CLAW/MorphLinks.xml` | Ordered references for body-family profiles and selected defaults |
+| `SKSE/Plugins/CLAW/CoatMatrix.xml` | Ordered references for coat channels |
+| `SKSE/Plugins/CLAW/matrices/*.xml` | [Sparse rule groups](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/matrix-contract.md#indexed-matrices-at-startup) shared by selected profiles or used by the coat index |
 | `SKSE/Plugins/CLAW/CoatMapping.xml` | Output intervals/logical coat IDs to materials |
 | `SKSE/Plugins/CLAW/CoatLibrary.xml` | External DDS paths and metadata for complete materials |
 
@@ -199,36 +200,28 @@ resources, or explicitly reassign a coat to invalidate its validation cache.
 Use `GetCoatPatterns()` for logical IDs, `SetCoatPattern(target,id)` for a manual
 override, and `ClearCoatPattern(target)` to resume automatic selection. Inspect
 `GetAppliedCoatPattern` and `GetCoatPatternStatus`; requested and applied states
-are separate. The candidate also reads regional dye channels from the matrix.
-See [the coat contract](coat-library.md) for source roles, opacity and material ownership.
+are separate. CLAW also reads regional dye channels from the matrix.
+See [the coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/coat-library.md) for source roles, opacity and material ownership.
 
-## Motion provider adapters
+## Player gravity in 0.14.0
 
-The installer offers None or Faster HDT-SMP. None uses the normal morphable
-NIFs. FSMP adds one sex-specific XML hook to each model route and installs two XMLs.
-Its append-only hook preserves the original geometry, skin weights, materials
-and BODYTRI; both choices share the same male/female TRI resources.
+The FOMOD has independent **Abdomen motion** and **Breast motion** options.
+Both default to off. Abdomen motion uses two female guides or one male
+guide. Breast motion uses both female P1 nodes. It has no effect on the
+male model. These effects require Skyrim SE 1.7.104 and stock Faster
+HDT-SMP 4.1.1, installed separately with its own dependencies.
 
-The driver uses five existing XP32 tail links for each sex. Physics providers
-and the skeleton are
-separate dependencies. Provider constants do not refit themselves to each morph,
-and this release adds no fitted contact colliders or first-person VR body.
-Avoid another configuration that writes the same werewolf nodes. Human physics
-can continue independently when it does not claim those nodes.
+Keep the ordinary Character Assets models and TRI together. Enabled routes
+add private models under `CLAW/Gravity`, matching XML and a reader for
+the supported provider. The reader observes the provider. CLAW limits
+solver writes to the player. The shared armor model selection alone does
+not demonstrate simulated NPC motion. The ordinary model remains available
+when the provider is absent. Restart after changing the provider and use a
+full replacement install when changing FOMOD choices. Do not carry over
+the old tail configuration or let another system write the same nodes.
 
-The source builders consume explicit male0/1, female0/1 and skeleton paths plus
-a provider/configuration snapshot. They validate stored skin influences and
-writer ownership; the packager requires exact matching body/TRI inputs and
-one installed body source per route. The source and builder receipts are
-provenance, not live simulation evidence. See the release verification record
-for actual provider versions, measured motion and lifecycle scope.
-
-CBPC data generation and diagnostic source remain available for development,
-but CBPC is not a motion option in this release. On the tested 1.7.3 binary,
-first human-to-wolf transformation retained the human Thing set and created none
-of the eleven selected wolf drivers. Public bounce/collision parameter refresh
-does not establish actor rebinding; no global reload workaround is installed.
-See the retained technical test record before extending that backend.
+See [SE verification](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/tests/release-0.14.0-2026-12-27.md)
+for tested bodies, the comparison method and limits.
 
 ## Engine ownership, optional sources and tools
 
@@ -249,7 +242,7 @@ The [Morphbench plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin) 
 optional authoring tooling. Public version 0.3 targets older CLAW 0.7 matrices;
 it is not a matching editor for every expanded 0.9 output. The updated public UI
 release is deferred. Matching development tools consume an explicitly pinned
-[shared C++ matrix kernel](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.10.0/src/cpp/shared),
+[shared C++ matrix kernel](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.14.0/development/common%20part),
 compiled for native and WebAssembly use, rather than a second JavaScript equation.
 Pixel metrics describe sampled artwork; they do not automatically build matrix
 ranges or establish rendered colour/geometry quality.
@@ -261,6 +254,6 @@ coats and fallback separately from body morphs. `RequestCoatSurfaceAudit` and
 samples; concatenate every returned chunk before JSON parsing. Diagnostics and
 arithmetic parity still need visual review in the target runtime.
 
-Further reference: [matrix contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.10.0/src/docs/matrix-contract.md),
-[native Papyrus API](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.10.0/src/papyrus/claw/CLAWDistributionNative.psc),
-[coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.10.0/src/docs/coat-library.md).
+Further reference: [matrix contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/matrix-contract.md),
+[native Papyrus API](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/claw/src/papyrus/claw/CLAWDistributionNative.psc),
+[coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/coat-library.md).

@@ -99,8 +99,8 @@ source adapters, many-to-many rules, gains and qualified output bounds. An actor
 actual supported human state supplies values; the profile contains no fixed wolf
 assignment. The current body implementation is `MorphLink::capture/compose` in
 [`MorphLink.h`](../../claw/src/cpp/include/claw/MorphLink.h), family data in
-[`MorphLinks.xml`](../../claw/resources/profiles/MorphLinks.xml), and
-`refreshActor` in [`Plugin.cpp`](../../claw/src/cpp/src/Plugin.cpp).
+[`MorphLinks.xml`](../../claw/resources/config/MorphLinks.xml), and
+`refreshActor` in [`MorphRuntime.cpp`](../../claw/src/cpp/src/MorphRuntime.cpp).
 
 **Standalone Werewolf Preset** assigns fixed named wolf morph coefficients and
 ignores human morphs. It is a separate explicit mode, including for a wolf with no

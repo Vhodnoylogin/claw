@@ -5,6 +5,7 @@
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -36,6 +37,24 @@ inline bool mayRestoreMaterial(const MaterialLeaseState& accepted, const Materia
     content.propertyAlpha = accepted.propertyAlpha;
     return accepted == content;
 }
+
+// Retry texture preparation only for the same donor content, including its lease.
+constexpr bool coatTextureRetryDue(std::uint64_t failedAt, std::uint64_t now) {
+    return now >= failedAt && now - failedAt >= 2000;
+}
+
+template<class TexturePaths>
+struct CoatDonorContent {
+    MaterialLeaseState state;
+    TexturePaths paths;
+    std::int32_t feature;
+    std::optional<std::array<float, 3>> tint;
+
+    bool matches(const CoatDonorContent& other) const {
+        return feature == other.feature && tint == other.tint && paths == other.paths &&
+            mayRestoreMaterial(state, other.state);
+    }
+};
 
 // A shader overlay on an otherwise intact binding can coexist with the coat.
 // Swapping the whole property while the overlay is attached is still unsafe.
@@ -112,20 +131,6 @@ MaterialRelease releaseMaterialLease(const Pointer& current, const Pointer& owne
     if (!holds()) return MaterialRelease::unowned;
     if (restore()) return MaterialRelease::released;
     return holds() ? MaterialRelease::pending : MaterialRelease::yielded;
-}
-
-template<class Node>
-bool isMaterialGeometryAttached(const Node* object, const Node* root, std::size_t maxDepth) {
-    if (!root) return false;
-    for (std::size_t depth = 0; object && depth < maxDepth; ++depth) {
-        if (object == root) return true;
-        const auto* parent = object->parent;
-        if (!parent || std::ranges::none_of(parent->GetChildren(), [object](const auto& child) {
-            return child.get() == object;
-        })) return false;
-        object = parent;
-    }
-    return false;
 }
 
 // Diagnostic only: preserve exact float bits (including nonfinite witnesses)

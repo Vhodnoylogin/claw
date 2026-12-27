@@ -1,0 +1,6 @@
+<CoatMatrix schemaVersion="2">
+  <Part name="coat-blended" />
+  <Part name="coat-single-source" />
+  <Part name="coat-selection" />
+  <Part name="coat-palette" />
+</CoatMatrix>

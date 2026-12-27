@@ -5,12 +5,12 @@ import argparse
 import json
 import math
 from pathlib import Path
-import runpy
 import sys
 
 import numpy as np
 
 import fsmp_probe as probe
+import autotest_geometry as geometry
 from p1_surface_replay import node_matrix, read_pinned
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -19,6 +19,9 @@ sys.path.insert(0, str(SOURCE / "physics"))
 from attachment_audit import compose_morphs, measure_binding
 
 POINTS = {"fur_belly": (577, 578, 579, 580, 581, 582), "head": (779, 1676, 1677)}
+PINS = {"baseline": "e5a9d6b5572dfeb101afe149e79cf1961f73614ce108b23f98b4237c3a2e1212",
+        "candidate": "89965e15eda32bb01757a36aff1ee68eb44d303f8e4fc3caf51f324f608380fa",
+        "tri": "34744d5599531026f53a36e5438b39be3f880cd2cb7d9a0056b00bf343d05192"}
 BARYCENTRIC = np.asarray((0.036153677056990685, 0.026443406809902925, 0.9374029161331064))
 
 
@@ -26,6 +29,38 @@ def validate_selection(names, morphs):
     probe.require(len(names) == len(set(names)) and 1 <= len(names) <= 16
                   and len(morphs) == len(set(morphs)) and 1 <= len(morphs) <= 32,
                   "Expected distinct observed nodes and morphs")
+
+
+def geometry_steps(reference, spelling="HEAD"):
+    actor = int(probe.actor_reference(reference, "disposable-npc"), 16)
+    probe.require(spelling.casefold() == "head", "Unexpected head spelling")
+    return [geometry.step("CLAW attachment " + role, actor=actor, indices=ids,
+                          shape=spelling if role == "head" else role) for role, ids in POINTS.items()]
+
+
+def verify_attachment(managed, manifest, reference, nif, rig):
+    shapes = {s.name: s for s in nif.shapes}
+    probe.require(len(shapes) == len(nif.shapes), "Duplicate geometry")
+    actor = int(probe.actor_reference(reference, "disposable-npc"), 16)
+    results = {}
+    for label, selection, frame, data in geometry.samples(managed, manifest, actor=actor):
+        if not label.startswith("CLAW attachment "):
+            continue
+        role = label.removeprefix("CLAW attachment ")
+        probe.require(role in POINTS and role not in results and selection["name"].casefold() == role,
+                      "Wrong or repeated attachment role")
+        shape, ids = shapes[role], list(POINTS[role])
+        names = list(shape.bone_names)
+        weights = rig.read_weights(shape, names)[ids]
+        ref = dict(name=role, vertices=len(shape.verts), triangles=len(shape.tris), indices=ids,
+                   topology=geometry.topology(shape.tris), bones=names,
+                   binds={n: rig.matrix(shape.get_shape_skin_to_bone(n)) for i, n in enumerate(names)
+                          if np.any(weights[:, i])},
+                   weights=[{i: float(w) for i, w in enumerate(row) if w} for row in weights])
+        path = geometry.verify_mesh(data, ref)
+        results[role] = dict(frame=frame, path=path, vertices=data["vertices"])
+    probe.require(results.keys() == POINTS.keys(), "Missing attachment role")
+    return {"samples": results, "sameCallback": False, "renderedAttachmentAccepted": False}
 
 
 def request(reference, names, morphs, *, actor_role="disposable-npc"):
@@ -183,15 +218,30 @@ def main():
     parser.add_argument("--reference", required=True)
     parser.add_argument("--base")
     parser.add_argument("--observations", type=Path, help="JSON array of two raw World Observer samples in capture order.")
+    parser.add_argument("--geometry-steps", action="store_true")
+    parser.add_argument("--head-name", default="HEAD")
+    parser.add_argument("--geometry-run", type=Path)
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--variant", choices=("baseline", "candidate"))
     args = parser.parse_args()
     files = {"baseline": args.baseline, "candidate": args.trial, "tri": args.tri}
-    pins = runpy.run_path(str(ROOT / "test/cpp/geometry_witness/make_manifest.py"))["PINS"]
+    pins = PINS
     for name, path in files.items():
         read_pinned(path, pins[name])
     from attachment_audit import helpers
 
     hooks, rig = helpers()
     api, TripFile, _ = rig.load_pynifly(args.pynifly)
+    if args.geometry_steps:
+        print(json.dumps(geometry_steps(args.reference, args.head_name), indent=2))
+        return
+    if args.geometry_run:
+        if not args.manifest or not args.variant:
+            parser.error("--geometry-run requires --manifest and --variant")
+        result = verify_attachment(args.geometry_run, args.manifest, args.reference,
+                                   api.NifFile(str(files[args.variant])), rig)
+        print(json.dumps(dict(result, inputs=pins, variant=args.variant), indent=2, allow_nan=False))
+        return
     shapes = TripFile.from_filepath(str(args.tri)).shapes
     morphs = sorted({name for fields in shapes.values() for name in fields})
     probe.require(set(morphs) == set(hooks.V4_PUBLIC_MORPHS), "Unexpected TRI morph catalog")

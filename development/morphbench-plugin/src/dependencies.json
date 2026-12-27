@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "claw": {
+    "repository": "https://github.com/Vhodnoylogin/claw",
+    "catalogCommit": "0bf871f514cb26f5370014669971403f63034672",
+    "catalogPath": "src/main/resources/profiles/MorphLinks.xml",
+    "files": {
+      "common part/include/MatrixKernel.h": "c8ad6735c5305851f29795db5c5674d75f572390eba286f1a1dc3ddf53feecbb",
+      "claw/resources/config/MorphLinks.xml": "b1ceb5b1cb202bd7c2a12423aac6d4f1986483c7915cddef3e9433fe68f5a91f",
+      "common part/include/Projection.h": "2282d90131e6ab335154987b0ca6c432506af0eda9002361e9412014562b4fab"
+    }
+  }
+}

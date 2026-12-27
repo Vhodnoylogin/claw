@@ -146,6 +146,17 @@ def verify_bytes(before, after, ledger):
     return sum(a != b for a, b in zip(before, after))
 
 
+def morphbench_module(nifpatch, module, *, digest=None):
+    """Resolve relative imports in the selected reader's own package."""
+    reader_identity = f'{nifpatch.parent}\0{digest or sha256(nifpatch)}'.encode('utf-8')
+    package = '_claw_vr_morphbench_' + hashlib.sha256(reader_identity).hexdigest()
+    if package not in sys.modules:
+        namespace = importlib.util.spec_from_loader(package, loader=None, is_package=True)
+        namespace.submodule_search_locations = [str(nifpatch.parent)]
+        sys.modules[package] = importlib.util.module_from_spec(namespace)
+    return importlib.import_module(package + '.' + module)
+
+
 def dependencies(pynifly=None, morphbench=None):
     config_file = ROOT / 'build.local.json'
     config = read_json(config_file) if config_file.exists() else {}
@@ -160,25 +171,18 @@ def dependencies(pynifly=None, morphbench=None):
     mb = mb.resolve(strict=True)
     if mb.is_file():
         mb = mb.parent
-    mb_source = next((root for root in (mb / 'src/main', mb) if (root / 'morphbench/nifpatch.py').is_file()), None)
+    roots = (mb / 'development/src/main/application', mb / 'src/main', mb)
+    nifpatch = next((root / name for root in roots
+                     for name in ('morphbench/common/nifpatch.py', 'morphbench/nifpatch.py')
+                     if (root / name).is_file()), None)
     required = [addon / 'pyn/pynifly.py', addon / 'NiflyDLL.dll', addon / 'tri/tripfile.py']
-    if mb_source is None or not all(p.is_file() for p in required):
+    if nifpatch is None or not all(p.is_file() for p in required):
         raise ValueError('Missing configured PyNifly/Morphbench files')
-    nifpatch = mb_source / 'morphbench/nifpatch.py'
     required.append(nifpatch)
     sys.path.insert(0, str(addon))
-    sys.path.insert(0, str(mb_source))
     from pyn import pynifly as api
-    # The archived reader and current checkout can be used in one process.
-    # Resolve the reader's relative imports without reusing an ambient Morphbench package.
     reader_digest = sha256(nifpatch)
-    reader_identity = f'{nifpatch.parent}\0{reader_digest}'.encode('utf-8')
-    package = '_claw_vr_morphbench_' + hashlib.sha256(reader_identity).hexdigest()
-    if package not in sys.modules:
-        namespace = importlib.util.spec_from_loader(package, loader=None, is_package=True)
-        namespace.submodule_search_locations = [str(nifpatch.parent)]
-        sys.modules[package] = importlib.util.module_from_spec(namespace)
-    reader = importlib.import_module(package + '.nifpatch')
+    reader = morphbench_module(nifpatch, 'nifpatch', digest=reader_digest)
     api.NifFile.Load(str(addon / 'NiflyDLL.dll'))
     spec = importlib.util.spec_from_file_location('claw_vr_tripfile', addon / 'tri/tripfile.py')
     trip = importlib.util.module_from_spec(spec)

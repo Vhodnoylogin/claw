@@ -1,0 +1,22 @@
+<MatrixPart schemaVersion="1" name="morph-base-weight">
+  <Rule source="" target="CLAWArmLean" gain="1" cap="0.5" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWArmLean" gain="-2" cap="0.5" />
+  <Rule source="" target="CLAWLegThighLean" gain="1" cap="0.5" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWLegThighLean" gain="-2" cap="0.5" />
+  <Rule source="" target="CLAWLegCalfLean" gain="1" cap="0.375" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWLegCalfLean" gain="-2" cap="0.375" />
+  <Rule source="" target="CLAWTorsoLean" gain="1" cap="0.375" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWTorsoLean" gain="-2" cap="0.375" />
+  <Rule source="" target="CLAWArmGirth" gain="-1" cap="0.5" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWArmGirth" gain="2" cap="0.5" />
+  <Rule source="" target="CLAWLegThighGirth" gain="-1" cap="0.5" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWLegThighGirth" gain="2" cap="0.5" />
+  <Rule source="" target="CLAWLegCalfGirth" gain="-1" cap="0.375" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWLegCalfGirth" gain="2" cap="0.375" />
+  <Rule source="" target="CLAWTorsoGirth" gain="-1" cap="0.25" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWTorsoGirth" gain="2" cap="0.25" />
+  <Rule source="" target="CLAWTorsoShoulderGirth" gain="-1" cap="0.25" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWTorsoShoulderGirth" gain="2" cap="0.25" />
+  <Rule source="" target="CLAWTorsoBellyRound" gain="-1" cap="0.375" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWTorsoBellyRound" gain="2" cap="0.375" />
+</MatrixPart>

@@ -14,8 +14,8 @@
 *.txt text eol=lf
 *.bbcode text eol=lf
 *.ini text eol=lf
-development/claw/src/morphbench-plugin/web/* text eol=lf
-development/claw/test/morphbench-plugin/*.cjs text eol=lf
+development/morphbench-plugin/src/web/* text eol=lf
+development/morphbench-plugin/test/*.cjs text eol=lf
 *.nif filter=lfs diff=lfs merge=lfs -text
 *.tri filter=lfs diff=lfs merge=lfs -text
 *.blend filter=lfs diff=lfs merge=lfs -text

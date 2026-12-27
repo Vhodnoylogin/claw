@@ -1,0 +1,8 @@
+<MatrixPart schemaVersion="1" name="coat-blended">
+  <Rule source="skin.withHair.red" target="coat.red" gain="0.75" cap="1" />
+  <Rule source="skin.withHair.green" target="coat.green" gain="0.75" cap="1" />
+  <Rule source="skin.withHair.blue" target="coat.blue" gain="0.75" cap="1" />
+  <Rule source="hair.withSkin.red" target="coat.red" gain="0.25" cap="1" />
+  <Rule source="hair.withSkin.green" target="coat.green" gain="0.25" cap="1" />
+  <Rule source="hair.withSkin.blue" target="coat.blue" gain="0.25" cap="1" />
+</MatrixPart>

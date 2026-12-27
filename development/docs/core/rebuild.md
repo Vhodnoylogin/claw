@@ -79,10 +79,11 @@ pwsh -File src/cpp/build.ps1 `
   -SkeeHeader '<official-SKEE>/IPluginInterface.h' -BuildTests
 ```
 
-The one portable matrix implementation remains
-`common part/src/MatrixKernel.cpp`. The independently maintained
-[Morphbench comparison plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin)
-consumes a pinned version of that source; it is not a copied subtree here.
+The [common library](../../common%20part/README.md) separates public headers
+from `Projection.inl` and the CLAW adapter `MatrixKernel.cpp` (including
+`SourceBinding.inl`). The optional
+[Morphbench module](../../morphbench-plugin/README.md) builds its own WebAssembly
+artifact with those same sources.
 
 Runtime plugin source is text in `resources/plugins/`; test plugin source
 is in `test/resources/plugins/`. Compile the YAML through Spriggit:
@@ -123,7 +124,8 @@ Packaging requires completed body/native/plugin/script stages, exact source and
 dependency identities, actual FOMOD selection checks and a minimality audit. Keep
 the working archive and optional `test_` archive under `target/` or a declared
 external release directory. Follow [release-workflow.md](release-workflow.md).
-The working package reads CoatMatrix.xml, CoatMapping.xml and CoatLibrary.xml from the source tree.
+The working package reads both [indices and their referenced parts](matrix-contract.md#indexed-matrices-at-startup)
+from `resources/config/`, plus CoatMapping.xml and CoatLibrary.xml from `resources/appearance/`.
 It rejects DDS files and unreferenced runtime payloads. Elegant is installed
 separately by the player. Reuse of previously compiled body, ESP or PEX outputs
 must be recorded with their source lineage and hashes.
@@ -136,7 +138,37 @@ the [core chest split](core-chest-split.md) builder and keep the 0.13.0 archive,
 split resources, compilation outputs and release receipts in the external build
 directory.
 
-### Rebuild the 0.14.0 development preview
+### Build 0.14.0 SE
+
+The FOMOD recipe requires an external 0.13.0 template archive with SHA-256
+`ef290461db221792e0bb7a31de8d91b9feda4de146bafb4f86ef9f38a480a03e`.
+The template is a retained build input, outside Git and the public release.
+A clean checkout can build native code independently with its dependencies.
+Full installer reproduction also requires the retained template and the
+matching split inventory.
+
+Use a fresh external CMake build tree with `-DCLAW_RUNTIME=SE`,
+`-DCLAW_BUILD_PLUGIN=ON` and the [native SDK inputs](../../claw/src/cpp/README.md).
+Build the Release configuration with MSBuild and run CTest. Retain
+`CMakeCache.txt`, the object files and the build logs. The packaging tool
+checks compilation units, dependencies, compiler flags and linker inputs.
+Build the [stock reader](../../claw/src/cpp/stock-fsmp/README.md) separately.
+Keep the template, split inventory, assets and 7-Zip inputs described below.
+
+```powershell
+python -B development/tools/build/build.py prepare-core --version 0.14.0 `
+  --template "$template" --seven-zip "$sevenZip" --split-receipt "$split/core-chest-split.json" `
+  --se-build "$seBuild" --reader "$reader/Release/CLAWStockFsmpMatrixReader.dll" `
+  --reader-receipt "$reader/BUILD.json" --out "$out/INPUTS.json"
+if ($LASTEXITCODE) { throw "SE build inputs failed verification" }
+python -B development/tools/build/build.py package-core --inputs "$out/INPUTS.json" --out "$out/CLAW-0.14.0-SE.7z"
+```
+
+Keep both the tested archive and its external build receipt.
+Use the [SE gravity procedure](../tests/se-gravity.md) for the actual
+installer selections. Its game observations are separate from the build receipt.
+
+### Rebuild the historical 0.14.0 development preview
 
 Use Python 3.12 and a fresh output folder outside the checkout. Set the variables
 below to absolute paths. `$split` contains the original verified
@@ -156,9 +188,12 @@ if ($LASTEXITCODE) { throw "Core input verification failed" }
 python development/tools/build/build.py package-core --inputs "$out/INPUTS.json" --out "$out/CLAW-0.14.0-dev-SE.7z"
 ```
 
-The [preparation script](../../release-builder/src/prepare-core-014.py) pins the
+New schema 2 input manifests pin the two indices and every referenced XML.
+The packaging check compares each installed family and the coat rules with
+the original template. Schema 1 receipts remain usable for historical
+single-file rebuilds. The [preparation script](../../tools/release-builder/src/prepare-core-014.py) pins the
 template, tool, original split receipt from `af02c9e78e81eb16f25b9c055592aead3eb60b49`
-and [preview header](../../release-builder/resources/PREVIEW-HEADER.md).
+and [preview header](../../tools/release-builder/resources/PREVIEW-HEADER.md).
 Move the original split inventory intact. A newly generated inventory can have
 different paths and requires a separate review. Generate a fresh INPUTS file
 after relocating any files. It contains absolute paths and stays outside Git.

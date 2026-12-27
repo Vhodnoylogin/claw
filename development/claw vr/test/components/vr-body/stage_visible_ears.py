@@ -102,7 +102,7 @@ def split_carrier(api, Trip, source, source_tri, work):
 
 def build(fixed_profile, motion_dir, pynifly, morphbench, out):
     common = motion.fsmp_motion.common
-    pack = motion.open_tools(ROOT.parent / 'release-builder/src/package-source-build.py')
+    pack = motion.open_tools(ROOT.parent / 'tools/release-builder/src/package-source-build.py')
     namespacing = motion.open_tools(Path(motion.__file__).with_name('build.py'))
     fixed_profile, motion_dir = (Path(path).resolve(strict=True) for path in (fixed_profile, motion_dir))
     overlays = {sex: motion_dir / f'test_CLAW VR World Motion - {sex.title()}.zip' for sex in SEXES}

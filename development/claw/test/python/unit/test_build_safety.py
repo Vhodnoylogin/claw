@@ -17,7 +17,7 @@ import locate
 
 
 def load_script(name):
-    folder = ROOT.parent / 'release-builder/src' if name == 'release' else ROOT / 'src/python/build-tools'
+    folder = ROOT.parent / 'tools/release-builder/src' if name == 'release' else ROOT / 'src/python/build-tools'
     spec = importlib.util.spec_from_file_location('claw_test_' + name, folder / (name + '.py'))
     module = importlib.util.module_from_spec(spec)
     with patch.object(locate, 'project_paths', return_value=SimpleNamespace(

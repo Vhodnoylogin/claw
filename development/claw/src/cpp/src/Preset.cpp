@@ -1,5 +1,5 @@
 #include "claw/Preset.h"
-#include <pugixml.hpp>
+#include "claw/ConfigXml.h"
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -7,23 +7,11 @@
 #include <cmath>
 #include <fstream>
 #include <iterator>
-#include <optional>
-#include <set>
 #include <stdexcept>
 #include <utility>
 
 namespace claw {
 namespace {
-constexpr std::array commonMorphs{
-    "CLAWArmClawLong", "CLAWArmGirth", "CLAWArmPawSize", "CLAWHeadEarSize",
-    "CLAWHeadEarTilt", "CLAWHeadMuzzleLong", "CLAWHeadMuzzleWide", "CLAWHeadSize",
-    "CLAWLegCalfGirth", "CLAWLegClawLong", "CLAWLegDigitigrade", "CLAWLegPawSize",
-    "CLAWLegThighGirth", "CLAWTailFluff", "CLAWTailLength", "CLAWTailLift",
-    "CLAWTorsoBackWide", "CLAWTorsoBellyRound", "CLAWTorsoChestSize", "CLAWTorsoFlankWidth",
-    "CLAWTorsoGirth", "CLAWTorsoNeckGirth", "CLAWTorsoShoulderGirth", "CLAWTorsoWaistNarrow",
-    "CLAWArmLean", "CLAWLegThighLean", "CLAWLegCalfLean", "CLAWTorsoLean",
-    "CLAWArmBiceps", "CLAWArmTriceps"
-};
 constexpr std::size_t maxFileBytes = 1024 * 1024;
 constexpr std::size_t maxPresets = 4096;
 
@@ -35,13 +23,6 @@ float percentage(std::string_view text) {
         throw std::invalid_argument("slider value must be a finite percentage in 0..100");
     }
     return value / 100.0F;
-}
-
-bool validName(std::string_view name) {
-    if (name.empty() || name.size() > 160) return false;
-    constexpr std::string_view trim = " \t\r\n\f\v";
-    if (trim.find(name.front()) != trim.npos || trim.find(name.back()) != trim.npos) return false;
-    return std::none_of(name.begin(), name.end(), [](unsigned char ch) { return ch < 32 || ch == 127; });
 }
 
 bool xmlCharacter(std::uint32_t value) {
@@ -99,9 +80,8 @@ bool strictUtf8Xml(std::string_view text) {
 }
 
 void attributes(pugi::xml_node node, std::initializer_list<std::string_view> allowed) {
-    std::set<std::string_view> seen;
     for (const auto attribute : node.attributes()) {
-        if (!seen.emplace(attribute.name()).second) throw std::invalid_argument("duplicate XML attribute");
+        if (config::duplicate(node, attribute)) throw std::invalid_argument("duplicate XML attribute");
         if (std::find(allowed.begin(), allowed.end(), attribute.name()) == allowed.end()) {
             throw std::invalid_argument("unexpected attribute: " + std::string(attribute.name()));
         }
@@ -113,18 +93,6 @@ std::uint64_t stableHash(std::string_view identity) {
     std::uint64_t hash = 14695981039346656037ULL;
     for (const unsigned char ch : identity) { hash ^= ch; hash *= 1099511628211ULL; }
     return hash;
-}
-
-std::vector<std::string_view> recognizedMorphs(Sex sex) {
-    std::vector<std::string_view> names(commonMorphs.begin(), commonMorphs.end());
-    if (sex == Sex::female) names.push_back("CLAWTorsoBreastSize");
-    return names;
-}
-
-bool recognizedMorph(std::string_view name, Sex sex) {
-    const auto names = recognizedMorphs(sex);
-    const MorphNameLess less;
-    return std::any_of(names.begin(), names.end(), [&](auto candidate) { return !less(candidate, name) && !less(name, candidate); });
 }
 
 bool Catalog::fail(std::string source, std::string reason) {
@@ -165,9 +133,9 @@ bool Catalog::loadXml(std::string_view xml, std::string source) {
             if (family == "CLAW Male") preset.sex = Sex::male;
             else if (family == "CLAW Female") preset.sex = Sex::female;
             else throw std::invalid_argument("set must be CLAW Male or CLAW Female");
-            if (!validName(preset.name)) throw std::invalid_argument("preset name must be trimmed, nonempty, at most 160 UTF-8 bytes and without controls");
+            if (!profileIdentifier(preset.name)) throw std::invalid_argument("preset name must be trimmed, nonempty, at most 160 UTF-8 bytes and without controls");
             if (presets_.contains(preset.name)) throw std::invalid_argument("duplicate preset name: " + preset.name);
-            std::map<std::string, std::array<bool, 2>, MorphNameLess> seen;
+            std::array<std::array<bool, 2>, std::size(presetMorphs)> seen{};
             for (const auto slider : node.children()) {
                 if (slider.type() != pugi::node_element) throw std::invalid_argument("unexpected text in Preset");
                 const std::string_view element = slider.name();
@@ -178,13 +146,14 @@ bool Catalog::loadXml(std::string_view xml, std::string source) {
                 }
                 if (element != "SetSlider") throw std::invalid_argument("unexpected Preset child: " + std::string(element));
                 attributes(slider, {"name", "size", "value"});
-                const std::string morph = slider.attribute("name").value();
-                if (!recognizedMorph(morph, preset.sex)) throw std::invalid_argument("unknown, adult or wrong-sex morph: " + morph);
+                std::string morph = slider.attribute("name").value();
+                const auto index = morphIndex(morph, preset.sex);
+                if (!index) throw std::invalid_argument("unknown, adult or wrong-sex morph: " + morph);
                 const std::string_view size = slider.attribute("size").value();
                 if (size != "small" && size != "big") throw std::invalid_argument("size must be small or big");
                 const bool high = size == "big";
-                if (std::exchange(seen[morph][high], true)) throw std::invalid_argument("duplicate slider endpoint: " + morph);
-                auto& endpoint = preset.sliders[morph];
+                if (std::exchange(seen[*index][high], true)) throw std::invalid_argument("duplicate slider endpoint: " + morph);
+                auto& endpoint = preset.sliders[std::move(morph)];
                 (high ? endpoint.high : endpoint.low) = percentage(slider.attribute("value").value());
                 if (slider.first_child()) throw std::invalid_argument("SetSlider must have no children");
             }
@@ -212,34 +181,33 @@ bool Catalog::loadDirectory(const std::filesystem::path& directory) {
             if (extension == ".xml") files.push_back(entry.path());
             if (files.size() > maxPresets) return fail(directory.string(), "too many preset files");
         }
+        if (files.empty()) return fail(directory.string(), "no CLAW XML presets found");
         std::sort(files.begin(), files.end());
+        std::string xml(maxFileBytes + 1, '\0');
         for (const auto& file : files) {
             std::ifstream stream(file, std::ios::binary);
             if (!stream) { fail(file.string(), "cannot read preset XML"); continue; }
-            std::string xml(maxFileBytes + 1, '\0');
             stream.read(xml.data(), static_cast<std::streamsize>(xml.size()));
-            xml.resize(static_cast<std::size_t>(stream.gcount()));
             if (stream.bad()) { fail(file.string(), "failed while reading preset XML"); continue; }
-            loadXml(xml, file.string());
+            loadXml(std::string_view(xml.data(), static_cast<std::size_t>(stream.gcount())), file.string());
         }
-        if (files.empty()) fail(directory.string(), "no CLAW XML presets found");
     } catch (const std::exception& error) { fail(directory.string(), error.what()); }
     return valid();
 }
 
-const Preset* Catalog::find(std::string_view name, Sex sex) const {
+const Preset* Catalog::find(std::string_view name, std::optional<Sex> sex) const {
     if (!valid()) return nullptr;
     const auto found = presets_.find(name);
-    return found != presets_.end() && found->second.sex == sex ? &found->second : nullptr;
+    return found != presets_.end() && (!sex || found->second.sex == *sex) ? &found->second : nullptr;
 }
 
 PresetSelection Catalog::select(std::string_view saved, Sex previous, Sex desired,
                                 std::uint64_t save, std::uint64_t actor) const {
     if (!valid()) return {nullptr, false};
     if (!saved.empty() && previous == desired) {
-        const auto it = presets_.find(saved);
-        if (it == presets_.end()) return {nullptr, false};
-        if (it->second.sex == desired) return {&it->second, false};
+        const auto* preset = find(saved);
+        if (!preset) return {nullptr, false};
+        if (preset->sex == desired) return {preset, false};
     }
     return {choose(std::to_string(save) + "/" + std::to_string(actor), desired), true};
 }
@@ -264,7 +232,7 @@ Morphs interpolate(const Preset& preset, float weight) {
     if (!std::isfinite(weight) || weight < 0 || weight > 100) throw std::invalid_argument("actor weight must be finite in 0..100");
     Morphs result;
     for (const auto& [name, endpoints] : preset.sliders)
-        result.emplace(name, endpoints.low + (endpoints.high - endpoints.low) * weight / 100.0F);
+        result.emplace_hint(result.end(), name, endpoints.low + (endpoints.high - endpoints.low) * weight / 100.0F);
     return result;
 }
 

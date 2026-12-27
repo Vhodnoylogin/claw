@@ -87,6 +87,7 @@ void beastRaceTraits() {
         check(!restored.available("$human.face.noseLength", sex) && restored.input("$human.face.noseLength", sex) == 0.F &&
             !restored.available("$human.height", sex) && restored.input("$human.height", sex) == 1.F,
             "missing channels became available arithmetic neutrals");
+        check(!restored.lookup("$human.height", sex), "missing stature exposed a value to the VM");
         Record unavailableSaved;
         claw::writeHumanTraits(restored, [&](auto value) { unavailableSaved.integers.push_back(value); },
             [&](const auto& value) { unavailableSaved.strings.push_back(value); });
@@ -102,6 +103,8 @@ void beastRaceTraits() {
         claw::writeHumanTraits(restored, [&](auto value) { zeroSaved.integers.push_back(value); },
             [&](const auto& value) { zeroSaved.strings.push_back(value); });
         const auto zeroRestored = claw::readHumanTraits(zeroSaved);
+        check(zeroRestored.lookup("$human.face.noseLength", sex) == 0.F &&
+            !zeroRestored.lookup("$human.face.noseLength", otherSex), "observed zero or bound sex lost during lookup");
         check(zeroRestored.race == nextRace && zeroRestored.faceNPC == 0x03000802 &&
             zeroRestored.available("$human.face.noseLength", sex) && zeroRestored.values == restored.values,
             "co-save confused supported zero with unavailable after recapture");

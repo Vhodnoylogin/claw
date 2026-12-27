@@ -1,13 +1,29 @@
-# CLAW development workspace
+# CLAW - Customizable Lycanthrope Appearance and Weight
+
+CLAW uses human body shape, weight and appearance to customize each werewolf.
+It supports male and female characters, including NPCs.
+
+**[Download 0.14.0 for Skyrim Special Edition](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.14.0)**
+· [English](development/claw/README.md) · [Русский](development/claw/README.ru.md)
+· [Modder guide](development/docs/core/modder-guide.md)
+
+The FOMOD offers two independent player effects. Abdomen motion works on
+both bodies. Breast motion works on the female body. Both default to off.
+The effects require Skyrim SE 1.7.104 and a separate Faster HDT-SMP 4.1.1
+installation. Replace the old installation completely when updating or
+changing options. This release omits tail physics, CBPC and VR.
+
+## Development workspace
 
 Inside `development/`, each module keeps code in `src/`, checks and fixtures in `test/` and authored inputs in `resources/`.
 
 | Directory | Contents |
 | --- | --- |
 | [common part](development/common%20part/README.md) | Shared C++ projection and matrix ABI, compiled by the game and editor. |
-| [claw](development/claw/README.md) | Main mod, SKSE runtime, Papyrus, authoring tools and Morphbench editor. |
+| [claw](development/claw/README.md) | Main mod, SKSE runtime, Papyrus and authoring tools. |
 | [claw vr](development/claw%20vr/README.md) | First-person assets, VR dispatch and inspection scenes. Requires CLAW. |
-| [release-builder](development/release-builder/src/) | Core and VR archive builders, provenance checks and package tests. |
+| [morphbench-plugin](development/morphbench-plugin/README.md) | Optional paired Morphbench editor for visual testing outside Skyrim. |
+| [tools/release-builder](development/tools/release-builder/src/) | Core and VR archive builders, provenance checks and package tests. |
 | [Architecture graph](architecture/graph/README.md) | Development graph and versioned evidence. |
 
 See [build instructions](development/docs/core/rebuild.md), [engineering notes](development/docs/maintenance.md) and [formal models](architecture/verification/README.md).
@@ -15,6 +31,7 @@ See [build instructions](development/docs/core/rebuild.md), [engineering notes](
 Run these commands at the repository root with Python 3.12. Archive inputs and output paths should be absolute.
 
     python -B development/tools/build/build.py test
+    python -B development/tools/build/build.py test-morphbench
     python -B development/tools/build/build.py test-vr
     python -B development/tools/build/build.py test-release
     python -B development/tools/build/build.py prepare-core --help
@@ -29,8 +46,8 @@ For offline native tests use a fresh build directory.
     cmake --build target/native --config Release
     ctest --test-dir target/native -C Release --output-on-failure
 
-develop contains development work. Released builds and their source revisions
-are available from [GitHub Releases](https://github.com/Vhodnoylogin/claw/releases)
+For the branch policy see [release workflow](development/docs/core/release-workflow.md).
+Find the project on [GitHub Releases](https://github.com/Vhodnoylogin/claw/releases)
 and [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/194798).
 
 ## License

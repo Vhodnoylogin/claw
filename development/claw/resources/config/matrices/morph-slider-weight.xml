@@ -1,0 +1,6 @@
+<MatrixPart schemaVersion="1" name="morph-slider-weight">
+  <Rule source="" target="CLAWTorsoLean" gain="0.125" cap="1" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWTorsoLean" gain="-0.25" cap="1" />
+  <Rule source="" target="CLAWTorsoGirth" gain="-0.5" cap="0.25" function="constant" value="1" />
+  <Rule source="$actor.weight" target="CLAWTorsoGirth" gain="1" cap="0.25" />
+</MatrixPart>

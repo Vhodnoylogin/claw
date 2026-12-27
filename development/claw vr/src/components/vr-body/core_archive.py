@@ -8,7 +8,7 @@ from body_resource import parse_json
 import core_package_input
 
 ROOT = Path(__file__).resolve().parents[4] / "claw"
-PACKAGER = ROOT.parent / 'release-builder/src/package-source-build.py'
+PACKAGER = ROOT.parent / 'tools/release-builder/src/package-source-build.py'
 CORE_INPUT_SOURCE = Path(core_package_input.__file__)
 ANATOMY_VISIBILITY_SOURCE = ROOT / 'src/components/adult-anatomy/python/visual_variants.py'
 MALE_ENDPOINTS = frozenset(f'malebodywerewolf_{index}.nif' for index in (0, 1))

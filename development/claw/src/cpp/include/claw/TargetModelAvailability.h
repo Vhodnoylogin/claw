@@ -25,6 +25,28 @@ struct TargetModelObservation {
     std::array<std::size_t, targetModelRoles.size()> roleObjects{}, roleGeometries{};
 };
 
+// Empty child slots count towards the traversal limit. Forward them to the
+// collector and stop at the first refusal, including on sparse engine nodes.
+inline constexpr auto visitModelChildren = [](auto* object, auto&& push) {
+    if (const auto* node = object->AsNode()) for (const auto& child : node->GetChildren())
+        if (!push(child.get())) return false;
+    return true;
+};
+
+template<class Node>
+bool hasModelPath(const Node* object, const Node* root, std::size_t maxDepth) {
+    if (!root) return false;
+    for (std::size_t depth = 0; object && depth < maxDepth; ++depth) {
+        if (object == root) return true;
+        const auto* parent = object->parent;
+        if (!parent || std::ranges::none_of(parent->GetChildren(), [object](const auto& child) {
+            return child.get() == object;
+        })) return false;
+        object = parent;
+    }
+    return false;
+}
+
 // Bounded traversal; callbacks are the explicit external-read boundary. The
 // same walker is exercised with ordinary fake graphs without engine headers.
 // Children must stop enumerating when push returns false. Repeated pointers
@@ -83,6 +105,14 @@ inline TargetModelAvailability targetModelAvailability(const TargetModelObservat
     if (std::any_of(actual.roleGeometries.begin(), actual.roleGeometries.end(), [](auto count) { return count == 0; }))
         return TargetModelAvailability::missing;
     return TargetModelAvailability::ready;
+}
+
+// During SetRace the world root can precede all four wolf shapes. Once
+// loaded, even loss of all four shapes must revoke the current model.
+inline bool awaitingFirstWolfBody(const TargetModelObservation& actual, bool alreadyLoaded) {
+    return !alreadyLoaded && actual.rootPresent && actual.collection == TargetModelCollection::complete &&
+        std::ranges::all_of(actual.roleObjects, [](auto count) { return count == 0; }) &&
+        std::ranges::all_of(actual.roleGeometries, [](auto count) { return count == 0; });
 }
 
 inline std::string targetModelDiagnostic(const TargetModelObservation& actual, bool current = true) {

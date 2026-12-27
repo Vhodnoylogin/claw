@@ -14,7 +14,12 @@ int main() {
             require(!claw::runtimeTarget(target.game, target.minimumSKSE.pack(), true), "editor accepted");
             families |= 1U << static_cast<unsigned>(target.family);
         }
+#ifdef CLAW_RUNTIME_SE
+        require(families == 3 && claw::runtimeTargets.size() == 6, "wrong SE runtime policy");
+        require(!claw::runtimeTarget(SKSE::RUNTIME_VR_1_4_15, 0xffffffff), "SE admitted VR");
+#else
         require(families == 7 && claw::runtimeTargets.size() == 7, "not all three runtime families covered");
+#endif
         require(!claw::runtimeTarget(REL::Version{1, 7, 105, 0}, 0xffffffff), "unknown future runtime accepted");
         require(!claw::runtimeTarget(REL::Version{1, 4, 16, 0}, 0xffffffff), "unknown VR accepted");
         // Actual SKSEVR 2.0.12 ABI prefix from PluginManager's SKSEInterface,
@@ -28,8 +33,12 @@ int main() {
         require(query->SKSEVersion() == REL::Version{2, 0, 12, 0}.pack(), "actual VR SKSE minimum encoding differs");
         require(!claw::runtimeTarget(query->RuntimeVersion(), query->SKSEVersion()), "canonical policy unexpectedly accepts query subtype");
         const auto* vrTarget = fromQuery();
+#ifdef CLAW_RUNTIME_SE
+        require(!vrTarget, "SE admitted SKSEVR query subtype");
+#else
         require(vrTarget && vrTarget->family == claw::RuntimeFamily::vr && vrTarget->game == SKSE::RUNTIME_VR_1_4_15,
             "actual SKSEVR query ABI refused or canonical module boundary changed");
+#endif
         vrProbe.skseVersion = 0x020000B0;
         require(!fromQuery(), "VR query alias bypassed SKSE minimum");
         vrProbe.skseVersion = 0x020000C0; vrProbe.isEditor = 1;
@@ -44,7 +53,7 @@ int main() {
         for (std::size_t index = 0; index < claw::runtimeTargets.size(); ++index)
             metadata.compatibleVersions[index] = claw::runtimeTargets[index].game.pack();
         require(metadata.compatibleVersions[claw::runtimeTargets.size()] == 0, "metadata list unterminated");
-        std::cout << "Universal runtime policy: seven exact versions, actual VR query ABI, per-runtime SKSE minima, editor/future rejection passed\n";
+        std::cout << "Runtime policy passed for " << claw::runtimeTargets.size() << " versions\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

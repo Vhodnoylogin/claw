@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
+import matrix_parts
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE_SHA = "4d58714f83e4dea70b52d0d2d2ea2fd0aff9f54b2cd1c321c02f7a97ae038a49"
@@ -30,12 +31,19 @@ def zip_bytes(files):
     return out.getvalue()
 
 def profiles(female):
-    tree = ET.fromstring((ROOT / 'resources/profiles/MorphLinks.xml').read_bytes())
+    tree = ET.fromstring((ROOT / matrix_parts.CONFIG / matrix_parts.MORPH).read_bytes())
     male = next(p.attrib["id"] for p in tree.findall("Profile") if p.attrib["family"] == "HIMBO")
     woman = next(p.attrib["id"] for p in tree.findall("Profile") if p.attrib["family"] == female)
     tree.insert(0, ET.Element("Defaults", male=male, female=woman))
     ET.indent(tree)
     return ET.tostring(tree, encoding="utf-8") + b"\n"
+
+def native_sources():
+    files = [ROOT / "CMakeLists.txt", ROOT.parent / "docs/core/matrix-contract.md"]
+    for directory in (ROOT / "src/cpp", ROOT.parent / "common part/src", ROOT.parent / "common part/include"):
+        files.extend(path for path in sorted(directory.rglob("*")) if path.is_file() and
+                     path.suffix.lower() in {".h", ".hpp", ".cpp", ".inl", ".inc", ".json", ".md", ".ps1", ".txt"})
+    return {path.relative_to(ROOT.parent).as_posix(): path.read_bytes() for path in files}
 
 def build(baseline, bodies, dll, output):
     output = output.resolve()
@@ -71,15 +79,17 @@ def build(baseline, bodies, dll, output):
             if len(data) < 100: raise ValueError("Missing body resource: "+name)
             payload["00 Base/"+MESH+"/"+name] = data; inputs[str(path.resolve())] = sha(data)
     for family in ("CBBE", "3BA"):
-        payload["20 Human Family/HIMBO-and-"+family+"/SKSE/Plugins/CLAW/MorphLinks.xml"] = profiles(family)
+        prefix = f"20 Human Family/HIMBO-and-{family}/SKSE/Plugins/CLAW/"
+        index = profiles(family)
+        _, parts = matrix_parts.resolve(index, lambda name: (ROOT / matrix_parts.CONFIG / name).read_bytes())
+        payload[prefix + matrix_parts.MORPH] = index
+        payload.update({prefix + name: content for name, content in parts.items()})
     old_source = next(name for name in payload if name.startswith("Source/") and name.endswith(".zip"))
     with zipfile.ZipFile(io.BytesIO(payload.pop(old_source))) as archive:
         source = {name:archive.read(name) for name in archive.namelist() if not name.startswith("claw/distribution/")}
-    for path in sorted((ROOT / 'src/cpp').rglob("*")):
-        if path.is_file() and path.suffix.lower() in {".h", ".cpp", ".xml", ".json", ".md", ".ps1", ".psc", ".py", ".txt"}:
-            source["claw/"+path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    source["claw/docs/matrix-contract.md"] = (ROOT / '../docs/core/matrix-contract.md').read_bytes()
-    own_sources = {name:sha(data) for name,data in source.items() if name.startswith("claw/distribution/")}
+    snapshot = native_sources()
+    source.update(snapshot)
+    own_sources = {name:sha(data) for name,data in snapshot.items()}
     source["CLAW-matrix-source-manifest.json"] = (json.dumps({"files":own_sources,"nativeSha256":sha(native)},sort_keys=True,indent=2)+"\n").encode()
     source_name = "Source/CLAW-Matrix-Corresponding-Source-20261031.zip"
     payload[source_name] = zip_bytes(source)
@@ -102,7 +112,7 @@ def build(baseline, bodies, dll, output):
                 "baselineArchiveSha256":BASE_SHA,"inputs":inputs,"ownSourceFiles":own_sources,
                 "payloads":{name:sha(data) for name,data in sorted(payload.items())}}
     payload["claw-unified-release.json"] = (json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode()
-    spec = importlib.util.spec_from_file_location("unified", ROOT.parent / 'release-builder/src/build-unified-release.py')
+    spec = importlib.util.spec_from_file_location("unified", ROOT.parent / 'tools/release-builder/src/build-unified-release.py')
     unified = importlib.util.module_from_spec(spec); spec.loader.exec_module(unified)
     config = ET.fromstring(payload["fomod/ModuleConfig.xml"])
     selections = {}

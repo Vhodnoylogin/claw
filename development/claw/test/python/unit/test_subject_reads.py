@@ -14,7 +14,7 @@ class SubjectReads(unittest.TestCase):
         doc = json.loads(RESOURCE.read_bytes())
         script = doc['script']
         papyrus = (ROOT / 'src/papyrus/claw' / (script + '.psc')).read_text(encoding='utf-8-sig')
-        native = (ROOT / 'src/cpp/src/Plugin.cpp').read_text(encoding='utf-8')
+        native = (ROOT / 'src/cpp/src/Papyrus.cpp').read_text(encoding='utf-8')
         self.assertRegex(papyrus, rf'(?im)^Scriptname\s+{script}\s+Native\b')
         self.assertIn(f'constexpr auto script = "{script}";', native)
         self.assertEqual(doc['editions'], ['se', 'vr'])

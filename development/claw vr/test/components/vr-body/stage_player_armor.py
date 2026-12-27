@@ -195,7 +195,7 @@ def build(body, output, compiler=WRAPPER, *, visible_ears=None, fixed_profile=No
             archive = assemble(esp, staging, output / name)
         else:
             archive = assemble(esp, staging, staging / name)
-            pack = motion.open_tools(ROOT.parent / 'release-builder/src/package-source-build.py')
+            pack = motion.open_tools(ROOT.parent / 'tools/release-builder/src/package-source-build.py')
             original = pack.read_zip((staging / name).read_bytes())
             static, active, motion_report = stage_world_ears(visible_ears, fixed_profile, inputs['payloadSha256'], pack)
             for filename, members in ((name, original | static), (esp.stem + ' - World FSMP.zip', active)):

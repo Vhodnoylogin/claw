@@ -58,7 +58,7 @@ interpolate a beast preset. No CLAW preset XML, including a neutral preset, is
 required for a linked actor. An absent or invalid independent catalog does not
 block this mode.
 
-`resources/profiles/MorphLinks.xml` contains measured candidate conversions
+`resources/config/MorphLinks.xml` contains measured candidate conversions
 for CBBE2.0.3, 3BA2.48 and HIMBO5.8. The calibrator reads actual human OSD
 deformations and wolf TRI deformations, projects them onto frozen anatomical
 regions, and compares logical combinations against a single-target baseline.

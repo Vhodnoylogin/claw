@@ -2,10 +2,13 @@
 
 #include "claw/PhysicsAliasAdmission.h"
 
-#include <Windows.h>
-#include <bcrypt.h>
+#include <algorithm>
+#include <array>
 #include <filesystem>
 #include <fstream>
+#include <string_view>
+#include <Windows.h>
+#include <bcrypt.h>
 
 #pragma comment(lib, "bcrypt.lib")
 
@@ -24,7 +27,7 @@ inline bool matchesPhysicsAliasFile(BCRYPT_ALG_HANDLE provider, const std::files
     if (BCryptCreateHash(provider, &hash.value, nullptr, 0, nullptr, 0, 0) < 0) return false;
     std::array<unsigned char, 32 * 1024> block;
     for (auto remaining = bytes; remaining;) {
-        const auto count = std::min(remaining, block.size());
+        const auto count = (std::min)(remaining, block.size());
         if (!file.read(reinterpret_cast<char*>(block.data()), static_cast<std::streamsize>(count)) ||
             BCryptHashData(hash.value, block.data(), static_cast<ULONG>(count), 0) < 0) return false;
         remaining -= count;

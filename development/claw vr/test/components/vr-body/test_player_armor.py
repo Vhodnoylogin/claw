@@ -74,7 +74,7 @@ class PlayerWorldEarArchiveTests(unittest.TestCase):
     def test_only_world_routes_get_the_optional_motion_binding(self):
         root = Path(os.environ['CLAW_VR_PLAYER_WORLD_EAR_ROOT'])
         esp = root / PLUGIN
-        pack = motion.open_tools(ROOT.parent / 'release-builder/src/package-source-build.py')
+        pack = motion.open_tools(ROOT.parent / 'tools/release-builder/src/package-source-build.py')
         archive = pack.read_zip(esp.with_suffix('.zip').read_bytes())
         addon = pack.read_zip((root / (esp.stem + ' - World FSMP.zip')).read_bytes())
         records = verify_record(esp, visible_ears=True)

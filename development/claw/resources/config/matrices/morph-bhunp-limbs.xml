@@ -1,0 +1,35 @@
+<MatrixPart schemaVersion="1" name="morph-bhunp-limbs">
+  <Rule source="Arms" target="CLAWArmLean" gain="0.257406456" cap="1" function="positive" />
+  <Rule source="Arms" target="CLAWArmGirth" gain="0.165404818" cap="1" function="negative" />
+  <Rule source="ChubbyArms" target="CLAWArmGirth" gain="0.452277271" cap="1" function="positive" />
+  <Rule source="ChubbyArms" target="CLAWArmLean" gain="0.703843401" cap="1" function="negative" />
+  <Rule source="ForearmSize" target="CLAWArmGirth" gain="0.0949781487" cap="1" function="positive" />
+  <Rule source="ForearmSize" target="CLAWArmLean" gain="0.171988641" cap="1" function="negative" />
+  <Rule source="Legs" target="CLAWLegThighLean" gain="0.114077406" cap="1" function="positive" />
+  <Rule source="Legs" target="CLAWLegThighGirth" gain="0.132110634" cap="1" function="negative" />
+  <Rule source="Legs" target="CLAWLegCalfLean" gain="0.245144849" cap="1" function="positive" />
+  <Rule source="Legs" target="CLAWLegCalfGirth" gain="0.180633037" cap="1" function="negative" />
+  <Rule source="ChubbyLegs" target="CLAWLegThighGirth" gain="0.59675176" cap="1" function="positive" />
+  <Rule source="ChubbyLegs" target="CLAWLegThighLean" gain="0.515294573" cap="1" function="negative" />
+  <Rule source="ChubbyLegs" target="CLAWLegCalfGirth" gain="0.305240094" cap="1" function="positive" />
+  <Rule source="ChubbyLegs" target="CLAWLegCalfLean" gain="0.414254436" cap="1" function="negative" />
+  <Rule source="MuscleLegs" target="CLAWLegThighGirth" gain="0.118469659" cap="1" function="positive" />
+  <Rule source="MuscleLegs" target="CLAWLegThighLean" gain="0.102298438" cap="1" function="negative" />
+  <Rule source="MuscleLegs" target="CLAWLegCalfGirth" gain="0.0528937349" cap="1" function="positive" />
+  <Rule source="MuscleLegs" target="CLAWLegCalfLean" gain="0.0717843584" cap="1" function="negative" />
+  <Rule source="Thighs" target="CLAWLegThighGirth" gain="0.306738662" cap="1" function="positive" />
+  <Rule source="Thighs" target="CLAWLegThighLean" gain="0.264868541" cap="1" function="negative" />
+  <Rule source="BicepsFemoris" target="CLAWLegThighGirth" gain="0.0731396725" cap="1" function="positive" />
+  <Rule source="BicepsFemoris" target="CLAWLegThighLean" gain="0.0631560372" cap="1" function="negative" />
+  <Rule source="Hamstrings" target="CLAWLegThighGirth" gain="0.0383936927" cap="1" function="positive" />
+  <Rule source="Hamstrings" target="CLAWLegThighLean" gain="0.0331529169" cap="1" function="negative" />
+  <Rule source="CalfSize" target="CLAWLegCalfGirth" gain="0.087087586" cap="1" function="positive" />
+  <Rule source="CalfSize" target="CLAWLegCalfLean" gain="0.118190302" cap="1" function="negative" />
+  <Rule source="Biceps" target="CLAWArmBiceps" gain="0.244684015" cap="1" function="positive" />
+  <Rule source="Biceps" target="CLAWArmLean" gain="0.113286336" cap="1" function="negative" />
+  <Rule source="Triceps" target="CLAWArmTriceps" gain="0.211517521" cap="1" function="positive" />
+  <Rule source="Triceps" target="CLAWArmLean" gain="0.0559668103" cap="1" function="negative" />
+  <Rule source="MuscleArms" target="CLAWArmBiceps" gain="0.186512809" cap="1" function="positive" />
+  <Rule source="MuscleArms" target="CLAWArmTriceps" gain="0.326359597" cap="1" function="positive" />
+  <Rule source="MuscleArms" target="CLAWArmLean" gain="0.172707259" cap="1" function="negative" />
+</MatrixPart>

@@ -1,0 +1,4 @@
+<MatrixPart schemaVersion="1" name="morph-tail-weight">
+  <Rule source="$actor.weight" target="CLAWTailFluff" gain="0.2" cap="1" />
+  <Rule source="" target="CLAWTailFluff" gain="-0.1" cap="1" function="constant" value="1" />
+</MatrixPart>

@@ -1,5 +1,5 @@
 #include "claw/TargetModelAvailability.h"
-#include "claw/Preset.h"
+#include "claw/Morphs.h"
 #include "claw/VRBodyState.h"
 #include "claw/PhysicsAuthority.h"
 #include "claw/PhysicsObserver.h"
@@ -21,8 +21,7 @@ claw::TargetModelObservation sample(Node* root) {
         claw::TargetModelObject result{node->geometry};
         for (std::size_t i = 0; i < claw::targetModelRoles.size(); ++i) {
             // Fake the provider's case-insensitive identity without engine calls.
-            const claw::MorphNameLess less;
-            if (!less(node->name, claw::targetModelRoles[i]) && !less(claw::targetModelRoles[i], node->name)) {
+            if (claw::MorphNameLess::compare(node->name, claw::targetModelRoles[i]) == 0) {
                 result.role = i; break;
             }
         }
@@ -183,6 +182,15 @@ void missingGeometryRevokesAnInFlightPhysicsFit() {
 }
 
 int main() {
+    Node pending{"player root"};
+    const auto initial = sample(&pending);
+    assert(claw::awaitingFirstWolfBody(initial, false));
+    assert(!claw::awaitingFirstWolfBody(initial, true));
+    assert(!claw::awaitingFirstWolfBody(sample(nullptr), false));
+    Node partial{"BODY", true};
+    pending.children.push_back(&partial);
+    assert(!claw::awaitingFirstWolfBody(sample(&pending), false));
+    assert(!claw::awaitingFirstWolfBody(sample<1>(&pending), false));
     presenceAndTypes();
     boundedTraversal();
     freshLifecycleAndViews();

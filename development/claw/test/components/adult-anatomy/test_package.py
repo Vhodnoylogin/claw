@@ -16,7 +16,7 @@ SPEC.loader.exec_module(p)
 
 def helpers():
     names = ('package-source-build.py', 'build-unified-release.py')
-    return tuple(p.load(REPO.parent/"release-builder/src"/name, (REPO.parent/"release-builder/src"/name).read_bytes()) for name in names)
+    return tuple(p.load(REPO.parent/"tools/release-builder/src"/name, (REPO.parent/"tools/release-builder/src"/name).read_bytes()) for name in names)
 
 
 def symbolic():

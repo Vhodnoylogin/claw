@@ -44,12 +44,18 @@ struct HumanTraits {
         if (!staged.observed() || !staged.valid()) throw std::runtime_error("invalid human trait provenance");
         *this = std::move(staged);
     }
+    [[nodiscard]] std::optional<float> lookup(std::string_view source, Sex boundSex) const {
+        if (!observed() || sex != boundSex) return {};
+        const auto found = values.find(source);
+        if (found == values.end()) return {};
+        return found->second;
+    }
     [[nodiscard]] bool available(std::string_view source, Sex boundSex) const {
-        return observed() && sex == boundSex && values.contains(std::string(source));
+        return lookup(source, boundSex).has_value();
     }
     [[nodiscard]] float input(std::string_view source, Sex boundSex) const {
         if (!humanTraitSource(source)) throw std::runtime_error("not an explicit human source");
-        if (available(source, boundSex)) return values.at(std::string(source));
+        if (const auto value = lookup(source, boundSex)) return *value;
         // These arithmetic neutrals do not create an available snapshot entry.
         return claw_matrix_source_neutral(morphSourceKind(source));
     }

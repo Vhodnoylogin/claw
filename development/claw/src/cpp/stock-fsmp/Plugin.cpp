@@ -141,6 +141,8 @@ struct State {
     claw::fsmp::ProviderLayout providerLayout{};
     std::array<unsigned, 3> lastOwners{};
     std::atomic<bool> providerReady{};
+    std::atomic<bool> dataLoaded{};
+    std::atomic<bool> modelsScheduled{};
     std::uint64_t lastBindTry{};
     std::uint64_t generation{};
     std::uint64_t calls{};
@@ -966,13 +968,52 @@ unsigned admittedRoute(const std::filesystem::path& data, bool male)
     if (xml.empty() || std::ranges::none_of(routePins, [&](const RoutePin& r) {
             return male == r.male && xml == r.xml;
         })) return 0;
-    const auto mesh = data / "Meshes/Actors/WerewolfBeast/Character Assets";
-    const auto low = pin(mesh / (male ? "malePlayerWerewolf_0.nif" : "femalePlayerWerewolf_0.nif"));
-    const auto high = pin(mesh / (male ? "malePlayerWerewolf_1.nif" : "femalePlayerWerewolf_1.nif"));
+    const auto mesh = data / "Meshes/Actors/WerewolfBeast/CLAW/Gravity";
+    const auto low = pin(mesh / (male ? "malebodywerewolf_0.nif" : "femalebodywerewolf_0.nif"));
+    const auto high = pin(mesh / (male ? "malebodywerewolf_1.nif" : "femalebodywerewolf_1.nif"));
     const auto match = std::ranges::find_if(routePins, [&](const RoutePin& r) {
         return male == r.male && xml == r.xml && low == r.nif0 && high == r.nif1;
     });
     return match == routePins.end() ? 0 : match->roleMask;
+}
+
+// Without FSMP's skeleton merge, Skyrim can attach mesh-owned abdomen
+// bones directly to NPC Root. Keep ordinary paths static, even if the
+// reader itself cannot load. Only select our private meshes in memory.
+void scheduleModels()
+{
+    if (!state.dataLoaded || !state.providerReady || state.modelsScheduled.exchange(true)) return;
+    tasks->AddTask([] {
+        auto* addon = RE::TESForm::LookupByID<RE::TESObjectARMA>(wolfAddon);
+        if (!addon || state.stopping) return;
+        const auto exe = modulePath(nullptr);
+        if (exe.empty()) return;
+        const auto data = exe.parent_path() / "Data/Meshes";
+        const auto select = [&](bool male, unsigned& route) {
+            if (!route) return;
+            auto& model = addon->bipedModels[static_cast<std::size_t>(male ? RE::SEX::kMale : RE::SEX::kFemale)];
+            const auto* current = model.GetModel();
+            const std::string sex = male ? "male" : "female";
+            const auto base = R"(Actors\WerewolfBeast\Character Assets\)" + sex;
+            const auto baseline = male ? "839ecec85a13dc8c111a67d28e2d0e5934184e31c511c773fc50d272a065ba12"
+                                       : "06d87776d92adce245717a22d60f97ac7cb22f60ba3598cf0cbfde9fb750e3dd";
+            const auto known = [&](const char* kind) {
+                const auto body = base + kind;
+                return !_stricmp(current, (body + "_1.nif").c_str()) &&
+                       pin(data / (body + "_0.nif")) == baseline && pin(data / current) == baseline;
+            };
+            if (!current || (!known("bodywerewolf") && !known("PlayerWerewolf"))) {
+                state.log << "KEEP foreign model male=" << male << std::endl;
+                route = 0;
+                return;
+            }
+            const auto target = R"(Actors\WerewolfBeast\CLAW\Gravity\)" + sex + "bodywerewolf_1.nif";
+            model.SetModel(target.c_str());
+            state.log << "MODEL " << model.GetModel() << std::endl;
+        };
+        select(true, state.maleRoute);
+        select(false, state.femaleRoute);
+    });
 }
 
 void providerMessage(SKSE::MessagingInterface::Message* msg)
@@ -1005,6 +1046,7 @@ void providerMessage(SKSE::MessagingInterface::Message* msg)
     }
     provider->addListener(&post);
     state.providerReady = true;
+    scheduleModels();
     state.log << "HEARTBEAT 75ms scope-owned main-task cleanup" << std::endl;
     state.log << "MATCH_V4 solver nodes and anchors belong to the current player skeleton" << std::endl;
     state.log << "READY stable public PostStep and exact stock ABI" << std::endl;
@@ -1018,6 +1060,8 @@ void skseMessage(SKSE::MessagingInterface::Message* msg)
         state.log << "REGISTER FSMP sender=" << ok << std::endl;
         if (auto* source = SKSE::GetNiNodeUpdateEventSource()) source->AddEventSink(&updateEvent);
     } else if (msg->type == SKSE::MessagingInterface::kDataLoaded) {
+        state.dataLoaded = true;
+        scheduleModels();
         if (auto* source = RE::ScriptEventSourceHolder::GetSingleton()) {
             source->AddEventSink<RE::TESSwitchRaceCompleteEvent>(&updateEvent);
         }
@@ -1044,7 +1088,7 @@ bool supported(const SKSE::QueryInterface* s)
 
 extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Version = [] {
     SKSE::PluginVersionData v;
-    v.PluginVersion({0, 0, 2, 0});
+    v.PluginVersion({0, 0, 3, 0});
     v.PluginName(name);
     v.AuthorName("CLAW contributors");
     v.versionIndependenceEx = SKSE::PluginVersionData::kVersionIndependentEx_AddressLibraryV5;
@@ -1058,7 +1102,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Query(const SKSE::QueryInterfac
     if (!info) return false;
     info->infoVersion = SKSE::PluginInfo::kVersion;
     info->name = name.data();
-    info->version = 2;
+    info->version = 3;
     return supported(s);
 }
 

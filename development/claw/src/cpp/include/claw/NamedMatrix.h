@@ -1,8 +1,13 @@
 #pragma once
-#include "claw/Preset.h"
 #include "MatrixKernel.h"
+#include <cmath>
+#include <cstdint>
+#include <map>
 #include <span>
 #include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace claw {
 enum class MorphFunction : std::uint32_t { linear, positive, negative, smoothstep, power, constant };
@@ -36,27 +41,72 @@ struct MorphLinkRule {
         return claw_matrix_transform(input, static_cast<std::uint32_t>(function), exponent, value);
     }
 };
-// The engine adapters decide which names are available. Outputs never mutate the input snapshot.
-template<class NameCompare>
-inline std::map<std::string, float, NameCompare> evaluateNamed(std::span<const MorphLinkRule> rules,
-    const std::map<std::string, float, NameCompare>& sourceValues) {
-    std::map<std::string, float, NameCompare> result;
-    std::map<std::string, std::uint32_t, NameCompare> targets;
-    for (const auto& rule : rules) if (rule.active()) targets.emplace(rule.target, 0);
-    std::uint32_t next{};
-    for (auto& [name, index] : targets) index = next++;
-    std::vector<CLAWMatrixRule> matrix;
-    matrix.reserve(rules.size());
-    for (const auto& rule : rules) {
-        if (!rule.active()) continue;
-        matrix.push_back({targets.at(rule.target), static_cast<std::uint32_t>(rule.function), rule.exponent,
-            rule.constant() ? 0.F : sourceValues.at(rule.source), rule.gain, rule.cap, rule.value});
-    }
-    std::vector<float> output(targets.size());
-    std::vector<double> sums(targets.size());
-    if (claw_matrix_evaluate(matrix.data(), static_cast<std::uint32_t>(matrix.size()), output.data(), sums.data(), next))
-        throw std::runtime_error("morph matrix kernel rejected profile/arithmetic");
-    for (const auto& [target, index] : targets) result.emplace(target, output.at(index));
-    return result;
+inline std::int32_t morphSourceKind(std::string_view name) {
+    if (name.size() > 160) return -1;
+    return claw_matrix_source_kind(name.data(), static_cast<std::uint32_t>(name.size()));
 }
+inline bool morphRuleWellFormed(const MorphLinkRule& rule) {
+    return (rule.constant() ? rule.source.empty() : morphSourceKind(rule.source) >= 0) &&
+        morphSourceKind(rule.target) == 0 && !morphFunctionName(rule.function).empty() &&
+        std::isfinite(rule.gain) && std::isfinite(rule.cap) && std::isfinite(rule.value) &&
+        rule.cap > 0 && rule.cap <= 1 && (rule.constant() || rule.value == 0) &&
+        (rule.function == MorphFunction::power ? rule.exponent >= 1 && rule.exponent <= 8 : rule.exponent == 2);
+}
+template<class Values>
+struct NamedOutput {
+    Values operator()(const auto& slots, std::span<const float> values) const {
+        Values result;
+        for (const auto& [name, slot] : slots) result.emplace_hint(result.end(), name, values[slot]);
+        return result;
+    }
+};
+
+// Own all names: plans can outlive XML buffers and move with their profile.
+// Read in first-use order. A constant has no source slot.
+template<class Compare>
+class ChannelPlan {
+    static constexpr std::uint32_t constant = UINT32_MAX;
+    std::vector<std::string> inputs_;
+    std::map<std::string, std::uint32_t, Compare> outputs_;
+    std::vector<std::uint32_t> slots_;
+    std::vector<CLAWMatrixRule> edges_;
+public:
+    explicit ChannelPlan(std::span<const MorphLinkRule> rules = {}) {
+        std::map<std::string_view, std::uint32_t, Compare> indices;
+        edges_.reserve(rules.size());
+        slots_.reserve(rules.size());
+        for (const auto& rule : rules) {
+            if (!rule.active()) continue;
+            auto slot = constant;
+            if (!rule.constant()) {
+                const auto [it, added] = indices.try_emplace(rule.source, static_cast<std::uint32_t>(inputs_.size()));
+                if (added) inputs_.push_back(rule.source);
+                slot = it->second;
+            }
+            slots_.push_back(slot);
+            const auto target = outputs_.try_emplace(rule.target, static_cast<std::uint32_t>(outputs_.size())).first;
+            edges_.push_back({target->second, static_cast<std::uint32_t>(rule.function), rule.exponent,
+                              0.F, rule.gain, rule.cap, rule.value});
+        }
+    }
+
+    // Readers return a float. The output adapter receives a complete local
+    // snapshot only on success. Neither adapter is called by the numeric kernel.
+    template<class Read, class Decode>
+    auto evaluate(Read read, Decode decode) const {
+        std::vector<float> inputs;
+        inputs.reserve(inputs_.size());
+        for (const auto& name : inputs_) inputs.push_back(read(name));
+        auto matrix = edges_;
+        for (std::size_t i = 0; i < matrix.size(); ++i)
+            if (slots_[i] != constant) matrix[i].input = inputs[slots_[i]];
+        const auto count = static_cast<std::uint32_t>(outputs_.size());
+        std::vector<float> values(count);
+        std::vector<double> sums(count);
+        if (claw_matrix_evaluate(matrix.data(), static_cast<std::uint32_t>(matrix.size()),
+                                 values.data(), sums.data(), count))
+            throw std::runtime_error("morph matrix kernel rejected profile/arithmetic");
+        return decode(outputs_, std::span<const float>(values));
+    }
+};
 }

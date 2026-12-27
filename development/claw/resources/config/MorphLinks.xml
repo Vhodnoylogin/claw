@@ -1,0 +1,54 @@
+<MorphLinkProfiles schemaVersion="2">
+  <Profile id="CLAW.3BA.2.48.Geometry1" family="3BA" version="2.48" sex="female" calibration="anatomy-v4-response-normalized">
+    <Part name="morph-slider-weight" />
+    <Part name="morph-3ba-body" />
+    <Part name="morph-face-height" />
+    <Part name="morph-cbbe-limbs-tail" />
+    <Part name="morph-ear-shape" />
+    <Part name="morph-cbbe-details" />
+  </Profile>
+  <Profile id="CLAW.HIMBO.5.8.Geometry1" family="HIMBO" version="5.8" sex="male" calibration="anatomy-v4-response-normalized">
+    <Part name="morph-slider-weight" />
+    <Part name="morph-himbo-body" />
+    <Part name="morph-face-height" />
+    <Part name="morph-himbo-limbs-tail" />
+    <Part name="morph-ear-shape" />
+    <Part name="morph-himbo-details" />
+  </Profile>
+  <Profile id="CLAW.CBBE.2.0.3.Geometry1" family="CBBE" version="2.0.3" sex="female" calibration="anatomy-v4-response-normalized">
+    <Part name="morph-slider-weight" />
+    <Part name="morph-cbbe-body" />
+    <Part name="morph-face-height" />
+    <Part name="morph-cbbe-limbs-tail" />
+    <Part name="morph-ear-shape" />
+    <Part name="morph-cbbe-details" />
+  </Profile>
+  <Profile id="CLAW.VanillaMale.Weight1" family="Vanilla" version="game-weight-v1" sex="male" calibration="anatomy-v4-response-normalized">
+    <Part name="morph-base-weight" />
+    <Part name="morph-face-height" />
+    <Part name="morph-tail-weight" />
+    <Part name="morph-ear-shape" />
+  </Profile>
+  <Profile id="CLAW.VanillaFemale.Weight1" family="Vanilla" version="game-weight-v1" sex="female" calibration="anatomy-v4-response-normalized">
+    <Part name="morph-female-weight" />
+    <Part name="morph-base-weight" />
+    <Part name="morph-face-height" />
+    <Part name="morph-tail-weight" />
+    <Part name="morph-ear-shape" />
+  </Profile>
+  <Profile id="CLAW.BHUNP.3.34.AdvancedV4" family="BHUNP" version="3.34" sex="female" calibration="bhunp-v4-contract1">
+    <Part name="morph-bhunp-limbs" />
+    <Part name="morph-bhunp-torso" />
+    <Part name="morph-bhunp-presets" />
+    <Part name="morph-face-height" />
+    <Part name="morph-ear-shape" />
+    <Part name="morph-bhunp-details" />
+  </Profile>
+  <Profile id="CLAW.UNP.4.6.Weight1" family="UNP" version="4.6" sex="female" calibration="vanilla-female-weight-contract1">
+    <Part name="morph-female-weight" />
+    <Part name="morph-base-weight" />
+    <Part name="morph-face-height" />
+    <Part name="morph-tail-weight" />
+    <Part name="morph-ear-shape" />
+  </Profile>
+</MorphLinkProfiles>

@@ -1,6 +1,8 @@
 #pragma once
 #include "claw/CoatPolicy.h"
-#include "claw/CoatMatrix.h"
+#include "claw/CoatLibrary.h"
+#include "claw/ColourMath.h"
+#include "claw/ConfigXml.h"
 #include <sstream>
 
 namespace claw::appearance {
@@ -18,9 +20,7 @@ public:
     }
 
     static CoatMapping parse(std::string_view xml) {
-        if (xml.empty() || xml.size() > 65536 || xml.find('&') != xml.npos ||
-            xml.find("<!") != xml.npos || xml.find("<?") != xml.npos ||
-            std::any_of(xml.begin(), xml.end(), [](unsigned char c) { return (c < 32 && c != 9 && c != 10 && c != 13) || c == 127; }))
+        if (!config::bounded(xml, 65536) || !config::printable(xml, config::Text::allowHighBytes))
             throw std::invalid_argument("Invalid coat mapping XML");
         pugi::xml_document doc;
         if (!doc.load_buffer(xml.data(), xml.size(), pugi::parse_default, pugi::encoding_utf8))
@@ -29,8 +29,8 @@ public:
         const std::string_view schema = root.attribute("schemaVersion").value();
         const bool colour = schema == "2";
         if (std::string_view(root.name()) != "CoatMapping" || root.next_sibling() ||
-            !(colour ? coatXmlAttributes(root, {"schemaVersion", "output", "red", "green", "blue", "seed"},
-                {"lightnessWeight", "chromaWeight", "available", "regionalSeed"}) : schema == "1" && coatXmlAttributes(root, {"schemaVersion", "output"})))
+            !(colour ? config::attributes(root, {"schemaVersion", "output", "red", "green", "blue", "seed"},
+                {"lightnessWeight", "chromaWeight", "available", "regionalSeed"}) : schema == "1" && config::attributes(root, {"schemaVersion", "output"})))
             throw std::invalid_argument("Unsupported coat mapping schema");
         CoatMapping result;
         result.output_ = root.attribute("output").value();
@@ -60,8 +60,8 @@ public:
             if (colour && (tag == "Group" || tag == "SkinGroup" || tag == "HairGroup" || tag == "PairRestriction" ||
                 (result.referenceSeed_ && tag == "AvoidPair"))) continue;
             const bool range = tag == "Range";
-            if (node.first_child() || !(range ? coatXmlAttributes(node, {"id", "min", "max", "material"}) :
-                (tag == "Manual" || tag == "Alias") && coatXmlAttributes(node, {"id", "material"})))
+            if (node.first_child() || !(range ? config::attributes(node, {"id", "min", "max", "material"}) :
+                (tag == "Manual" || tag == "Alias") && config::attributes(node, {"id", "material"})))
                 throw std::invalid_argument("Invalid coat mapping entry");
             const std::string id = node.attribute("id").value(), resource = node.attribute("material").value();
             if (!coatKey(id) || (resource != installedCoatMaterial && !coatKey(resource)) ||
@@ -81,18 +81,18 @@ public:
             std::set<std::string> groupIds, members;
             for (const auto node : root.children(tagName)) {
                 const std::string id = node.attribute("id").value();
-                if (!coatXmlAttributes(node, {"id"}) || !coatToken(id) || !groupIds.insert(id).second || groupIds.size() > 16)
+                if (!config::attributes(node, {"id"}) || !coatToken(id) || !groupIds.insert(id).second || groupIds.size() > 16)
                     throw std::invalid_argument("Invalid or duplicate colour group");
                 Group group; group.id = id;
                 NameSet materials;
                 for (const auto row : node.children()) {
                     const std::string_view tag = row.name();
                     if (row.first_child()) throw std::invalid_argument("Nested colour group entry");
-                    if (tag == "Anchor" && coatXmlAttributes(row, {"red", "green", "blue"})) {
-                        group.anchors.push_back(oklab({bound(row.attribute("red").value()), bound(row.attribute("green").value()),
+                    if (tag == "Anchor" && config::attributes(row, {"red", "green", "blue"})) {
+                        group.anchors.push_back(coatOklab({bound(row.attribute("red").value()), bound(row.attribute("green").value()),
                             bound(row.attribute("blue").value())}));
                         if (group.anchors.size() > 16) throw std::invalid_argument("Excessive colour group anchors");
-                    } else if (tag == "Variant" && coatXmlAttributes(row, {"id"})) {
+                    } else if (tag == "Variant" && config::attributes(row, {"id"})) {
                         const std::string member = row.attribute("id").value();
                         if (!result.resources_.contains(member) || result.aliases_.contains(member) ||
                             (allowOverlap ? !materials.emplace(result.material(member)).second : !members.insert(member).second))
@@ -115,7 +115,7 @@ public:
                 throw std::invalid_argument("Reference seed requires regional coat palettes");
             for (const auto node : root.children("PairRestriction")) {
                 if (result.pairRestriction_ || !result.hasRegionalPalettes() ||
-                    !coatXmlAttributes(node, {"skinGroups", "hairGroups", "bodyFallback", "hairFallback"}))
+                    !config::attributes(node, {"skinGroups", "hairGroups", "bodyFallback", "hairFallback"}))
                     throw std::invalid_argument("Invalid coat pair restriction");
                 auto& rule = result.pairRestriction_.emplace();
                 rule.skinGroups = pairGroups(node.attribute("skinGroups").value(), result.skinGroups_);
@@ -124,7 +124,7 @@ public:
                     const std::string_view id = row.attribute("id").value();
                     const auto resource = result.material(id);
                     if (std::string_view(row.name()) != "Pattern" || row.first_child() ||
-                        !coatXmlAttributes(row, {"id"}) || resource.empty() || result.aliases_.contains(id) ||
+                        !config::attributes(row, {"id"}) || resource.empty() || result.aliases_.contains(id) ||
                         !rule.materials.emplace(resource).second)
                         throw std::invalid_argument("Invalid restricted coat pattern");
                 }
@@ -143,7 +143,7 @@ public:
                 const std::string group = node.attribute("skinGroup").value();
                 const auto skin = std::find_if(result.skinGroups_.begin(), result.skinGroups_.end(),
                     [&](const Group& row) { return row.id == group; });
-                if (node.first_child() || !coatXmlAttributes(node, {"skinGroup", "body", "hair"}) ||
+                if (node.first_child() || !config::attributes(node, {"skinGroup", "body", "hair"}) ||
                     skin == result.skinGroups_.end())
                     throw std::invalid_argument("Invalid excluded regional pair");
                 auto bodies = pairNames(node.attribute("body").value(), [&](const std::string& name) {
@@ -199,7 +199,7 @@ public:
             if (!material(manual).empty()) return {std::string(manual), {}, CoatOrigin::manual, {}};
             return {{}, {}, CoatOrigin::manual, "manual pattern unavailable"};
         }
-        if (!output || !std::isfinite(*output) || *output < 0.0F || *output > 1.0F || ranges_.empty())
+        if (!output || !unitValue(*output) || ranges_.empty())
             return {{}, {}, CoatOrigin::none, "coat matrix output unavailable or outside [0,1]"};
         // Internal upper edges belong to the next range. The last includes 1.
         const auto range = std::upper_bound(ranges_.begin(), ranges_.end(), *output,
@@ -215,16 +215,12 @@ public:
             return {{}, {}, CoatOrigin::none, "invalid coat colour availability output"};
         // A separately installed older matrix may lack the optional output.
         const bool useColour = hasAvailability ? available->second == 1.F : hasHair;
-        if (!useColour || channels_.empty()) {
-            const auto found = values.find(output_);
-            return select({}, found == values.end() ? std::optional<float>{} : found->second, useColour);
-        }
+        if (!useColour || channels_.empty()) return select({}, unitChannel(values, output_), useColour);
         std::array<float, 4> input{};
         for (std::size_t i = 0; i < input.size(); ++i) {
-            const auto found = values.find(channels_[i]);
-            if (found == values.end() || !std::isfinite(found->second) || found->second < 0 || found->second > 1)
-                return {{}, {}, CoatOrigin::none, "coat colour output unavailable or outside [0,1]"};
-            input[i] = found->second;
+            const auto value = unitChannel(values, channels_[i]);
+            if (!value) return {{}, {}, CoatOrigin::none, "coat colour output unavailable or outside [0,1]"};
+            input[i] = *value;
         }
         return nearest({input[0], input[1], input[2]}, input[3], groups_, lightnessWeight_, chromaWeight_,
             hasAvailability ? CoatOrigin::colourPool : CoatOrigin::hairPool);
@@ -262,10 +258,7 @@ private:
     };
     struct AvoidPair { NameSet bodies, hairs; };
     [[nodiscard]] std::optional<float> variation(const CoatValues& values) const {
-        if (channels_.empty()) return {};
-        const auto seed = values.find(channels_.back());
-        if (seed == values.end() || !std::isfinite(seed->second) || seed->second < 0.F || seed->second > 1.F) return {};
-        return seed->second;
+        return channels_.empty() ? std::nullopt : unitChannel(values, channels_.back());
     }
     [[nodiscard]] const Group* regionalGroup(const CoatValues& values, bool hair) const {
         const auto& groups = hair ? hairGroups_ : skinGroups_;
@@ -273,10 +266,9 @@ private:
         const auto& names = hair ? hairChannels : skinChannels;
         RGB rgb{};
         for (std::size_t i = 0; i < rgb.size(); ++i) {
-            const auto value = values.find(names[i]);
-            if (value == values.end() || !std::isfinite(value->second) || value->second < 0.F || value->second > 1.F)
-                return {};
-            rgb[i] = value->second;
+            const auto value = unitChannel(values, names[i]);
+            if (!value) return {};
+            rgb[i] = *value;
         }
         return nearestGroup(rgb, groups, 1.F, hair ? 12.F : 4.F);
     }
@@ -378,7 +370,7 @@ private:
     }
     static const Group* nearestGroup(const RGB& rgb, const std::vector<Group>& groups,
         float lightnessWeight, float chromaWeight) {
-        const auto colour = oklab(rgb);
+        const auto colour = coatOklab(rgb);
         const Group* selected{};
         double best = std::numeric_limits<double>::infinity();
         // Declared group/anchor order supplies deterministic ties. Seed cannot affect this choice.
@@ -388,17 +380,6 @@ private:
             if (distance < best) { best = distance; selected = &group; }
         }
         return selected;
-    }
-    // Standard Oklab conversion of normalized encoded sRGB. This material adapter,
-    // not the shared numerical matrix, owns colour-space interpretation.
-    static std::array<double, 3> oklab(const RGB& rgb) {
-        const auto r = coatLinear(rgb[0]), g = coatLinear(rgb[1]), b = coatLinear(rgb[2]);
-        const auto l = std::cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b);
-        const auto m = std::cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b);
-        const auto s = std::cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
-        return {.2104542553 * l + .7936177850 * m - .0040720468 * s,
-            1.9779984951 * l - 2.4285922050 * m + .4505937099 * s,
-            .0259040371 * l + .7827717662 * m - .8086757660 * s};
     }
     static float weight(std::string_view text) {
         float value{};

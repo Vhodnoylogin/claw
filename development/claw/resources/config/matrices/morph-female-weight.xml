@@ -1,0 +1,3 @@
+<MatrixPart schemaVersion="1" name="morph-female-weight">
+  <Rule source="$actor.weight" target="CLAWTorsoBreastSize" gain="0.50" cap="1" />
+</MatrixPart>

@@ -1,0 +1,15 @@
+<MatrixPart schemaVersion="1" name="morph-cbbe-limbs-tail">
+  <Rule source="MuscleArms" target="CLAWArmBiceps" gain="0.22513025" cap="1" function="positive" />
+  <Rule source="MuscleMoreArms_v2" target="CLAWArmBiceps" gain="0.375217083" cap="1" function="positive" />
+  <Rule source="MuscleArms" target="CLAWArmTriceps" gain="0.232760481" cap="1" function="positive" />
+  <Rule source="MuscleMoreArms_v2" target="CLAWArmTriceps" gain="0.387934135" cap="1" function="positive" />
+  <Rule source="ChubbyArms" target="CLAWTailFluff" gain="0.1" cap="1" function="positive" />
+  <Rule source="ChubbyLegs" target="CLAWTailFluff" gain="0.08" cap="1" function="positive" />
+  <Rule source="BigTorso" target="CLAWTailFluff" gain="0.1" cap="1" function="positive" />
+  <Rule source="MuscleArms" target="CLAWTailFluff" gain="0.04" cap="1" function="positive" />
+  <Rule source="MuscleLegs" target="CLAWTailFluff" gain="0.04" cap="1" function="positive" />
+  <Rule source="ForearmSize" target="CLAWArmClawLong" gain="0.08" cap="1" function="positive" />
+  <Rule source="MuscleArms" target="CLAWArmClawLong" gain="0.03" cap="1" function="positive" />
+  <Rule source="MuscleMoreArms_v2" target="CLAWArmClawLong" gain="0.02" cap="1" function="positive" />
+  <Rule source="MuscleLegs" target="CLAWLegClawLong" gain="0.04" cap="1" function="positive" />
+</MatrixPart>

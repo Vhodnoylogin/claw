@@ -1,0 +1,17 @@
+<MatrixPart schemaVersion="1" name="morph-face-height">
+  <Rule source="$human.face.noseLength" target="CLAWHeadMuzzleLong" gain="0.35" cap="1" function="positive" />
+  <Rule source="$human.face.jawForward" target="CLAWHeadMuzzleLong" gain="0.2" cap="1" function="negative" />
+  <Rule source="$human.face.chinForward" target="CLAWHeadMuzzleLong" gain="0.1" cap="1" function="negative" />
+  <Rule source="$human.face.jawWidth" target="CLAWHeadMuzzleWide" gain="0.3" cap="1" function="positive" />
+  <Rule source="$human.face.chinWidth" target="CLAWHeadMuzzleWide" gain="0.15" cap="1" function="positive" />
+  <Rule source="$human.height" target="CLAWHeadSize" gain="1.5" cap="1" />
+  <Rule source="" target="CLAWHeadSize" gain="-1.5" cap="1" function="constant" value="1" />
+  <Rule source="$human.height" target="CLAWHeadEarSize" gain="1.5" cap="1" />
+  <Rule source="" target="CLAWHeadEarSize" gain="-1.5" cap="1" function="constant" value="1" />
+  <Rule source="$human.height" target="CLAWTailLength" gain="2" cap="1" />
+  <Rule source="" target="CLAWTailLength" gain="-2" cap="1" function="constant" value="1" />
+  <Rule source="$human.height" target="CLAWArmClawLong" gain="1.25" cap="1" />
+  <Rule source="" target="CLAWArmClawLong" gain="-1.25" cap="1" function="constant" value="1" />
+  <Rule source="$human.height" target="CLAWLegClawLong" gain="1.25" cap="1" />
+  <Rule source="" target="CLAWLegClawLong" gain="-1.25" cap="1" function="constant" value="1" />
+</MatrixPart>

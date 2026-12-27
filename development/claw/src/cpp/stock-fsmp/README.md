@@ -1,6 +1,6 @@
-# CLAW 0.13.0 stock FSMP anatomy reader
+# CLAW stock FSMP anatomy reader
 
-The companion uses the public FSMP PostStep callback with the exact Windows images listed in `FSMP-4.1.1-ABI.json` (stable) and `FSMP-4.2.0-beta.2-ABI.json` (public preview). It verifies each solver body's current Skyrim node and skeleton identity before carrying the solution to the playable werewolf's skinned model. The belly, breast and tail options use their independent installer settings. The stock provider remains a separate download.
+The companion uses the public FSMP PostStep callback with the exact Windows images listed in `FSMP-4.1.1-ABI.json` (stable) and `FSMP-4.2.0-beta.2-ABI.json` (public preview). It verifies each solver body's current Skyrim node and skeleton identity before carrying the solution to the playable werewolf's skinned model. The [0.14.0 SE package](../../../../docs/tests/se-gravity.md) offers breast and abdomen gravity separately. Older tail routes remain in the reader for historical configurations. The stock provider remains a separate download.
 
 Build in the x64 Visual Studio 18 native tools environment with Python 3.12 and the SDK inputs pinned in `BUILD-RECIPE.json`, `BULLET-HEADERS.json` and `UPSTREAM.json`. Run `python build.py --recipe BUILD-RECIPE.json --bullet-closure BULLET-HEADERS.json --msvc-bin PATH --commonlib-tree PATH --commonlib-lib FILE --dependency-prefix PATH --bullet-headers PATH --out NEW_FOLDER` with the pinned inputs. The build leaves the input tree intact and writes logs, the DLL and its digest to the new output folder. `RoutePins.inc` describes the tested companion data routes in the CLAW archive.
 
@@ -10,6 +10,17 @@ The reader and the main native project share the [write-admission function](../s
 
 
 ## Binding lifetime
+
+Since reader 0.0.3 the SE installer keeps the ordinary bodies and the
+player aliases static. On the main thread after both DataLoaded and
+provider initialization, the reader checks the known model path and both
+weight endpoints for each selected sex on ARMA 000CDD87. It selects the
+private third-person model in `Actors/WerewolfBeast/CLAW/Gravity` in
+memory only. The form is shared by actors that use this armature. Solver
+transfer remains restricted to the player. A missing provider, unrecognized
+route or third-party replacement leaves the ordinary path untouched.
+This prevents Skyrim from attaching the mesh-owned abdomen bones to the
+actor root in the absence of the FSMP skeleton merge.
 
 The adapter uses only the common PostStep interface. It requires the API minor
 version assigned to the recognized image and checks the Bullet version.

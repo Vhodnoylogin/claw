@@ -5,10 +5,12 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-CORE, VR, RELEASE = (ROOT / name for name in ("claw", "claw vr", "release-builder"))
+CORE, VR, EDITOR = (ROOT / name for name in ("claw", "claw vr", "morphbench-plugin"))
+RELEASE = ROOT / "tools/release-builder"
 TOOLS = CORE / "src/python/build-tools"
 SUITES = {
-    "test": (CORE, ("python/unit", "python/physics", "python/vr", "components/contact-profiles", "morphbench-plugin")),
+    "test": (CORE, ("python/unit", "python/physics", "python/vr", "components/contact-profiles")),
+    "test-morphbench": (EDITOR, ("",)),
     "test-vr": (VR, ("components/vr-body", "components/private-nose", "resources/inspection/vr-addon/player-avatars")),
     "test-release": (RELEASE, ("",)),
     "test-integration": (CORE, ("python/integration",)),
@@ -16,11 +18,12 @@ SUITES = {
 SCRIPTS = {
     "bodies": TOOLS / "fresh-body-pipeline.py",
     "plugins": TOOLS / "plugin.py",
-    "morphbench-plugin": CORE / "src/morphbench-plugin/build.py",
+    "morphbench-plugin": EDITOR / "src/build.py",
     "vr": VR / "src/components/vr-body/build.py",
     "package": RELEASE / "src/package-source-build.py",
     "prepare-core": RELEASE / "src/prepare-core-014.py",
     "package-core": RELEASE / "src/package-core-014.py",
+    "check-se-gravity": CORE / "test/python/integration/gravity_reference.py",
     "package-vr": RELEASE / "src/package_vr.py",
 }
 
@@ -32,11 +35,15 @@ class BuildPlan:
             self.cwd, groups = SUITES[action]
             self.commands = [[sys.executable, "-m", "unittest", "discover", "-s", self.cwd / "test" / group]
                              for group in groups]
-            if action == "test-integration":
+            if action == "test":
+                self.commands.extend(BuildPlan("test-morphbench", ()).commands)
+            elif action == "test-integration":
                 self.commands.append([sys.executable, CORE / "test/resources/inspection/validate.py"])
         elif action == "native":
             self.commands = [["pwsh", "-NoProfile", "-File", CORE / "src/cpp/build.ps1", *extra]]
         else:
+            if action == "morphbench-plugin":
+                self.cwd = EDITOR
             self.commands = [[sys.executable, SCRIPTS[action], *(["build"] if action == "plugins" else []), *extra]]
 
     def run(self):

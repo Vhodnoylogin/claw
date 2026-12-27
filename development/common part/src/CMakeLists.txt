@@ -1,3 +1,18 @@
-# Portable source shared by game DLLs and freestanding WASM consumers.
+# The consumer may pin the interface independently of the arithmetic implementation.
+set(projection_include "${CMAKE_CURRENT_LIST_DIR}/../include")
+if(DEFINED MORPH_MATRIX_PROJECTION_HEADER_SHA256)
+    file(SHA256 "${projection_include}/Projection.h" actual_header)
+    if(NOT actual_header STREQUAL MORPH_MATRIX_PROJECTION_HEADER_SHA256)
+        message(FATAL_ERROR "Unexpected Projection.h interface: ${actual_header}")
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${projection_include}/Projection.h")
+endif()
+
 add_library(morph-matrix-projection INTERFACE)
-target_include_directories(morph-matrix-projection INTERFACE "${CMAKE_CURRENT_LIST_DIR}")
+target_include_directories(morph-matrix-projection INTERFACE "${projection_include}")
+target_compile_features(morph-matrix-projection INTERFACE cxx_std_17)
+if(MSVC)
+    target_compile_options(morph-matrix-projection INTERFACE /fp:strict)
+else()
+    target_compile_options(morph-matrix-projection INTERFACE -fno-fast-math -ffp-contract=off)
+endif()

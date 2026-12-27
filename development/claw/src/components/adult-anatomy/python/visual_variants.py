@@ -244,7 +244,7 @@ def verify_native_pair(base, addon, tri, skeleton, api, Patch, Trip, rig):
 
 
 def build(*, core_archive, anatomy, combined, skeleton, pynifly, morphbench, out):
-    source_paths = [Path(__file__), REPO.parent/'release-builder/src/build-unified-release.py', TOOLS/'breast_rig.py',
+    source_paths = [Path(__file__), REPO.parent/'tools/release-builder/src/build-unified-release.py', TOOLS/'breast_rig.py',
                     TOOLS/'vr_head.py', TOOLS/'surface_collar.py', TOOLS/'build-genitals.py', *_HELPER_PATHS]
     sources = {p: p.read_bytes() for p in source_paths}
     require(all(sources[p] == value for p, value in _HELPER_BYTES.items()), 'Loaded container/flag helper changed')

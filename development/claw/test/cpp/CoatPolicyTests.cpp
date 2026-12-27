@@ -184,6 +184,15 @@ int main(int argc, char** argv) {
         // Existing explicit record codec remains byte-compatible and independent.
         const CoatSelection old{record.actor, record.base, record.sex, "test/white"};
         const auto prior = readCoatSelection(writeCoatSelection(old)); require(prior.pattern == old.pattern && prior.actor == old.actor, "CCPT v1 compatibility changed");
+        const std::string token(64, 'x'), key = token + "/" + token;
+        const auto maxManual = writeCoatSelection({1, 2, 1, key});
+        const auto maxAuto = writeAutomaticCoat({1, 2, 1, {3, 4, {token, key}, {token, key}}});
+        const auto minAuto = writeAutomaticCoat({1, 2, 1, {3, 4, {}, {}}});
+        require(maxManual.size() == 145 && readCoatSelection(maxManual).pattern == key &&
+                !CoatSelection::acceptsSize(16) && !CoatSelection::acceptsSize(146), "CCPT v1 size bounds changed");
+        require(maxAuto.size() == 430 && readAutomaticCoat(maxAuto).automatic.fallback.pattern == key &&
+                minAuto.size() == 44 && readAutomaticCoat(minAuto).automatic.hair.pool.empty() &&
+                !AutomaticCoatRecord::acceptsSize(43) && !AutomaticCoatRecord::acceptsSize(431), "CCAS v1 size bounds changed");
         if (argc == 3) {
             const auto read = [](const char* path) {
                 std::ifstream input(path, std::ios::binary); require(bool(input), "Actual input unavailable");

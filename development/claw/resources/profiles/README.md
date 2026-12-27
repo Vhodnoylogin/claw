@@ -1,8 +1,9 @@
 # Human resource-family conversion profiles
 
-`MorphLinks.xml` is own measured conversion data for 3BA2.48, CBBE2.0.3 and
-HIMBO5.8. Install it as `SKSE/Plugins/CLAW/MorphLinks.xml` alongside the native
-companion. It contains no human assets, independent wolf presets or OBody choices.
+The [profile index](../config/MorphLinks.xml) and its [parts](../config/matrices/)
+contain measured conversion data for 3BA2.48, CBBE2.0.3 and HIMBO5.8. Keep the
+selected index together with its `matrices/` folder in `SKSE/Plugins/CLAW/`.
+It contains no human assets, independent wolf presets or OBody choices.
 Each profile identifies a human body-resource version, sex and calibration.
 
 The development catalog also includes the separate female

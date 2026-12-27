@@ -1,0 +1,8 @@
+<MatrixPart schemaVersion="1" name="coat-single-source">
+  <Rule source="skin.withoutHair.red" target="coat.red" gain="1" cap="1" />
+  <Rule source="skin.withoutHair.green" target="coat.green" gain="1" cap="1" />
+  <Rule source="skin.withoutHair.blue" target="coat.blue" gain="1" cap="1" />
+  <Rule source="hair.withoutSkin.red" target="coat.red" gain="1" cap="1" />
+  <Rule source="hair.withoutSkin.green" target="coat.green" gain="1" cap="1" />
+  <Rule source="hair.withoutSkin.blue" target="coat.blue" gain="1" cap="1" />
+</MatrixPart>

@@ -14,9 +14,9 @@ ZIPs and build reports are output, not source; LFS does not change that boundary
 Binary source resources need origin/hash/licence records within the hierarchy.
 See [versioning.md](versioning.md).
 
-The [Morphbench comparison plugin](../../claw/src/morphbench-plugin/README.md) is built from
-CLAW's own sources and shipped separately. Consumers compile the pinned shared
-C++ matrix kernel. Keep the editor out of both gameplay packages.
+The [Morphbench comparison plugin](../../morphbench-plugin/README.md) is built from
+CLAW's own sources and shipped separately. Consumers pin the public headers
+and compile a compatible evaluator. Keep the editor out of both gameplay packages.
 
 ## Build and release correspondence
 
@@ -58,18 +58,15 @@ Publish generated archives as GitHub Release assets or distribution-site files,
 not inside Git/LFS. Preserve historical release assets and tags. A new source
 layout does not retroactively alter or requalify those archives.
 
-## Main and one development branch
+## Feature branches and releases
 
-Before integration verify the remote is `Vhodnoylogin/claw`, preserve all work
-and check existing worktree ownership. Release source, resources, documentation
-and reusable `test/` content reach `main`, directly or through a reviewed PR.
-A tag or uploaded archive alone is not source integration.
-
-Use one active development branch based on latest released `main` for unfinished
-backlog work. Remove obsolete task branches only after fresh remote, unique-commit
-and worktree checks establish preservation. Do not create another release branch
-for an already-main state. Keep protected/upstream/service branches when required;
-never reset or remove another checkout merely to simplify the branch list.
+Start each feature on `dev/<feature_name>` from `develop`. Keep unfinished
+features on their own branches. For each release, verify the remote is
+`Vhodnoylogin/claw`, preserve work in other checkouts and integrate only the
+selected source, resources, documentation and reusable tests. Synchronize
+`main` and `develop` to the same release commit and tag that commit.
+Preserve historical tags and assets. Check for unique work before retiring
+any feature branch.
 
 ## Page and file publication
 

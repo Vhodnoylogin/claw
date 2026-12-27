@@ -7,6 +7,7 @@ Engine event delivery, stack scheduling and native results still need game tests
 from pathlib import Path
 import re
 import unittest
+from runtime_source import definition
 
 ROOT = (Path(__file__).resolve().parents[3] / 'src/python/physics') / "papyrus"
 
@@ -236,8 +237,7 @@ class LifecycleSourceContracts(unittest.TestCase):
         # C++ boundary rejects it before erasing even an inactive/empty binding.
         native = source("CLAWPhysicsNative.psc")
         self.assertIn('String expectedSession = ""', native)
-        plugin = (ROOT.parents[2] / "cpp/src/Plugin.cpp").read_text()
-        unregister = plugin.split("void physicsUnregister(", 1)[1].split("bool physicsActorCurrent", 1)[0]
+        unregister = definition("PhysicsRuntime", "void physicsUnregister(")
         self.assertLess(unregister.index("!physicsSessionMatches(expectedSession.c_str())"),
                         unregister.index("physicsBindings.erase(found)"))
         calls = re.findall(r"CLAWPhysicsNative\.UnregisterActor\(([^\n]+)\)", self.host)

@@ -175,11 +175,15 @@ class DependencyTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(code)
             readers = {}
-            for checkout, source, label in ((current, current / 'src/main', 'current'), (archive, archive, 'archive')):
-                package = source / 'morphbench'
+            rc = base / 'rc'
+            app = rc / 'development/src/main/application'
+            for checkout, package, label in ((current, current / 'src/main/morphbench', 'current'),
+                                              (archive, archive / 'morphbench', 'archive'),
+                                              (app, app / 'morphbench/common', 'rc')):
                 package.mkdir(parents=True)
                 (checkout / 'mb.py').write_text('raise AssertionError("launcher ran")\n')
                 (package / '__init__.py').write_text('raise AssertionError("whole application ran")\n')
+                (package / 'api.py').write_text('from .nifpatch import NifPatch\n')
                 (package / 'marker.py').write_text(f'VALUE = {label!r}\n')
                 reader = package / 'nifpatch.py'
                 reader.write_text('from .marker import VALUE\nclass NifPatch:\n    source = VALUE\n')
@@ -193,12 +197,14 @@ class DependencyTests(unittest.TestCase):
                     patch.dict(sys.modules, {'morphbench.nifpatch': foreign}):
                 sys.modules.pop('pyn.pynifly', None)
                 sys.modules.pop('pyn', None)
-                for label, source in (('current', None), ('archive', archive), ('archive', archive / 'mb.py')):
+                for label, source in (('current', None), ('archive', archive), ('archive', archive / 'mb.py'),
+                                      ('rc', rc), ('rc', app), ('rc', app / 'mb.py')):
                     with self.subTest(label=label, source=source):
                         _, selected, _, pins = vr.dependencies(morphbench=source)
                         reader = readers[label]
                         self.assertEqual(label, selected.source)
                         self.assertEqual(reader, Path(sys.modules[selected.__module__].__file__))
+                        self.assertIs(vr.morphbench_module(reader, 'api').NifPatch, selected)
                         self.assertEqual(vr.sha256(reader), pins[str(reader)])
                 readers['current'].write_text('class NifPatch:\n    source = "updated"\n')
                 self.assertEqual('updated', vr.dependencies()[1].source)

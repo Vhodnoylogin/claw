@@ -7,7 +7,7 @@ or under ignored `target/`, not source payloads in Git. See the pinned
 Current source-only builds follow [rebuild.md](rebuild.md); the old archive's
 acceptance does not qualify the fresh donor pipeline or a newly packaged file.
 
-`src/python/build-tools/build-unified-release.py` creates one
+[`build-unified-release.py`](../../tools/release-builder/src/build-unified-release.py) creates one
 `CLAW - Configurable Lycanthrope Anatomy and Weight - 20261030.zip` from the exact
 Base, Distribution and native corresponding-source inputs retained under
 `target/references/releases/se-core-20261030/`. It changes packaging and installer choices,
@@ -76,7 +76,7 @@ standard pattern semantics; manually copying every folder bypasses the choices.
 ## Reproduction and verification
 
 ```powershell
-python src/python/build-tools/build-unified-release.py --out '<new-external-output-directory>' `
+python ../tools/release-builder/src/build-unified-release.py --out '<new-external-output-directory>' `
   --schema '<reviewed-GenericModConfig5.0.xsd>' `
   --installer-source '<reviewed-src/fomodinstallerdialog.cpp>'
 python -m unittest discover -s test/python/integration -p test_unified_release.py -v

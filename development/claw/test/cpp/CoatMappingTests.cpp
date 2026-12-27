@@ -1,6 +1,6 @@
 #include "claw/CoatMapping.h"
 #include "claw/CoatMatrix.h"
-#include "claw/CoatDye.h"
+#include "claw/ColourMath.h"
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -126,13 +126,13 @@ int main(int argc, char** argv) {
         bool unknown{};
         try { mapping.checkMaterials({}); } catch (const std::invalid_argument&) { unknown = true; }
         require(unknown, "mapping accepted an absent external material");
-        require(mapping.select({}, 0, true).pattern == "test/low", "lower endpoint lost");
+        require(mapping.select({}, 0.F, true).pattern == "test/low", "lower endpoint lost");
         require(mapping.select({}, std::nextafter(.5F, 0.F), true).pattern == "test/low", "lower range missed");
         require(mapping.select({}, .5F, true).pattern == "test/high", "shared boundary ambiguity");
-        require(mapping.select({}, 1, false).pattern == "test/high", "upper endpoint lost");
+        require(mapping.select({}, 1.F, false).pattern == "test/high", "upper endpoint lost");
         require(mapping.material("test/high") == "external/high", "logical choice conflated with material");
         require(mapping.select("test/extra", {}, false).origin == CoatOrigin::manual, "manual precedence lost");
-        require(mapping.select("test/missing", 0, true).pattern.empty(), "missing manual choice became automatic");
+        require(mapping.select("test/missing", 0.F, true).pattern.empty(), "missing manual choice became automatic");
         for (auto invalid : {-1.F, 1.1F, std::numeric_limits<float>::quiet_NaN()})
             require(mapping.select({}, invalid, true).pattern.empty(), "out-of-domain output accepted");
         require(mapping.select({}, {}, false).pattern.empty(), "missing matrix output fabricated");
@@ -154,7 +154,7 @@ int main(int argc, char** argv) {
         const std::string groups = R"(<Group id="first"><Anchor red="1" green="0" blue="0"/><Variant id="test/a"/></Group>
             <Group id="second"><Anchor red="0" green="0" blue="1"/><Variant id="test/b"/></Group>)";
         const auto colourMapping = CoatMapping::parse(colourManifest(groups));
-        CoatValues colourValues{{"fallback", .75F}, {"r", 1}, {"g", 0}, {"b", 0}, {"seed", 1}};
+        CoatValues colourValues{{"fallback", .75F}, {"r", 1.F}, {"g", 0.F}, {"b", 0.F}, {"seed", 1.F}};
         colourMapping.checkOutputs(colourValues);
         require(colourMapping.selectOutputs({}, colourValues, true).pattern == "test/a", "colour mapping ignored named RGB");
         require(colourMapping.selectOutputs({}, colourValues, false).pattern == "test/b", "hairless scalar fallback changed");
@@ -180,9 +180,7 @@ int main(int argc, char** argv) {
         rejectsXml(colourManifest(groups + R"(<Group id="third"><Anchor red="0" green="0" blue="0"/><Variant id="test/a"/></Group>)"));
         rejectsXml(colourManifest(R"(<Group id="first"><Anchor red="0" green="0" blue="0"/><Variant id="test/unknown"/></Group>)"));
         require(argc == 4 || argc == 6, "supply the shipped coat files, plus optional reviewed mapping and library");
-        std::ifstream matrixFile(argv[2], std::ios::binary);
-        require(matrixFile.good(), "shipped coat matrix unreadable");
-        const auto matrix = CoatMatrix::parse(std::string((std::istreambuf_iterator<char>(matrixFile)), {}));
+        const auto matrix = CoatMatrix::loadFile(argv[2]);
         if (argc == 6) verifyReviewedProfile(matrix, argv[4], argv[5]);
         require(!matrix.evaluate({}, 0).contains("COAT.SELECTOR"), "morph identity policy leaked into numeric coat channels");
         bool unknownChannel{};

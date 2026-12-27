@@ -55,22 +55,31 @@ public:
         rows_.insert_or_assign(id, Request{token, std::move(pin), {}});
         return token;
     }
-    const Request* find(std::uint32_t id, std::uint64_t owner, std::uint64_t epoch) const {
+    // A live pool owner identifies pending work. After the pin is released,
+    // a terminal error is visible only through the exact bound token and runtime.
+    const Request* resolve(std::uint32_t id, std::uint64_t epoch, std::uint64_t poolOwner,
+                           const RequestBinding* bound, std::uint64_t runtime) const {
         const auto row = rows_.find(id);
-        return row != rows_.end() && row->second.token.owner == owner && row->second.token.epoch == epoch ? &row->second : nullptr;
+        if (row == rows_.end() || row->second.token.epoch != epoch) return nullptr;
+        const auto& request = row->second;
+        if (poolOwner && request.token.owner == poolOwner) return &request;
+        return bound && runtime && bound->runtime == runtime && bound->token == request.token ? &request : nullptr;
+    }
+    const Request* find(std::uint32_t id, std::uint64_t owner, std::uint64_t epoch) const {
+        return resolve(id, epoch, owner, nullptr, 0);
     }
     bool owns(std::uint32_t id, RequestToken token, std::uint64_t epoch) const {
         const auto* row = find(id, token.owner, epoch);
-        return row && token.epoch == epoch && row->token == token;
+        return row && row->token == token;
     }
     // Compare-and-finish: stale work cannot erase or set an error on newer work.
     bool finish(std::uint32_t id, RequestToken token, std::uint64_t epoch, std::string error = {}) {
-        if (!owns(id, token, epoch)) return false;
-        if (error.empty()) rows_.erase(id);
+        const auto row = rows_.find(id);
+        if (row == rows_.end() || token.epoch != epoch || row->second.token != token) return false;
+        if (error.empty()) rows_.erase(row);
         else {
-            auto& row = rows_.at(id);
-            row.error = std::move(error);
-            row.owner = Owner{}; // Completed errors must not retain engine pins.
+            row->second.error = std::move(error);
+            row->second.owner = Owner{}; // Completed errors must not retain engine pins.
         }
         return true;
     }
@@ -105,14 +114,4 @@ private:
     RequestLedger<Owner> body_, coat_;
 };
 
-// Pending calls use their pool owner. Completed errors need no intrusive pin:
-// a validated State keeps only this token and its runtime binding serial.
-template<class Owner>
-const typename RequestLedger<Owner>::Request* resolveActorRequest(
-    const RequestLedger<Owner>& ledger, std::uint32_t id, std::uint64_t epoch,
-    std::uint64_t poolOwner, const RequestBinding* bound, std::uint64_t runtime) {
-    if (poolOwner) if (const auto* row = ledger.find(id, poolOwner, epoch)) return row;
-    if (!bound || !runtime || bound->runtime != runtime || !ledger.owns(id, bound->token, epoch)) return nullptr;
-    return ledger.find(id, bound->token.owner, epoch);
-}
 }

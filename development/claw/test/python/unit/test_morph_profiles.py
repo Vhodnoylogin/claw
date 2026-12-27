@@ -1,3 +1,6 @@
+import sys
+import hashlib
+from collections import Counter
 from pathlib import Path
 import importlib.util
 import unittest
@@ -6,13 +9,56 @@ import math
 import struct
 
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/python/build-tools"))
+import matrix_parts
 SPEC=importlib.util.spec_from_file_location('claw_calibration',ROOT/'src/python/build-tools/morph_calibration.py')
 cal=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(cal)
 
 
+class IndexedMatrixTests(unittest.TestCase):
+    def test_sparse_sources_reproduce_legacy_rows_in_order_with_one_read_per_part(self):
+        base = ROOT / matrix_parts.CONFIG
+        used = set()
+        for name, count, pin in (
+            ("MorphLinks.xml", 727, "b1ceb5b1cb202bd7c2a12423aac6d4f1986483c7915cddef3e9433fe68f5a91f"),
+            ("CoatMatrix.xml", 21, "dd176ce852ab4a9c5cfbe2336c5a3790ab2db647532af737d62e20ef828df670"),
+        ):
+            reads = Counter()
+
+            def read(part):
+                reads[part] += 1
+                return (base / part).read_bytes()
+
+            index = (base / name).read_bytes()
+            self.assertNotIn(b"<Rule", index)
+            root, parts = matrix_parts.resolve(index, read, expand=True)
+            self.assertGreater(len(parts), 1)
+            self.assertEqual(reads, Counter(parts.keys()))
+            self.assertEqual(len(root.findall(".//Rule")), count)
+            self.assertEqual(hashlib.sha256(matrix_parts.interchange(root)).hexdigest(), pin)
+            used.update(parts)
+        self.assertEqual(used, {p.relative_to(base).as_posix() for p in (base / "matrices").glob("*.xml")})
+
+    def test_ambiguous_unsafe_and_recursive_parts_fail(self):
+        def index(refs):
+            return b'<CoatMatrix schemaVersion="2">' + refs + b'</CoatMatrix>'
+        ref = b'<Part name="coat-one"/>'
+        prefix = b'<MatrixPart schemaVersion="1" name="coat-one">'
+        suffix = b'</MatrixPart>'
+        valid = prefix + b'<Rule source="seed" target="coat.red" gain="1" cap="1"/>' + suffix
+        for bad in (b"", ref + ref, b'<Part name="coat-../x"/>', b'<Part name="morph-test"/>',
+                    b'<Part name="coat-1" path="untrusted"/>', ref + b"<Rule/>"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                matrix_parts.resolve(index(bad), lambda path: valid)
+        for bad in (prefix + ref + suffix, prefix + suffix, valid.replace(b"coat-one", b"coat-two"),
+                    valid + b" " * 65536, valid + b"<x/>", valid.replace(b"Rule ", b"Rule>text</Rule><Rule ")):
+            with self.subTest(bad=bad[:80]), self.assertRaises(ValueError):
+                matrix_parts.resolve(index(ref), lambda path: bad)
+
+
 class ShippedFamilyTests(unittest.TestCase):
     def setUp(self):
-        self.root=ET.parse(ROOT/'resources/profiles/MorphLinks.xml').getroot()
+        self.root=matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH)
         self.profiles={(node.attrib['sex'],node.attrib['family']):node for node in self.root.findall('Profile')}
 
     def rules(self,family):

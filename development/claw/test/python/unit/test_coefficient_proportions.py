@@ -1,7 +1,10 @@
 import hashlib,importlib.util,json,math,unittest
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/python/build-tools"))
+import matrix_parts
 spec=importlib.util.spec_from_file_location("refine",ROOT/'src/python/build-tools/refine-morph-links.py');refine=importlib.util.module_from_spec(spec);spec.loader.exec_module(refine)
 
 
@@ -10,7 +13,7 @@ def rules(family):
  # Centered actor rows then contribute zero; the legacy helper intentionally
  # does not interpret actor scalars, constants or nonlinear lean extensions.
  # The shared native/WASM kernel is the full matrix evaluator.
- p=next(p for p in ET.parse(ROOT/'resources/profiles/MorphLinks.xml').getroot().findall("Profile") if p.attrib["family"]==family)
+ p=next(p for p in matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH).findall("Profile") if p.attrib["family"]==family)
  return [dict(r.attrib) for r in p.findall("Rule") if r.get('source')
          and not r.get('source').startswith('$actor.') and r.get('function','linear')=='linear']
 
@@ -73,7 +76,7 @@ class ProportionsTests(unittest.TestCase):
   self.assertAlmostEqual(compose('HIMBO',{'TorsoWaistSize':.2})['CLAWTorsoWaistNarrow'],.76709574)
 
  def test_weight_only_female_breast_uses_the_bounded_weight_proxy(self):
-  catalog=ET.parse(ROOT/'resources/profiles/MorphLinks.xml').getroot()
+  catalog=matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH)
   target='CLAWTorsoBreastSize'
   for profile_id in ['CLAW.VanillaFemale.Weight1','CLAW.UNP.4.6.Weight1']:
    profile=catalog.find(f'Profile[@id="{profile_id}"]')
@@ -94,7 +97,7 @@ class ProportionsTests(unittest.TestCase):
   self.assertAlmostEqual(compose('CBBE',{'Breasts':.4})['CLAWTorsoBreastSize'],.7098077)
   self.assertEqual(compose('CBBE',{'Breasts':.8})['CLAWTorsoBreastSize'],1)
   self.assertAlmostEqual(compose('BHUNP',{'BreastWidth':.2})['CLAWTorsoBreastSize'],.117102273)
-  profile=ET.parse(ROOT/'resources/profiles/MorphLinks.xml').getroot().find('Profile[@family="BHUNP"]')
+  profile=matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH).find('Profile[@family="BHUNP"]')
   neutral=profile.find('Rule[@target="CLAWTorsoBreastSize"][@function="constant"]')
   self.assertEqual(float(neutral.get('gain')),.4)
   self.assertEqual(compose('3BA',{'Breasts':.5})['CLAWTorsoBreastSize'],1)

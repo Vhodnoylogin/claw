@@ -10,7 +10,7 @@ target/, rather than Git.
 | Scene | Reusable source | What it checks |
 | --- | --- | --- |
 | Human to wolf morphs | [Six-pair placement and operator guide](resources/inspection/README.md), [scene data](resources/inspection/scene.json), [matrix scorer](python/integration/analyze_matrix_capture.py) | Matched human and wolf poses and recorded output against the shared evaluator. The operator guide uses an admitted session. |
-| Morphbench paired editor | [Browser scene](morphbench-plugin/run_pair.py), [setup](../src/morphbench-plugin/README.md) | Load two HIMBO/3BA and 0.14 wolf pairs. Compare geometry after slider and gain edits, matrix reimport and native replay. |
+| Morphbench paired editor | [Browser scene](../../morphbench-plugin/test/run_pair.py), [setup](../../morphbench-plugin/README.md) | Load two HIMBO/3BA and 0.14 wolf pairs. Compare geometry after slider and gain edits, matrix reimport and native replay. |
 | Coat appearance | [Four matched pairs, five skin tones and seeded combinations](resources/inspection/regional-coats/README.md), [SE runner](python/integration/coat_regional_scene.py) | Compare the automatic coats, common Valley Grey control and harmonized previews. Isolate skin with identical hair inputs, then sample natural skin and hair combinations under the same lighting. Every run retains per-wolf material observations. |
 | SE publication photos | [Coat and light-coat morph scenes](resources/inspection/publicity-se/README.md), [SE runner](python/integration/publicity_se_scene.py) | Photograph the automatic colour controls and the HIMBO and CBBE 3BA morph cases in the same lit QASmoke bay. Check the actual materials and RaceMenu coefficients. |
 | SE 0.12 publication comparisons | [Paired scenes](resources/inspection/publicity-se/README.md#012-publication-comparisons), [runner](python/integration/publicity_release_comparisons.py) | Photograph slim, muscular and heavy NeverNude HIMBO and 3BA builds in front and profile, plus controlled skin and hair comparisons with automatic coats. |
@@ -127,8 +127,11 @@ are separate prerequisites; no compiled reference is tracked in current main.
 
 The prepared integration also needs these explicit inputs:
 
-- `CLAW_AUTOTEST_SOURCE` points to the selected source checkout containing
-  the `skyrim_autotest` package for the transport fixtures.
+- [Prepare a private Skyrim Autotest runner](python/autotest/README.md)
+  with `--claw` and `--check`. Point `CLAW_AUTOTEST_SOURCE` and `PYTHONPATH`
+  at its output directory for the transport fixtures. The eight modules,
+  including the callback-based `manual_scene`, stay outside the game and MO2.
+  The SE and VR observers are separate game-side test components.
 - `CLAW_MATRIX_CAPTURE_CLI` points to the matching native `claw-preset-tool`.
   Set `CLAW_MATRIX_CAPTURE_CLI_SHA256` to check a reviewed binary pin.
 - The PlayerOnly tests require `CLAW_PLAYERONLY_PACKAGE`,
@@ -267,13 +270,25 @@ records a separate schema4 FSMP result: the intended two joints received the
 source-derived coefficients, while the original damping-response gate still
 failed. Configured values and observed motion are separate acceptance claims.
 
-## Private CPU geometry observation
+## Geometry observation
 
-The standalone [geometry witness](cpp/geometry_witness/README.md) is a
-nonshipping SE-only test component. It reads nine bounded points from the
-currently attached CPU pre-skin stream. Portable controls and a successful DLL
-build do not qualify the engine ABI, actual GPU positions or visual attachment.
-It has no production CMake, install or game-launch integration.
+Use the separate Skyrim Autotest Geometry 1.0.2 observer on the test profile.
+[CLAW's consumer](python/integration/autotest_geometry.py) checks the selected
+NIF and the live pose. See the [SE gravity checks](../../docs/tests/se-gravity.md).
+No test observer belongs in the installed mod.
+
+For replay of the original nine-point attachment trial,
+`python/integration/breast_attachment_world.py --geometry-steps` takes the
+pinned baseline, trial and TRI plus an owned NPC reference. Supply the exact
+inventory spelling with `--head-name`. Use `--geometry-run managed.json
+--manifest PATH --variant candidate` to check the selected skin. The separate
+World Observer calculation retains the historical counterfactual. Two mesh
+reads cannot establish simultaneous poses or rendered attachment.
+
+The retired collector at Git revision `9ed12c0` in
+`development/claw/test/cpp/geometry_witness` refused the renderer lock on SE.
+In run `20261119-161714-927048`, callback thread 37280 differed from main
+thread 35192. No vertex data was collected in that run.
 
 ## Test actors and manual scene
 

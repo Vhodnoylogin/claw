@@ -23,6 +23,31 @@ int main() {
     try {
         using F = claw::MorphFunction;
         {
+            std::vector<claw::MorphLinkRule> rules{
+                {"Size", "Z", 1.F, 1.F}, {"size", "A", .5F, 1.F},
+                {"unused", "Ignored", 0.F, 1.F}, {"", "z", 1.F, 1.F, F::constant, 2, .25F}};
+            const claw::ChannelPlan<claw::MorphNameLess> plan(rules);
+            rules.clear();
+            int reads = 0;
+            for (float input : {.25F, .5F}) {
+                auto values = plan.evaluate([&](const auto& name) {
+                    require(name == "Size", "unexpected source or spelling");
+                    ++reads;
+                    return input;
+                }, claw::NamedOutput<claw::Morphs>{});
+                require(values.size() == 2 && values.at("A") == input * .5F &&
+                        values.at("Z") == input + .25F && values.find("z")->first == "Z",
+                        "output slot, spelling or snapshot changed");
+            }
+            require(reads == 2, "each active input must be read once per evaluation");
+            bool published = false, rejected = false;
+            try {
+                plan.evaluate([](const auto&) { return std::numeric_limits<float>::infinity(); },
+                              [&](const auto&, auto) { published = true; });
+            } catch (const std::runtime_error&) { rejected = true; }
+            require(rejected && !published, "invalid numeric result reached the output adapter");
+        }
+        {
             require(claw_matrix_max_rules() == 256 && claw_matrix_max_targets() == 64, "shared matrix capacity exports changed");
             require(claw::actorRuleLimit(2) == 32 && claw::actorRuleLimit(7) == 128 && claw::actorRuleLimit(8) == 256,
                     "co-save version-specific rule bounds were silently reinterpreted");
@@ -346,7 +371,16 @@ int main() {
         {
             claw::MorphLink saved{"Saved-authority", {{"Obsolete", "OldTarget", 1e-6F, 1}, {"Retained", "CustomWolf", .5F, .8F}},
                 {{"Obsolete", 2.F}, {"Retained", .25F}}, true};
-            require(saved.canonicalize(claw::Sex::male), "old captured source snapshot did not migrate");
+            std::string error{"previous failure"};
+            const auto copy = saved.normalized(claw::Sex::male, &error);
+            require(copy && error.empty() && saved.rules.size() == 2 && saved.sourceValues.contains("Obsolete"),
+                    "preparing the co-save mutated the live snapshot");
+            require(saved.canonicalize(claw::Sex::male) && saved.sourceValues == copy->sourceValues &&
+                    saved.compose(claw::Sex::male) == copy->compose(claw::Sex::male), "save and load migration disagree");
+            auto repeated = saved;
+            repeated.rules.push_back({"RETAINED", "Inactive", 0.F, 1.F});
+            require(repeated.canonicalize(claw::Sex::male) && repeated.sourceValues == saved.sourceValues &&
+                    repeated.rules.size() == 1, "inactive alias pruned a shared active provider source");
             require(saved.profile == "Saved-authority" && saved.rules.size() == 1 && saved.sourceValues.size() == 1 &&
                     !saved.sourceValues.contains("Obsolete") && saved.compose(claw::Sex::male).at("CustomWolf") == .1F,
                     "saved rules were replaced or stale sources retained");
@@ -407,6 +441,17 @@ int main() {
             }
             require(!claw::verifyOwnedMorphs({{"TinyWanted", .00005F}}, {}, .0001F), "missing nonzero own key passed tolerance readback");
             require(!claw::verifyOwnedMorphs({{"Neutral", 0.F}}, {{"Neutral", 0.F}}, .0001F), "stored neutral key was accepted");
+            const claw::Morphs sparse{{"A", 0.F}, {"B", .25F}, {"C", -0.F}, {"D", .75F}, {"E", 0.F}};
+            const claw::Morphs applied{{"d", .75F}, {"b", .25F}};
+            require(claw::verifyOwnedMorphs(sparse, applied, 0.F), "neutral gaps or provider spelling broke readback");
+            for (const auto extra : {"a", "c", "e"}) {
+                auto stale = applied;
+                stale.emplace(extra, 0.F);
+                require(!claw::verifyOwnedMorphs(sparse, stale, 0.F), "unexpected key before, between or after outputs passed");
+            }
+            require(!claw::verifyOwnedMorphs(sparse, {{"B", .25F}, {"F", .75F}}, 0.F), "equal-size wrong-key readback passed");
+            require(!claw::verifyOwnedMorphs(sparse, {{"B", .25F}, {"D", std::numeric_limits<float>::quiet_NaN()}}, 0.F),
+                    "matching keys hid a nonfinite coefficient");
             claw::Morphs foldedOwn;
             claw::observeOwnMorph(foldedOwn, "eAr", "cLaW.Distribution", .4F, "CLAW.Distribution");
             require(claw::verifyOwnedMorphs({{"Ear", .4F}}, foldedOwn, .0001F), "SKEE-interned spelling broke own-key readback");

@@ -40,6 +40,22 @@ constexpr PhysicsAliasAssetPins playerAliasContactPins(bool female) {
 inline constexpr std::string_view playerAliasContactModel =
     "CLAW.Physics.PlayerAlias.12746d4c8012d39aa203cdfaeccad530dea052f72ac90eb1ce31a23f56d0dbee";
 
+// A split NIF may retain empty material sections (e.g. VR fur_arms).
+// The nonempty sections still need a complete indexed triangle list.
+template<class Partitions>
+std::optional<std::uint32_t> indexedPhysicsTriangles(const Partitions& parts) {
+    if (parts.size() > 256) return std::nullopt;
+    std::uint32_t count{};
+    for (const auto& row : parts) {
+        if (row.strips) return std::nullopt;
+        if (!row.vertices && !row.triangles) continue;
+        if (!row.triangles || !row.triList) return std::nullopt;
+        count += row.triangles;
+    }
+    if (!count) return std::nullopt;
+    return count;
+}
+
 struct PhysicsAliasShapeExtent {
     std::uint32_t vertices{}, triangles{}, bones{};
     bool operator==(const PhysicsAliasShapeExtent&) const = default;

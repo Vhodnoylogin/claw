@@ -2,18 +2,22 @@
 #include "claw/ColourMath.h"
 #include "claw/CoatGeometry.h"
 #include "claw/CoatMapping.h"
-#include "claw/CoatDye.h"
+#include "claw/CoatLibrary.h"
+#include "claw/CoatPolicy.h"
 #include "claw/MaterialLease.h"
 #include "claw/CoatSurfaceAudit.h"
-#include "claw/CoatTextureRetry.h"
+#include "claw/TargetModelAvailability.h"
 #include "claw/VRPlayerBodyRoute.h"
 #include <RE/Skyrim.h>
 #include <SKSE/SKSE.h>
 #include <IPluginInterface.h>
+#include <algorithm>
+#include <array>
 #include <map>
 #include <memory>
 #include <filesystem>
 #include <fstream>
+#include <span>
 #include <string>
 #include <vector>
 #include <chrono>
@@ -102,6 +106,7 @@ private:
         CoatDonorContent<TexturePaths> content;
         std::size_t role{};
     };
+    enum class CoatTexturePreparation { ready, unavailable, pending };
     struct TextureRetry {
         std::uint64_t failedAt{};
         std::vector<DonorSurface> donors;
@@ -183,9 +188,6 @@ private:
     std::map<std::string, PatternAssets, std::less<>> validatedPatterns_;
     std::uint64_t nextAuditRequest_{1}, nextAuditGeneration_{1}, nextAuditGeometry_{1}; // Never saved or reused on reset.
 };
-// Distribution explicitly clears scene references during game-safe reset/revert.
-// The engine may already have torn down the scene at CRT DLL detach.
-inline Runtime& runtime = *new Runtime;
 
 template<class F> void Runtime::visit(RE::NiAVObject* object, F&& f) {
     if (!object) return;
@@ -193,7 +195,7 @@ template<class F> void Runtime::visit(RE::NiAVObject* object, F&& f) {
     if (auto* node = object->AsNode()) for (auto& child : node->GetChildren()) if (child) visit(child.get(), f);
 }
 inline bool Runtime::attached(const RE::NiAVObject* object, const RE::NiAVObject* root) {
-    return isMaterialGeometryAttached(object, root, targetModelMaxObjects);
+    return hasModelPath(object, root, targetModelMaxObjects);
 }
 inline Runtime::CoatGeometryRoles::CoatGeometryRoles(RE::Actor* actor, const RE::NiAVObject* root) {
     for (std::size_t i = 0; i < names.size(); ++i) names[i] = RE::BSFixedString{coatSurfaces[i].name.data()};
@@ -525,9 +527,10 @@ inline bool Runtime::sampleSurfaceAudit(RE::Actor* actor, std::uint64_t token, C
             const auto* boolean = netimmerse_cast<RE::NiBooleanExtraData*>(extra);
             row.noTint = boolean ? (boolean->data ? 2 : 1) : extra ? 3 : 0;
             if (const auto* material = property->material) {
-                row.materialType = static_cast<std::int32_t>(material->GetType());
+                const auto type = material->GetType();
+                row.materialType = static_cast<std::int32_t>(type);
                 row.feature = static_cast<std::int32_t>(material->GetFeature());
-                if (material->GetType() == RE::BSShaderMaterial::Type::kLighting) {
+                if (type == RE::BSShaderMaterial::Type::kLighting) {
                     const auto* lighting = static_cast<const RE::BSLightingShaderMaterialBase*>(material);
                     row.materialAlpha = lighting->materialAlpha;
                     if (lighting->textureSet) {
@@ -538,13 +541,7 @@ inline bool Runtime::sampleSurfaceAudit(RE::Actor* actor, std::uint64_t token, C
                         row.diffuseResource = text(lighting->diffuseTexture->name.c_str() ? lighting->diffuseTexture->name.c_str() : "", coatAuditMaxPath);
                         if (!row.diffuseResource) return fail();
                     }
-                    if (material->GetFeature() == RE::BSShaderMaterial::Feature::kFaceGenRGBTint) {
-                        const auto& rgb = static_cast<const RE::BSLightingShaderMaterialFacegenTint*>(material)->tintColor;
-                        row.tint = RGB{rgb.red, rgb.green, rgb.blue};
-                    } else if (material->GetFeature() == RE::BSShaderMaterial::Feature::kHairTint) {
-                        const auto& rgb = static_cast<const RE::BSLightingShaderMaterialHairTint*>(material)->tintColor;
-                        row.tint = RGB{rgb.red, rgb.green, rgb.blue};
-                    }
+                    row.tint = observedTint(material);
                 }
             }
             if (row.tracked) {
@@ -599,7 +596,7 @@ inline const Runtime::PatternAssets& Runtime::validatePattern(const std::string&
     result.valid = true;
     return result;
 }
-inline CoatTexturePreparation Runtime::preparePattern(RE::BSShaderProperty* property, const CoatTexture& texture,
+inline Runtime::CoatTexturePreparation Runtime::preparePattern(RE::BSShaderProperty* property, const CoatTexture& texture,
     const CoatDDSInfo& expected, std::string& reason) {
     if (!property || !property->material) {
         reason = "private shader or material unavailable";
@@ -954,11 +951,7 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
         return collectCoatGeometry<RE::BSGeometry, coatRuntimeRoleCount>(root, [&](RE::NiAVObject* object) {
             auto* geometry = object->AsGeometry();
             return std::pair{geometry, roles.match(object, geometry)};
-        }, [](RE::NiAVObject* object, auto&& push) {
-            if (auto* node = object->AsNode()) for (const auto& child : node->GetChildren())
-                if (!push(child.get())) return false;
-            return true;
-        });
+        }, visitModelChildren);
     };
     const auto scene = readScene();
     if (!scene.complete()) { entry.status = "coat geometry observation incomplete"; return false; }
@@ -1249,25 +1242,30 @@ inline bool Runtime::loadRecord(SKSE::SerializationInterface* serial, std::uint3
             SKSE::log::warn("CLAW appearance: invalid CCLR record"); return true;
         }
         if (data[3] > 7 || data[4] > 0xFFFFFF || data[5] > 0xFFFFFF) return true;
-    } else if (type == patternRecord) {
-        if (length <= 16 || length > 145) { SKSE::log::warn("CLAW appearance: invalid CCPT record length"); return true; }
-        std::vector<char> bytes(length);
-        if (serial->ReadRecordData(bytes.data(), length) != length) { SKSE::log::warn("CLAW appearance: truncated CCPT record"); return true; }
-        try {
-            const auto selection = readCoatSelection(bytes);
-            data[0] = selection.actor; data[1] = selection.base; data[2] = selection.sex; choice = selection.pattern;
-        } catch (const std::exception& error) {
-            SKSE::log::warn("CLAW appearance: invalid CCPT record: {}", error.what()); return true;
-        }
     } else {
-        if (length < 44 || length > 430) { SKSE::log::warn("CLAW appearance: invalid CCAS record length"); return true; }
-        std::vector<char> bytes(length);
-        if (serial->ReadRecordData(bytes.data(), length) != length) { SKSE::log::warn("CLAW appearance: truncated CCAS record"); return true; }
+        const bool manual = type == patternRecord;
+        const auto* name = manual ? "CCPT" : "CCAS";
+        const bool validSize = manual ? CoatSelection::acceptsSize(length) : AutomaticCoatRecord::acceptsSize(length);
+        if (!validSize) {
+            SKSE::log::warn("CLAW appearance: invalid {} record length", name); return true;
+        }
+        std::array<char, (std::max)(CoatSelection::maxBytes, AutomaticCoatRecord::maxBytes)> buffer;
+        if (serial->ReadRecordData(buffer.data(), length) != length) {
+            SKSE::log::warn("CLAW appearance: truncated {} record", name); return true;
+        }
+        const std::span<const char> bytes{buffer.data(), length};
         try {
-            const auto selection = readAutomaticCoat(bytes);
-            data[0] = selection.actor; data[1] = selection.base; data[2] = selection.sex; automatic = selection.automatic;
+            if (manual) {
+                auto selection = readCoatSelection(bytes);
+                data = {selection.actor, selection.base, selection.sex};
+                choice = std::move(selection.pattern);
+            } else {
+                auto selection = readAutomaticCoat(bytes);
+                data = {selection.actor, selection.base, selection.sex};
+                automatic = std::move(selection.automatic);
+            }
         } catch (const std::exception& error) {
-            SKSE::log::warn("CLAW appearance: invalid CCAS record: {}", error.what()); return true;
+            SKSE::log::warn("CLAW appearance: invalid {} record: {}", name, error.what()); return true;
         }
     }
     RE::FormID actor{}, base{};
@@ -1282,8 +1280,11 @@ inline bool Runtime::loadRecord(SKSE::SerializationInterface* serial, std::uint3
         rejectedRecords_.insert(actor);
         SKSE::log::warn("CLAW actor {:08X}: duplicate/conflicting appearance records rejected", actor); return true;
     }
-    if (existing == entries_.end() && entries_.size() >= 8192) return true;
-    auto& entry = entries_[actor]; entry.base = base; entry.sex = data[2]; entry.loaded = true;
+    if (existing == entries_.end()) {
+        if (entries_.size() >= 8192) return true;
+        existing = entries_.try_emplace(actor).first;
+    }
+    auto& entry = existing->second; entry.base = base; entry.sex = data[2]; entry.loaded = true;
     if (type == record) {
         entry.colours = {unpack(data[4]), unpack(data[5]), bool(data[3] & 1), bool(data[3] & 2), bool(data[3] & 4)};
         if (!valid(entry.colours)) { entries_.erase(actor); rejectedRecords_.insert(actor); }

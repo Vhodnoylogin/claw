@@ -1,5 +1,5 @@
 #pragma once
-#include <SKSE/Version.h>
+#include <SKSE/SKSE.h>
 #include <array>
 #include <cstdint>
 
@@ -17,7 +17,9 @@ inline constexpr std::array runtimeTargets{
     RuntimeTarget{SKSE::RUNTIME_SSE_1_6_1170, {2, 2, 6, 0}, RuntimeFamily::ae},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_6_1179, {2, 2, 6, 0}, RuntimeFamily::ae},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_7_104, {2, 3, 1, 0}, RuntimeFamily::ae},
+#ifndef CLAW_RUNTIME_SE
     RuntimeTarget{SKSE::RUNTIME_VR_1_4_15, {2, 0, 12, 0}, RuntimeFamily::vr}
+#endif
 };
 inline constexpr const RuntimeTarget* runtimeTarget(REL::Version game, std::uint32_t skse, bool editor = false) {
     if (!editor) for (const auto& target : runtimeTargets)

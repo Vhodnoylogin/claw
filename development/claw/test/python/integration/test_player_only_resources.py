@@ -50,7 +50,7 @@ class PlayerOnlyResourceIntegrationTests(unittest.TestCase):
         cls.api.NifFile.Load(str(addon / 'NiflyDLL.dll'))
         cls.trip = module('claw_playeronly_integration_trip', addon / 'tri/tripfile.py')
         cls.package = module('claw_playeronly_integration_package',
-            ROOT.parent / 'release-builder/src/package-source-build.py')
+            ROOT.parent / 'tools/release-builder/src/package-source-build.py')
         cls.materials = module('claw_playeronly_integration_materials',
             ROOT / 'src/python/build-tools/player_only_materials.py')
         with zipfile.ZipFile(cls.package_path) as archive:

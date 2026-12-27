@@ -1,4 +1,5 @@
 #pragma once
+#include "claw/ConfigXml.h"
 #include "claw/MorphProfiles.h"
 #include <optional>
 #include <span>
@@ -55,17 +56,16 @@ public:
 
     bool loadXml(std::string_view xml, const MorphProfileCatalog& catalog) {
         clear();
-        if (xml.empty() || xml.size() > 65536 || xml.find('&') != xml.npos || xml.find("<!") != xml.npos || xml.find("<?") != xml.npos)
+        if (!config::bounded(xml, 65536))
             return fail("Expected bounded ASCII body bindings without declarations/entities");
-        for (const unsigned char ch : xml)
-            if ((ch < 32 && ch != 9 && ch != 10 && ch != 13) || ch >= 127) return fail("Body bindings must be ASCII");
+        if (!config::printable(xml, config::Text::ascii)) return fail("Body bindings must be ASCII");
         pugi::xml_document document;
         // Fragment mode retains outside-root text instead of discarding damaged
         // file prefixes/suffixes as parse_default does. Such text is rejected below.
         if (!document.load_buffer(xml.data(), xml.size(), pugi::parse_default | pugi::parse_fragment))
             return fail("Malformed body family bindings");
         const auto root = document.document_element();
-        if (std::string_view(root.name()) != "BodyFamilyBindings" || !attributes(root, {"schemaVersion"}) ||
+        if (std::string_view(root.name()) != "BodyFamilyBindings" || !config::attributes(root, {"schemaVersion"}) ||
             std::string_view(root.attribute("schemaVersion").value()) != "1") return fail("Unknown body bindings schema");
         std::size_t roots{};
         for (const auto node : document.children()) {
@@ -74,7 +74,7 @@ public:
         }
         if (roots != 1) return fail("Body bindings need one root");
         for (const auto node : root.children()) {
-            if (std::string_view(node.name()) != "Bind" || !attributes(node, {"sex", "mesh", "profile"}) || node.first_child())
+            if (std::string_view(node.name()) != "Bind" || !config::attributes(node, {"sex", "mesh", "profile"}) || node.first_child())
                 return fail("Unexpected body binding node/attributes");
             const std::string_view sexName = node.attribute("sex").value();
             if (sexName != "male" && sexName != "female") return fail("Invalid body binding sex");
@@ -116,11 +116,5 @@ private:
     std::map<std::pair<Sex, std::string>, std::string> bindings_;
     std::string error_;
     bool fail(std::string reason) { bindings_.clear(); error_ = std::move(reason); return false; }
-    static bool attributes(pugi::xml_node node, std::initializer_list<std::string_view> expected) {
-        std::set<std::string_view> found;
-        for (const auto attr : node.attributes())
-            if (!found.insert(attr.name()).second || std::find(expected.begin(), expected.end(), attr.name()) == expected.end()) return false;
-        return found.size() == expected.size();
-    }
 };
 }

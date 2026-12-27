@@ -8,6 +8,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 import surface_edits
+import matrix_parts
 
 ROOT=Path(__file__).resolve().parents[3]
 MESH='Meshes/Actors/WerewolfBeast/Character Assets'
@@ -32,7 +33,7 @@ def destination(value):
     return str(p)
 
 def family_xml(female):
-    root=ET.parse(ROOT / 'resources/profiles/MorphLinks.xml').getroot()
+    root=matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH)
     profiles={p.attrib['family']:p for p in root.findall('Profile')}
     if female not in ('CBBE','3BA') or root.find('Defaults') is not None:
         raise ValueError('Unexpected source families')
@@ -56,6 +57,21 @@ def zip_tree(folder,target):
 def inventory(folder):
     return {p.relative_to(folder).as_posix():{'sha256':surface_edits.sha(p.read_bytes()),'bytes':p.stat().st_size} for p in sorted(folder.rglob('*')) if p.is_file()}
 
+def source_hashes():
+    tools = Path(__file__).resolve().parent
+    publication = ROOT / 'resources/publication'
+    index = ROOT / matrix_parts.CONFIG / matrix_parts.MORPH
+    config = {index.name: index.read_bytes()}
+    _, parts = matrix_parts.resolve(config[index.name], lambda name: (index.parent/name).read_bytes())
+    config.update(parts)
+    files = [tools/name for name in ('build-core-candidate.py', 'build-surface-repair.py', 'surface_edits.py',
+             'head_split.py', 'breast_rig.py', 'vr_head.py', 'surface_collar.py', 'matrix_parts.py')]
+    files.extend([ROOT/'resources/recipes/surface-repair-v1.json', publication/'core-input-hashes.json',
+                  *sorted(publication.glob('Core-*.md')), *sorted((publication/'core-installer').glob('*.xml'))])
+    hashes = {p.relative_to(ROOT).as_posix(): surface_edits.sha(p.read_bytes()) for p in files}
+    hashes.update({f'{matrix_parts.CONFIG}/{name}': surface_edits.sha(data) for name, data in config.items()})
+    return hashes
+
 def build(external,out):
     external=Path(external).resolve();out=Path(out).resolve()
     if out.exists() or out==ROOT or ROOT in out.parents or out in ROOT.parents:
@@ -76,9 +92,7 @@ def build(external,out):
     notices={destination(k):checked(v) for k,v in inputs['notices'].items()}
     if not notices or any(not k.startswith('NOTICES/') for k in notices):raise ValueError('License notices required')
     source=checked(inputs['correspondingSource'])
-    source_files=[ROOT/p for p in ('scripts/build-core-candidate.py','scripts/build-surface-repair.py','scripts/surface_edits.py','scripts/head_split.py','scripts/breast_rig.py','scripts/vr_head.py','resources/recipes/surface-repair-v1.json','resources/profiles/MorphLinks.xml','release/core-input-hashes.json')]
-    source_files+=sorted((ROOT / 'resources/publication').glob('Core-*.md'))+sorted((ROOT / 'resources/publication/core-installer').glob('*.xml'))
-    closure={p.relative_to(ROOT).as_posix():surface_edits.sha(p.read_bytes()) for p in source_files}
+    closure = source_hashes()
     # All input bytes are verified before creating any output.
     out.mkdir(parents=True)
     base=out/'base';dist=out/'distribution';base.mkdir();dist.mkdir()
@@ -105,8 +119,8 @@ def build(external,out):
         if name.endswith(('.nif','.tri','.dds','.exe','.pdb','.log','.psc')) or 'SliderPresets' in name or 'meta.ini' in name:
             raise ValueError('Unexpected distribution payload: '+name)
     if sum(p.suffix.lower()=='.dll' for p in dist.rglob('*'))!=1:raise ValueError('Exactly own native DLL required')
-    report={'schemaVersion':1,'kind':'CLAW minimal linked-SE release candidate','releaseAccepted':False,'visualAcceptedByOwner':False,'nativeCommit':inputs['nativeCommit'],'inputManifest':pin(external),'surfaceRecipe':pin(ROOT / 'resources/recipes/surface-repair-v1.json'),'mapping':pin(ROOT / 'resources/profiles/MorphLinks.xml'),'surfaceHashes':hashes,'base':inventory(base),'distribution':inventory(dist),'limits':['Exact native runtime SE1.7.104 only','Per-sex weight endpoints remain equal','Physics/VR/Anatomy excluded; native contains dormant development code','Untextured offline comparison cannot certify textured fur/seams']}
-    if closure!={p.relative_to(ROOT).as_posix():surface_edits.sha(p.read_bytes()) for p in source_files}:
+    report={'schemaVersion':1,'kind':'CLAW minimal linked-SE release candidate','releaseAccepted':False,'visualAcceptedByOwner':False,'nativeCommit':inputs['nativeCommit'],'inputManifest':pin(external),'surfaceRecipe':pin(ROOT / 'resources/recipes/surface-repair-v1.json'),'mapping':pin(ROOT / 'resources/config/MorphLinks.xml'),'surfaceHashes':hashes,'base':inventory(base),'distribution':inventory(dist),'limits':['Exact native runtime SE1.7.104 only','Per-sex weight endpoints remain equal','Physics/VR/Anatomy excluded; native contains dormant development code','Untextured offline comparison cannot certify textured fur/seams']}
+    if closure != source_hashes():
         raise ValueError('Source changed while building')
     report['sourceFiles']=closure
     report['sourceCommit']=subprocess.run(['git','-C',str(ROOT),'rev-parse','HEAD'],capture_output=True,text=True,check=True).stdout.strip()

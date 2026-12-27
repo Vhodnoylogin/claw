@@ -47,17 +47,39 @@ that currently exists under CLAW's exact output key; clear that prior assignment
 before explicitly rebinding. Other valid human source prefixes are accepted.
 An empty/all-omitted profile remains an enabled, neutral linked profile and reads
 no human sources; it never falls back to an independent beast preset.
+
+### Channel adapters
+
+[SourceBinding.inl](../../common%20part/src/SourceBinding.inl) owns the shared
+CLAW name, range and neutral-value exports. ActorChannelInput dispatches
+effective morph, raw NPC weight and human trait reads during capture.
+MorphLink publishes the validated snapshot atomically. The coat input adapter
+derives colour, availability and seed values from the existing snapshot.
+
+[ChannelPlan](../../claw/src/cpp/include/claw/NamedMatrix.h) owns the first
+spelling of each active input and output. It retains edge order and reads
+each distinct input once per evaluation. Constants need no reader. Morphs
+use SKEE identity, coat names use exact comparison. CoatMatrix compiles once
+on load. MorphLink rebuilds after validation on each composition because
+its rules can be edited or restored from a save. No plan is serialized.
+
+Only after a successful numeric evaluation does NamedOutput decode slots
+into a local map. LinkedMorphOutput also fills missing recognized targets
+with zero. Coat values remain sparse for coatDyes. Runtime ownership,
+freshness checks and application to the actor remain downstream.
+
 The ABI adapter is `common part/src/MatrixKernel.cpp`, compiled into the
 native DLL and the plugin's WebAssembly module. It delegates the complete
-projection to the same numerical evaluator in `Projection.h` that Living
-Physique uses. The evaluator knows only indexed numeric inputs, sparse edges,
+projection to [Projection.inl](../../common%20part/src/Projection.inl) behind
+the [shared interface](../../common%20part/README.md). The evaluator knows only indexed numeric inputs, sparse edges,
 functions and output bounds; names and their application meaning remain outside
 it. Named dictionaries bind to indices at the boundary and recover their authored
 output names afterward. Numeric precision, reduction and coefficient cutoff are
 explicit settings, not branches selected by a mod or body name. JavaScript
 validates and marshals profiles; it does not provide an alternative evaluator.
-The [Morphbench plugin](../../claw/src/morphbench-plugin/README.md) compiles this checkout's
-kernel and verifies the source and matrix against its four pinned inputs.
+The [Morphbench plugin](../../morphbench-plugin/README.md) compiles this checkout's
+kernel and checks the two public headers and the ordered interchange catalog.
+Implementation hashes are recorded for each build.
 Function evaluation and each product/sum use binary64 after float32 parameter
 normalization. Compiler contraction is disabled; operation order is preserved.
 
@@ -183,12 +205,41 @@ The original linear XML is retained at
 `resources/profiles/legacy/MorphLinks-linear-20261030.xml`; the frozen release
 is unchanged. A source-independent example lives at
 `resources/profiles/examples/ConstantWolf.xml`. Neither nested file is scanned
-automatically: runtime loads its one explicit SKSE/Plugins/CLAW/MorphLinks.xml.
+automatically. Only files named by the installed indices are read.
 
 Existing saves continue their saved matrices after upgrade. To adopt these
 defaults for an existing actor, explicitly call ConfigureMorphFamily after the
 new resources and family XML have been installed. Fresh-game/default adoption
 and an existing-save matrix refresh are separate game checks.
+
+## Indexed matrices at startup
+
+The [morph index](../../claw/resources/config/MorphLinks.xml) lists seven
+profiles. The [coat index](../../claw/resources/config/CoatMatrix.xml) describes
+one independent colour projection. The installer places both indices under
+`SKSE/Plugins/CLAW/` and copies the referenced [sparse parts](../../claw/resources/config/matrices/)
+into its `matrices/` subdirectory. A selected family pair gets its two profiles,
+explicit defaults, shared rows and only the family-specific rows it uses.
+
+* Schema 2 indices contain ordered `<Part name="morph-face-height" />`
+  references inside a Profile or `<Part name="coat-selection" />` directly
+  inside CoatMatrix. A name maps to `matrices/<name>.xml`. Use only lowercase
+  ASCII letters, digits and hyphens with the matching prefix, at most 64 characters.
+* A part has a single `<MatrixPart schemaVersion="1" name="...">` root and
+  one or more Rule elements. Nested parts and mixed inline/indexed rules are
+  invalid. One part can be shared across profiles. Repetition in one profile
+  is an error. Filename sorting and unreferenced files have no effect.
+* At SKSE data load, each referenced file is read once per index. Rows
+  concatenate in declaration order. The complete profile then passes the
+  ordinary edge, cap, source, target and capacity checks. A failed load cannot
+  publish a partial catalog. The index and unique parts together may use at
+  most 1 MiB for body profiles or 64 KiB for coat data.
+* Existing schema 1 documents and the standalone editor exchange still use
+  inline Rule elements. No flattened catalog is installed alongside the
+  indexed data. Changes take effect on restart, subject to the saved-profile
+  behavior above. A shared row change affects every profile referencing it.
+* The regional coat palette uses skin and hair RGB to choose textures. The
+  shipped rules supply no saturation or opacity adjustment.
 
 ## Explicit human FaceGen and stature sources
 

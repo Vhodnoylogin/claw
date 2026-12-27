@@ -1,0 +1,13 @@
+src/Plugin.cpp
+src/ActorRuntime.cpp
+src/MorphRuntime.cpp
+src/PhysicsRuntime.cpp
+src/Serialization.cpp
+src/Papyrus.cpp
+src/Lifecycle.cpp
+src/VRPlayerRig.cpp
+src/Runtime.h
+src/ActorRuntime.h
+src/MorphRuntime.h
+src/PhysicsRuntime.h
+src/VRPlayerRig.h

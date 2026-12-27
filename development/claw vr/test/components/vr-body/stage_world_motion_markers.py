@@ -57,7 +57,7 @@ def add_marker(payload, token):
 
 def build(fixed_profile, motion_dir, witness, pynifly, out):
     common = motion.fsmp_motion.common
-    packaging_source = ROOT.parent / "release-builder/src/package-source-build.py"
+    packaging_source = ROOT.parent / "tools/release-builder/src/package-source-build.py"
     fixed_profile, motion_dir, witness = (Path(p).resolve(strict=True) for p in (fixed_profile, motion_dir, witness))
     proof_path = witness / "WITNESS-BUILD.json"
     witness_binaries = {

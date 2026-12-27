@@ -1,0 +1,6 @@
+<MatrixPart schemaVersion="1" name="morph-ear-shape">
+  <Rule source="$human.face.chinWidth" target="CLAWHeadEarSize" gain="0.12" cap="1" function="positive" />
+  <Rule source="$human.face.jawWidth" target="CLAWHeadEarSize" gain="0.1" cap="1" function="positive" />
+  <Rule source="$human.face.chinWidth" target="CLAWHeadEarTilt" gain="0.06" cap="1" function="positive" />
+  <Rule source="$human.face.jawWidth" target="CLAWHeadEarTilt" gain="0.08" cap="1" function="positive" />
+</MatrixPart>

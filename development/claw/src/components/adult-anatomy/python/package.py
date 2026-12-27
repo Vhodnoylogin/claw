@@ -324,8 +324,8 @@ def audit(entries, base, core, package, reader):
 
 
 def build(*, core_archive, neutral, combined, out, core_receipt=None):
-    paths = [Path(__file__), HERE/'compose_motion.py', REPO.parent/'release-builder/src/package-source-build.py',
-             REPO.parent/'release-builder/src/build-unified-release.py', TOOLS/'player_only_materials.py',
+    paths = [Path(__file__), HERE/'compose_motion.py', REPO.parent/'tools/release-builder/src/package-source-build.py',
+             REPO.parent/'tools/release-builder/src/build-unified-release.py', TOOLS/'player_only_materials.py',
              REPO/'src/python/physics/recipe.json', HERE.parent/'README.md',
              REPO/'resources/donors/README.md', REPO/'src/python/build-tools/build-genitals.py',
              HERE/'visual_variants.py', REPO/'src/python/vr/body_resource.py']

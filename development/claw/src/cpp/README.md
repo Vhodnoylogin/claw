@@ -4,7 +4,29 @@ The native source now lives in `src/cpp`; its independent regression tests
 live in `test/cpp`. The CMake entry point in `development/tools/build/` delegates here.
 Use a fresh `target/native` or external build directory. Generated DLLs, object
 files, executables and reports are not source resources and are not tracked.
-The runtime implementation has not changed as part of this layout migration.
+
+## Native components
+
+The [build inventory](runtime-sources.txt) is shared by CMake and the release
+tools. A direct MSVC receipt must include each translation unit's
+`<stem>-dependencies.json` from the same source snapshot. The dependency report
+for `PhysicsRuntime.cpp` must include the generated model when it is enabled.
+
+| Component | Owns | Contract |
+| --- | --- | --- |
+| [Plugin](src/Plugin.cpp) | SKSE entry and version metadata | Check the runtime and interfaces, then register callbacks. |
+| [Lifecycle](src/Lifecycle.cpp) | World epoch, arming, event sinks and worker lifetime | Expose a read-only world. Invalidate stale work before a session reset. |
+| [ActorRuntime](src/ActorRuntime.h) | Actor identities, pins, requests and coat state | Borrow state only under its mutex. Bind body and coat requests to distinct tickets and runtime identities. |
+| [MorphRuntime](src/MorphRuntime.cpp) | Presets, profile catalog, SKEE, OBody, coat configuration | Initialize XML once on data load. Sample the provider on main tasks, validate ownership before applying output. |
+| [PhysicsRuntime](src/PhysicsRuntime.cpp) | Observation bindings, physics publication, session and timers | Recheck epoch, actor, generation and authority. Keep the generated model local to this unit. |
+| [VRPlayerRig](src/VRPlayerRig.cpp) | First-person model routing and pose operations | Act only on eligible VR player geometry. Per-actor transient history belongs to the registry. |
+| [Papyrus](src/Papyrus.cpp) | VM boundary, request scheduling and cached getters | Capture an owner before queuing. Read the cached audit once per request, without touching the scene. |
+| [Serialization](src/Serialization.cpp) | Co-save wire format and callbacks | Save and load through the actor registry. Recreate runtime witnesses after load, never persist pointers. |
+
+World disarm may run while the actor lock is held. Check the epoch again on
+the main task and release the actor lock before posting to SKSE. Only main
+tasks collect scene references. The split preserves the existing Papyrus
+names, record versions and plugin entry points.
 
 The optional [CLAW 0.13.0 stock FSMP anatomy reader](stock-fsmp/README.md)
 has a separate native target and build recipe for Skyrim SE 1.7.104.
@@ -17,7 +39,7 @@ release record or expand the documented runtime coverage.
 
 The current matrix candidate adds a matching coefficient C and function F for
 every human-to-wolf edge. One portable implementation in
-`shared/MatrixKernel.cpp` compiles into this DLL and the Morphbench plugin's
+[shared matrix adapter](../../../common%20part/src/MatrixKernel.cpp) compiles into this DLL and the Morphbench plugin's
 WebAssembly module. The [matrix contract](../../../docs/core/matrix-contract.md) defines
 linear, positive/negative, smoothstep, bounded integer power and human-independent
 constant edges, ordered arithmetic and strict parameters. No expressions execute.
@@ -65,8 +87,8 @@ key. Its independent mode reads third-party **CLAW** presets and assigns them to
 currently loaded werewolves. Explicit human morph linkage instead derives the
 whole owned coefficient vector from a neutral baseline and applied human morphs;
 it requires no beast preset files. The historical first compiled candidate targeted **Skyrim VR 1.4.15**; the
-30 October frozen release used a separate **Skyrim SE 1.7.104.0** binary. Current
-source instead builds one universal candidate for SE, AE and VR as detailed below.
+30 October frozen release used a separate **Skyrim SE 1.7.104.0** binary. The
+0.14.0 release uses the SE build only.
 It does not fork
 OBody, rename beast presets to human families, or change OBody's human assignments.
 The earlier SE mechanics candidate at `f42e0f2` completed a first bounded game run:
@@ -341,12 +363,11 @@ CLAW uses no trampolines, so the optional patch decoder is disabled.
   -DependencyPrefix '<external-SDK-dependency-prefix>' -BuildTests
 ```
 
-`-ToolchainFile` can supply a dependency toolchain instead. `UNIVERSAL` is the
-only current runtime selector and the default; CMake accepts
-`-DCLAW_RUNTIME=UNIVERSAL`. The one native target is `CLAWDistribution` and emits
-`src/cpp/Release/CLAWDistribution.dll` beneath the selected build directory
-for all three engine families. The helper rejects
-older SE/VR build trees rather than replacing their historical binaries.
+`-ToolchainFile` can supply a dependency toolchain. For 0.14.0, set
+`-DCLAW_RUNTIME=SE` in a fresh CMake build directory. This excludes
+`VRPlayerRig.cpp` and VR contact tables. The development default
+`UNIVERSAL` builds for multiple runtime families. Give each configuration
+its own directory. The native target is `CLAWDistribution`.
 
 Both modern `SKSEPlugin_Version` and legacy `SKSEPlugin_Query` exports are
 present. Version metadata and Query/Load share one exact candidate list; Load

@@ -125,7 +125,7 @@ int main() {
             require(!link.valid(claw::Sex::male), "duplicate mapping row accepted");
             link.rules.resize(1); link.rules[0].gain = std::numeric_limits<float>::infinity();
             require(!link.valid(claw::Sex::male), "nonfinite gain accepted");
-            require(claw::morphLinkIdentifier("\xD0\x92\xD0\xBE\xD0\xBB\xD0\xBA"), "valid UTF8 identifier rejected");
+            require(claw::profileIdentifier("\xD0\x92\xD0\xBE\xD0\xBB\xD0\xBA"), "valid UTF8 identifier rejected");
         }},
         {"resource families are explicit and retain sparse many-to-many signed rules", [] {
             claw::MorphProfileCatalog families;
@@ -135,6 +135,8 @@ int main() {
                 "<Rule source=\"Breasts\" target=\"CLAWTorsoBreastSize\" gain=\"0.6\" cap=\"1\"/></Profile></MorphLinkProfiles>";
             require(families.loadXml(input), "typed resource profile rejected");
             require(!families.find("3BA-2.48-v1", claw::Sex::male), "family guessed from mismatched sex");
+            require(families.find("3BA-2.48-v1") == families.find("3BA-2.48-v1", claw::Sex::female) &&
+                    !families.find("Missing"), "lookup by unique profile id changed family identity");
             require(!families.defaultFor(claw::Sex::female), "undeclared resource default guessed");
             auto link = families.find("3BA-2.48-v1", claw::Sex::female)->link;
             link.capture([](std::string_view source) { return source == "Arms" ? -1.F : .5F; });
@@ -172,7 +174,7 @@ int main() {
             try { link.capture([](std::string_view) { return std::numeric_limits<float>::quiet_NaN(); }); }
             catch (const std::exception&) { refused = true; }
             require(refused && link.sourceValues.at("Human") == -.5F, "failed read partly replaced snapshot");
-            link.sourceValues.emplace("Unlisted", 1);
+            link.sourceValues.emplace("Unlisted", 1.F);
             require(!link.valid(claw::Sex::male), "corrupt persisted source accepted");
         }},
         {"bound wrong-sex request error survives pool release and automatic refresh", [] {
@@ -184,10 +186,10 @@ int main() {
             const claw::RequestBinding state{token, 77}; // Attached after validated main-task state lookup.
             require(ledger.finish(1, token, 3, "preset family does not match actor sex"), "owned failure refused");
             pin.reset(); require(claw::collectUnshared(pool) == 1 && weak.expired(), "terminal error pinned actor payload");
-            const auto* error = claw::resolveActorRequest(ledger, 1, 3, 0, &state, 77);
+            const auto* error = ledger.resolve(1, 3, 0, &state, 77);
             require(error && error->error == "preset family does not match actor sex", "pool collection hid terminal failure");
             // Automatic application status is deliberately not a resolver input.
-            require(claw::resolveActorRequest(ledger, 1, 3, 0, &state, 77) == error, "automatic refresh lost request witness");
+            require(ledger.resolve(1, 3, 0, &state, 77) == error, "automatic refresh lost request witness");
         }},
         {"new accepted request supersedes terminal error without stale completion", [] {
             claw::RequestLedger<int> ledger{1};
@@ -195,23 +197,23 @@ int main() {
             claw::RequestBinding state{old, 77};
             require(ledger.finish(1, old, 4, "wrong family"), "first error refused");
             const auto latest = *ledger.begin(1, 4, 202, 2); state = {latest, 77};
-            const auto* pending = claw::resolveActorRequest(ledger, 1, 4, 202, &state, 77);
+            const auto* pending = ledger.resolve(1, 4, 202, &state, 77);
             require(pending && pending->error.empty() && pending->token == latest, "new request retained old error");
             require(!ledger.finish(1, old, 4, "stale error"), "stale error overwrote new request");
             require(ledger.finish(1, latest, 4), "latest success refused");
-            require(!claw::resolveActorRequest(ledger, 1, 4, 0, &state, 77), "success retained terminal error");
+            require(!ledger.resolve(1, 4, 0, &state, 77), "success retained terminal error");
         }},
         {"terminal fallback rejects other runtime owner stale serial and world reset", [] {
             claw::RequestLedger<int> ledger{1};
             const auto token = *ledger.begin(1, 3, 101, 1); const claw::RequestBinding a{token, 77};
             require(ledger.finish(1, token, 3, "failed"), "failure refused");
-            require(!claw::resolveActorRequest(ledger, 1, 3, 0, nullptr, 88), "unbound B saw A error");
-            require(!claw::resolveActorRequest(ledger, 1, 3, 0, &a, 88), "different runtime serial saw A error");
-            require(!claw::resolveActorRequest(ledger, 1, 4, 0, &a, 77), "new world saw old error");
+            require(!ledger.resolve(1, 3, 0, nullptr, 88), "unbound B saw A error");
+            require(!ledger.resolve(1, 3, 0, &a, 88), "different runtime serial saw A error");
+            require(!ledger.resolve(1, 4, 0, &a, 77), "new world saw old error");
             const auto b = *ledger.begin(1, 3, 202, 2);
-            require(!claw::resolveActorRequest(ledger, 1, 3, 0, &a, 77), "A fallback saw B ledger row");
+            require(!ledger.resolve(1, 3, 0, &a, 77), "A fallback saw B ledger row");
             require(ledger.owns(1, b, 3), "A fallback changed B ownership");
-            ledger.clear(); require(!claw::resolveActorRequest(ledger, 1, 3, 0, &a, 77), "reset retained error");
+            ledger.clear(); require(!ledger.resolve(1, 3, 0, &a, 77), "reset retained error");
         }},
         {"queued actor registry replacement rejects intent even without newer request", [] {
             int a{}, b{};
@@ -406,11 +408,15 @@ int main() {
             std::filesystem::create_directories(folder / "Author");
             try {
                 std::ofstream(folder / "Author" / "one.xml") << xml(big, "Nested");
+                std::ofstream(folder / "short.xml") << xml("", "Other", "CLAW Female");
                 claw::Catalog catalog; require(catalog.loadDirectory(folder), "nested author preset missed");
                 require(catalog.find("Nested", claw::Sex::male) != nullptr, "nested preset missing");
+                const auto* other = catalog.find("Other", claw::Sex::female);
+                require(catalog.size() == 2 && other && other == catalog.find("Other") && !catalog.find("Other", claw::Sex::male) &&
+                        other->sliders.empty(), "wrong preset or stale bytes from prior XML");
                 std::ofstream(folder / "bad.xml") << "not XML";
                 require(!catalog.loadDirectory(folder), "bad file silently ignored");
-                require(!catalog.valid(), "catalog did not fail closed");
+                require(!catalog.valid() && !catalog.find("Other"), "catalog did not fail closed");
                 require(!catalog.loadDirectory(folder / "missing"), "missing directory accepted");
             } catch (...) { std::filesystem::remove_all(folder); throw; }
             std::filesystem::remove_all(folder);

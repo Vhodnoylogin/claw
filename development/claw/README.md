@@ -5,16 +5,21 @@ and function matrices. CLAW supports HIMBO, CBBE, CBBE+3BA, BHUNP, classic UNP R
 separate male/female Vanilla matrices. Available human face and stature inputs
 also influence the head, ears, tail and claws. Users can install ten optional coats from the original Elegant Randomized
 component. CLAW uses the installed base coat when the selected textures are unavailable. Optional OBody integration supplies human preset inputs to
-eligible actors first encountered as werewolves. In 0.11.0, skin tone selects
-the base coat and hair colour influences the head and fur. Optional Faster
-HDT-SMP adds tail motion on both sexes. Select Faster HDT-SMP or None in the
-installer.
+eligible actors first encountered as werewolves. Skin tone selects the base
+coat and hair colour influences the head and fur.
+
+[CLAW 0.14.0](../docs/tests/release-0.14.0-2026-12-27.md) targets Skyrim SE.
+Its FOMOD independently enables abdomen sag for either player body and
+breast sag for the female player body. Both default to off. These two
+options require Skyrim SE 1.7.104 and stock Faster HDT-SMP 4.1.1.
+Replace the previous installation completely when changing options.
+Tail motion, CBPC and VR are outside this package.
 
 Every matrix explicitly reads `$actor.weight`, independently of the already
 effective RaceMenu morph values. The installer selects one male and one female
 family. Native and the matching development Morphbench plugin use the same
-compiled evaluator. Installed-game evidence is recorded separately from source
-features in the [current verification record](../docs/tests/release-0.10.0-2026-11-13.md).
+compiled evaluator. See the [SE gravity procedure](../docs/tests/se-gravity.md)
+and the [historical 0.10.0 verification record](../docs/tests/release-0.10.0-2026-11-13.md).
 
 [Released downloads](https://github.com/Vhodnoylogin/claw/releases)
 · [Nexus](https://www.nexusmods.com/skyrimspecialedition/mods/194798)
@@ -45,9 +50,10 @@ separate component directories within this repository. Their implementation
 order is recorded in the roadmap; these directories do not imply completed
 features or additional runtime downloads.
 
-The optional [CLAW Morphbench comparison plugin](src/morphbench-plugin/README.md)
+The optional [CLAW Morphbench comparison plugin](../morphbench-plugin/README.md)
 previews a human and werewolf together, edits coefficients and exports matrices.
 The game mod and the separately packaged plugin compile the same evaluator.
+Keep the [matrix indices](../docs/core/matrix-contract.md#indexed-matrices-at-startup) and their `matrices/` directory together.
 
 ## Build and checks
 

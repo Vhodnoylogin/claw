@@ -1,0 +1,12 @@
+<MatrixPart schemaVersion="1" name="morph-cbbe-details">
+  <Rule source="MuscleAbs" target="CLAWTorsoGirth" gain="0.02" cap="0.25" function="positive" />
+  <Rule source="MuscleAbs" target="CLAWTorsoLean" gain="0.02" cap="1" function="negative" />
+  <Rule source="MuscleButt" target="CLAWLegThighGirth" gain="0.02" cap="1" function="positive" />
+  <Rule source="MuscleButt" target="CLAWLegThighLean" gain="0.02" cap="1" function="negative" />
+  <Rule source="Butt" target="CLAWLegThighGirth" gain="0.02" cap="1" function="positive" />
+  <Rule source="Butt" target="CLAWLegThighLean" gain="0.02" cap="1" function="negative" />
+  <Rule source="ChubbyButt" target="CLAWLegThighGirth" gain="0.02" cap="1" function="positive" />
+  <Rule source="ChubbyButt" target="CLAWLegThighLean" gain="0.02" cap="1" function="negative" />
+  <Rule source="RibsProminance" target="CLAWTorsoLean" gain="0.02" cap="1" function="positive" />
+  <Rule source="RibsProminance" target="CLAWTorsoGirth" gain="0.02" cap="0.25" function="negative" />
+</MatrixPart>

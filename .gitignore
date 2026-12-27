@@ -1,6 +1,7 @@
 # Modules live in development/; all generated output is ignored.
 /target/
 /development/claw/target/
+/development/morphbench-plugin/target/
 /development/claw vr/target/
 /.venv/
 **/__pycache__/

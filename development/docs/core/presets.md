@@ -72,7 +72,7 @@ and remain development examples pending game validation.
 ```powershell
 python src/python/build-tools/presets.py export resources/presets/examples.json --out 'D:/staging/YourName.xml'
 python src/python/build-tools/presets.py validate 'D:/staging/YourName.xml' --weight 50
-python ../release-builder/src/package-presets.py 'D:/staging/YourName.xml' --out 'D:/staging/YourName - CLAW Presets.zip'
+python ../tools/release-builder/src/package-presets.py 'D:/staging/YourName.xml' --out 'D:/staging/YourName - CLAW Presets.zip'
 ```
 
 The package command accepts one XML file or a directory of XML files. It validates
@@ -104,7 +104,7 @@ and twelve endpoint comparisons outside the game.
 
 `src/python/build-tools/build-distribution-data.py` separately compiles the menu/native script
 and builds the selector quest in new external staging. After a native build,
-`../release-builder/src/package-distribution.py` verifies source/artifact receipts and assembles
+`../tools/release-builder/src/package-distribution.py` verifies source/artifact receipts and assembles
 two development ZIPs: the companion and an independent example-preset mod. It
 requires all five dependency license texts. Unexpected compiled files, stale
 source receipts and changed artifact bytes are refused; no live installation or

@@ -14,6 +14,12 @@ extern "C" int projection_endpoint_smoothstep_properties();
 
 namespace {
 using namespace morph_matrix;
+static_assert(interfaceVersion == 1);
+static_assert(bounded(2., 0., 1.) == 1.);
+static_assert(transform(-.5, 4, 2, 0.) == -.25);
+static_assert(contribution(.5, 2.) == 1.);
+static_assert(endpointContribution(-.5, -.5, 1.) == -.25);
+static_assert(endpointSmoothstepContribution(.5, -.5, 1.) == .5);
 void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }

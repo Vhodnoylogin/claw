@@ -1,16 +1,19 @@
 import json
+import sys
 from pathlib import Path
 import re
 import unittest
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/python/build-tools"))
+import matrix_parts
 FIXTURE = ROOT/'test/resources/inspection/bhunp'
 
 
 class BHUNPInspectionFixtureTests(unittest.TestCase):
     def test_presets_cover_actual_matrix_sources_and_both_endpoint_morphs(self):
-        catalog = ET.parse(ROOT/'resources/profiles/MorphLinks.xml').getroot()
+        catalog = matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH)
         profile = next(p for p in catalog.findall('Profile') if p.get('family') == 'BHUNP')
         keys = {r.get('source') for r in profile.findall('Rule')
                 if r.get('source') and not r.get('source').startswith('$')}

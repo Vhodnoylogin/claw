@@ -1,12 +1,12 @@
 # Shared numeric evaluator tests
 
-These standalone tests require only a C++20 compiler and CMake. They are also
+These standalone tests require only a C++20 compiler and CMake. Run from `development/common part/`. They are also
 registered when the main CLAW build enables `CLAW_BUILD_TESTS`.
 
 ```powershell
-cmake -S test -B target/shared-projection
-cmake --build target/shared-projection --config Release
-ctest --test-dir target/shared-projection -C Release --output-on-failure
+cmake -S test -B ../../target/shared-projection
+cmake --build ../../target/shared-projection --config Release
+ctest --test-dir ../../target/shared-projection -C Release --output-on-failure
 ```
 
 The tests cover opaque named bindings, all transforms, source-free constants,
@@ -19,11 +19,11 @@ endpoint derivatives, one final bound after mixed contributions, precision and
 cutoff policy, and extreme compensated cancellation).
 `FreestandingSmoke.cpp` instantiates both reduction policies without the C++
 standard library; it can be linked for WebAssembly with no imports or entry point.
-With a WebAssembly-capable Clang and Node on the path, run from repository root:
+With a WebAssembly-capable Clang and Node on the path, run from that same directory.
 
 ```powershell
-clang++ --target=wasm32-unknown-unknown -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fno-builtin -ffp-contract=off -nostdlib -Isrc test/FreestandingSmoke.cpp '-Wl,--no-entry' '-Wl,--export=projection_smoke' '-Wl,--export=projection_endpoint_smoothstep_properties' -o target/shared-projection/projection-smoke.wasm
-node test/FreestandingSmoke.cjs target/shared-projection/projection-smoke.wasm
+clang++ --target=wasm32-unknown-unknown -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fno-builtin -ffp-contract=off -nostdlib -Iinclude test/FreestandingSmoke.cpp '-Wl,--no-entry' '-Wl,--export=projection_smoke' '-Wl,--export=projection_endpoint_smoothstep_properties' -o ../../target/shared-projection/projection-smoke.wasm
+node test/FreestandingSmoke.cjs ../../target/shared-projection/projection-smoke.wasm
 ```
 
 These are numerical source checks, with no game or provider qualification.

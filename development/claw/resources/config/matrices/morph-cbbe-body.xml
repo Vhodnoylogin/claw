@@ -1,0 +1,83 @@
+<MatrixPart schemaVersion="1" name="morph-cbbe-body">
+  <Rule source="Arms" target="CLAWArmGirth" gain="-0.6027545" cap="1" />
+  <Rule source="Back" target="CLAWTorsoBackWide" gain="0.0539491" cap="1" />
+  <Rule source="Back" target="CLAWTorsoShoulderGirth" gain="0.0832680495" cap="1" />
+  <Rule source="BackWing_v2" target="CLAWTorsoBackWide" gain="-7.68e-05" cap="1" />
+  <Rule source="BackWing_v2" target="CLAWTorsoShoulderGirth" gain="0.0416340248" cap="1" />
+  <Rule source="Belly" target="CLAWTorsoBellyRound" gain="0.8418305" cap="1" />
+  <Rule source="BellyFrontDownFat_v2" target="CLAWTorsoGirth" gain="0.0068668" cap="0.25" />
+  <Rule source="BellyFrontUpFat_v2" target="CLAWTorsoBellyRound" gain="0.8409847" cap="1" />
+  <Rule source="BellyFrontUpFat_v2" target="CLAWTorsoGirth" gain="0.0169676" cap="0.25" />
+  <Rule source="BellySideDownFat_v2" target="CLAWTorsoGirth" gain="0.0114136" cap="0.25" />
+  <Rule source="BellySideUpFat_v2" target="CLAWTorsoGirth" gain="0.008306" cap="0.25" />
+  <Rule source="BellyUnder_v2" target="CLAWTorsoGirth" gain="0.0021572" cap="0.25" />
+  <Rule source="BigBelly" target="CLAWTorsoBellyRound" gain="4.7562522" cap="1" />
+  <Rule source="BigTorso" target="CLAWTorsoGirth" gain="0.8702332" cap="0.25" />
+  <Rule source="BreastFlatness" target="CLAWTorsoBreastSize" gain="-3.132269375" cap="1" />
+  <Rule source="BreastFlatness2" target="CLAWTorsoBreastSize" gain="-2.452989125" cap="1" />
+  <Rule source="Breasts" target="CLAWTorsoBreastSize" gain="1.774519250" cap="1" />
+  <Rule source="BreastsFantasy" target="CLAWTorsoBreastSize" gain="2.241403125" cap="1" />
+  <Rule source="BreastsGone" target="CLAWTorsoBreastSize" gain="-1.909892250" cap="1" />
+  <Rule source="BreastsNewSH" target="CLAWTorsoBreastSize" gain="2.61619625" cap="1" />
+  <Rule source="BreastsNewSHSymmetry" target="CLAWTorsoBreastSize" gain="-0.06418410625" cap="1" />
+  <Rule source="BreastsSmall" target="CLAWTorsoBreastSize" gain="-1.362968875" cap="1" />
+  <Rule source="BreastsSmall2" target="CLAWTorsoBreastSize" gain="-1.0437761125" cap="1" />
+  <Rule source="CalfFBThicc_v2" target="CLAWLegCalfGirth" gain="0.2419787" cap="1" />
+  <Rule source="CalfSize" target="CLAWLegCalfGirth" gain="0.2234911" cap="1" />
+  <Rule source="CalfSmooth" target="CLAWLegCalfGirth" gain="-0.1904419" cap="1" />
+  <Rule source="ChestDepth" target="CLAWTorsoChestSize" gain="1.25152" cap="1" />
+  <Rule source="ChestWidth" target="CLAWTorsoBackWide" gain="2.3957495" cap="1" />
+  <Rule source="ChestWidth" target="CLAWTorsoRibcageWidth" gain="0.74" cap="1" function="positive" />
+  <Rule source="ChestWidth" target="CLAWTorsoShoulderGirth" gain="0.0999216594" cap="1" />
+  <Rule source="ChubbyArms" target="CLAWArmGirth" gain="1.4585297" cap="1" />
+  <Rule source="ChubbyLegs" target="CLAWLegThighGirth" gain="0.5638285" cap="1" />
+  <Rule source="ChubbyLegs" target="CLAWLegCalfGirth" gain="0.7995872" cap="1" />
+  <Rule source="ChubbyWaist" target="CLAWTorsoGirth" gain="0.3787508" cap="0.25" />
+  <Rule source="DoubleMelon" target="CLAWTorsoBreastSize" gain="1.966421375" cap="1" />
+  <Rule source="ForearmSize" target="CLAWArmGirth" gain="0.1461806" cap="1" />
+  <Rule source="HipNarrow_v2" target="CLAWTorsoFlankWidth" gain="-0.1300842" cap="1" />
+  <Rule source="HipUpperWidth" target="CLAWTorsoFlankWidth" gain="0.1502059" cap="1" />
+  <Rule source="Hips" target="CLAWTorsoFlankWidth" gain="0.2583189" cap="1" />
+  <Rule source="LegsThin" target="CLAWLegThighGirth" gain="-0.0750078" cap="1" />
+  <Rule source="LegsThin" target="CLAWLegCalfGirth" gain="-0.5123435" cap="1" />
+  <Rule source="MuscleArms" target="CLAWTorsoShoulderGirth" gain="0.0333072198" cap="1" />
+  <Rule source="MuscleBack_v2" target="CLAWTorsoBackWide" gain="0.2253011" cap="1" />
+  <Rule source="MuscleBack_v2" target="CLAWTorsoShoulderGirth" gain="0.0832680495" cap="1" />
+  <Rule source="MuscleLegs" target="CLAWLegThighGirth" gain="0.0909639" cap="1" />
+  <Rule source="MuscleLegs" target="CLAWLegCalfGirth" gain="0.1146021" cap="1" />
+  <Rule source="MuscleMoreArms_v2" target="CLAWTorsoShoulderGirth" gain="0.0333072198" cap="1" />
+  <Rule source="MuscleMoreLegs_v2" target="CLAWLegThighGirth" gain="0.0116753" cap="1" />
+  <Rule source="MuscleMoreLegs_v2" target="CLAWLegCalfGirth" gain="0.1235371" cap="1" />
+  <Rule source="MusclePecs" target="CLAWTorsoChestSize" gain="0.0058101" cap="1" />
+  <Rule source="PregnancyBelly" target="CLAWTorsoGirth" gain="2.0480308" cap="0.25" />
+  <Rule source="ShoulderWidth" target="CLAWTorsoShoulderGirth" gain="-0.249804149" cap="1" />
+  <Rule source="SlimThighs" target="CLAWLegThighGirth" gain="-0.3173357" cap="1" />
+  <Rule source="SlimThighs" target="CLAWLegCalfGirth" gain="-0.0044308" cap="1" />
+  <Rule source="SternumDepth" target="CLAWTorsoChestSize" gain="-0.024982" cap="1" />
+  <Rule source="ThighFBThicc_v2" target="CLAWLegThighGirth" gain="0.087699" cap="1" />
+  <Rule source="ThighFBThicc_v2" target="CLAWLegCalfGirth" gain="0.0039848" cap="1" />
+  <Rule source="ThighInsideThicc_v2" target="CLAWLegThighGirth" gain="0.0647688" cap="1" />
+  <Rule source="ThighInsideThicc_v2" target="CLAWLegCalfGirth" gain="0.0039114" cap="1" />
+  <Rule source="ThighOutsideThicc_v2" target="CLAWLegThighGirth" gain="0.1340431" cap="1" />
+  <Rule source="ThighOutsideThicc_v2" target="CLAWLegCalfGirth" gain="0.0051919" cap="1" />
+  <Rule source="Thighs" target="CLAWLegThighGirth" gain="0.2889533" cap="1" />
+  <Rule source="Thighs" target="CLAWLegCalfGirth" gain="0.0272986" cap="1" />
+  <Rule source="TummyTuck" target="CLAWTorsoWaistNarrow" gain="0.1279116" cap="1" />
+  <Rule source="TummyTuck" target="CLAWTorsoGirth" gain="0.0414088" cap="0.25" />
+  <Rule source="UNPHip_v2" target="CLAWTorsoFlankWidth" gain="0.2488622" cap="1" />
+  <Rule source="Waist" target="CLAWTorsoWaistNarrow" gain="-0.6111171" cap="1" />
+  <Rule source="Waist" target="CLAWTorsoGirth" gain="0.105898" cap="0.25" />
+  <Rule source="WideWaistLine" target="CLAWTorsoGirth" gain="0.086616" cap="0.25" />
+  <Rule source="Arms" target="CLAWArmLean" gain="0.6027545" cap="1" function="positive" />
+  <Rule source="BigTorso" target="CLAWTorsoLean" gain="0.8702332" cap="1" function="negative" />
+  <Rule source="CalfSize" target="CLAWLegCalfLean" gain="0.2234911" cap="1" function="negative" />
+  <Rule source="ChubbyArms" target="CLAWArmLean" gain="1.4585297" cap="1" function="negative" />
+  <Rule source="ChubbyLegs" target="CLAWLegThighLean" gain="0.5638285" cap="1" function="negative" />
+  <Rule source="ChubbyLegs" target="CLAWLegCalfLean" gain="0.7995872" cap="1" function="negative" />
+  <Rule source="ChubbyWaist" target="CLAWTorsoLean" gain="0.3787508" cap="1" function="negative" />
+  <Rule source="LegsThin" target="CLAWLegThighLean" gain="0.0750078" cap="1" function="positive" />
+  <Rule source="LegsThin" target="CLAWLegCalfLean" gain="0.5123435" cap="1" function="positive" />
+  <Rule source="SlimThighs" target="CLAWLegThighLean" gain="0.3173357" cap="1" function="positive" />
+  <Rule source="SlimThighs" target="CLAWLegCalfLean" gain="0.0044308" cap="1" function="positive" />
+  <Rule source="Thighs" target="CLAWLegThighLean" gain="0.2889533" cap="1" function="negative" />
+</MatrixPart>

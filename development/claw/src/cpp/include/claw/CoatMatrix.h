@@ -1,13 +1,13 @@
 #pragma once
 
 #include "claw/ColourMath.h"
-#include "claw/MorphProfiles.h"
+#include "claw/MatrixXml.h"
+#include <set>
+#include <utility>
 
 namespace claw::appearance {
 inline constexpr auto coatMatrixRelativePath = "SKSE/Plugins/CLAW/CoatMatrix.xml";
 
-// These are mathematical channels, not SKEE morph identifiers.
-using CoatValues = std::map<std::string, float, std::less<>>;
 inline CoatValues coatInputs(const Colours& colours, std::uint64_t seed) {
     const float unitSeed = static_cast<float>(seed >> 40) / 16777215.F;
     const bool skinOnly = colours.hasSkin && !colours.hasHair;
@@ -45,22 +45,31 @@ inline CoatValues coatInputs(const Colours& colours, std::uint64_t seed) {
 }
 
 class CoatMatrix {
+    static constexpr std::size_t byteLimit = 65536;
 public:
-    static CoatMatrix parse(std::string_view xml) {
+    static CoatMatrix loadFile(const std::filesystem::path& path) {
+        return load(config::readXml(path, byteLimit), path);
+    }
+    static CoatMatrix parse(std::string_view xml) { return load(xml, {}); }
+
+private:
+    static CoatMatrix load(std::string_view xml, const std::filesystem::path& index) {
         pugi::xml_document document;
         if (!document.load_buffer(xml.data(), xml.size(), pugi::parse_default, pugi::encoding_utf8))
             throw std::invalid_argument("Malformed coat matrix");
         const auto root = document.document_element();
+        const std::string_view schema = root.attribute("schemaVersion").value();
         if (std::string_view(root.name()) != "CoatMatrix" || root.next_sibling() ||
-            std::string_view(root.attribute("schemaVersion").value()) != "1" ||
-            root.first_attribute().next_attribute())
+            (schema != "1" && (schema != "2" || index.empty() || !config::bounded(xml, byteLimit) ||
+                               !config::printable(xml, config::Text::ascii))) ||
+            !config::attributes(root, {"schemaVersion"}))
             throw std::invalid_argument("Unsupported coat matrix schema");
+        config::MatrixParts parts(index, "coat-", schema == "2" ? byteLimit - xml.size() : 0);
         const auto sources = coatInputs({}, 0);
-        CoatMatrix result;
+        std::vector<MorphLinkRule> rules;
         std::set<std::pair<std::string, std::string>> edges;
         std::map<std::string, float> caps;
-        for (auto node : root.children()) {
-            auto rule = MorphProfileCatalog::parseRule(node);
+        for (auto& rule : parts.rules(root, schema == "2")) {
             if (!morphRuleWellFormed(rule) || (!rule.constant() && !sources.contains(rule.source)))
                 throw std::invalid_argument("Unknown coat matrix input or invalid rule");
             if (!rule.active()) continue;
@@ -68,19 +77,24 @@ public:
                 throw std::invalid_argument("Duplicate coat matrix edge");
             const auto [it, added] = caps.emplace(rule.target, rule.cap);
             if (it->second != rule.cap || caps.size() > CLAW_MATRIX_MAX_TARGETS ||
-                result.rules_.size() >= CLAW_MATRIX_MAX_RULES)
+                rules.size() >= CLAW_MATRIX_MAX_RULES)
                 throw std::invalid_argument("Invalid coat matrix dimensions or target cap");
-            result.rules_.push_back(std::move(rule));
+            rules.push_back(std::move(rule));
         }
-        if (result.rules_.empty()) throw std::invalid_argument("Empty coat matrix");
+        if (rules.empty()) throw std::invalid_argument("Empty coat matrix");
+        CoatMatrix result;
+        result.plan_ = ChannelPlan<CoatValues::key_compare>(rules);
         return result;
     }
 
+public:
     CoatValues evaluate(const Colours& colours, std::uint64_t seed) const {
-        return evaluateNamed(rules_, coatInputs(colours, seed));
+        const auto inputs = coatInputs(colours, seed);
+        return plan_.evaluate([&](const std::string& name) { return inputs.at(name); },
+                              NamedOutput<CoatValues>{});
     }
 
 private:
-    std::vector<MorphLinkRule> rules_;
+    ChannelPlan<CoatValues::key_compare> plan_;
 };
 }

@@ -1,8 +1,10 @@
 #pragma once
 #include "claw/ColourMath.h"
-#include <pugixml.hpp>
+#include "claw/ConfigXml.h"
+#include <algorithm>
 #include <array>
 #include <charconv>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <limits>
@@ -33,11 +35,13 @@ inline constexpr CoatSurface chestCoatSurface{"body_CLAWChest", "head.dds", "und
 inline constexpr auto chestCoatRole = vrEarCoatRole + 1;
 inline constexpr auto coatRuntimeRoleCount = chestCoatRole + 1;
 
+inline constexpr std::size_t maxCoatTokenBytes = 64;
+inline constexpr std::size_t maxCoatKeyBytes = 2 * maxCoatTokenBytes + 1; // pack/pattern
 inline bool coatToken(std::string_view value) {
     const auto stem = value.substr(0, value.find('.'));
     const bool reserved = stem == "con" || stem == "prn" || stem == "aux" || stem == "nul" ||
         (stem.size() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")) && stem[3] >= '1' && stem[3] <= '9');
-    return !reserved && !value.empty() && value.size() <= 64 && value.front() != '.' && value.back() != '.' &&
+    return !reserved && !value.empty() && value.size() <= maxCoatTokenBytes && value.front() != '.' && value.back() != '.' &&
         value.find("..") == value.npos && std::all_of(value.begin(), value.end(), [](unsigned char c) {
             return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
         });
@@ -63,23 +67,31 @@ inline bool coatDigest(std::string_view value) {
         return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
     });
 }
-struct CoatSelection { std::uint32_t actor{}, base{}, sex{}; std::string pattern; };
+// Both CCPT and DDS store 32-bit little-endian words at fixed header offsets.
+inline std::uint32_t coatWord(std::span<const char> bytes, std::size_t offset) {
+    std::uint32_t value{};
+    for (unsigned i = 0; i != 4; ++i) value |= std::uint32_t(static_cast<unsigned char>(bytes[offset + i])) << (8 * i);
+    return value;
+}
+struct CoatSelection {
+    std::uint32_t actor{}, base{}, sex{};
+    std::string pattern;
+    static constexpr std::size_t headerBytes = 16, maxBytes = headerBytes + maxCoatKeyBytes;
+    static constexpr bool acceptsSize(std::size_t n) { return n > headerBytes && n <= maxBytes; }
+};
 inline std::vector<char> writeCoatSelection(const CoatSelection& value) {
     if (!value.actor || !value.base || value.sex > 1 || !coatKey(value.pattern)) throw std::invalid_argument("Invalid coat selection record");
     std::vector<char> bytes;
+    bytes.reserve(CoatSelection::headerBytes + value.pattern.size());
     for (const auto word : {value.actor, value.base, value.sex, static_cast<std::uint32_t>(value.pattern.size())})
         for (unsigned i = 0; i != 4; ++i) bytes.push_back(static_cast<char>((word >> (8 * i)) & 255));
     bytes.insert(bytes.end(), value.pattern.begin(), value.pattern.end()); return bytes;
 }
 inline CoatSelection readCoatSelection(std::span<const char> bytes) {
-    if (bytes.size() <= 16 || bytes.size() > 145) throw std::invalid_argument("Invalid coat selection length");
-    const auto word = [&](unsigned offset) {
-        std::uint32_t value{};
-        for (unsigned i = 0; i != 4; ++i) value |= std::uint32_t(static_cast<unsigned char>(bytes[offset + i])) << (8 * i);
-        return value;
-    };
-    CoatSelection value{word(0), word(4), word(8), std::string(bytes.data() + 16, bytes.size() - 16)};
-    if (word(12) != value.pattern.size() || !value.actor || !value.base || value.sex > 1 || !coatKey(value.pattern))
+    if (!CoatSelection::acceptsSize(bytes.size())) throw std::invalid_argument("Invalid coat selection length");
+    const auto pattern = bytes.subspan(CoatSelection::headerBytes);
+    CoatSelection value{coatWord(bytes, 0), coatWord(bytes, 4), coatWord(bytes, 8), std::string(pattern.data(), pattern.size())};
+    if (coatWord(bytes, 12) != pattern.size() || !value.actor || !value.base || value.sex > 1 || !coatKey(value.pattern))
         throw std::invalid_argument("Invalid coat selection payload");
     return value;
 }
@@ -97,11 +109,7 @@ struct CoatDDSInfo {
 };
 inline std::optional<CoatDDSInfo> coatDDSHeader(std::span<const char> data) {
     if (data.size() < 128 || std::string_view(data.data(), 4) != "DDS ") return std::nullopt;
-    const auto word = [&](unsigned offset) {
-        std::uint32_t value{};
-        for (unsigned i = 0; i != 4; ++i) value |= std::uint32_t(static_cast<unsigned char>(data[offset + i])) << (i * 8);
-        return value;
-    };
+    const auto word = [&](unsigned offset) { return coatWord(data, offset); };
     CoatDDSInfo result{word(16), word(12), std::max(1U, word(28))};
     if (word(4) != 124 || word(76) != 32 || result.width == 0 || result.height == 0 ||
         result.width > 16384 || result.height > 16384 || (word(8) & 0x1007) != 0x1007 ||
@@ -162,28 +170,16 @@ template<class Observe> std::optional<CoatDimensions> coatPatternDimensions(
     }
     return dimensions;
 }
-// Source and measured palette coordinates are normalized sRGB. Compare in
-// linear RGB, never compare a linear DDS mean with an encoded source directly.
-inline double coatLinear(double value) {
-    return value <= .04045 ? value / 12.92 : std::pow((value + .055) / 1.055, 2.4);
-}
-inline double coatDistance(const RGB& left, const RGB& right) {
-    double sum{};
-    for (unsigned i = 0; i < 3; ++i) { const auto delta = coatLinear(left[i]) - coatLinear(right[i]); sum += delta * delta; }
-    return sum;
-}
 class CoatLibrary final {
 public:
     static CoatLibrary parse(std::string_view xml) {
-        if (xml.empty() || xml.size() > 1024 * 1024 || xml.find('&') != xml.npos ||
-            xml.find("<!") != xml.npos || xml.find("<?") != xml.npos) fail("Expected bounded generated coat XML");
-        for (const unsigned char ch : xml)
-            if ((ch < 32 && ch != 9 && ch != 10 && ch != 13) || ch >= 127) fail("Coat XML must be printable ASCII");
+        if (!config::bounded(xml, 1024 * 1024)) fail("Expected bounded generated coat XML");
+        if (!config::printable(xml, config::Text::ascii)) fail("Coat XML must be printable ASCII");
         pugi::xml_document doc;
         if (!doc.load_buffer(xml.data(), xml.size(), pugi::parse_default, pugi::encoding_utf8)) fail("Malformed coat XML");
         const auto root = doc.document_element();
         const std::string_view schema = root.attribute("schemaVersion").value();
-        if (std::string_view(root.name()) != "CoatLibrary" || !attributes(root, {"schemaVersion", "id", "sourceArchiveSha256"}) ||
+        if (std::string_view(root.name()) != "CoatLibrary" || !config::attributes(root, {"schemaVersion", "id", "sourceArchiveSha256"}) ||
             (schema != "1" && schema != "2")) fail("Unsupported coat schema");
         unsigned roots{}; for (const auto node : doc.children()) if (node.type() == pugi::node_element) ++roots;
         if (roots != 1) fail("Coat XML requires one root");
@@ -194,7 +190,7 @@ public:
             surfaces.first_attribute() || patterns.first_attribute()) fail("Expected exact Surfaces and Patterns groups");
         std::set<std::string> surfaceNames;
         for (const auto node : surfaces.children()) {
-            if (std::string_view(node.name()) != "Surface" || !attributes(node, {"name", "texture", "group"}) || node.first_child()) fail("Invalid coat surface");
+            if (std::string_view(node.name()) != "Surface" || !config::attributes(node, {"name", "texture", "group"}) || node.first_child()) fail("Invalid coat surface");
             const std::string_view name = node.attribute("name").value();
             const auto found = std::find_if(coatSurfaces.begin(), coatSurfaces.end(), [name](const auto& value) { return value.name == name; });
             if (found == coatSurfaces.end() || found->texture != node.attribute("texture").value() ||
@@ -205,7 +201,7 @@ public:
         for (const auto node : patterns.children()) {
             const bool palette = bool(node.attribute("furR"));
             if (std::string_view(node.name()) != "Pattern" ||
-                !(palette ? attributes(node, {"id", "label", "furR", "furG", "furB"}) : attributes(node, {"id", "label"}))) fail("Invalid coat pattern attributes");
+                !(palette ? config::attributes(node, {"id", "label", "furR", "furG", "furB"}) : config::attributes(node, {"id", "label"}))) fail("Invalid coat pattern attributes");
             CoatPattern pattern; pattern.id = node.attribute("id").value(); pattern.label = node.attribute("label").value();
             if (!coatToken(pattern.id) || pattern.label.empty() || pattern.label.size() > 128) fail("Invalid coat pattern identity");
             if (palette) {
@@ -213,7 +209,7 @@ public:
                 if (!valid(*pattern.fur)) fail("Invalid measured coat palette");
             }
             for (const auto texture : node.children()) {
-                if (std::string_view(texture.name()) != "Texture" || !attributes(texture, {"name", "path", "bytes", "sha256"}) || texture.first_child()) fail("Invalid coat texture entry");
+                if (std::string_view(texture.name()) != "Texture" || !config::attributes(texture, {"name", "path", "bytes", "sha256"}) || texture.first_child()) fail("Invalid coat texture entry");
                 const std::string name = texture.attribute("name").value();
                 const std::string path = texture.attribute("path").value();
                 const auto expected = "textures/actors/character/werewolf/claw/" + result.id_ + "/" + pattern.id + "/" + name;
@@ -255,11 +251,6 @@ private:
         float value{}; const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
         if (text.empty() || ec != std::errc{} || end != text.data() + text.size() || !std::isfinite(value)) fail("Invalid finite palette coordinate");
         return value;
-    }
-    static bool attributes(pugi::xml_node node, std::initializer_list<std::string_view> expected) {
-        std::set<std::string_view> found;
-        for (const auto attr : node.attributes()) if (!found.emplace(attr.name()).second || std::find(expected.begin(), expected.end(), attr.name()) == expected.end()) return false;
-        return found.size() == expected.size();
     }
 };
 }

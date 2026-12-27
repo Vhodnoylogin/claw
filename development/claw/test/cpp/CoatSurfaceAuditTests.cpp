@@ -266,16 +266,17 @@ int main() {
         require(!cache.publish(2, 1, 100, true, rows) && cache.pending(1), "Stale completion changed current request");
         require(cache.publish(1, 7, 100, true, rows), "Valid observed snapshot rejected");
         const auto first = cache.read(100);
-        require(first.find("\"sample\":\"1\"") != first.npos && first.find("\"modelGeneration\":\"7\"") != first.npos &&
-            first.find("\"ageMs\":0") != first.npos, "Sample/generation/freshness metadata missing");
-        require(first.find("textures\\\\actual\\\\body.dds") != first.npos && first.find("textures\\\\bound\\\\different.dds") != first.npos,
-            "Texture-set path and bound resource observation were conflated");
-        require(first.find("\"tint\":[0.125,1.5,-0.25]") != first.npos && first.find("18446744073709551615") != first.npos,
-            "Actual tint or 64-bit flags lost precision or were clamped");
-        require(first.find("\"originalPropertyAlpha\":0.25") != first.npos &&
-            first.find("\"originalShaderFlags\":\"34359738368\"") != first.npos, "Retained donor alpha and flags were conflated");
-        require(first.find("\"hasFadeNode\":false") != first.npos && first.find("\"originalHasFadeNode\":true") != first.npos &&
-            first.find("\"sameFadeNode\":false") != first.npos, "Fade association diagnostics invented a shared node");
+        constexpr std::string_view expected =
+            R"({"schema":1,"stringEncoding":"bytes-u00xx","sample":"1","modelGeneration":"7","leaseRootCurrent":true,)"
+            R"("surfaces":[{"name":"body","managed":true,"materialType":2,"feature":5,)"
+            R"("diffusePath":"textures\\actual\\body.dds","diffuseResource":"textures\\bound\\different.dds",)"
+            R"("tint":[0.125,1.5,-0.25],"materialAlpha":0.75,"propertyAlpha":0.5,"originalPropertyAlpha":0.25,)"
+            R"("hasFadeNode":false,"originalHasFadeNode":true,"sameFadeNode":false,)"
+            R"("shaderFlags":"18446744073709551615","originalShaderFlags":"34359738368","noTint":2,)"
+            R"("tracked":true,"ownProperty":true,"ownMaterial":true,"ownGuard":false,"ownTextureSet":false,)"
+            R"("ownDiffuse":false,"healthyLease":false}],"ageMs":0})";
+        require(first == expected && joined(coatAuditChunks(first)) == expected,
+            "Single and chunked audit must preserve the exact observed fields, types, order and escaping");
         require(!cache.read(2100).empty() && cache.read(2101).empty() && cache.read(99).empty(), "Stale or backward-clock audit remained available");
         require(cache.begin(3) && cache.read(101).empty(), "New sampling request exposed previous sample");
         cache.cancel(1); require(cache.pending(3), "Old cancellation erased a newer request");

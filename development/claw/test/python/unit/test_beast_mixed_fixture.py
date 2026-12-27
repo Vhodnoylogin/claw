@@ -1,12 +1,15 @@
 """Source-case invariants and binary-reader rejection tests; no installed inputs."""
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import struct
 import unittest
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/python/build-tools"))
+import matrix_parts
 HERE = ROOT / "test/resources/inspection/beast-mixed-families"
 SPEC = importlib.util.spec_from_file_location("claw_beast_mixed_fixture", HERE / "build_fixture.py")
 fixture = importlib.util.module_from_spec(SPEC)
@@ -99,7 +102,7 @@ class BeastMixedFixtureTests(unittest.TestCase):
         bindings = ET.parse(HERE / "BodyFamilyBindings.xml").getroot()
         self.assertEqual(bindings.tag, "BodyFamilyBindings")
         self.assertEqual(len(bindings), 4)
-        profiles = {p.get("id"): p for p in ET.parse(ROOT / "resources/profiles/MorphLinks.xml").getroot()}
+        profiles = {p.get("id"): p for p in matrix_parts.load(ROOT / matrix_parts.CONFIG / matrix_parts.MORPH)}
         for actor in self.contract["actors"][4:]:
             profile = actor["expectedProfile"]
             self.assertEqual(profiles[profile].get("sex"), "female")

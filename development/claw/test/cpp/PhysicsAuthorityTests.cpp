@@ -314,6 +314,18 @@ void finiteObservationPathIsUnchanged() {
 }
 }
 int main() {
+    struct Section { unsigned vertices, triangles, strips; bool triList; };
+    std::array sections{Section{0, 0, 0, true}, Section{1056, 704, 0, true}};
+    assert(claw::indexedPhysicsTriangles(sections) == 704);
+    sections[0].strips = 1;
+    assert(!claw::indexedPhysicsTriangles(sections));
+    sections[0] = {1, 0, 0, true};
+    assert(!claw::indexedPhysicsTriangles(sections));
+    sections[0] = {};
+    sections[1].triList = false;
+    assert(!claw::indexedPhysicsTriangles(sections));
+    sections[1] = {};
+    assert(!claw::indexedPhysicsTriangles(sections));
     fixedProfileAliasRequiresExactOwnRouteAndEvaluator();
     fixedProfileAliasRejectsPartialOrForeignEvidence();
     rejectionSurvivesDroppedReceiptsAndLifecycle(); cleanupRevocationIsIndependentOfFirstTerminalReason();

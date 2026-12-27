@@ -1,0 +1,5 @@
+<MatrixPart schemaVersion="1" name="coat-selection">
+  <Rule source="colour.available" target="coat.colour-available" gain="1" cap="1" />
+  <Rule source="seed" target="coat.variation" gain="1" cap="1" />
+  <Rule source="seed" target="coat.selector" gain="1" cap="1" />
+</MatrixPart>

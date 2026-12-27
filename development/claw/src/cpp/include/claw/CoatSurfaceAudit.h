@@ -2,8 +2,13 @@
 #include "claw/ColourMath.h"
 #include <algorithm>
 #include <charconv>
+#include <cmath>
+#include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace claw::appearance {
@@ -89,16 +94,21 @@ inline bool completeCoatLease(const std::vector<CoatSurfaceObservation>& rows, s
     }
     return count && count == expected + optionalEarMatches + optionalChestMatches;
 }
-inline std::string coatAuditQuote(std::string_view value) {
+inline void appendAuditQuote(std::string& result, std::string_view value) {
     constexpr char hex[] = "0123456789abcdef";
-    std::string result{"\""};
+    result += '"';
     for (unsigned char byte : value) {
         if (byte == '"' || byte == '\\') { result += '\\'; result += static_cast<char>(byte); }
         else if (byte < 32 || byte >= 127) {
             result += "\\u00"; result += hex[byte >> 4]; result += hex[byte & 15];
         } else result += static_cast<char>(byte);
     }
-    return result + '"';
+    result += '"';
+}
+inline std::string coatAuditQuote(std::string_view value) {
+    std::string result;
+    appendAuditQuote(result, value);
+    return result;
 }
 inline std::string coatAuditNumber(float value) {
     if (!std::isfinite(value)) return "null";
@@ -106,39 +116,73 @@ inline std::string coatAuditNumber(float value) {
     const auto [end, ec] = std::to_chars(text, text + sizeof(text), value);
     return ec == std::errc{} ? std::string(text, end) : "null";
 }
+// Only 64-bit identifiers and shader flags are decimal strings. Missing fields
+// have an explicit null value, including an unobserved boolean distinct from false.
+struct CoatAuditFields {
+    std::string& out;
+
+    void write(bool value) { out += value ? "true" : "false"; }
+    void write(int value) { out += std::to_string(value); }
+    void write(float value) { out += coatAuditNumber(value); }
+    void write(std::string_view value) { appendAuditQuote(out, value); }
+    void write(std::uint64_t value) {
+        char digits[std::numeric_limits<std::uint64_t>::digits10 + 1];
+        const auto end = std::to_chars(digits, digits + sizeof(digits), value).ptr;
+        out += '"'; out.append(digits, end); out += '"';
+    }
+    void write(const RGB& rgb) {
+        out += '['; write(rgb[0]); out += ','; write(rgb[1]); out += ','; write(rgb[2]); out += ']';
+    }
+    template<class T> void write(const std::optional<T>& value) {
+        if (value) write(*value);
+        else out += "null";
+    }
+    void operator()(std::string_view key, const auto& value) {
+        if (!out.empty() && out.back() != '{') out += ',';
+        out += '"'; out += key; out += "\":";
+        write(value);
+    }
+};
+
 inline std::string coatAuditRows(const std::vector<CoatSurfaceObservation>& rows) {
     if (rows.empty() || rows.size() > coatAuditMaxSurfaces) return {};
     std::string result{"["};
-    const auto boolean = [](bool value) { return value ? "true" : "false"; };
+    result.reserve(rows.size() * coatAuditMaxRowsBytes / coatAuditMaxSurfaces);
+    CoatAuditFields field{result};
     for (const auto& row : rows) {
         if (row.name.size() > coatAuditMaxName || (row.diffusePath && row.diffusePath->size() > coatAuditMaxPath) ||
             (row.diffuseResource && row.diffuseResource->size() > coatAuditMaxPath) || row.noTint < -1 || row.noTint > 3) return {};
         if (result.size() > 1) result += ',';
-        result += "{\"name\":" + coatAuditQuote(row.name) + ",\"managed\":" + boolean(row.managed);
-        if (row.geometryId) result += ",\"geometryId\":" + coatAuditQuote(std::to_string(row.geometryId));
-        result += ",\"materialType\":" + (row.materialType ? std::to_string(*row.materialType) : "null");
-        result += ",\"feature\":" + (row.feature ? std::to_string(*row.feature) : "null");
-        result += ",\"diffusePath\":" + (row.diffusePath ? coatAuditQuote(*row.diffusePath) : "null");
-        result += ",\"diffuseResource\":" + (row.diffuseResource ? coatAuditQuote(*row.diffuseResource) : "null");
-        result += ",\"tint\":";
-        if (row.tint) result += '[' + coatAuditNumber((*row.tint)[0]) + ',' + coatAuditNumber((*row.tint)[1]) + ',' + coatAuditNumber((*row.tint)[2]) + ']';
-        else result += "null";
-        result += ",\"materialAlpha\":" + (row.materialAlpha ? coatAuditNumber(*row.materialAlpha) : "null");
-        result += ",\"propertyAlpha\":" + (row.propertyAlpha ? coatAuditNumber(*row.propertyAlpha) : "null");
-        result += ",\"originalPropertyAlpha\":" + (row.originalPropertyAlpha ? coatAuditNumber(*row.originalPropertyAlpha) : "null");
-        result += ",\"hasFadeNode\":" + (row.hasFadeNode ? std::string(boolean(*row.hasFadeNode)) : "null");
-        result += ",\"originalHasFadeNode\":" + (row.originalHasFadeNode ? std::string(boolean(*row.originalHasFadeNode)) : "null");
-        result += ",\"sameFadeNode\":" + (row.sameFadeNode ? std::string(boolean(*row.sameFadeNode)) : "null");
-        // Decimal string preserves all 64 flag bits in JSON consumers.
-        result += ",\"shaderFlags\":" + (row.shaderFlags ? coatAuditQuote(std::to_string(*row.shaderFlags)) : "null");
-        result += ",\"originalShaderFlags\":" + (row.originalShaderFlags ? coatAuditQuote(std::to_string(*row.originalShaderFlags)) : "null");
-        result += ",\"noTint\":" + std::to_string(row.noTint) + ",\"tracked\":" + boolean(row.tracked);
-        result += ",\"ownProperty\":" + std::string(boolean(row.ownProperty)) + ",\"ownMaterial\":" + boolean(row.ownMaterial);
-        result += ",\"ownGuard\":" + std::string(boolean(row.ownGuard)) + ",\"ownTextureSet\":" + boolean(row.ownTextureSet);
-        result += ",\"ownDiffuse\":" + std::string(boolean(row.ownDiffuse)) + ",\"healthyLease\":" + boolean(row.healthyLease) + '}';
+        result += '{';
+        field("name", row.name);
+        field("managed", row.managed);
+        if (row.geometryId) field("geometryId", row.geometryId);
+        field("materialType", row.materialType);
+        field("feature", row.feature);
+        field("diffusePath", row.diffusePath);
+        field("diffuseResource", row.diffuseResource);
+        field("tint", row.tint);
+        field("materialAlpha", row.materialAlpha);
+        field("propertyAlpha", row.propertyAlpha);
+        field("originalPropertyAlpha", row.originalPropertyAlpha);
+        field("hasFadeNode", row.hasFadeNode);
+        field("originalHasFadeNode", row.originalHasFadeNode);
+        field("sameFadeNode", row.sameFadeNode);
+        field("shaderFlags", row.shaderFlags);
+        field("originalShaderFlags", row.originalShaderFlags);
+        field("noTint", row.noTint);
+        field("tracked", row.tracked);
+        field("ownProperty", row.ownProperty);
+        field("ownMaterial", row.ownMaterial);
+        field("ownGuard", row.ownGuard);
+        field("ownTextureSet", row.ownTextureSet);
+        field("ownDiffuse", row.ownDiffuse);
+        field("healthyLease", row.healthyLease);
+        result += '}';
         if (result.size() > coatAuditMaxRowsBytes) return {};
     }
-    return result + ']';
+    result += ']';
+    return result;
 }
 
 // A request revokes the previous sample immediately. Callers supply a monotonic
@@ -160,15 +204,20 @@ public:
         if (!generation) { cancel(token); return false; }
         auto body = coatAuditRows(rows);
         if (body.empty()) { cancel(token); return false; }
-        std::string decision;
+        payload_ = R"({"schema":1,"stringEncoding":"bytes-u00xx")";
+        CoatAuditFields field{payload_};
+        field("sample", token);
+        field("modelGeneration", generation);
+        field("leaseRootCurrent", leaseRootCurrent);
         if (leaseRootCurrent && appliedVariation && *appliedVariation >= 0 && *appliedVariation <= 1 &&
             !appliedPattern.empty() && appliedPattern.size() <= 129) {
-            decision = ",\"coatDecision\":{\"pattern\":" + coatAuditQuote(appliedPattern) +
-                ",\"variation\":" + coatAuditNumber(*appliedVariation) + '}';
+            payload_ += ",\"coatDecision\":{";
+            field("pattern", appliedPattern);
+            field("variation", *appliedVariation);
+            payload_ += '}';
         }
-        payload_ = "{\"schema\":1,\"stringEncoding\":\"bytes-u00xx\",\"sample\":" + coatAuditQuote(std::to_string(token)) +
-            ",\"modelGeneration\":" + coatAuditQuote(std::to_string(generation)) +
-            ",\"leaseRootCurrent\":" + (leaseRootCurrent ? "true" : "false") + decision + ",\"surfaces\":" + body;
+        payload_ += ",\"surfaces\":";
+        payload_ += body;
         pending_ = 0; sampledAt_ = now; return true;
     }
     [[nodiscard]] std::string read(std::uint64_t now) const {

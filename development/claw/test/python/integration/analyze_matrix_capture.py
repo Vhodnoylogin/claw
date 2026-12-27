@@ -15,6 +15,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src/python/build-tools"))
+import matrix_parts
+
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 STAGES = {"linked-beast", "human-own-clear", "suppressed-own-clear"}
 ASCII_FOLD = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
@@ -251,7 +254,8 @@ class NativeMatrix:
 
     def verify(self):
         for path, expected in self.pins.items():
-            if not isinstance(expected, str) or not SHA256.fullmatch(expected) or digest(path) != expected:
+            read_hash = matrix_parts.fingerprint if path == self.xml else digest
+            if not isinstance(expected, str) or not SHA256.fullmatch(expected) or read_hash(path) != expected:
                 raise ValueError("Pinned file mismatch: " + str(path))
 
     def _run(self, arguments, text=""):

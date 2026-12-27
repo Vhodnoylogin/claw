@@ -613,12 +613,13 @@ def build(body_root, skeleton_file, output, morphbench_root, pynifly=None, write
         'Runtime dispatch, camera/neck appearance, morph reloads, IK and physical contacts remain unqualified.\n'
         'Existing ordinary-animation fur/skin defects are not repaired by Head-local isolation. Do not install.\n', encoding='utf-8')
     # All writes are new external evidence. Config does not touch a live profile.
-    from morphbench.api import MorphBench
-    from morphbench.config import Config
-    cfg = Config(out / 'morphbench.json')
+    # The historical snapshot owns both its reader and the matching facade.
+    reader = mb / 'morphbench/nifpatch.py'
+    facade = resource.morphbench_module(reader, 'api')
+    cfg = resource.morphbench_module(reader, 'config').Config(out / 'morphbench.json')
     cfg.set('language', 'en')
     cfg.set('pynifly', str(Path(api.__file__).resolve().parents[1]))
-    bench = MorphBench(cfg)
+    bench = facade.MorphBench(cfg)
     skeleton = api.NifFile(str(skeleton_file))
     source_files = [Path(__file__), Path(__file__).with_name('audit_head_isolation.py'),
                     Path(rig.__file__), Path(composed_vr.__file__), Path(vr_head.__file__), Path(resource.__file__), Path(visibility.__file__), Path(head_split.__file__),

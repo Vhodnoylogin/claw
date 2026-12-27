@@ -38,10 +38,9 @@ fixtures. An optional `test_` archive is generated separately.
 
 ## Releases and branches
 
-Release source, recipes, maintained publication records and reusable test source
-reach `main`. One active development branch starts from latest released `main`;
-obsolete task branches are retired after fresh remote, unique-commit and worktree
-checks. Preserve historical tags and release assets.
+Start `dev/<feature_name>` from `develop`. At release, synchronize `main`
+and `develop` at the same tested source revision including recipes, maintained
+publication records and reusable tests. Preserve historical tags and assets.
 
 An immutable release record identifies source commit, tool/dependency pins,
 archive/member hashes and actual validation. Generated archives are published

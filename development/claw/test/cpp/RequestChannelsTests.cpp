@@ -36,14 +36,22 @@ int main() {
     const claw::RequestBinding coatBinding{*newCoat, runtime};
     assert(channels.coat().finish(id, *newCoat, epoch, "coat file unavailable"));
     assert(pin.use_count() == 2); // Failed coat row keeps diagnostics, no pin.
-    const auto* error = claw::resolveActorRequest(channels.coat(), id, epoch, 0, &coatBinding, runtime);
+    const auto* error = channels.coat().resolve(id, epoch, 0, &coatBinding, runtime);
     assert(error && error->error == "coat file unavailable" && !error->owner);
-    assert(!claw::resolveActorRequest(channels.coat(), id, epoch, 0, &coatBinding, runtime + 1));
+    assert(!channels.coat().resolve(id, epoch, 0, &coatBinding, runtime + 1));
+    // A later request on another channel can acquire a fresh pin for the same actor.
+    assert(channels.coat().resolve(id, epoch, owner + 1, &coatBinding, runtime) == error);
+    assert(!channels.coat().resolve(id, epoch, owner + 1, nullptr, runtime));
+    assert(!channels.coat().resolve(id, epoch + 1, owner, &coatBinding, runtime));
+    const claw::RequestBinding noRuntime{*newCoat, 0};
+    assert(!channels.coat().resolve(id, epoch, 0, &noRuntime, 0));
+    assert(!channels.coat().finish(id, *newCoat, epoch + 1));
+    assert(channels.coat().resolve(id, epoch, owner, nullptr, 0) == error);
     assert(channels.body().owns(id, *body, epoch));
     assert(channels.body().finish(id, *body, epoch));
     assert(pin.use_count() == 1);
     coat = channels.coat().begin(id, epoch, owner, pin);
-    assert(coat && !claw::resolveActorRequest(channels.coat(), id, epoch, 0, &coatBinding, runtime));
+    assert(coat && !channels.coat().resolve(id, epoch, 0, &coatBinding, runtime));
     assert(channels.coat().find(id, owner, epoch)->error.empty());
 
     // Owner-qualified deletion clears both policies, while a late deletion for

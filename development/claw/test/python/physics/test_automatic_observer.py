@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import unittest
+from runtime_source import UNITS, definition
 
 ROOT = (Path(__file__).resolve().parents[3] / 'src/python/physics')
 spec = importlib.util.spec_from_file_location('claw_auto_build', ROOT/'build.py')
@@ -55,11 +56,14 @@ class AutomaticObserverTests(unittest.TestCase):
         self.assertIn('CLAWPhysicsData.NativeFitRequired() && !nativeSnapshot',sync)
 
     def test_native_observer_reads_provider_aggregate_and_never_papyrus_key_sum(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        observe = plugin.split('void observePhysics(RE::Actor* actor, bool retryPose) {',1)[1].split('bool readback(',1)[0]
-        self.assertIn('morphs->GetBodyMorphs',observe)
-        self.assertIn('morphs->ApplyBodyMorphs(skeeReference(actor), false)',observe)
-        self.assertNotIn('morphs->GetMorph(',observe)
+        observe = definition('PhysicsRuntime', 'void observePhysics(RE::Actor* actor, bool retryPose) {')
+        read = definition('MorphRuntime', 'float effectiveMorph(')
+        apply = definition('MorphRuntime', 'void applyObservedMorphs(')
+        self.assertIn('effectiveMorph(actor, name.c_str())', observe)
+        self.assertIn('morphs->GetBodyMorphs(skeeReference(actor), name)', read)
+        self.assertIn('applyObservedMorphs(actor)', observe)
+        self.assertLess(apply.index('invalidateSurfaceAudit'), apply.index('morphs->ApplyBodyMorphs(skeeReference(actor), false)'))
+        self.assertNotIn('morphs->GetMorph(', observe + read)
         self.assertIn('binding.pointer != actor',observe)
         host = (ROOT/'papyrus/CLAWPhysicsHost.psc').read_text()
         self.assertIn('ElseIf outcome == 6',host)
@@ -67,23 +71,21 @@ class AutomaticObserverTests(unittest.TestCase):
         self.assertIn('ElseIf kind == "snapshot" && acceptedMode == 1\n        CLAWPhysicsNative.AcknowledgeSnapshot(target, generation, token)',host)
         self.assertIn('Function OnPhysicsCandidate(',host)
         self.assertIn('helper.GetTrackedActor() == None && helper.GetAcceptedLedgerCount() == 0',host)
-        self.assertIn('physicsPopulationBlocked',plugin)
-        self.assertNotIn('SetWeight(',plugin)
-        self.assertIn('binding.observation.publishedWeight != job.weight',plugin)
+        self.assertIn('physicsPopulationBlocked', UNITS['PhysicsRuntime'])
+        self.assertNotIn('SetWeight(', ''.join(UNITS.values()))
+        self.assertIn('binding.observation.publishedWeight != job.weight', UNITS['PhysicsRuntime'])
 
     def test_pose_retry_is_separate_from_capture_and_rechecks_observation(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        scan = plugin.split('void queuePhysicsPoseScan() {', 1)[1].split('void queueActor(', 1)[0]
+        scan = definition('PhysicsRuntime', 'void queuePhysicsPoseScan() {')
         self.assertIn('visitOne(deliveryCursor, true);', scan)
         self.assertIn('visitOne(captureCursor, false);', scan)
         self.assertIn('retry ? binding.delivered || binding.poseOffer.claimed : !binding.delivered', scan)
         self.assertIn('if (retry) observePhysics(actor.get(), true);', scan)
-        self.assertIn('(retryPose || !binding.poseBaseSnapshot)', plugin)
+        self.assertIn('(retryPose || !binding.poseBaseSnapshot)', UNITS['PhysicsRuntime'])
 
     def test_expired_pose_fit_does_not_replace_acknowledged_capsules(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        result = plugin.split('void startPhysicsWorker() {', 1)[1].split('void queuePhysicsFit(', 1)[0]
-        expires = result.index('if (vrRuntime && (!job.pose ||\n                    !claw::physics::VRPoseCaptureCurrent')
+        result = definition('PhysicsRuntime', 'std::jthread startPhysicsWorker() {')
+        expires = result.index('if (currentWorld().vr && (!job.pose ||\n                    !claw::physics::VRPoseCaptureCurrent')
         self.assertLess(result.index('binding.fitPending = false;'), expires)
         self.assertLess(expires, result.index('binding.needsFit = false;'))
         self.assertLess(expires, result.index('binding.offeredCapsules = std::move(offered);'))
@@ -95,64 +97,79 @@ class AutomaticObserverTests(unittest.TestCase):
         self.assertLess(host.index('ClaimSnapshot('), host.index('GetValues('))
         self.assertLess(host.index('ClaimSnapshot('), host.index('helper.SynchronizePose('))
         self.assertLess(host.index('AcknowledgePoseSnapshot('), host.index('CancelSnapshot('))
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        discard = plugin.split('void discardPhysicsPoseOffer(', 1)[1].split('RE::NiAVObject* physicsActorRoot', 1)[0]
+        discard = definition('PhysicsRuntime', 'void discardPhysicsPoseOffer(')
         self.assertIn('keepPredecessor ? binding.poseBaseSnapshot : 0', discard)
         self.assertIn('binding.offeredCapsules.clear()', discard)
         self.assertNotIn('binding.capsules', discard)
-        ack = plugin.split('void acknowledgePhysicsSnapshot(', 1)[1].split('void physicsAcknowledge(', 1)[0]
+        ack = definition('PhysicsRuntime', 'void acknowledgePhysicsSnapshot(')
         self.assertLess(ack.index('poseDelta.has_value() != (binding.poseBaseSnapshot != 0)'),
                         ack.index('binding.capsules = std::move(binding.offeredCapsules)'))
 
     def test_force_event_retires_claimed_offer_before_main_task_observation(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        event = plugin.split('void queueActor(', 1)[1].split('class Events', 1)[0]
-        self.assertLess(event.index('std::lock_guard lock(mutex)'), event.index('if (force) invalidatePhysics(id)'))
+        event = definition('Lifecycle', 'void queueActor(')
+        self.assertLess(event.index('std::lock_guard lock(actors().mutex)'), event.index('if (force) invalidatePhysics(id)'))
         self.assertLess(event.index('if (force) invalidatePhysics(id)'), event.index('tasks->AddTask'))
         self.assertLess(event.index('tasks->AddTask'), event.index('observePhysics('))
         task = event.split('tasks->AddTask', 1)[1]
-        self.assertLess(task.index('std::lock_guard lock(mutex)'), task.index('token != epoch'))
-        invalidation = plugin.split('void invalidatePhysics(', 1)[1].split('RE::NiAVObject* physicsActorRoot', 1)[0]
+        self.assertLess(task.index('std::lock_guard lock(actors().mutex)'), task.index('token != session.epoch'))
+        invalidation = definition('PhysicsRuntime', 'void invalidatePhysics(')
         self.assertIn('binding.ready = false', invalidation)  # The token read, claim and ACK all require ready.
         self.assertIn('if (binding.poseOffer.captured) discardPhysicsPoseOffer(binding, false)', invalidation)
         self.assertNotIn('physicsAuthority', invalidation)  # Preserve existing cleanup authority.
-        events = plugin.split('class Events', 1)[1].split('} events;', 1)[0]
+        events = definition('Lifecycle', 'class Events')
         for event, force in (('TESObjectLoaded', True), ('TESSwitchRaceComplete', True), ('NiNodeUpdate', False)):
             callback = events.split(f'::{event}Event* event', 1)[1].split('kContinue', 1)[0]
             self.assertIn('queueActor(', callback)
             self.assertEqual(', true);' in callback, force)
 
     def test_pose_trace_is_staged_before_dispatched_and_consumed_at_first_current_ack(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        publish = plugin.split('void publishPhysics(', 1)[1].split('RE::NiAVObject* physicsActorRoot', 1)[0]
+        publish = definition('PhysicsRuntime', 'void publishPhysics(')
         self.assertLess(publish.index('binding.snapshot = nextPhysicsSnapshot++'), publish.index('binding.poseReceipt.emplace'))
         self.assertLess(publish.index('binding.poseReceipt.emplace'), publish.index('signalPhysicsSnapshot'))
-        ack = plugin.split('void acknowledgePhysicsSnapshot(', 1)[1].split('void physicsAcknowledge(', 1)[0]
+        ack = definition('PhysicsRuntime', 'void acknowledgePhysicsSnapshot(')
         self.assertLess(ack.index('if (!physicsSnapshot('), ack.index('if (binding.delivered'))
         self.assertLess(ack.index('if (binding.delivered'), ack.index('std::exchange(binding.poseReceipt'))
         self.assertIn('poseDelta.has_value() || !binding.poseBaseSnapshot', ack)
 
     def test_manual_intent_blocks_offer_and_claim_then_task_repeats_revocation(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        offer = plugin.split('void offerSourceBootstrap(RE::Actor* actor) {',1)[1].split('void publishPhysics(',1)[0]
+        offer = definition('MorphRuntime', 'void offerSourceBootstrap(RE::Actor* actor) {')
         self.assertIn('if (pendingActorRequest(actor)) return;',offer)
-        cached = plugin.split('State* sourceCandidateCached(',1)[1].split('bool enableOBodySourcePopulation(',1)[0]
+        cached = definition('MorphRuntime', 'State* sourceCandidateCached(')
         self.assertIn('sourcePolicyAllows(state, actor)',cached)
-        queued = plugin.split('tasks->AddTask([id, owner = std::move(owner)',1)[1].split('if (operation == Operation::assign) {',1)[0]
-        self.assertLess(queued.index('stateFor(target, true, false)'), queued.index('revokeSourceBootstrap(*state)'))
-        self.assertIn('state->adoptedDefault = false',queued)
-        saved = plugin.split('void save(SKSE::SerializationInterface*',1)[1].split('void revert(',1)[0]
+        body = definition('Papyrus', 'struct BodyRequest {')
+        bind, apply = body.split('std::string apply(',1)
+        self.assertIn('operation != Operation::refresh',bind)
+        self.assertIn('revokeSourceBootstrap(state)',bind)
+        self.assertIn('state.adoptedDefault = false',bind)
+        self.assertLess(apply.index('stateFor(target, true, nullptr)'), apply.index('bind(*state, ticket)'))
+        self.assertLess(apply.index('bind(*state, ticket)'), apply.index('if (operation == Operation::assign)'))
+        queued = definition('Papyrus', 'bool queueRequest(')
+        self.assertIn('bind(state, ticket);', bind.split('void admit(', 1)[1])
+        self.assertLess(queued.index('change.admit(*state, *ticket)'), queued.index('tasks->AddTask'))
+        task = queued.split('tasks->AddTask', 1)[1]
+        self.assertLess(task.index('!channel.owns(id, ticket)) return;'), task.index('change.apply(target, ticket)'))
+        owns = definition('ActorRuntime', 'bool ActorRequestChannel::owns(')
+        self.assertIn('return ledger.owns(id, ticket, currentWorld().epoch.load());', owns)
+        saved = definition('Serialization', 'void ActorRuntime::save(SKSE::SerializationInterface*')
         self.assertNotIn('sourceToken',saved)
         self.assertNotIn('adoptedDefault',saved)
 
+    def test_cached_status_rechecks_world_after_request_lookup(self):
+        status = definition('Papyrus', 'BodyStatus bodyStatus(')
+        self.assertEqual(status.count('boundState(actor)'), 1)
+        self.assertLess(status.index('bodyRequests.find(actor, state)'), status.index('if (!currentWorld().enabled || !state)'))
+        self.assertLess(status.index('if (!currentWorld().enabled || !state)'), status.index('return {state->status'))
+        for name in ('std::int32_t getStatus', 'RE::BSFixedString lastError'):
+            callback = definition('Papyrus', f'{name}(RE::StaticFunctionTag*')
+            self.assertLess(callback.index('std::lock_guard lock(actors().mutex)'), callback.index('bodyStatus(actor)'))
+
     def test_source_bootstrap_requires_actual_public_readiness_and_internal_generation(self):
-        plugin = (ROOT.parents[2]/'src/cpp/src/Plugin.cpp').read_text()
-        ready = plugin.split('bool sourceProviderReady()',1)[1].split('std::map<RE::FormID',1)[0]
+        ready = definition('MorphRuntime', 'bool sourceProviderReady()')
         self.assertIn('obodyApiReady.load()',ready)
         self.assertIn('obodyStockGenerationEpoch.load() == obodyProviderEpoch.load()',ready)
-        self.assertIn('payload.responsiblePluginInterface == nullptr',plugin)
-        self.assertIn('request.readinessEventListener = &obodyReadiness',plugin)
-        self.assertIn('morphs->HasBodyMorphName',plugin)
-        self.assertNotIn('SetDistributionKey(',plugin)
+        self.assertIn('payload.responsiblePluginInterface == nullptr', UNITS['MorphRuntime'])
+        self.assertIn('request.readinessEventListener = &obodyReadiness', UNITS['MorphRuntime'])
+        self.assertIn('morphs->HasBodyMorphName', UNITS['MorphRuntime'])
+        self.assertNotIn('SetDistributionKey(', ''.join(UNITS.values()))
 
 if __name__ == '__main__': unittest.main()

@@ -1,5 +1,7 @@
 #pragma once
 #include "claw/CoatLibrary.h"
+#include "claw/ColourMath.h"
+#include "claw/ConfigXml.h"
 #include <cstdint>
 #include <span>
 
@@ -59,16 +61,6 @@ inline std::size_t coatVariantIndex(std::uint64_t state, std::size_t count) {
         if (word >= minimum) return static_cast<std::size_t>(word % bound);
     }
 }
-inline bool coatXmlAttributes(pugi::xml_node node, std::initializer_list<std::string_view> required,
-    std::initializer_list<std::string_view> optional = {}) {
-    std::set<std::string_view> found;
-    for (const auto attr : node.attributes()) {
-        const std::string_view name = attr.name();
-        if (!found.insert(name).second || (std::find(required.begin(), required.end(), name) == required.end() &&
-            std::find(optional.begin(), optional.end(), name) == optional.end())) return false;
-    }
-    return std::all_of(required.begin(), required.end(), [&](auto name) { return found.contains(name); });
-}
 class CoatPolicy final {
 public:
     // No policy file preserves 0.8's nearest real hair + linked tint behavior.
@@ -78,15 +70,13 @@ public:
         result.error_ = std::move(reason); return result;
     }
     static CoatPolicy parse(std::string_view xml, const CoatLibrary& library) {
-        if (xml.empty() || xml.size() > 65536 || xml.find('&') != xml.npos ||
-            xml.find("<!") != xml.npos || xml.find("<?") != xml.npos) fail("Expected bounded coat policy XML");
-        for (const unsigned char c : xml) if ((c < 32 && c != 9 && c != 10 && c != 13) || c == 127)
-            fail("Invalid coat policy control character");
+        if (!config::bounded(xml, 65536)) fail("Expected bounded coat policy XML");
+        if (!config::printable(xml, config::Text::allowHighBytes)) fail("Invalid coat policy control character");
         pugi::xml_document doc;
         if (!doc.load_buffer(xml.data(), xml.size(), pugi::parse_default, pugi::encoding_utf8)) fail("Malformed coat policy XML");
         const auto root = doc.document_element();
         if (std::string_view(root.name()) != "CoatPolicy" || root.next_sibling() ||
-            !coatXmlAttributes(root, {"schemaVersion", "tintMode"}, {"fallbackPool"}) ||
+            !config::attributes(root, {"schemaVersion", "tintMode"}, {"fallbackPool"}) ||
             std::string_view(root.attribute("schemaVersion").value()) != "1") fail("Unsupported coat policy schema");
         CoatPolicy result; result.legacy_ = false;
         const std::string_view mode = root.attribute("tintMode").value();
@@ -95,16 +85,16 @@ public:
         else fail("Unknown coat tint mode");
         result.fallback_ = root.attribute("fallbackPool").value();
         const auto pools = root.child("Pools");
-        if (!pools || pools.next_sibling() || root.first_child() != pools || !coatXmlAttributes(pools, {})) fail("Expected one coat Pools element");
+        if (!pools || pools.next_sibling() || root.first_child() != pools || !config::attributes(pools, {})) fail("Expected one coat Pools element");
         std::set<std::string> hairMembers;
         for (const auto node : pools.children()) {
-            if (std::string_view(node.name()) != "Pool" || !coatXmlAttributes(node, {"id", "use"})) fail("Invalid coat pool element");
+            if (std::string_view(node.name()) != "Pool" || !config::attributes(node, {"id", "use"})) fail("Invalid coat pool element");
             Pool pool; pool.id = node.attribute("id").value();
             const std::string_view use = node.attribute("use").value();
             if (!coatToken(pool.id) || (use != "hair" && use != "fallback")) fail("Invalid coat pool identity/use");
             pool.hair = use == "hair";
             for (const auto member : node.children()) {
-                if (std::string_view(member.name()) != "Pattern" || !coatXmlAttributes(member, {"id"}) || member.first_child()) fail("Invalid coat pool member");
+                if (std::string_view(member.name()) != "Pattern" || !config::attributes(member, {"id"}) || member.first_child()) fail("Invalid coat pool member");
                 const std::string id = member.attribute("id").value();
                 const auto* pattern = library.find(id);
                 if (!pattern || (pool.hair && !pattern->fur)) fail("Unknown coat member or missing measured hair palette");
@@ -174,6 +164,8 @@ private:
 struct AutomaticCoatRecord {
     std::uint32_t actor{}, base{}, sex{};
     AutomaticCoatState automatic;
+    static constexpr std::size_t minBytes = 44, maxBytes = minBytes + 2 * (maxCoatTokenBytes + maxCoatKeyBytes);
+    static constexpr bool acceptsSize(std::size_t n) { return n >= minBytes && n <= maxBytes; }
 };
 inline bool valid(const AutomaticChoice& choice) {
     return (choice.pool.empty() && choice.pattern.empty()) || (coatToken(choice.pool) && coatKey(choice.pattern));
@@ -186,6 +178,7 @@ inline bool valid(const AutomaticCoatRecord& record) {
 inline std::vector<char> writeAutomaticCoat(const AutomaticCoatRecord& record) {
     if (!valid(record)) throw std::invalid_argument("Invalid automatic coat record");
     std::vector<char> bytes;
+    bytes.reserve(AutomaticCoatRecord::maxBytes);
     const auto word = [&](std::uint64_t value, unsigned size) {
         for (unsigned i = 0; i < size; ++i) bytes.push_back(static_cast<char>((value >> (8 * i)) & 255));
     };
@@ -196,7 +189,7 @@ inline std::vector<char> writeAutomaticCoat(const AutomaticCoatRecord& record) {
     return bytes;
 }
 inline AutomaticCoatRecord readAutomaticCoat(std::span<const char> bytes) {
-    if (bytes.size() < 44 || bytes.size() > 430) throw std::invalid_argument("Invalid automatic coat record length");
+    if (!AutomaticCoatRecord::acceptsSize(bytes.size())) throw std::invalid_argument("Invalid automatic coat record length");
     std::size_t at{};
     const auto word = [&](unsigned size) {
         if (size > bytes.size() - at) throw std::invalid_argument("Truncated automatic coat record");
@@ -212,7 +205,9 @@ inline AutomaticCoatRecord readAutomaticCoat(std::span<const char> bytes) {
     AutomaticCoatRecord result;
     result.actor = static_cast<std::uint32_t>(word(4)); result.base = static_cast<std::uint32_t>(word(4));
     result.sex = static_cast<std::uint32_t>(word(4)); result.automatic.identity = word(8); result.automatic.seed = word(8);
-    for (auto* choice : {&result.automatic.hair, &result.automatic.fallback}) { choice->pool = text(64); choice->pattern = text(129); }
+    for (auto* choice : {&result.automatic.hair, &result.automatic.fallback}) {
+        choice->pool = text(maxCoatTokenBytes); choice->pattern = text(maxCoatKeyBytes);
+    }
     if (at != bytes.size() || !valid(result)) throw std::invalid_argument("Invalid automatic coat payload");
     return result;
 }

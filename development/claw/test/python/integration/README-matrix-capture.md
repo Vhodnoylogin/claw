@@ -1,5 +1,7 @@
 # Independent captured-matrix analysis
 
+Keep the archived index and its adjacent `matrices/` folder together. From the CLAW module directory, run `python -B src/python/build-tools/matrix_parts.py <path-to-MorphLinks.xml>` on the trusted input to obtain the fingerprint for `--xml-sha256`. It includes referenced part bytes. For schema 1 it remains the exact file SHA-256.
+
 `analyze_matrix_capture.py` reads retained game captures. It never connects to
 Skyrim, changes a profile or loads the game DLL. The explicitly pinned
 `claw-preset-tool matrix` command executes the same C++ kernel as the runtime and
@@ -12,7 +14,7 @@ Verify the collector's packet and qualification separately before analysis.
 
 ```powershell
 python test/python/integration/analyze_matrix_capture.py `
-  --xml '<archived selected MorphLinks.xml>' --xml-sha256 '<verified XML SHA256>' `
+  --xml '<archived selected MorphLinks.xml>' --xml-sha256 '<verified matrix fingerprint>' `
   --cli '<built claw-preset-tool.exe>' --cli-sha256 '<verified build SHA256>' `
   --capture '<retained step JSON or raw snapshot JSON>' `
   --before '<optional same-reference baseline snapshot>' `
