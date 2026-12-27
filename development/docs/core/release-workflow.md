@@ -58,6 +58,13 @@ Publish generated archives as GitHub Release assets or distribution-site files,
 not inside Git/LFS. Preserve historical release assets and tags. A new source
 layout does not retroactively alter or requalify those archives.
 
+For an authorized Nexus update, use the built-in browser. Keep every working
+previous version visible in Old files, with both download options available.
+Only archive an earlier file for a confirmed defect. Check the visible file
+list and scan result after saving. Lead the description with the difference
+players will see, the affected characters and how to enable the options.
+Keep technical evidence in the linked test notes.
+
 ## Feature branches and releases
 
 `main` is the primary branch. Base `develop` on `main`. Start every
