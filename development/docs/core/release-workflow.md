@@ -58,15 +58,34 @@ Publish generated archives as GitHub Release assets or distribution-site files,
 not inside Git/LFS. Preserve historical release assets and tags. A new source
 layout does not retroactively alter or requalify those archives.
 
+For an authorized Nexus update, use the built-in browser. Keep every working
+previous version visible in Old files, with both download options available.
+Only archive an earlier file for a confirmed defect. Check the visible file
+list and scan result after saving. Lead the description with the difference
+players will see, the affected characters and how to enable the options.
+Keep technical evidence in the linked test notes.
+
 ## Feature branches and releases
 
-Start each feature on `dev/<feature_name>` from `develop`. Keep unfinished
-features on their own branches. For each release, verify the remote is
-`Vhodnoylogin/claw`, preserve work in other checkouts and integrate only the
-selected source, resources, documentation and reusable tests. Synchronize
-`main` and `develop` to the same release commit and tag that commit.
-Preserve historical tags and assets. Check for unique work before retiring
-any feature branch.
+`main` is the primary branch. Base `develop` on `main`. Start every
+independent feature on `dev/<feature_name>` from `develop`. Separate
+worktrees let multiple local features progress at the same time.
+
+1. When preparing a version, create `release_<version>` from the
+   synchronized base. For example, use `release_0.15.0` for 0.15.0.
+2. Merge only completed features selected for that version into its
+   release branch. Keep ongoing work on its own feature branches.
+3. Check the combined sources, tests, installer contents and compatibility
+   on the release branch. Record any release fixes there. Verify the
+   intended remote is `Vhodnoylogin/claw`.
+4. Merge the completed release branch into `main`. Tag the resulting
+   release commit on `main` and synchronize `develop` to that commit.
+   Check that both branch tips and the peeled tag agree. Preserve existing
+   worktrees, historical tags and assets.
+
+The release branch is for the selected features of one version. Changes
+to a separately distributed editor can remain on its feature branch
+while the game is released independently.
 
 ## Page and file publication
 
