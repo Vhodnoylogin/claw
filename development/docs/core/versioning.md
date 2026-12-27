@@ -38,9 +38,8 @@ fixtures. An optional `test_` archive is generated separately.
 
 ## Releases and branches
 
-Start `dev/<feature_name>` from `develop`. At release, synchronize `main`
-and `develop` at the same tested source revision including recipes, maintained
-publication records and reusable tests. Preserve historical tags and assets.
+Use the [feature and release branch workflow](release-workflow.md#feature-branches-and-releases)
+for independent work, version integration and synchronization.
 
 An immutable release record identifies source commit, tool/dependency pins,
 archive/member hashes and actual validation. Generated archives are published
