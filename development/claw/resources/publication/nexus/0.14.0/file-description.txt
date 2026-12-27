@@ -1,0 +1,1 @@
+SE FOMOD. Replace the old installation. Breast and abdomen motion are off by default. For either option use Skyrim SE 1.7.104 with Faster HDT-SMP 4.1.1. No VR or tail physics.

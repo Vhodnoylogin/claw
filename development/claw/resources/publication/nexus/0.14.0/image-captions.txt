@@ -1,0 +1,13 @@
+In-game screenshots from Skyrim SE 1.7.104 with Faster HDT-SMP 4.1.1. Left shows both CLAW motion options off. Right shows both on. Each pair uses the same camera and character settings in separate sessions. The idle poses vary.
+
+01-3BA-profile.png
+3BA | Breast and abdomen motion | Profile
+Look along the underside of the chest and belly. Both switches are on at right.
+
+02-3BA-torso.png
+3BA | Breast and abdomen motion | Torso
+The player has the same body settings in both shots. Each shot catches a different instant of the idle animation.
+
+03-HIMBO-full.png
+HIMBO | Abdomen motion | Full body
+Both switches are on at right. Only the abdomen effect applies to the male player.
