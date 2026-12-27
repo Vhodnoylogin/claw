@@ -116,12 +116,13 @@ def check_springs(packet, reference, handle):
         [PREFIX.sub("", b["node"]), b["mass"], b["linearDamping"], b["angularDamping"]] for b in bodies.values())}
 
 
-def solver_steps(managed, run, reference, runtime_handle):
+def observed_steps(managed, run, runtime_handle, versions=("1.0.0", "1.0.1")):
+    """Skip only the initial empty arm. Expiry or rebinding breaks continuity."""
     manifest, = (p for p in (run / "test-extensions").glob("*.json") if read(p)["id"] == "autotest.fsmp")
-    enabled = set(reference["enabled"])
-    steps = []
-    tuning = None
-    observations = extension_samples(managed, manifest, "autotest.fsmp", "1.0.0", runtime_handle=runtime_handle)
+    version = read(manifest)["version"]
+    require(version in versions, "Unsupported FSMP observer")
+    last = 0
+    observations = extension_samples(managed, manifest, "autotest.fsmp", version, runtime_handle=runtime_handle)
     for number, (_, _, data) in enumerate(observations):
         packet = data["fsmp"]
         require(packet["ready"] and not packet["truncated"] and not packet["droppedCallbacks"], "Incomplete solver read")
@@ -129,9 +130,19 @@ def solver_steps(managed, run, reference, runtime_handle):
             require(number == 0 and packet["step"] == 0 and packet["bodyCount"] == 0 and not packet.get("bodies"),
                     "FSMP observer rearmed or invalid initial sample. Check binding and the five-second polling window")
             continue
-        require(packet["status"] == "observed" and packet["step"] > (steps[-1] if steps else 0)
+        require(packet["status"] == "observed" and packet["step"] > last
                 and packet["bodyCount"] == len(packet["bodies"]) and packet["unresolvedBodies"] == 0,
                 "Stale or unresolved solver sample")
+        last = packet["step"]
+        yield data
+
+
+def solver_steps(managed, run, reference, runtime_handle):
+    enabled = set(reference["enabled"])
+    steps = []
+    tuning = None
+    for data in observed_steps(managed, run, runtime_handle):
+        packet = data["fsmp"]
         moving = [b for b in packet["bodies"] if b["inverseMass"] > 0]
         require(len(moving) == len(enabled) and {PREFIX.sub("", b["node"]) for b in moving} == enabled,
                 "Unexpected FSMP bodies")

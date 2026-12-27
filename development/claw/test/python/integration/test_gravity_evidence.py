@@ -179,7 +179,7 @@ class ControlTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch("gravity_evidence.extension_samples") as samples:
             folder = Path(tmp) / "test-extensions"
             folder.mkdir()
-            (folder / "observer.json").write_text('{"id":"autotest.fsmp"}')
+            (folder / "observer.json").write_text('{"id":"autotest.fsmp","version":"1.0.0"}')
             def observe(*steps):
                 samples.return_value = [packet(i) for i in steps]
                 return solver_steps(None, Path(tmp), REFERENCE, 9)[0]

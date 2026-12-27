@@ -62,7 +62,8 @@ def step(label, *, actor=20, shape=None, indices=(), nodes=(), path=None):
                        {"path": "result.geometry.status", "equals": "available" if shape else "inventory"}]}
 
 
-def extension_samples(managed, manifest, extension, version, *, edition="se", actor=20, runtime_handle=None):
+def extension_samples(managed, manifest, extension, version, *, edition="se", actor=20, runtime_handle=None,
+                      select_actor=False):
     """Check one provider's ordered observations against its manifest and managed session."""
     receipt = read(managed)
     run = Path(receipt["run"])
@@ -82,6 +83,9 @@ def extension_samples(managed, manifest, extension, version, *, edition="se", ac
     for i, record in enumerate(read(scenario)["steps"]):
         args = record.get("args", {})
         if args.get("extension") != extension:
+            continue
+        # Select from the signed-off plan only. A wrong actor in a reply must still fail below.
+        if select_actor and args["request"]["targetFormId"] != actor:
             continue
         row = read(run / f"step-{i:03d}.json")
         ev, data, header = row["evidence"], row["result"], row["extension"]
