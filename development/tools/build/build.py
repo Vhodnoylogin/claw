@@ -11,7 +11,7 @@ TOOLS = CORE / "src/python/build-tools"
 SUITES = {
     "test": (CORE, ("python/unit", "python/physics", "python/vr", "components/contact-profiles")),
     "test-morphbench": (EDITOR, ("",)),
-    "test-vr": (VR, ("components/vr-body", "components/private-nose", "resources/inspection/vr-addon/player-avatars")),
+    "test-vr": (VR, ("components/vr-body", "components/contacts", "components/private-nose", "resources/inspection/vr-addon/player-avatars")),
     "test-release": (RELEASE, ("",)),
     "test-integration": (CORE, ("python/integration",)),
 }
@@ -20,17 +20,22 @@ SCRIPTS = {
     "plugins": TOOLS / "plugin.py",
     "morphbench-plugin": EDITOR / "src/build.py",
     "vr": VR / "src/components/vr-body/build.py",
+    "check-vr-view": VR / "test/components/vr-body/check_view.py",
     "package": RELEASE / "src/package-source-build.py",
     "prepare-core": RELEASE / "src/prepare-core-014.py",
     "package-core": RELEASE / "src/package-core-014.py",
     "check-se-gravity": CORE / "test/python/integration/gravity_reference.py",
     "package-vr": RELEASE / "src/package_vr.py",
+    "vr-contacts": VR / "src/components/contacts/profiles.py",
+    "check-vr-contacts": VR / "test/components/contacts/check_morphbench.py",
+    "replay-vr-contacts": VR / "test/components/contacts/replay_pose.py",
+    "package-vr-contacts": RELEASE / "src/package_vr_contacts.py",
 }
 
 
 class BuildPlan:
     def __init__(self, action, extra):
-        self.cwd = VR if action in ("vr", "package-vr") else CORE
+        self.cwd = VR if action in ("vr", "package-vr") or action.endswith("vr-contacts") else CORE
         if action in SUITES:
             self.cwd, groups = SUITES[action]
             self.commands = [[sys.executable, "-m", "unittest", "discover", "-s", self.cwd / "test" / group]

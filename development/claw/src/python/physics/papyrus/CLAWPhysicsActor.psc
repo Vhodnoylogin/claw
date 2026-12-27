@@ -8,6 +8,9 @@ Bool Property StaticPoseAccepted = False Auto
 
 Actor _tracked
 Bool[] _accepted
+; A saved ledger owns the exact receiver map it was appended to. The next
+; offer may change between the visible Body32 and full NPC skeleton.
+String[] _contactNodes
 Bool _female
 Bool _busy = False
 Bool _generationUnknown = False
@@ -29,10 +32,13 @@ Int _acceptedNativeToken = 0
 Bool _acceptedWithPoseDelta = False
 Float _nativeWeight = -1.0
 
+Bool _awaitingRig = False
+
 ; 0 dormant, 1 capability blocked, 2 not beast, 3 unloaded,
 ; 4 requested native appends accepted (NO readback), 5 attach failed/rolled back,
 ; 6 cleanup pending/unknown, 7 matching removals reported,
-; 8 busy (returned only), 9 provider reset acknowledged by host.
+; 8 busy (returned only), 9 provider reset acknowledged by host,
+; 10 human player without live receivers, former indices still reserved.
 Int Function GetStatus()
   If _busy
     Return 8
@@ -322,6 +328,7 @@ Bool Function AcknowledgeProviderReset(Actor previousActor, Bool previousContain
   _acceptedNativeToken = 0
   _nativeOwner = False
   _generationUnknown = False
+  _awaitingRig = False
   SetStatus(9, "Host acknowledged old CBPC containers discarded; not independently read back")
   Return True
 EndFunction
@@ -358,6 +365,9 @@ Int Function CleanupInternal(Int expectedGeneration = -1)
     _nativeOwner = False
     Return SetStatus(0)
   EndIf
+  If CLAWPhysicsData.ContactMapRequired() && (_contactNodes == None || _contactNodes.Length != CLAWPhysicsData.SlotCount())
+    Return SetStatus(6, "Saved contact map missing; no receiver inferred")
+  EndIf
   If _accepted.Length > 128
     Return SetStatus(6, "Unsupported saved ledger length; entries retained and no native cleanup attempted")
   EndIf
@@ -372,6 +382,12 @@ Int Function CleanupInternal(Int expectedGeneration = -1)
     Return SetStatus(6, "Tracked actor is unavailable/unloaded; cleanup has not been proven")
   EndIf
   Int slot = 0
+  If CLAWPhysicsData.ContactMapRequired()
+    If RunContactBatch(cleanupGeneration, 0) != 3
+      Return SetStatus(6, "Contact cleanup interrupted; unresolved indices retained")
+    EndIf
+    slot = CLAWPhysicsData.SlotCount()
+  EndIf
   While slot < CLAWPhysicsData.SlotCount()
     If _accepted[slot]
       String node = CLAWPhysicsData.ProviderNode(slot)
@@ -462,6 +478,115 @@ Int Function RollBackPoseDelta(Actor target, Int generation, Int token, String r
   Return SetStatus(5, reason + "; accepted slots removed")
 EndFunction
 
+; The host can renew the same private map after a human interval. This
+; preserves every pending entry. A different model or actor still needs the
+; original cleanup authority.
+Bool Function AwaitReceiverReturn(Actor target)
+  If _busy || !CLAWPhysicsData.ContactMapRequired() || target == None || _tracked != target || !_nativeOwner || GetAcceptedLedgerCount() == 0
+    Return False
+  EndIf
+  If !CLAWPhysicsNative.ContactRigAbsent(target) || _busy || _tracked != target
+    Return False
+  EndIf
+  _awaitingRig = True
+  _acceptedNativeToken = 0
+  SetStatus(10, "Player wolf receivers absent; old indices retained for verified replacement")
+  Return True
+EndFunction
+
+Bool Function CanRenewContacts(Actor target)
+  Return _awaitingRig && _tracked == target && _nativeOwner && ProviderQualified && ExclusiveIndexRange && _acceptedModel == CLAWPhysicsData.AttachmentIdentity() && CLAWPhysicsData.ContactMapRequired() && CLAWPhysicsNative.ActorCurrent(target)
+EndFunction
+
+; Only the serialized alias supplies the saved map. A matching native ticket
+; owns the pending calls. Empty replies mean busy, one value is completion,
+; and a full 128-element ledger records exactly what still needs cleanup.
+Int Function RunContactBatch(Int generation, Int token, Int previous = 0)
+  Actor target = _tracked
+  If !_busy || target == None || _contactNodes.Length != 128 || _accepted.Length != 128
+    Return 0
+  EndIf
+  Int ticket = CLAWPhysicsNative.BeginContactTransfer(target, generation, token, previous, _contactNodes, _accepted)
+  If ticket <= 0
+    Return 0
+  EndIf
+  Int polls = 0
+  Int[] replies
+  While polls < 160
+    Bool authorized = _tracked == target && _modelGeneration == generation && ProviderQualified && ExclusiveIndexRange
+    If token != 0
+      authorized = authorized && !_generationUnknown && _nativeSnapshot && _nativeToken == token && AttachmentQualified(target)
+    EndIf
+    replies = CLAWPhysicsNative.AdvanceContacts(Self, target, ticket, authorized)
+    If replies.Length > 0
+      polls = 160
+    Else
+      polls += 1
+    EndIf
+  EndWhile
+  If replies.Length == 1 && replies[0] == 3 && token == 0
+    _accepted = new Bool[128]
+    _awaitingRig = False
+    Return 3
+  EndIf
+  If replies.Length == 1 && replies[0] == 2 && token != 0 && previous > 0
+    Return 2 ; Verified delta preserves the complete previous mask.
+  EndIf
+  Int i = 0
+  While i < _accepted.Length
+    If replies.Length == 128
+      _accepted[i] = replies[i] != 0
+    ElseIf token != 0
+      ; Lost tickets conservatively reserve all potentially issued slots.
+      _accepted[i] = _contactNodes[i] != ""
+    EndIf
+    i += 1
+  EndWhile
+  If replies.Length == 1 && replies[0] == 1 && token != 0
+    Return 1
+  EndIf
+  Return 0
+EndFunction
+
+Int Function SynchronizeVRContacts(Actor target, Int generation, Int token)
+  If !PoseSnapshotCurrent(target, generation, token) || !AttachmentQualified(target) || !_morphValuesQualified || !IsCurrentBeast(target) || !target.Is3DLoaded()
+    Return SetStatus(1, "No qualified live wolf snapshot")
+  EndIf
+  If GetAcceptedLedgerCount() > 0
+    If _tracked != target || _acceptedModel != CLAWPhysicsData.AttachmentIdentity() || !_nativeOwner || (_generationUnknown && !CanRenewContacts(target))
+      Return SetStatus(6, "Previous receiver ownership unresolved")
+    EndIf
+  Else
+    String[] offered = CLAWPhysicsNative.GetContactNodes(target, generation, token)
+    If !offered || offered.Length != 128
+      Return SetStatus(1, "No current VR receiver map")
+    EndIf
+    _accepted = new Bool[128]
+    _contactNodes = offered
+    _tracked = target
+    _acceptedModel = CLAWPhysicsData.AttachmentIdentity()
+    _nativeOwner = True
+  EndIf
+  If generation != _modelGeneration || !AttachmentQualified(target)
+    Return SetStatus(6, "Contact grant changed during preparation")
+  EndIf
+  Int previous = _acceptedNativeToken
+  If _morphRefresh || _awaitingRig || _generationUnknown
+    previous = 0
+  EndIf
+  _generationUnknown = False
+  _acceptedNativeToken = 0
+  Int applied = RunContactBatch(generation, token, previous)
+  If applied == 0 || !PoseSnapshotCurrent(target, generation, token)
+    Return RollBackPoseDelta(target, generation, token, "VR provider reply missing, declined or stale")
+  EndIf
+  _awaitingRig = False
+  _morphRefresh = False
+  _acceptedNativeToken = token
+  _acceptedWithPoseDelta = applied == 2
+  Return SetStatus(4, "All requested VR contact calls accepted; no provider enumeration")
+EndFunction
+
 Int Function SynchronizePoseDelta(Actor target, Int generation, Int token, Int[] slots, Bool female)
   ; Once any operation is attempted, the saved ledger no longer identifies a complete snapshot.
   _acceptedNativeToken = 0
@@ -515,6 +640,12 @@ Int Function SynchronizeInternal(Bool poseSnapshot = False)
   EnsureLedger()
   Int synchronizationGeneration = _modelGeneration
   Int synchronizationToken = _nativeToken
+  If CLAWPhysicsData.ContactMapRequired()
+    If !poseSnapshot
+      Return SetStatus(1, "VR contacts require a current pose")
+    EndIf
+    Return SynchronizeVRContacts(GetActorReference(), synchronizationGeneration, synchronizationToken)
+  EndIf
   If GetAcceptedLedgerCount() > 0 && _acceptedModel != CLAWPhysicsData.AttachmentIdentity()
     Return SetStatus(6, "Capsule model identity changed with remembered slots; cleanup/reset must be resolved under its original layout")
   EndIf

@@ -1,5 +1,7 @@
 # Playable CLAW VR avatar comparison
 
+For indexed matrices, keep all referenced XML files in `matrices/` beside the selected `MorphLinks.xml`. The inspection fingerprint covers them together.
+
 The scene selects three profiles of the actual playable character. All three
 use a male Nord at weight 75 with the same HIMBO setup. The light slot uses
 blond hair and a neutral build. Athletic uses warm skin, auburn hair and larger

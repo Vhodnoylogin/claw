@@ -28,14 +28,13 @@ the main task and release the actor lock before posting to SKSE. Only main
 tasks collect scene references. The split preserves the existing Papyrus
 names, record versions and plugin entry points.
 
-The optional [CLAW 0.13.0 stock FSMP anatomy reader](stock-fsmp/README.md)
+The optional [stock FSMP anatomy reader](stock-fsmp/README.md)
 has a separate native target and build recipe for Skyrim SE 1.7.104.
 
-The current release source is CLAW 0.9.0. Its mechanism checks and remaining
-runtime limits are recorded in [the verification record](../../../docs/core/verification-20261108.md).
-The detailed sections below retain earlier companion-development history;
-historical pending acceptance and exact-SE build notes do not supersede that
-release record or expand the documented runtime coverage.
+The [0.14.0 SE gravity checks](../../../docs/tests/se-gravity.md) and
+[VR development preview](../../../claw%20vr/README.md) use separate
+builds. The [0.9.0 verification record](../../../docs/core/verification-20261108.md)
+and earlier companion notes below apply only to those historical builds.
 
 The current matrix candidate adds a matching coefficient C and function F for
 every human-to-wolf edge. One portable implementation in
@@ -87,8 +86,8 @@ key. Its independent mode reads third-party **CLAW** presets and assigns them to
 currently loaded werewolves. Explicit human morph linkage instead derives the
 whole owned coefficient vector from a neutral baseline and applied human morphs;
 it requires no beast preset files. The historical first compiled candidate targeted **Skyrim VR 1.4.15**; the
-30 October frozen release used a separate **Skyrim SE 1.7.104.0** binary. The
-0.14.0 release uses the SE build only.
+30 October frozen release used a separate **Skyrim SE 1.7.104.0** binary.
+Current sources support dedicated SE and VR targets and a universal developer build.
 It does not fork
 OBody, rename beast presets to human families, or change OBody's human assignments.
 The earlier SE mechanics candidate at `f42e0f2` completed a first bounded game run:
@@ -363,11 +362,17 @@ CLAW uses no trampolines, so the optional patch decoder is disabled.
   -DependencyPrefix '<external-SDK-dependency-prefix>' -BuildTests
 ```
 
-`-ToolchainFile` can supply a dependency toolchain. For 0.14.0, set
-`-DCLAW_RUNTIME=SE` in a fresh CMake build directory. This excludes
-`VRPlayerRig.cpp` and VR contact tables. The development default
-`UNIVERSAL` builds for multiple runtime families. Give each configuration
-its own directory. The native target is `CLAWDistribution`.
+`-ToolchainFile` can supply a dependency toolchain instead. Select an edition
+with `-Runtime` in the PowerShell helper or `-DCLAW_RUNTIME=` in CMake.
+Use a separate build directory per edition. Each emits `CLAWDistribution.dll`
+from the same multi-target CommonLib SDK. The DLLs have the same name.
+Never install two of them together.
+
+| Selector | Native version | Loader boundary |
+| --- | --- | --- |
+| `UNIVERSAL` (default) | 0.14.0 | Combined developer build for the listed SE, AE and VR versions |
+| `SE` | 0.14.0 | Six listed flat-screen versions, no VR player rig or CBPC tables |
+| `VR` | 0.15.0 | Skyrim VR 1.4.15 with SKSEVR 2.0.12 or later |
 
 Both modern `SKSEPlugin_Version` and legacy `SKSEPlugin_Query` exports are
 present. Version metadata and Query/Load share one exact candidate list; Load
@@ -376,7 +381,7 @@ runtime family. Address Library V5 capability and CommonLib's variable-struct
 compatibility declaration describe mechanisms, not completed game acceptance.
 No unrestricted future-version promise is made.
 
-The legacy SKSEVR2.0.12 query encodes1.4.15 as `0x010400F1`, where the final
+The legacy SKSEVR 2.0.12 query encodes 1.4.15 as `0x010400F1`, where the final
 nibble is a VR subtype. The query adapter maps only that exact encoding to the
 canonical file version1.4.15.0; subsequent module/family checks stay unchanged.
 The regression exercises the actual SDK query ABI, including subtype, editor,

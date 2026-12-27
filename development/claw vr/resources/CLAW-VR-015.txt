@@ -1,0 +1,26 @@
+CLAW - VR Werewolf Body 0.15.0-dev.1
+Private test build for Skyrim VR 1.4.15. Headset checks are pending.
+
+Use a disposable profile. Close Skyrim VR before changing the profile.
+Install SKSEVR 2.0.12, VR Address Library, RaceMenu VR, VRIK, the original
+XP32 werewolf skeleton and Elegant Werewolf Player Only FOMOD 2K or 4K.
+Use the common resources of CLAW 0.14.0 with both SE motion options OFF.
+Enable CLAW.esp, RaceMenu.esp and vrik.esp.
+
+Install this add-on last. Select the sex of the player in this profile.
+Let CLAW - VR Body.esp win the werewolf body override. The player mesh
+1stperson_werewolf_hands.nif and SKSE/Plugins/CLAWDistribution.dll must
+both come from this add-on. Leave the SE FSMP reader and all older CLAW
+contact overlays disabled. This preview uses a static body.
+
+Use right-handed controls for the XP32 pose adjustment. Check view and
+hands in both eyes on transformation and on return. Stop if the body
+blocks the view. The add-on does not edit VRIK settings. To change sex,
+close the game and reinstall with the matching option before starting.
+Remove the test profile as a unit to keep the SE DLL out of VR.
+
+Mesh adaptation from Elegant Werewolf Replacer by Wolflady500 and KaienHash.
+Install original textures separately from www.nexusmods.com/skyrimspecialedition/mods/93336
+XP32 Maximum Skeleton Special Extended by Groovtama, mod 1988.
+See CLAW 0.14.0 for the common runtime notices and credits.
+CLAW sources at https://github.com/Vhodnoylogin/claw

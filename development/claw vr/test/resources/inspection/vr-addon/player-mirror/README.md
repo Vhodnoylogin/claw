@@ -1,5 +1,7 @@
 # CLAW VR player and mirrors
 
+For indexed matrices, keep all referenced XML files in `matrices/` beside the selected `MorphLinks.xml`. The inspection fingerprint covers them together.
+
 This scene places a human reference on the left and its werewolf reference on
 the right. A fresh Nord player, the human mirror and the wolf mirror start
 with the same preset, body resources and RaceMenu morph values. The player uses

@@ -18,3 +18,127 @@ From the repository root, run python -B development/tools/build/build.py test-vr
 python -B development/tools/build/build.py vr --help for exact archive inputs and an
 external output path. The diagnostic scenes use the TEST VR stand and
 disposable actors. Generated archives and sessions stay outside Git.
+
+For the 0.15.0 development add-on, build the [VR runtime](../claw/src/cpp/README.md)
+with `-DCLAW_RUNTIME=VR` in a fresh build tree. It supplies the only active
+`CLAWDistribution.dll` in a VR profile. The 0.14.0 SE runtime and stock
+FSMP reader are for flat-screen Skyrim. Only the reviewed static resources
+are shared with the VR preflight. Keep the older 0.5.0-rc3 installer paired
+with its recorded core when replaying historical tests.
+
+Build a private `0.15.0-dev.1` overlay with `python -B development/tools/build/build.py package-vr`.
+Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory
+containing install-manifest.json and resources), `--seven-zip`, `--runtime`
+(the VR-only DLL), `--core` (the 0.14.0 archive with its JSON receipt)
+and a new `--out` path ending in .7z. Omitting both native inputs reproduces
+the historical installer. The builder checks the archive, both projected
+player choices, the armor override, the static world meshes and the exported
+runtime list. Both SE gravity choices must stay off. In the resolved profile,
+require the VR DLL and the matching player alias from the overlay. Keep older
+contact overlays disabled. Check the actual VFS before starting a session.
+
+## First-person visibility before a VR test
+
+Run `python -B development/tools/build/build.py check-vr-view` with absolute
+paths to `--core` (the installed static world assets), `--body` (the VR
+resource tree), `--manifest` (its install-manifest.json), `--skeleton`
+(the reviewed reference NIF), `--morphbench` (0.11.0-rc.2 app), `--pynifly`
+(launcher/vendor/io_scene_nifly) and a new `--out` JSON file.
+
+For a resolved player profile, set `--body` to its effective Data tree
+and supply `--player-sex male` or `--player-sex female` from the intended
+character. This verifies the winning `1stperson_werewolf_hands.nif` against
+the reviewed high endpoint. Without that argument the report covers the
+six first-person files and their world counterparts only.
+
+For the packaged 0.15.0 preview, also pass `--vr-receipt` with the JSON
+beside the add-on archive. Point both `--core` and `--body` at the same
+resolved Data tree, including the winning XP32 werewolf skeleton. The test
+checks that file independently of `--skeleton`, verifies the armor plugin
+and VR-only DLL, and rejects a leftover SE reader. An empty
+`installedProfile` means the test did not inspect these winners.
+The result describes the supplied files. Confirm the profile's VFS winners,
+active plugins, right-handed controls and VRIK before entering Beast Form.
+
+When preparing a private Skyrim Autotest run, add `--autotest-roots CORE VR XP32`
+to the same command with `--vr-receipt`. Supply the three absolute physical
+mod directories that contain Data-relative files. Keep the effective Data
+tree as the input for `--core` and `--body`. The tool checks the installed
+bytes and returns `installedProfile.vfs_pins` for the six world files, six
+first-person files, player alias, armor, VR DLL and XP32 skeleton. The SE
+reader must be absent. Merge these rows into your local configuration by
+relative path, keeping existing test dependencies and rejecting conflicts.
+Do not share the resulting machine-specific paths. Run config-check, then
+require the matching prelaunch VFS observation from the managed session.
+This detects a different physical winner before dispatch. It cannot show
+which of several identical meshes was attached to the player at runtime.
+
+This checks the two weight endpoints for both sexes. It respects inherited
+NIF visibility and compares named shapes, body morphs and TRI links against
+the paired world body. It applies to the split chest and hidden male anatomy
+profile. A successful file check cannot establish which clone the engine
+chose or what either eye can see. For that, retain the active clone, bone
+palette, runtime visibility and both camera projections from the same frame.
+
+## Optional VR contacts
+
+The separate development overlay targets Skyrim VR 1.4.15 and stock CBPC
+1.7.2 VR. It requires the matching CLAW core, VR Body, VRIK and XP32 assets.
+It supplies private contact targets for CBPC's existing colliders. It does
+not install CBPC, change the user's VRIK settings, drive the skinned bones,
+or provide grabbing, haptics or tail movement. FSMP motion is independent.
+The default build and SE do not enable this overlay.
+
+| Geometry | Male | Female | Coverage |
+| --- | ---: | ---: | --- |
+| NPC | 120 | 128 | Torso, limbs, head, muzzle, ears and tail |
+| Player | 95 | 108 | Visible first-person regions only |
+
+The [vertex ranges](resources/contact-support.json) describe the supported
+NIF and TRI revisions. The native adapter reads each geometry's indexed skin
+transforms and the private receiver transforms in one snapshot. The worker
+fits the active regions after morphing. CBPC uses the full node matrix for
+the endpoints and its separate scalar for the radius. The world-space check
+also applies to retained regions. Slot 20 is the NPC muzzle sphere. All other
+active slots are capsules.
+
+The host uses the public CBPC Papyrus API and reserves affected-node indices
+starting at `0x434C0000`. It updates disjoint groups and records replies per
+actor. A declined detach cannot prove removal. If the player becomes human
+and the wolf leaves disappear, status 10 retains those indices. A returning
+wolf must qualify again under the same layout. A successful append alone
+does not establish contact. The provider does not enumerate installed
+shapes, report the touching hand or acknowledge a rendering frame.
+
+On load, a nonempty ledger from a previous runtime blocks automatic
+reactivation until cleanup or a verified provider reset. Restarting the
+session alone does not confirm cleanup. Use disposable saves for testing.
+
+### Build and check
+
+From the repository root use `python -B development/tools/build/build.py`
+with the actions below. Use absolute input and output paths. Each action
+accepts `--help`.
+
+1. Run `vr-contacts` against the extracted core, both VR Body options, the
+   original XP32 wolf skeleton, PyNifly and the stock provider directory.
+   Keep the generated layout, tables, asset pins and Data folder together.
+2. Configure the [native build](../tools/build/CMakeLists.txt) with
+   `CLAW_VR_CONTACT_DIR` set to this output and `CLAW_BUILD_TESTS=ON`.
+   Build `claw-vr-contacts`, `claw-vr-contact-tests` and `CLAWDistribution`.
+   Large tables may be built with clang-cl and linked into the MSVC build
+   using `CLAW_VR_CONTACT_LIBRARY`. Regenerate the library with each layout
+   or header change. Use `CLAW_TRACE_VR_POSE_ACK=ON` only for diagnostic runs.
+3. Run `check-vr-contacts` with the native test executable, the generated
+   skeleton, PyNifly and MorphBench's application directory. Check all four
+   profiles and the return to neutral before testing in VR.
+4. Run `package-vr-contacts` with the layout, matching DLL, Caprica and
+   Spriggit or the verified quest cache. Use the private ZIP as a separate
+   MO2 mod in the disposable VR profile, after the core, VR Body and XP32.
+   Enable `CLAW - Physics.esp`. Removing this overlay with the game closed
+   must restore the original DLL and skeleton together.
+5. Follow the [VR checks](test/README.md). Use `replay-vr-contacts` with
+   the diagnostic log and the same layout. This checks acknowledged
+   geometry against the pose at capture. Evaluate live callbacks separately.
+   A retained controller pose can overlap the player's own hand or forearm.
+   Use an isolated NPC and a distant opposite hand for attribution.

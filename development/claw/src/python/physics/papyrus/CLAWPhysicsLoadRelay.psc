@@ -6,5 +6,6 @@ Event OnPlayerLoadGame()
   CLAWPhysicsHost host = GetOwningQuest() as CLAWPhysicsHost
   If host != None
     host.NotifySessionChanged()
+    host.ScheduleOrdinaryContacts()
   EndIf
 EndEvent

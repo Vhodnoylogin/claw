@@ -8,12 +8,13 @@ import math
 from pathlib import Path
 from struct import pack, unpack
 import sys
-import xml.etree.ElementTree as ET
 
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[5] / "claw"
 sys.path[:0] = [str(REPO / 'test/resources/inspection/lighting'), str(REPO / 'src/python/vr')]
+sys.path.insert(0, str(REPO / 'src/python/build-tools'))
+import matrix_parts
 from build_lighting import grp, rec, sub
 from record_reader import FormKey, PluginFile, subrecords, zstring
 
@@ -54,7 +55,7 @@ def mirror_payload(source, case, role):
 
 
 def matrix_channels(document, case):
-    matches = [profile for profile in ET.parse(document).getroot().findall('Profile')
+    matches = [profile for profile in matrix_parts.load(document).findall('Profile')
                if profile.get('family') == case['family'] and profile.get('sex') == case['sex']]
     if len(matches) != 1 or matches[0].get('id') != case['matrixProfile']:
         raise ValueError('The installed matrix has no single matching mirror family')
@@ -107,7 +108,7 @@ def prepare(master, matrix, output, variant=None):
             mirror = actual.records[FormKey(actual.name, local)]
             if mirror.signature != 'NPC_' or mirror.fields() != subrecords(raw):
                 raise ValueError('Mirror NPC structural readback differs')
-    receipt = {'scene': SCENE['schema'], 'masterSha256': sha256(master), 'matrixSha256': sha256(matrix),
+    receipt = {'scene': SCENE['schema'], 'masterSha256': sha256(master), 'matrixSha256': matrix_parts.fingerprint(matrix),
                'plugin': plugin.name, 'pluginSha256': sha256(plugin), 'fixtures': [row for _, _, row in bodies]}
     (output / 'fixture-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
 

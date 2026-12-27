@@ -1,5 +1,11 @@
 # CLAW.Physics: CBPC ear/tail candidate
 
+For the optional Skyrim VR 1.4.15 contact overlay, follow the
+[VR build and checks](../../../../claw%20vr/README.md#optional-vr-contacts).
+It uses the same host scripts with generated VR data, an ordinary quest
+and a separate native receiver layout. The older finite-host experiments
+below describe different packages and activation paths.
+
 The separate [motion adapters](motion-adapters.md) build Faster HDT-SMP
 motion resources for the working installer and retain a standalone CBPC research
 generator, independent of this finite collider host. The current-TRI P1 rig has
@@ -335,6 +341,7 @@ host/provider lifecycle protocol still require runtime acceptance.
 | 7 | Native reported matching-index removals |
 | 8 | Busy; overlapping call refused |
 | 9 | Host acknowledged previous provider containers discarded |
+| 10 | VR player has lost the wolf receivers. Previous indices are retained until verified replacement. |
 
 `MarkModelGenerationChanged()` increments the generation and expires static-pose
 acceptance without erasing the actor or accepted ledger. The alias calls it on

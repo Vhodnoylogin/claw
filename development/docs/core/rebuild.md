@@ -164,7 +164,7 @@ if ($LASTEXITCODE) { throw "SE build inputs failed verification" }
 python -B development/tools/build/build.py package-core --inputs "$out/INPUTS.json" --out "$out/CLAW-0.14.0-SE.7z"
 ```
 
-Keep both the tested archive and its external build receipt.
+Keep the archive and adjacent JSON together for the [VR preview](../../claw%20vr/README.md).
 Use the [SE gravity procedure](../tests/se-gravity.md) for the actual
 installer selections. Its game observations are separate from the build receipt.
 
