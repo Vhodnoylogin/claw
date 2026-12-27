@@ -4,10 +4,33 @@ from pathlib import Path
 import unittest
 import tempfile
 from unittest.mock import patch
+from run_pair import check_observation, wolf_asset
 
 SPEC = importlib.util.spec_from_file_location("claw_addon_build", Path(__file__).resolve().parents[1] / "src/build.py")
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
+
+
+class PairTests(unittest.TestCase):
+    def test_selection_must_match_even_when_models_are_identical(self):
+        ref = dict(sex="female", enabled=["P1"], zero=False, skeleton="bones",
+                   files={"body.nif": "body", "physics.xml": "breast"}, supportFiles={"world.nif": "static"})
+        observed = dict(ref, evidence={"route": "solver"})
+        check_observation(ref, observed)
+        for change in (dict(files={"body.nif": "body", "physics.xml": "abdomen"}),
+                       dict(enabled=["belly"]), dict(zero=True), dict(sex="male"), dict(skeleton="other"),
+                       dict(supportFiles={}), dict(evidence={"route": "missing-provider"})):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check_observation(ref, {**observed, **change})
+
+    def test_gravity_uses_private_mesh_and_shared_tri(self):
+        folder = Path("Meshes/Actors/WerewolfBeast")
+        world = folder / "Character Assets"
+        private = folder / "CLAW/Gravity/femalebodywerewolf_0.nif"
+        shared = world / "femalebodywerewolf.tri"
+        self.assertEqual(wolf_asset(world, private.as_posix()), private)
+        self.assertEqual(wolf_asset(world, shared.as_posix()), shared)
+        self.assertEqual(wolf_asset(world, shared.name), shared)
 
 
 class BuildTests(unittest.TestCase):

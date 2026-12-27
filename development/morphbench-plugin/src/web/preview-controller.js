@@ -501,7 +501,8 @@
               const length = Math.hypot(deltas[index], deltas[index + 1], deltas[index + 2]);
               maximum = Math.max(maximum, length); squares += length * length;
             }
-            model.shapes.push({ name: data.name, space: data.space, vertices: [...data.vertices], baseVertices: [...data.baseVertices],
+            model.shapes.push({ name: data.name, space: data.space, nifSha256: data.nifSha256, shapeBlock: data.shapeBlock,
+              vertices: [...data.vertices], baseVertices: [...data.baseVertices],
               deltas, vertexCount: deltas.length / 3, maximumDisplacement: maximum,
               rmsDisplacement: deltas.length ? Math.sqrt(squares / (deltas.length / 3)) : 0 });
           }

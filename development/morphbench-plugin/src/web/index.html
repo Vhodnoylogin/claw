@@ -12,6 +12,7 @@
   <script src="pair.js" defer></script>
   <script src="input.js" defer></script>
   <script src="preview-controller.js" defer></script>
+  <script src="gravity.js" defer></script>
   <script src="main.js" defer></script>
 </head>
 <body>
@@ -126,6 +127,16 @@
     <p id="geometry-support" class="muted">Checking scoped geometry capability…</p>
     <div class="actions"><button id="geometry-read" type="button" disabled>Read all vertices in both previews</button><button id="geometry-export" type="button" disabled>Export complete geometry snapshot</button></div>
     <p id="geometry-status" class="muted">No vertex snapshot read.</p>
+    <fieldset>
+      <legend>CLAW gravity preflight</legend>
+      <label for="gravity-file">Reference JSON from check-se-gravity</label>
+      <input id="gravity-file" type="file" accept=".json">
+      <label for="gravity-game">Optional game report from gravity_readback.py</label>
+      <input id="gravity-game" type="file" accept=".json">
+      <button id="gravity-clear-game" type="button" disabled>Clear game report</button>
+      <p id="gravity-status" class="muted" role="status">Load a reference and read both previews to compare the wolf.</p>
+      <p class="muted">Checks the NIF and sampled TRI response before skinning. Joint setup comes from the reference file. The game solver is not running here.</p>
+    </fieldset>
     <label for="geometry-shape">Model / shape</label><select id="geometry-shape" disabled></select>
     <label for="geometry-page">Vertex page (100 vertices per page, zero-based)</label><input id="geometry-page" type="number" min="0" step="1" value="0" disabled>
     <div class="table-wrap"><table><thead><tr><th>Vertex</th><th>Initial x,y,z</th><th>Current x,y,z</th><th>Delta x,y,z</th><th>Distance</th></tr></thead><tbody id="geometry-rows"></tbody></table></div>

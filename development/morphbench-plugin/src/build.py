@@ -34,7 +34,7 @@ INTERFACES = ("include/MatrixKernel.h", "include/Projection.h")
 IMPLEMENTATION = ("src/MatrixKernel.cpp", "src/Projection.inl", "src/SourceBinding.inl")
 KERNEL_SOURCES = INTERFACES + IMPLEMENTATION
 ASSETS = ("addon.json", "index.html", "core.js", "pair.js", "input.js", "preview-controller.js",
-          "main.js", "style.css")
+          "gravity.js", "main.js", "style.css")
 
 
 def catalog_bytes(root: Path) -> bytes:

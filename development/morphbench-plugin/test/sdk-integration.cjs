@@ -90,7 +90,7 @@ function harness({ stable = false, missing = null, failWolfSet = false, geometry
     addEventListener(name, handler) { events.set(name, handler); } }); context.window = context; context.CLAWMorphCatalog = catalog;
   vm.runInContext(sdkSource, context, { filename: "actual-host-addon-sdk.js" });
   vm.runInContext(fs.readFileSync(path.join(path.dirname(path.resolve(process.argv[2])), "matrix-kernel.js"), "utf8"), context, {filename: "actual-shared-kernel.js"});
-  for (const name of ["core.js", "pair.js", "input.js", "preview-controller.js", "main.js"]) vm.runInContext(source(name), context, { filename: name });
+  for (const name of ["core.js", "pair.js", "input.js", "preview-controller.js", "gravity.js", "main.js"]) vm.runInContext(source(name), context, { filename: name });
   function emitView(id,value,method="zoom_at") {
     const preview=previews.get(id);preview.zoom=value;++preview.revision;
     events.get("message")({source:parent,data:{type:"morphbench-addon:event",apiVersion:1,event:"previews.view.changed",
