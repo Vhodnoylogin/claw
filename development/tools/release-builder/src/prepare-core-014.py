@@ -196,7 +196,7 @@ def prepare(args):
     out = external(args.out)
     core.require(out.suffix.lower() == ".json" and not out.exists(), "Use a fresh external .json output")
     version = getattr(args, "version", "0.14.0-dev")
-    core.require(re.fullmatch(r"0\.14\.0(?:-dev|-rc[1-9]\d*)?", version), "Invalid CLAW 0.14 version")
+    core.require(core.CORE_VERSION.fullmatch(version), "Invalid CLAW SE version")
     release = version != "0.14.0-dev"
     spec = {
         "schemaVersion": 2, "version": version, "templateVersion": "0.13.0",
@@ -232,7 +232,7 @@ def prepare(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", default="0.14.0-dev",
-                        help="0.14.0-dev for the preview or 0.14.0-rcN for a direct MSVC build with dependency logs")
+                        help="0.15.0-dev.N or 0.15.0-rcN for the SE build, 0.14.0-dev for the historical preview")
     for name in ("se-build", "runtime", "runtime-receipt"):
         parser.add_argument("--" + name, type=Path)
     for name in ("template", "seven-zip", "split-receipt", "reader", "reader-receipt", "out"):

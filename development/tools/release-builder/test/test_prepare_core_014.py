@@ -277,6 +277,21 @@ class PreviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SKSE identity"):
             core.check_rc_binaries(runtime, reader)
 
+    def test_damped_release_requires_matching_native_pair(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["pe_fixture"]
+        runtime, reader = self.args.runtime, self.args.reader
+        for minor, patch_level in ((14, 4), (15, 3), (15, 4)):
+            for target, version in ((runtime, minor << 16), (reader, patch_level << 4)):
+                image = bytearray(fixture())
+                image[0x608:0x608 + len(target.stem)] = target.stem.encode()
+                struct.pack_into("<I", image, 0x604, version)
+                target.write_bytes(image)
+            if (minor, patch_level) == (15, 4):
+                self.assertEqual(len(core.check_rc_binaries(runtime, reader, damped=True)), 2)
+            else:
+                with self.assertRaisesRegex(ValueError, "Expected"):
+                    core.check_rc_binaries(runtime, reader, damped=True)
+
     def test_zero_gravity_and_wrong_weight_cannot_replace_installer_routes(self):
         catalog = {(row["male"], variant): row for row in core.read(core.STOCK / "ROUTE-PINS.json")
                    for variant in row["variants"]}
@@ -301,6 +316,16 @@ class PreviewTests(unittest.TestCase):
                     source = files[path] = variant + "/" + path
                     members[source] = {"sha256": row[key]}
         core.check_reader_routes(routes, members)
+        damped = {p["xml"]: p["dampedXml"] for p in catalog.values() if "dampedXml" in p}
+        revised = {k: {"sha256": damped[m["sha256"]]} for k, m in members.items() if k.endswith(".xml")}
+        self.assertEqual(len(set(x["sha256"] for x in revised.values())), 4)
+        core.check_reader_routes(routes, members | revised, damped=True)
+        with self.assertRaisesRegex(ValueError, "Unexpected motion data"):
+            core.check_reader_routes(routes, members | revised)
+        for path in revised:
+            for xml in (members[path]["sha256"], catalog[False, "fsmp-breast-zero"]["dampedXml"]):
+                with self.subTest(path=path, xml=xml), self.assertRaisesRegex(ValueError, "Unexpected motion data"):
+                    core.check_reader_routes(routes, members | revised | {path: {"sha256": xml}}, damped=True)
         for path in base:
             with self.subTest(base=path), patch.dict(members, {path: {"sha256": "f" * 64}}):
                 with self.assertRaisesRegex(ValueError, "Static fallback"):

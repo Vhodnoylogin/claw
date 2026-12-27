@@ -1088,7 +1088,7 @@ bool supported(const SKSE::QueryInterface* s)
 
 extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Version = [] {
     SKSE::PluginVersionData v;
-    v.PluginVersion({0, 0, 3, 0});
+    v.PluginVersion({0, 0, 4, 0});
     v.PluginName(name);
     v.AuthorName("CLAW contributors");
     v.versionIndependenceEx = SKSE::PluginVersionData::kVersionIndependentEx_AddressLibraryV5;
@@ -1102,7 +1102,7 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Query(const SKSE::QueryInterfac
     if (!info) return false;
     info->infoVersion = SKSE::PluginInfo::kVersion;
     info->name = name.data();
-    info->version = 3;
+    info->version = 4;
     return supported(s);
 }
 

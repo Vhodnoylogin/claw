@@ -10,7 +10,7 @@ from statistics import median
 import numpy as np
 
 from autotest_geometry import matrix, read, require, samples, verify_mesh
-from gravity_evidence import compare_static, compare_zero, evidence, inactive_error
+from gravity_evidence import compare_motion, compare_static, compare_zero, evidence, inactive_error
 
 
 def preview_inputs(run, steps):
@@ -173,6 +173,7 @@ def score(managed, reference, manifest):
     moving = reference["enabled"] if proof["route"] == "solver" else []
     proof["inactiveMaxGU"] = inactive_error(traces, moving)
     return {"run": run.name, "sex": reference["sex"], "enabled": reference["enabled"],
+            "jointDampingZ": reference.get("jointDampingZ", .65 if reference["enabled"] else None),
             "preview": preview_inputs(run, plan["steps"]), "probe": probe,
             "evidence": proof, "files": reference["files"], "skeleton": reference["skeleton"],
             "supportFiles": reference.get("supportFiles", {}),
@@ -187,6 +188,7 @@ if __name__ == "__main__":
     control = parser.add_mutually_exclusive_group()
     control.add_argument("--zero-report", type=Path, help="Require downward motion versus this matched control")
     control.add_argument("--static-report", type=Path, help="Require the same CPU vertices as a plain installation")
+    parser.add_argument("--baseline-report", type=Path, help="Compare to the previous damping on the same build")
     parser.add_argument("--preview-out", type=Path, help="Also export the measured Human JSON for MorphBench")
     args = parser.parse_args()
     report = score(args.managed, read(args.reference), args.manifest)
@@ -194,6 +196,8 @@ if __name__ == "__main__":
         report["gravityComparison"] = compare_zero(report, read(args.zero_report))
     if args.static_report:
         report["staticComparison"] = compare_static(report, read(args.static_report))
+    if args.baseline_report:
+        report["dampingComparison"] = compare_motion(report, read(args.baseline_report), damping=True)
     if args.preview_out:
         preview = report["preview"]
         require(preview.get("profileId") and preview["availability"] and 0 <= preview["actorWeight"] <= 1,

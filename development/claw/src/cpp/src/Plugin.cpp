@@ -19,7 +19,7 @@ const claw::RuntimeTarget* runtimeTarget(const SKSE::QueryInterface* skse) {
 
 extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Version = [] {
     SKSE::PluginVersionData version;
-    version.PluginVersion({0, 14, 0, 0});
+    version.PluginVersion({CLAW_VERSION_MAJOR, CLAW_VERSION_MINOR, CLAW_VERSION_PATCH, 0});
     version.PluginName("CLAWDistribution");
     version.AuthorName("CLAW contributors");
     version.versionIndependenceEx = SKSE::PluginVersionData::kVersionIndependentEx_AddressLibraryV5;
