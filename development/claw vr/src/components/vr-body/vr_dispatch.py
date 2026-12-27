@@ -23,6 +23,8 @@ VR_VERSION = "0.5.0-rc3"
 CORE_VERSION = "0.14.0-rc3"
 PREVIEW_VERSION = "0.15.0-dev.1"
 STATIC_CORE = "0.14.0"
+PREVIEWS = {STATIC_CORE: PREVIEW_VERSION, "0.15.0-dev.1": "0.15.0-dev.2"}
+SPLIT_CORES = frozenset(("0.14.0-dev", *PREVIEWS))
 NATIVE = "SKSE/Plugins/CLAWDistribution.dll"
 NOTICE = "Docs/CLAW-VR.txt"
 ARMATURE = "NakedTorsoWerewolfBeast - 0CDD87_Skyrim.esm.yaml"
@@ -111,7 +113,8 @@ def require_static_nif(data, *, expected_sex=None, expected_tri=None):
                 raise ValueError("First-person shape must link exactly one same-sex BODYTRI block")
 
 
-def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_preview=False, candidate=False):
+def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_preview=False, candidate=False,
+                      core_version=STATIC_CORE):
     def encode(root):
         ET.indent(root)
         return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
@@ -119,6 +122,8 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
     preview = NATIVE in shared
     if preview and not candidate:
         raise ValueError("VR runtime requires the reviewed fixed profile")
+    if preview and core_version not in PREVIEWS:
+        raise ValueError("Unsupported static SE core")
     config = ET.Element("config", {
         "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
         "xsi:noNamespaceSchemaLocation": "http://qconsulting.ca/fo3/ModConfig5.0.xsd",
@@ -153,7 +158,7 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
         )
         if preview:
             description.text = (
-                f"Private test for a {sex} player. Use CLAW {STATIC_CORE} with both motion options off. "
+                f"Private test for a {sex} player. Use CLAW {core_version} with both motion options off. "
                 "The VR add-on must win both the player mesh and CLAWDistribution.dll conflicts. "
                 "Close Skyrim VR and reinstall before switching player sex."
             )
@@ -180,9 +185,9 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
     info = ET.Element("fomod")
     ET.SubElement(info, "Name").text = name
     if preview:
-        ET.SubElement(info, "Version").text = PREVIEW_VERSION
+        ET.SubElement(info, "Version").text = PREVIEWS[core_version]
         ET.SubElement(info, "Description").text = (
-            f"Private Skyrim VR preview for the static resources of CLAW {STATIC_CORE}. "
+            f"Private Skyrim VR preview for the static resources of CLAW {core_version}. "
             "Includes a VR-only runtime. Leave both SE motion options off. Headset verification pending."
         )
     elif candidate:
@@ -268,7 +273,10 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
     manifest_sha = sha256(manifest)
     body_manifest = read_json(manifest)
     files = resource_layout(body_manifest)
-    chest_preview = body_manifest.get("sourceVersion") == "0.14.0-dev"
+    version = body_manifest.get("sourceVersion")
+    if version in PREVIEWS and runtime is None:
+        raise ValueError(f"The {version} SE body requires the matching VR runtime overlay")
+    chest_preview = version in SPLIT_CORES
     if release_candidate:
         if not fixed_profile_fomod or not chest_preview or body_manifest.get("maleAnatomy") != "hidden":
             raise ValueError("Release requires fixed profile, split torso and hidden male anatomy")
@@ -306,10 +314,14 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
             if release_candidate:
                 shared[NOTICE] = f"shared/{NOTICE}"
                 instructions = "CLAW-VR-015.txt" if runtime is not None else "CLAW-VR.txt"
-                generated[shared[NOTICE]] = (Path(__file__).resolve().parents[3] / "resources" / instructions).read_text(
-                    encoding="utf-8").encode("utf-8")
+                text = (Path(__file__).resolve().parents[3] / "resources" / instructions).read_text(encoding="utf-8")
+                if runtime is not None:
+                    if version not in PREVIEWS:
+                        raise ValueError("Unsupported static SE core")
+                    text = text.replace("@VR_VERSION@", PREVIEWS[version]).replace("@SE_VERSION@", version)
+                generated[shared[NOTICE]] = text.encode("utf-8")
             generated.update(fixed_profile_xml(shared, alternatives, chest_preview=not release_candidate,
-                                               candidate=release_candidate))
+                                               candidate=release_candidate, core_version=version))
         elif inherit_tail_from is None:
             alternatives = {sex: f"profiles/{sex}/{Path(LEGACY_ALIAS).name}" for sex in SEXES}
             members.update({source: assets[resource_paths(sex, 1)] for sex, source in alternatives.items()})

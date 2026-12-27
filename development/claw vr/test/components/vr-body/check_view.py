@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 VR = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(VR / 'src/components/vr-body'))
+sys.path.insert(0, str(VR.parent / 'claw/test/python/integration'))
 from vr_dispatch import LEGACY_ALIAS, SEXES, bodytri_path, require_static_nif, resource_layout, resource_paths
 
 WORLD = 'Meshes/Actors/WerewolfBeast/Character Assets'
@@ -80,10 +81,21 @@ def installed_profile(args, profile, expected):
     require(args.player_sex in SEXES and args.core.resolve() == args.body.resolve(),
             'The packaged profile needs the player sex and one resolved Data tree')
     sys.path.insert(0, str(VR.parent / 'tools/release-builder/src'))
-    from package_vr import PINS, runtime_metadata, vr
+    from package_vr import PINS, STATIC_SELECTION, runtime_metadata, vr
 
     receipt = json.loads(args.vr_receipt.read_bytes())
-    require(receipt['version'] == vr.PREVIEW_VERSION and receipt['coreVersion'] == vr.STATIC_CORE
+    source = json.loads(args.manifest.read_bytes())['sourceVersion']
+    base = receipt['staticCore']
+    # The original dev.1 used the split-torso preview manifest before direct archive imports.
+    historical = 'selectionSha256' not in base and 'version' not in base
+    if historical and source == '0.14.0-dev':
+        require(receipt['resourceManifestSha256'] == '12672176ccfd2464aa2240271fa70000c45187e37f91d237280ecd63e605ab04'
+                and base['sha256'] == '9d2202f47db20acaab316ab990bba5f9131f2f50f15e79104f2308dde39565b2',
+                'Unrecognized historical VR input')
+        source = vr.STATIC_CORE
+    require(source in vr.PREVIEWS and receipt['version'] == vr.PREVIEWS[source] and receipt['coreVersion'] == source
+            and ((historical and source == vr.STATIC_CORE)
+                 or (base.get('version') == source and base.get('selectionSha256') == STATIC_SELECTION))
             and receipt['staticCore']['motion'] == 'off/off' and receipt['playerFSMP'] is False
             and receipt['includesCBPCProfile'] is False
             and receipt['resourceManifestSha256'] == digest(args.manifest), 'Wrong static VR build receipt')
@@ -117,8 +129,31 @@ def inspect_body(bench, model, tri, skeleton, expected, tri_path, hidden, count)
     require((bench.model.source_sha256, bench.morph_binding()['triSha256']) == expected
             and set(bench.model.body_tri_bindings) == {tri_path}
             and len(bench.morphs()) == count, 'Wrong loaded mesh, BODYTRI binding or morph set')
-    return dict(nif=expected[0], tri=expected[1], visible=sorted(visible), hidden=sorted(hidden),
+    sizes = {name: [shape.vertex_count, shape.triangle_count] for name, shape in bench.model.shapes.items()}
+    require(set(sizes) == visible | hidden, 'Mesh sizes and visibility describe different shapes')
+    return dict(nif=expected[0], tri=expected[1], visible=sorted(visible), hidden=sorted(hidden), sizes=sizes,
                 morphs=sorted(bench.morphs()), blocks={r['name']: r['block'] for r in report['shapes']})
+
+
+def probes(bench):
+    """Read the original palette indices and bind transforms, including sparsely bound shapes."""
+    from autotest_geometry import topology
+    from player_scene import PROBES
+
+    rows = {}
+    for name, ids in PROBES.items():
+        shape = bench.model.shape(name)
+        bones = bench.shape_bone_names(name)
+        require(name in bench.visible_shapes() and len(bones) == len(set(bones))
+                and len(ids) == len(set(ids)) and min(ids) >= 0 and max(ids) < shape.vertex_count,
+                f'Invalid player probe on {name}')
+        palette = [shape.bone(bone).weights for bone in bones]
+        weights = [{i: float(w) for i, row in enumerate(palette) if (w := row.get(ix))} for ix in ids]
+        require(all(0 < len(row) <= 4 for row in weights), f'Invalid player weights on {name}')
+        rows[name] = dict(name=name, vertices=shape.vertex_count, triangles=shape.triangle_count,
+                          topology=topology(shape.tris), indices=ids, weights=weights, bones=bones,
+                          binds={bone: frame.tolist() for bone, frame in shape.skin_to_bone.items()})
+    return rows
 
 
 def check(args):
@@ -157,6 +192,8 @@ def check(args):
                         and {'body', 'body_CLAWChest', 'claws'} <= set(player['visible'])
                         and player['morphs'] == world['morphs'], 'Inconsistent visible body or public morphs')
                 runs[f'{sex}-{i}'] = dict(world=world, firstPerson=player)
+                if alias and sex == args.player_sex and i == 1:
+                    alias['probes'] = probes(bench)
     return dict(scope='nif-file', runtimeEvaluated=False, playerProfile=alias, installedProfile=installed,
                 manifestSha256=digest(args.manifest),
                 recipeSha256=digest(recipe), skeletonSha256=profile['skeletonSha256'], cases=runs)

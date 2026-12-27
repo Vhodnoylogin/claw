@@ -161,7 +161,7 @@ class NativeCurrentCompositionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.root = Path(os.environ['CLAW_VR_COMPONENT_ROOT'])
         cls.manifest = component.resource.read_json(cls.root/'install-manifest.json')
-        cls.core_chest_split = cls.manifest['sourceVersion'] == '0.14.0-dev'
+        cls.core_chest_split = cls.manifest['sourceVersion'] in component.vr_dispatch.SPLIT_CORES
         profile_name = 'current-014-chest.json' if cls.core_chest_split else 'current-010.json'
         cls.profile = component.resource.read_json(component.RESOURCES/profile_name)
         cls.male_anatomy_hidden = cls.manifest.get('maleAnatomy') == 'hidden'
@@ -192,7 +192,15 @@ class NativeCurrentCompositionTests(unittest.TestCase):
     def test_actual_new_split_preserves_current_tri_material_uv_and_skin(self):
         report = component.resource.read_json(self.root/'build-report.json')
         for sex in ('female', 'male'):
-            source = next(Path(p) for p in report['inputSha256'] if Path(p).name == sex+'bodywerewolf_0.nif')
+            name = sex+'bodywerewolf_0.nif'
+            if 'staticCore' in report:
+                self.assertEqual(report['staticCore']['motion'], 'off/off')
+                self.assertEqual(report['selectedBodySha256'], self.profile['inputSha256'])
+                source = Path(os.environ['CLAW_VR_SOURCE_BODY'])/name
+                for file, digest in report['selectedBodySha256'].items():
+                    self.assertEqual(component.resource.sha256(source.parent/file), digest)
+            else:
+                source = next(Path(p) for p in report['inputSha256'] if Path(p).name == name)
             tri = source.with_name(sex+'bodywerewolf.tri')
             nif = self.api.NifFile(str(source)); raw = self.Trip.from_filepath(str(tri)).shapes
             fields, _ = component.morph_quality.decode_fields(tri.read_bytes(), raw, {s.name: len(s.verts) for s in nif.shapes})

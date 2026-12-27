@@ -1,7 +1,9 @@
 """Pack the fixed-profile VR candidate from the reviewed split body and ARMA."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -15,6 +17,8 @@ from core_archive import open_tools
 pack = open_tools(Path(__file__).with_name("package-core-014.py"))
 require = pack.require
 CONFIG, INFO = "fomod/ModuleConfig.xml", "fomod/info.xml"
+# The 30 static destinations retained after replacing the SE DLL. Includes scripts, ESP and matrices.
+STATIC_SELECTION = "1ddada3f0ce1435339716a1b522671052904aeb96012f9c84d7b123f9d08106e"
 
 # Fixed identity of the body the runtime recognizes. Both weight endpoints
 # and the selected legacy mesh come from the same per-sex high endpoint.
@@ -27,10 +31,11 @@ PINS = {
 }
 
 
-def project(config, info, members, *, runtime_sha=None):
+def project(config, info, members, *, runtime_sha=None, core_version=vr.STATIC_CORE):
     """Read the serialized installer, including both choices and duplicate-source copies."""
     preview = runtime_sha is not None
-    version, core = (vr.PREVIEW_VERSION, vr.STATIC_CORE) if preview else (vr.VR_VERSION, vr.CORE_VERSION)
+    require(not preview or core_version in vr.PREVIEWS, "Unsupported static SE core")
+    version, core = (vr.PREVIEWS[core_version], core_version) if preview else (vr.VR_VERSION, vr.CORE_VERSION)
     require(config.findtext("moduleName") == info.findtext("Name") == vr.VR_NAME
             and info.findtext("Version") == version
             and f"CLAW {core}." in info.findtext("Description", ""), "Wrong VR or core version")
@@ -57,6 +62,9 @@ def project(config, info, members, *, runtime_sha=None):
             "Wrong number of install entries")
     profiles = {}
     for sex, option in zip(vr.SEXES, group.findall("plugins/plugin"), strict=True):
+        if preview:
+            require(f"CLAW {core} with both motion options off." in option.findtext("description", ""),
+                    "Wrong VR installation instructions")
         alias, = option.findall("files/file")
         require(option.get("name") == f"{sex.capitalize()} player profile"
                 and option.find("typeDescriptor/type").get("name") == "Optional"
@@ -79,24 +87,40 @@ def runtime_metadata(path):
     return metadata
 
 
-def static_core(archive, tool, folder):
-    """Read the checked 0.14 archive. Only its static selection can supply the VR base."""
+def static_selection(files, members):
+    remaining = {path: members[src]["sha256"] for path, src in files.items() if path != vr.NATIVE}
+    digest = sha256(json.dumps(remaining, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    require(digest == STATIC_SELECTION, "Changed static SE resources")
+    return digest
+
+
+def static_core(archive, tool, folder, *, body=None):
+    """Only the checked off/off selection can supply the VR base."""
     receipt = pack.read(archive.with_suffix(".json"))
     digest = pack.content(archive)["sha256"]
-    require(receipt["version"] == vr.STATIC_CORE and receipt["edition"] == "se"
+    require(receipt["version"] in vr.PREVIEWS and receipt["edition"] == "se"
             and receipt["sha256"] == digest, "Wrong static core archive or receipt")
     names = pack.archive_inventory(tool, archive)
     pack.seven(tool, "x", "-y", "-bd", f"-o{folder}", archive)
     members, actual = pack.tree(folder)
     require(actual == names and members == receipt["members"], "Core archive member mismatch")
     pack.check_installer(folder, members, receipt["changedMembers"])
-    files = pack.install_selection(ET.parse(folder / CONFIG), members, ("off", "off"))
+    installer = ET.parse(folder / CONFIG)
+    require(installer.findtext("moduleName", "").endswith(" " + receipt["version"]), "Stale core version")
+    files = pack.install_selection(installer, members, ("off", "off"))
     require(files.get(vr.NATIVE) == pack.NATIVE and "CLAW.esp" in files and "Scripts/CLAWDistributionNative.pex" in files
             and not any(src.startswith("40 Motion/") for src in files.values()), "Expected static base resources")
     profile = pack.read(vr.ROOT.parent / "claw vr/resources/current-014-chest.json")
     for name, expected in profile["inputSha256"].items():
         require(members[files[f"{pack.MESH}/{name}"]]["sha256"] == expected, "VR world body or TRI mismatch")
-    return {"sha256": digest, "replacedRuntime": members[pack.NATIVE]["sha256"], "motion": "off/off"}
+    selection = static_selection(files, members)
+    if body is not None:
+        # The installer may use a single archived member for both weight endpoints.
+        body.mkdir()
+        for name in profile["inputSha256"]:
+            copyfile(folder / files[f"{pack.MESH}/{name}"], body / name)
+    return {"sha256": digest, "version": receipt["version"], "replacedRuntime": members[pack.NATIVE]["sha256"],
+            "motion": "off/off", "selectionSha256": selection}
 
 
 def build(esp, resources, tool, output, *, runtime=None, core=None):
@@ -112,10 +136,13 @@ def build(esp, resources, tool, output, *, runtime=None, core=None):
     with TemporaryDirectory(dir=output.parent) as td:
         stage, checked, source, archive = (Path(td) / name for name in ("stage", "readback", "vr.zip", "vr.7z"))
         if runtime is not None:
-            version, core_version = vr.PREVIEW_VERSION, vr.STATIC_CORE
             runtime_sha = pack.content(runtime)["sha256"]
             preview["skseMetadata"] = runtime_metadata(runtime)
             preview["staticCore"] = static_core(core, tool, Path(td) / "core")
+            core_version = preview["staticCore"]["version"]
+            version = vr.PREVIEWS[core_version]
+            require(pack.read(resources / "install-manifest.json")["sourceVersion"] == core_version,
+                    "The VR body and static core were built for different versions")
         receipt = vr.assemble(esp, resources, source, fixed_profile_fomod=True, release_candidate=True, runtime=runtime)
         with ZipFile(source) as contents:
             contents.extractall(stage)
@@ -123,8 +150,12 @@ def build(esp, resources, tool, output, *, runtime=None, core=None):
         require(receipt["payloadSha256"] == {n: row["sha256"] for n, row in members.items()},
                 "Generated ZIP readback mismatch")
         pack.verify_archive(tool, stage, archive, checked, members, names)
-        profiles = project(ET.parse(checked / CONFIG), ET.parse(checked / INFO), members, runtime_sha=runtime_sha)
+        profiles = project(ET.parse(checked / CONFIG), ET.parse(checked / INFO), members, runtime_sha=runtime_sha,
+                           core_version=core_version)
         if runtime is not None:
+            notice = (checked / "shared" / vr.NOTICE).read_text(encoding="utf-8")
+            require(f"Body {version}\n" in notice and f"CLAW {core_version} with both" in notice,
+                    "Wrong VR setup notice")
             require(runtime_metadata(checked / "shared" / vr.NATIVE) == preview["skseMetadata"], "VR DLL changed")
         record = vr.verify_record(checked / "shared" / vr.ADDON, frozenset(vr.SEXES))
         zip_bytes = source.stat().st_size
@@ -141,7 +172,7 @@ if __name__ == "__main__":
     for option in ("esp", "resources", "seven-zip", "out"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--runtime", type=Path, help="0.15 development build of CLAWDistribution.dll for VR only")
-    parser.add_argument("--core", type=Path, help="0.14.0 SE archive with its adjacent JSON build receipt")
+    parser.add_argument("--core", type=Path, help="SE archive with its matching JSON build receipt")
     args = parser.parse_args()
     path = args.out.with_suffix(".json")
     require(not path.exists(), "Choose a new receipt path")

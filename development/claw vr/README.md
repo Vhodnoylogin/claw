@@ -21,15 +21,28 @@ disposable actors. Generated archives and sessions stay outside Git.
 
 For the 0.15.0 development add-on, build the [VR runtime](../claw/src/cpp/README.md)
 with `-DCLAW_RUNTIME=VR` in a fresh build tree. It supplies the only active
-`CLAWDistribution.dll` in a VR profile. The 0.14.0 SE runtime and stock
+`CLAWDistribution.dll` in a VR profile. The SE runtime and stock
 FSMP reader are for flat-screen Skyrim. Only the reviewed static resources
 are shared with the VR preflight. Keep the older 0.5.0-rc3 installer paired
 with its recorded core when replaying historical tests.
 
-Build a private `0.15.0-dev.1` overlay with `python -B development/tools/build/build.py package-vr`.
+To derive the player meshes from an SE archive, run
+`python -B development/tools/build/build.py vr --core-archive ARCHIVE --seven-zip EXE
+--skeleton NIF --morphbench APP --pynifly IO_SCENE_NIFLY --out NEW_DIRECTORY`.
+Keep the matching JSON receipt next to the archive. The builder resolves
+both static weight endpoints through the installer before splitting the
+player body. Only the VR DLL may replace an SE runtime file. All 30
+remaining destinations must match the reviewed static installation.
+
+| Static SE archive | Private VR overlay |
+| --- | --- |
+| 0.14.0 | 0.15.0-dev.1 |
+| 0.15.0-dev.1 | 0.15.0-dev.2 |
+
+Build the overlay with `python -B development/tools/build/build.py package-vr`.
 Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory
 containing install-manifest.json and resources), `--seven-zip`, `--runtime`
-(the VR-only DLL), `--core` (the 0.14.0 archive with its JSON receipt)
+(the VR-only DLL), `--core` (the same SE archive with its JSON receipt)
 and a new `--out` path ending in .7z. Omitting both native inputs reproduces
 the historical installer. The builder checks the archive, both projected
 player choices, the armor override, the static world meshes and the exported
@@ -42,7 +55,7 @@ contact overlays disabled. Check the actual VFS before starting a session.
 Run `python -B development/tools/build/build.py check-vr-view` with absolute
 paths to `--core` (the installed static world assets), `--body` (the VR
 resource tree), `--manifest` (its install-manifest.json), `--skeleton`
-(the reviewed reference NIF), `--morphbench` (0.11.0-rc.2 app), `--pynifly`
+(the reviewed reference NIF), `--morphbench` (0.11.0 app), `--pynifly`
 (launcher/vendor/io_scene_nifly) and a new `--out` JSON file.
 
 For a resolved player profile, set `--body` to its effective Data tree
@@ -79,6 +92,30 @@ the paired world body. It applies to the split chest and hidden male anatomy
 profile. A successful file check cannot establish which clone the engine
 chose or what either eye can see. For that, retain the active clone, bone
 palette, runtime visibility and both camera projections from the same frame.
+
+## Checking a player transformation
+
+Use a disposable, right-handed VR test profile with the verified file
+driver, VRIK and Autotest Geometry 1.1.1. Use the 3BA female or HIMBO male
+fixture in Realm of Lorkhan. Run `python -B development/tools/build/build.py
+vr-player-scene female SCENARIO` or substitute `male`. The tool writes
+only a scenario. Check the configuration and VFS pins, then use one
+managed Skyrim Autotest run through the shared launch queue.
+
+Save the managed JSON outside the game directory. Use
+`python -B development/tools/build/build.py check-vr-player MANAGED REPORT`
+with the matching MorphBench report. This checks 66 attached inventories
+over level and downward views, the same actor and branch, and the body
+and arm fur topology, bind transforms, weights and original indices.
+Geometry may report missing skin slots. Never substitute a delayed cache
+for a missing current pose. The first female arm fur partition is empty.
+Preserve its four -1 entries and keep the second partition at index 1.
+
+The vanilla spell expires naturally. Recheck the human inventory over
+24 observations after the race change, including the last three, along
+with the morph keys, rig lease and VRIK settings. Inspect both eye images
+independently. A file visibility flag or scene inventory cannot prove
+unobstructed vision in a physical headset.
 
 ## Optional VR contacts
 

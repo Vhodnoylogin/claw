@@ -1,10 +1,10 @@
-CLAW - VR Werewolf Body 0.15.0-dev.1
+CLAW - VR Werewolf Body @VR_VERSION@
 Private test build for Skyrim VR 1.4.15. Headset checks are pending.
 
 Use a disposable profile. Close Skyrim VR before changing the profile.
 Install SKSEVR 2.0.12, VR Address Library, RaceMenu VR, VRIK, the original
 XP32 werewolf skeleton and Elegant Werewolf Player Only FOMOD 2K or 4K.
-Use the common resources of CLAW 0.14.0 with both SE motion options OFF.
+Use the common resources of CLAW @SE_VERSION@ with both SE motion options OFF.
 Enable CLAW.esp, RaceMenu.esp and vrik.esp.
 
 Install this add-on last. Select the sex of the player in this profile.
