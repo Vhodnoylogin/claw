@@ -1,5 +1,4 @@
-Added two independent, optional FOMOD switches for player werewolves. Abdomen motion works for both sexes. Breast motion works for female characters.
-Both effects start disabled and require Skyrim SE 1.7.104 and Faster HDT-SMP 4.1.1. The ordinary body remains available without the provider.
-Moved the chest geometry to the torso so it can remain visible when the head is hidden.
-Split the body and coat rules into ordered XML files loaded at startup. Keep the matrices folder with both XML indexes.
-Removed the previous tail motion option from this SE package. Replace the old installation completely when updating or changing options.
+See the difference from the side. Your werewolf’s belly and breasts can settle under their own weight, even while standing still.
+Choose either effect, both or neither. Belly motion works for both sexes. Breast motion is for females. Both options start off.
+The chest is now part of the torso, so it can stay visible when the head is hidden.
+This SE release leaves out tail motion. Replace the previous installation to avoid carrying over old files.
