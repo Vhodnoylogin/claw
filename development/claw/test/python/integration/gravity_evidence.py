@@ -32,9 +32,12 @@ def check_route(ref):
     variant = "fsmp" + ("-abdomen" if abdomen else "") + ("-breast" if breast else "") + ("-zero" if ref["zero"] else "")
     pins = read(STOCK / "ROUTE-PINS.json")
     pin, = (p for p in pins if p["male"] == (ref["sex"] == "male") and variant in p["variants"])
+    damping = ref.get("jointDampingZ", .65)
+    require(damping in (.65, .8), "Unknown damping")
+    xml_hash = pin["dampedXml" if damping == .8 else "xml"]
     if not fallback:
         xml = ref["physics"]
-        require(xml["sha256"] == pin["xml"] == ref["files"][xml["file"]]
+        require(xml["sha256"] == xml_hash == ref["files"][xml["file"]]
                 and xml["gravity"] == dict.fromkeys(names, 0 if ref["zero"] else 1), "Wrong gravity factors or XML")
     if "installed" in ref:
         ordinary, dynamic = (ref["files"], ref["supportFiles"]) if fallback else (ref["supportFiles"], ref["files"])
@@ -42,7 +45,7 @@ def check_route(ref):
                    for kind in ("bodywerewolf", "PlayerWerewolf") for i in (0, 1)]
         baseline = {ordinary[p] for p in aliases}
         config = PLUGIN / ("CLAWAnatomyFemale.xml" if ref["sex"] == "female" else "CLAWAbdomenTrial.xml")
-        require(len(baseline) == 1 and pin["nif0"] not in baseline and dynamic[config.as_posix()] == pin["xml"]
+        require(len(baseline) == 1 and pin["nif0"] not in baseline and dynamic[config.as_posix()] == xml_hash
                 and not ordinary.keys() & dynamic.keys(), "Ambiguous model or XML selection")
         for weight in (0, 1):
             model = GRAVITY / f"{ref['sex']}bodywerewolf_{weight}.nif"
@@ -83,10 +86,41 @@ def deployed_files(run, ref):
             for name in ("CLAWDistribution", "CLAWStockFsmpMatrixReader", "hdtsmp64")}
 
 
+def check_springs(packet, reference, handle):
+    """Match both ends to the live player. Return the terms that must stay fixed across controls."""
+    bodies = {b["bodyIndex"]: b for b in packet["bodies"]}
+    names = {PREFIX.sub("", b["node"]) for b in bodies.values()}
+    pairs = sorted(map(list, reference["physics"]["joints"]))
+    # Single-option XMLs keep the other anatomy's kinematic anchors without springs.
+    require(len(bodies) == len(packet["bodies"]) == len(names) and all(
+        b["actor"] == 20 and b["runtimeHandle"] == handle and b["perspective"] == "third-person"
+        for b in bodies.values()), "Ambiguous solver ownership")
+
+    def endpoint(end):
+        body = bodies.get(end["bodyIndex"])
+        require(body and all(end[k] == body[k] for k in ("actor", "runtimeHandle", "perspective", "node")),
+                "Unbound spring endpoint")
+        return PREFIX.sub("", body["node"])
+
+    expected = [.65, .65, reference.get("jointDampingZ", .65), .65, .65, .65]
+    springs = []
+    for row in packet["constraints"]:
+        require(row["type"] == 12 and row["enabled"] and row["springEnabled"] == [True] * 6
+                and len(row["damping"]) == 6 and all(abs(x - y) < 1e-6 for x, y in zip(row["damping"], expected)),
+                "Wrong live spring or damping")
+        terms = [row[k] for k in ("lower", "upper", "stiffness", "stopERP")]
+        require(all(len(axis) == 6 and all(map(isfinite, axis)) for axis in terms), "Incomplete spring terms")
+        springs.append([endpoint(row["a"]), endpoint(row["b"]), *terms])
+    require(springs and sorted(s[:2] for s in springs) == pairs, "Spring links differ from MorphBench")
+    return {"springs": sorted(springs), "bodies": sorted(
+        [PREFIX.sub("", b["node"]), b["mass"], b["linearDamping"], b["angularDamping"]] for b in bodies.values())}
+
+
 def solver_steps(managed, run, reference, runtime_handle):
     manifest, = (p for p in (run / "test-extensions").glob("*.json") if read(p)["id"] == "autotest.fsmp")
     enabled = set(reference["enabled"])
     steps = []
+    tuning = None
     observations = extension_samples(managed, manifest, "autotest.fsmp", "1.0.0", runtime_handle=runtime_handle)
     for number, (_, _, data) in enumerate(observations):
         packet = data["fsmp"]
@@ -99,12 +133,15 @@ def solver_steps(managed, run, reference, runtime_handle):
                 and packet["bodyCount"] == len(packet["bodies"]) and packet["unresolvedBodies"] == 0,
                 "Stale or unresolved solver sample")
         moving = [b for b in packet["bodies"] if b["inverseMass"] > 0]
-        require(len(moving) == len(enabled) and {PREFIX.sub("", b["node"]) for b in moving} == enabled
-                and all(b["actor"] == 20 and b["runtimeHandle"] == data["actor"]["runtimeHandle"]
-                        and b["perspective"] == "third-person" for b in moving), "Unexpected FSMP bodies")
+        require(len(moving) == len(enabled) and {PREFIX.sub("", b["node"]) for b in moving} == enabled,
+                "Unexpected FSMP bodies")
+        current = check_springs(packet, reference, data["actor"]["runtimeHandle"])
+        if not steps:
+            tuning = current
+        require(current == tuning, "Solver settings changed during measurement")
         steps.append(packet["step"])
     require(len(steps) >= 3, "Missing independent solver steps")
-    return steps
+    return steps, tuning
 
 
 def evidence(managed, run, reference, *, runtime_handle=None):
@@ -133,7 +170,7 @@ def evidence(managed, run, reference, *, runtime_handle=None):
             for line in text.splitlines()), "Unexpected solver transfer on the inactive route")
         return sample
     sample["route"] = "solver"
-    sample["solverSteps"] = solver_steps(managed, run, reference, runtime_handle)
+    sample["solverSteps"], sample["tuning"] = solver_steps(managed, run, reference, runtime_handle)
     if "installed" in reference:
         expected = "MODEL " + str((GRAVITY / f"{reference['sex']}bodywerewolf_1.nif").relative_to("Meshes")).replace("/", "\\")
         require(text.splitlines().count(expected) == 1, "Missing or repeated private model selection")
@@ -197,16 +234,27 @@ def compare_static(sample, baseline):
 
 
 def compare_zero(active, zero):
-    """Difference of medians at matched weighted vertices in game units, relative to each live parent."""
-    matched_player(active, zero)
-    require(not active["zero"] and zero["zero"] and active["enabled"]
-            and active.get("supportFiles") == zero.get("supportFiles")
-            and active["evidence"]["modules"] == zero["evidence"]["modules"], "Unmatched gravity runs")
+    return compare_motion(active, zero, damping=False)
+
+
+def compare_motion(active, control, *, damping):
+    """Compare medians relative to the same live parent. Sparse frames cannot prove peak speed."""
+    matched_player(active, control)
+    pair = (active.get("jointDampingZ", .65), control.get("jointDampingZ", .65))
+    tuning = active["evidence"].get("tuning")
+    if damping:
+        require(pair == (.8, .65) and tuning, "Unmatched vertical damping profiles")
+    else:
+        require(pair[0] == pair[1], "Unmatched gravity controls")
+    require(not active["zero"] and control["zero"] is (not damping) and active["enabled"]
+            and active.get("supportFiles") == control.get("supportFiles")
+            and tuning == control["evidence"].get("tuning")
+            and active["evidence"]["modules"] == control["evidence"]["modules"], "Unmatched gravity runs")
     require(sum(name.endswith(".xml") for name in active["files"]) == 1
-            and active["files"].keys() == zero["files"].keys()
-            and all((digest != zero["files"][file]) == file.endswith(".xml")
+            and active["files"].keys() == control["files"].keys()
+            and all((digest != control["files"][file]) == file.endswith(".xml")
                     for file, digest in active["files"].items()), "Only the motion XML may differ")
-    for report in (active, zero):
+    for report in (active, control):
         steps = report["evidence"]["solverSteps"]
         require(len(steps) >= 3 and steps == sorted(set(steps)) and steps[0] > 0,
                 "Missing independent solver steps")
@@ -215,7 +263,7 @@ def compare_zero(active, zero):
         surfaces = ("body", "fur_belly") if driver in BELLY else ("body_CLAWChest", "fur_chest", "fur_belly")
         result[driver] = {}
         for surface in surfaces:
-            rows = [report["samples"][surface] for report in (active, zero)]
+            rows = [report["samples"][surface] for report in (active, control)]
             require(len(rows[0]) == len(rows[1]) >= ROUNDS, "Unmatched observation counts")
             for series in rows:
                 frames = [row["frame"] for row in series]
@@ -224,7 +272,11 @@ def compare_zero(active, zero):
             for key in ("nodeZ", "surfaceZ"):
                 readings = [[row["drivers"][driver][key] for row in series] for series in rows]
                 require(all(isfinite(v) for series in readings for v in series), "Invalid pose")
-                delta[key] = median(readings[0]) - median(readings[1])
-            require(all(v < -.02 for v in delta.values()), f"No distinct downward shift on {surface}/{driver}")
+                current, prior = map(median, readings)
+                delta[key] = current - prior
+                if damping:
+                    require(max(current, prior) < -.02, f"Missing loaded pose on {surface}/{driver}")
+                else:
+                    require(delta[key] < -.02, f"No distinct downward shift on {surface}/{driver}")
             result[driver][surface] = delta
-    return {"active": active["run"], "zero": zero["run"], "differenceGU": result}
+    return {"active": active["run"], "baseline" if damping else "zero": control["run"], "differenceGU": result}

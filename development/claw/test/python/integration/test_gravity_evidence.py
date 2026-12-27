@@ -7,10 +7,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gravity_evidence import check_route, compare_static, compare_zero, inactive_error, solver_steps
+from gravity_evidence import (check_route, check_springs, compare_motion, compare_static, compare_zero,
+                              inactive_error, solver_steps)
 from gravity_readback import measure, morph_values, preview_inputs
-from gravity_reference import BELLY, BREAST, GRAVITY, MESH, PLUGIN, gravity_options, model_files
+from gravity_reference import BELLY, BREAST, GRAVITY, MESH, PLUGIN, gravity_options, joint_damping, model_files
 from gravity_scene import observation_steps, solver_watch, trait_steps
+from spring_response import compare, measured
 
 
 def report(zero):
@@ -21,13 +23,118 @@ def report(zero):
         "skeleton": "s", "morphs": {"belly": .25}, "probe": {"body": {"indices": [3]}},
         "files": {"player.nif": "p", "motion.xml": "z" if zero else "g"},
         "preview": {"humanValues": {"BellyPot": .5}, "profileId": "himbo", "actorWeight": .75},
-        "evidence": {"modules": {"hdtsmp64": "stock"}, "solverSteps": [2, 3, 4]},
+        "evidence": {"modules": {"hdtsmp64": "stock"}, "solverSteps": [2, 3, 4], "tuning": {"springs": [7]}},
         "samples": {surface: [{"frame": i, "drivers": {driver: {"nodeZ": delta, "surfaceZ": delta / 2}}}
                               for i in range(12)] for surface in ("body", "fur_belly")},
     }
 
 
+def solver_packet():
+    a = dict(bodyIndex=0, actor=20, node="Spine", runtimeHandle=9, perspective="third-person")
+    b = dict(a, bodyIndex=1, node=BELLY[0])
+    joint = dict(a=a, b=b, type=12, enabled=True, springEnabled=[True] * 6, damping=[.65] * 6,
+                 lower=[-1.] * 6, upper=[1.] * 6, stiffness=[7.] * 6, stopERP=[.2] * 6)
+    return {"constraints": [joint], "bodies": [
+        dict(end, inverseMass=i, mass=i or None, linearDamping=.5, angularDamping=.4) for i, end in enumerate((a, b))]}
+
+
+REFERENCE = {"enabled": BELLY[:1], "physics": {"joints": [["Spine", BELLY[0]]]}}
+
+
 class ControlTests(unittest.TestCase):
+    def test_live_damping_requires_the_original_joint_and_all_six_axes(self):
+        packet = solver_packet()
+        baseline = check_springs(packet, REFERENCE, 9)
+        current = dict(REFERENCE, jointDampingZ=.8)
+        row = packet["constraints"][0]
+        with self.assertRaisesRegex(ValueError, "damping"):
+            check_springs(packet, current, 9)
+        row["damping"][2] = .800000012
+        self.assertEqual(baseline, check_springs(packet, current, 9))
+        for change in (dict(a=dict(row["a"], bodyIndex=1)), dict(b=dict(row["b"], runtimeHandle=8)),
+                       dict(damping=[.8] * 6), dict(damping=[.65, .65, .8]), dict(enabled=False),
+                       dict(springEnabled=[False] * 6), dict(lower=[]), dict(a=row["b"], b=row["a"])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check_springs(dict(packet, constraints=[row | change]), current, 9)
+        for links in ([], [row, row]):
+            with self.assertRaisesRegex(ValueError, "links"):
+                check_springs(dict(packet, constraints=links), current, 9)
+        anchor = dict(packet["bodies"][0], node="Unused anchor", bodyIndex=2)
+        packet["bodies"].append(anchor)
+        self.assertEqual(len(check_springs(packet, current, 9)["bodies"]), 3)
+        for wrong in (dict(anchor, actor=27), dict(anchor, node="Spine"), dict(anchor, bodyIndex=0)):
+            packet["bodies"][-1] = wrong
+            with self.assertRaisesRegex(ValueError, "ownership"):
+                check_springs(packet, current, 9)
+
+    def test_replay_uses_observed_axes_and_body_names(self):
+        packet = solver_packet()
+        moving = packet["bodies"][1]
+        moving.update(mass=.231, linearDamping=.48)
+        joint = packet["constraints"][0]
+        joint["lower"][2], joint["upper"][2], joint["stiffness"][2] = -8.36, 1.24, 2.89
+        tuning = check_springs(packet, REFERENCE, 9)
+        observed = {"evidence": {"tuning": tuning}, "jointDampingZ": .65}
+        bodies, links = measured(observed)
+        self.assertEqual(bodies, {"Spine": (0., .5), BELLY[0]: (.231, .48)})
+        self.assertEqual(links, [(list(bodies).index("Spine"), list(bodies).index(BELLY[0]), -8.36, 1.24, 2.89, .65)])
+        tuning["bodies"].append(tuning["bodies"][0])
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            measured(observed)
+
+    def test_damping_is_uniform_per_axis_and_independent_of_body_damping(self):
+        def joint(z, x=".65"):
+            return ('<generic-constraint><linearDamping x="0' + x + '" y="0.65" z="' + z
+                    + '"/></generic-constraint>')
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "motion.xml"
+            def read_value(rows):
+                path.write_text("<system><bone><linearDamping>0.4</linearDamping></bone>" +
+                                rows + "</system>", encoding="utf-8")
+                return joint_damping(path)
+
+            for z in ("0.65", "0.8"):
+                self.assertEqual(read_value(2 * joint(z)), float(z))
+            for bad in ("", joint("0.8") + joint("0.65"), joint("0.8", ".8"), joint("0.81")):
+                with self.assertRaisesRegex(ValueError, "joint damping"):
+                    read_value(bad)
+
+    def test_unchanged_gravity_control_must_have_same_damping(self):
+        active, zero = report(False), report(True)
+        active["jointDampingZ"] = .8
+        with self.assertRaisesRegex(ValueError, "Unmatched gravity"):
+            compare_zero(active, zero)
+        zero["jointDampingZ"] = .8
+        self.assertTrue(compare_zero(active, zero))
+
+    def test_damping_control_needs_gravity_and_the_same_build(self):
+        active = dict(report(False), jointDampingZ=.8)
+        old = dict(report(False), run="old", files={"player.nif": "p", "motion.xml": "old"})
+        result = compare_motion(active, old, damping=True)
+        self.assertEqual(result["differenceGU"][BELLY[0]]["body"]["surfaceZ"], 0)
+        for bad in (report(True), dict(old, jointDampingZ=.8), dict(old, morphs={"belly": .1}),
+                    dict(old, evidence=dict(old["evidence"], tuning={"springs": [8]})),
+                    dict(old, evidence={"modules": {"hdtsmp64": "another"}})):
+            with self.assertRaisesRegex(ValueError, "Unmatched"):
+                compare_motion(active, bad, damping=True)
+
+    def test_spring_comparison_rejects_swaps_drift_and_unchanged_motion(self):
+        bodies = {"anchor": (0, 0), "belly": (.2, .5)}
+        prior = bodies, [(0, 1, -3, 2, 7, .65)]
+        current = bodies, [(0, 1, -3, 2, 7, .8)]
+        for changed in (prior, (dict(reversed(list(bodies.items()))), current[1]),
+                        (bodies, [(0, 1, -4, 2, 7, .8)])):
+            with self.assertRaisesRegex(ValueError, "damping change"):
+                list(compare(None, 60, prior, changed))
+        raw = {"belly": np.array([0., -1., -1.2, -1.])}
+        for bad in (raw["belly"], [0., -.8, -1.1, -.9], [0., -.25, -.5, -.75, -1.]):
+            with patch("spring_response.response", side_effect=[raw, {"belly": np.asarray(bad)}]):
+                with self.assertRaises(ValueError):
+                    list(compare(None, 60, prior, current))
+        with patch("spring_response.response", side_effect=[raw, {"belly": np.array([0., -.9, -1.1, -1.])}]):
+            self.assertEqual(list(compare(None, 60, prior, current))[0]["drift"], 0)
+
     def test_default_scene_has_enough_samples_and_only_observes_an_active_solver(self):
         surface = {"indices": [3], "groups": {}, "deltas": {"Belly": [[0, 0, 1]]}}
         ref = dict(surfaces={"body": surface}, sex="male", drivers={}, enabled=[])
@@ -64,11 +171,10 @@ class ControlTests(unittest.TestCase):
 
     def test_only_the_first_solver_read_may_arm(self):
         def packet(i):
-            bodies = [{"inverseMass": 1, "actor": 20, "runtimeHandle": 9, "node": BELLY[0],
-                       "perspective": "third-person"}] if i else []
+            physics = solver_packet() if i else {"bodies": []}
             return ("read", {}, {"actor": {"runtimeHandle": 9}, "fsmp": {
-                "status": "observed" if i else "armed", "step": i, "ready": True, "bodyCount": len(bodies),
-                "bodies": bodies, "truncated": False, "droppedCallbacks": 0, "unresolvedBodies": 0}})
+                "status": "observed" if i else "armed", "step": i, "ready": True, "bodyCount": len(physics["bodies"]),
+                **physics, "truncated": False, "droppedCallbacks": 0, "unresolvedBodies": 0}})
 
         with tempfile.TemporaryDirectory() as tmp, patch("gravity_evidence.extension_samples") as samples:
             folder = Path(tmp) / "test-extensions"
@@ -76,7 +182,7 @@ class ControlTests(unittest.TestCase):
             (folder / "observer.json").write_text('{"id":"autotest.fsmp"}')
             def observe(*steps):
                 samples.return_value = [packet(i) for i in steps]
-                return solver_steps(None, Path(tmp), {"enabled": BELLY[:1]}, 9)
+                return solver_steps(None, Path(tmp), REFERENCE, 9)[0]
             self.assertEqual(observe(0, 53, 366, 776), [53, 366, 776])
             with self.assertRaisesRegex(ValueError, "rearmed"):
                 observe(0, 53, 366, 0, 776)

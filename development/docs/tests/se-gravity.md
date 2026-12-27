@@ -1,4 +1,4 @@
-# CLAW 0.14.0 SE gravity checks
+# CLAW SE gravity checks
 
 The SE release build uses `CLAW_RUNTIME=SE` with the multi-target CommonLib
 SDK. This omits VRPlayerRig.cpp, rejects the VR loader and forbids VR contact
@@ -16,7 +16,7 @@ motion XML, CBPC package or test observer is installed by this FOMOD.
 
 Run `python development/tools/build/build.py check-se-gravity --installed DIR
 --sex female --abdomen --breast --skeleton FILE --morphbench APP --out FILE`
-with absolute paths. Use the extracted MorphBench 0.11.0-rc.2 app with its
+with absolute paths. Use the extracted MorphBench 0.11.0 app with its
 adjacent launcher/vendor/io_scene_nifly and pass the corresponding animation
 skeleton as `--hkx FILE`. Match switches to each resolved
 installation. For a matched test-only control replace the gravity factors
@@ -39,6 +39,52 @@ Inspect the HKX identity and every joint's setup frames. An abdomen
 `attachment_setup` assumes that the provider merges the branch under
 `NPC Spine [Spn0]`. Confirm the live body independently in the game.
 Use the MorphBench Python reference above for this SE package.
+
+## 0.15.0 vertical damping
+
+In the 0.15 SE installer, only the Z component of linear damping on the
+spring constraints changes, from 0.65 to 0.8. Stiffness, travel, mass,
+gravity factors, rigid-body damping and lateral damping stay unchanged.
+The reader accepts both sets of pinned profiles. Every zero-gravity
+control belongs to a specific damping profile and stays outside the archive.
+
+For a matched comparison, start from the new installation with both
+switches on. Keep the same DLLs, NIFs and human presets in every profile.
+Use the corresponding 0.14.0 motion XMLs for the original damping profile.
+Use the 0.15.0 XMLs for the new one and a copy with only gravity factors
+set to zero for the control. Make a MorphBench reference for each first.
+
+Build `development/claw/test/cpp/fsmp_spring_response.cpp` as a standalone
+console program using the Bullet 3.25 include/bullet directory. Link
+BulletDynamics, BulletCollision, LinearMath, Bullet3Common and any threading
+libraries used by that Bullet build. For the static MD build on Windows,
+compile with MSVC /std:c++20 /O2 /MD /EHsc and link tbb12 and tbbmalloc.
+This test has no SKSE or game dependency.
+
+Run `python -B development/claw/test/python/integration/spring_response.py
+PROBE BEFORE_JSON AFTER_JSON BEFORE_DATA AFTER_DATA`. The isolated vertical
+step load is 40 game units per second squared over six seconds at 60, 90
+and 120 Hz. The test checks for less overshoot and a lower peak speed,
+keeps at least 70% of the original response speed, and allows less than
+0.001 game units of final drift. These bounds describe this bench only.
+It omits skeleton motion, angular response, collisions and rendering.
+
+Use `--baseline-report` with the old damping readback and `--zero-report`
+with the new zero-gravity readback on the active run. Both measurements
+compare the same weighted vertices against their live parents. Report
+differences of medians separately from the isolated peak speeds.
+
+At each observed solver step, match both ends of every spring to the
+player's rigid bodies and the named joint pairs in the MorphBench reference.
+Verify all six damping entries and spring flags, including the five axes
+that stay at 0.65. Compare the live limits, stiffness, stop ERP, masses and
+rigid-body damping across all three runs for the same actor. The runtime
+can scale these numbers, so compare the matched runs in game units.
+An XML file winning in the VFS alone does not prove its use by the solver.
+To repeat the same isolated step test with the scaled mass, limits and
+stiffness observed on the actual player, call `spring_response.py PROBE
+BASELINE_REPORT ACTIVE_REPORT` without installation paths. This replays
+the recorded parameters. It cannot reconstruct the player's animation.
 
 ## In game
 
