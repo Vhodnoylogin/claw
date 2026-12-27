@@ -1,0 +1,26 @@
+Page title
+CLAW - Customizable Lycanthrope Appearance and Weight
+
+File name and update group
+CLAW - Custom Lycanthrope Appearance and Weight
+
+Version
+0.14.0
+
+Category
+Main files
+
+Archive
+CLAW-0.14.0-SE.7z
+
+SHA-256
+9d2202f47db20acaab316ab990bba5f9131f2f50f15e79104f2308dde39565b2
+
+Nexus Mods
+https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=files
+
+File ID
+868667
+
+Previous working file
+0.13.0 · 855257 · Old files · visible

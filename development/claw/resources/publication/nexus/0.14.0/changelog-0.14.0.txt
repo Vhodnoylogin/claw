@@ -1,0 +1,4 @@
+See the difference from the side. Your werewolf’s belly and breasts can settle under their own weight, even while standing still.
+Choose either effect, both or neither. Belly motion works for both sexes. Breast motion is for females. Both options start off.
+The chest is now part of the torso, so it can stay visible when the head is hidden.
+This SE release leaves out tail motion. Replace the previous installation to avoid carrying over old files.

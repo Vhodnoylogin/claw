@@ -1,0 +1,71 @@
+[size=4][color=#D0B17A][b]CLAW — Customizable Lycanthrope Appearance and Weight[/b][/color][/size]
+<br />
+<br />Your werewolf takes after your human character. A broad-shouldered warrior keeps that build after the change. A lean hunter has a lighter frame. CLAW uses the body shape, weight, facial features and colours of the human character. This works for the player and NPCs.
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]What 0.14.0 changes for your werewolf[/b][/color][/size]
+<br />Look at your werewolf from the side after transforming. Turn on [b]Abdomen motion[/b] and the belly hangs a little lower under its own weight. Turn on [b]Breast motion[/b] and the breasts settle lower too. The difference shows even when you stand still.
+<br />
+<br />You can give a heavy character a softer belly while keeping the chest as you designed it. Choose either effect, both or neither. Leave both off to keep the usual CLAW shape.
+<br />
+<br />These options affect your character. Belly motion works for male and female werewolves. Breast motion applies to females. The chest is now part of the torso, so hiding the head can leave the chest visible. See the gallery for side-by-side comparisons.
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]Appearance[/b][/color][/size]
+<br />[list]
+<br />[*]More distinct slim, athletic and heavy werewolf silhouettes for both sexes. Upper-arm muscle, rib-cage width and abdomen shape respond to separate human inputs.[/*]
+<br />[*]Head and muzzle shape, based on available human traits.[/*]
+<br />[*]Ear, tail and claw size, influenced by human stature and proportions.[/*]
+<br />[*]Refined female chest shape in profile, with fur that follows the morph.[/*]
+<br />[*]Regional coat selection using your installed Elegant textures.[/*]
+<br />[/list]
+<br />Skin tone selects the body coat. Hair colour influences the head and long fur when available. Automatic black coats are reserved for dark skin combined with black hair. Werewolves without a known human appearance receive an individual coat selection. The selected coat persists through transformations and save/load. The standard palette uses ten Elegant Randomized coats. The coat comparisons in the gallery use the [url=https://github.com/Vhodnoylogin/claw/blob/6594d537f3324d950c2653dbe771a279e186db6f/src/main/docs/coat-library.md#reviewed-original-elegant-palette]optional extended Elegant 2K 2.1 profile[/url].
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]Installing or updating 0.14.0[/b][/color][/size]
+<br />This release is for [b]Skyrim Special Edition[/b]. Replace the previous CLAW installation completely when updating or changing options. Both effects start off. Choose your effects on the [b]Werewolf motion[/b] page of the installer. The old tail motion option is no longer included.
+<br />
+<br />For either effect, use [b]Skyrim SE 1.7.104[/b], matching SKSE and [url=https://www.nexusmods.com/skyrimspecialedition/mods/57339]Faster HDT-SMP[/url] 4.1.1. If you only want appearance changes, leave both switches off. You do not need a physics mod for that.
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]Supported human bodies[/b][/color][/size]
+<br />[b]Male[/b]
+<br />[list]
+<br />[*]Vanilla — weight[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/46311]HIMBO[/url] — weight and BodySlide morphs[/*]
+<br />[/list]
+<br />[b]Female[/b]
+<br />[list]
+<br />[*]Vanilla — weight.[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/198]CBBE[/url] — weight and BodySlide morphs[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/30174]CBBE 3BA[/url] — weight and BodySlide morphs[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/31126]BHUNP[/url] — weight and BodySlide morphs[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/1699]UNP[/url] — weight[/*]
+<br />[/list]
+<br />The installer selects one default body family per sex. A standalone NPC body of a different family needs a compatibility patch made for that NPC and body variant.
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]Requirements[/b][/color][/size]
+<br />[list]
+<br />[*]SKSE for your game version and the Microsoft Visual C++ x64 runtime[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/19080]RaceMenu[/url] with RaceMenu.esp active[/*]
+<br />[*]Address Library[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/1988]XP32 Maximum Skeleton Special Extended[/url][/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/93336]Elegant Werewolf Replacer with Player Only and Randomized Options[/url][/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/77016]OBody[/url] — optional[/*]
+<br />[*]HIMBO — optional[/*]
+<br />[*]CBBE, CBBE 3BA, BHUNP, UNP — optional[/*]
+<br />[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/57339]Faster HDT-SMP[/url] 4.1.1 — only for breast or abdomen motion.[/*]
+<br />[/list]
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]Installation[/b][/color][/size]
+<br />[list=1]
+<br />[*]Install the required dependencies.[/*]
+<br />[*]For Elegant, download [url=https://www.nexusmods.com/skyrimspecialedition/mods/93336?tab=files]Elegant Werewolf Player Only FOMOD 4K or Elegant Werewolf Player Only FOMOD 2K[/url]. Select [b]Randomized[/b] during installation to give werewolves different coats. Other choices provide a single coat.[/*]
+<br />[*]Install a supported replacement body to transfer its human morphs to the werewolf form. For HIMBO, CBBE, 3BA and BHUNP, build the body in BodySlide with [b]Build Morphs[/b] enabled. With vanilla bodies, werewolf body shape uses the character’s current weight.[/*]
+<br />[*]Install CLAW through its FOMOD. Select your actual male and female human bodies and choose which physics options to enable. Let CLAW win file conflicts with Elegant. Existing actors keep their saved body matrices. New games use the selected defaults.[/*]
+<br />[*]Install OBody if you want varied human presets. These differences will also be reflected in werewolf forms. The installer option “Use OBody presets for wild werewolves” assigns source presets to eligible characters that originally spawned as werewolves. Without this option, CLAW uses their existing available parameters.[/*]
+<br />[/list]
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]For modders[/b][/color][/size]
+<br />[url=https://github.com/Vhodnoylogin/claw/blob/c05ab71a8012faaf35764f5480bcaa89d22a4848/development/docs/core/modder-guide.md]Modder guide[/url]  •  [url=https://github.com/Vhodnoylogin/claw/blob/c05ab71a8012faaf35764f5480bcaa89d22a4848/development/docs/tests/release-0.14.0-2026-12-27.md]Test results and limitations[/url]
+<br />[center][img width=600,height=100]https://staticdelivery.nexusmods.com/mods/1704/images/194796/194796-1791664990-433961669.png[/img][/center]
+<br />[size=4][color=#D0B17A][b]Credits & source[/b][/color][/size]
+<br />Thanks to [url=https://www.nexusmods.com/profile/Wolflady500]Wolflady500[/url] and [url=https://www.nexusmods.com/profile/KaienHash]KaienHash[/url] for Elegant Werewolf Replacer, [url=https://www.nexusmods.com/profile/Groovtama]Groovtama[/url] for XP32 Maximum Skeleton Special Extended, and [url=https://www.nexusmods.com/profile/expired6978]Expired[/url] for RaceMenu / NiOverride. Thanks also to [url=https://www.nexusmods.com/users/149133973]Aietos[/url] and the OBody team for OBody NG. Valley coat artwork is by LilyValley807. Texture processing is by XilaMonstrr.
+<br />
+<br />[url=https://github.com/Vhodnoylogin/claw]Source and reproducible build on GitHub[/url]
