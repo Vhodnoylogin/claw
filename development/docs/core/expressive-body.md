@@ -1,8 +1,8 @@
 # Expressive body candidate, 31 October 2026
 
 This retains the original candidate's authoring measurements and replay results.
-The independently released Morphbench tool now lives in
-[claw-morphbench-plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin).
+The [Morphbench plugin](../../morphbench-plugin/README.md) is maintained
+in this repository.
 Reference bodies needed by this finite-field replay are external/ignored inputs;
 rebuilding their full donor pipeline in the reorganized tree has separately
 passed through all six 0.7 body destinations, as described in

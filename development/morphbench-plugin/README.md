@@ -31,9 +31,9 @@ The [lock](src/dependencies.json) pins the two [kernel interfaces](../common%20p
 and the original seven-profile exchange SHA. The editor reads the indexed
 rules in memory. It compiles both C++ implementations to WASM, checks for
 changes during compilation and records their actual digests.
-The source and tests originated in the [dev.13 plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin)
-at revision `447074bd25ae4952389157943a5f0496eb8bad77`. Current development
-is here. Keep the game packages and the add-on package separate.
+The original dev.13 import used revision
+`447074bd25ae4952389157943a5f0496eb8bad77`. Maintain the plugin, tests and
+SDK integration in this module. Keep the game and add-on packages separate.
 
 ## Repeat the two-pair browser scene
 

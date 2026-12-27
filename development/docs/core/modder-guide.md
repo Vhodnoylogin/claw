@@ -238,10 +238,10 @@ for eligible actors first encountered as wolves. It respects existing assignment
 OBody's rules and readiness. It does not create human face/colour history or pick
 an independent wolf preset. Ordinary human-to-wolf conversion works without it.
 
-The [Morphbench plugin](https://github.com/Vhodnoylogin/claw-morphbench-plugin) is
-optional authoring tooling. Public version 0.3 targets older CLAW 0.7 matrices;
-it is not a matching editor for every expanded 0.9 output. The updated public UI
-release is deferred. Matching development tools consume an explicitly pinned
+The [Morphbench plugin](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.14.0/development/morphbench-plugin)
+is optional authoring tooling maintained in this repository. It is distributed
+separately from the Skyrim installer. Use a build compatible with the selected
+matrix format. Both the editor and runtime use the
 [shared C++ matrix kernel](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.14.0/development/common%20part),
 compiled for native and WebAssembly use, rather than a second JavaScript equation.
 Pixel metrics describe sampled artwork; they do not automatically build matrix
