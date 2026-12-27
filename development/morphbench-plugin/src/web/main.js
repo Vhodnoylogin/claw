@@ -186,7 +186,7 @@
       zoom && zoom.error ? "Zoom link paused: " + zoom.error.message + " Reopen the pair to retry; rotation still follows." :
       "Rotation follows both models. Zoom link unavailable: this host lacks scoped view get/set support.";
     if (event && event.error) showError(event.error);
-    if (event && geometry && !event.method.startsWith("zoom.")) { geometry = null; el("geometry-rows").replaceChildren();
+    if (event && geometry && !event.method.startsWith("zoom.")) { geometry = null; renderGravity(); el("geometry-rows").replaceChildren();
       el("geometry-status").textContent = "Vertex snapshot invalidated by a preview change. Read again for current vertices.";
       el("geometry-shape").disabled = true; el("geometry-page").disabled = true; }
     const bindingKey = pair ? pair.human.preview + ":" + pair.wolf.preview : null;
@@ -501,6 +501,65 @@
     status("Prepared " + result.filename + " in the Morphbench host. Click the host's Download button to save the exact snapshot.");
   }
   el("export-download").addEventListener("click", () => exportChecked(downloadExport));
+  let gravity = null, gameReport = null, gameError = "";
+  function renderGravity() {
+    const label = el("gravity-status");
+    label.className = "muted";
+    if (geometry) delete geometry.gravity;
+    if (gameError || (el("gravity-game").files.length && !gameReport)) {
+      if (gameError) label.className = "error";
+      label.textContent = gameError || "Reading game report…";
+      return;
+    }
+    if (!gravity || !geometry) {
+      label.textContent = (gameReport ? "Game report loaded. " : "")
+        + (gravity ? "Read both previews to check this reference." : "Select a gravity reference.");
+      return;
+    }
+    try {
+      const result = window.CLAWGravity.compare(geometry.models.wolf, gravity, gameReport);
+      geometry.gravity = result;
+      label.textContent = "NIF matched · " + result.points + " sample points · max error " + result.maxError.toPrecision(3)
+        + " GU · " + (result.fallback ? "static fallback without FSMP" : result.mode)
+        + (result.effects?.length ? " · " + result.effects.join(" + ") : "")
+        + (result.joints ? " · setup projections " + result.projected + "/" + result.joints : "")
+        + (result.conditional ? " · " + result.conditional + " depend on skeleton attachment" : "")
+        + (result.game ? " · Game " + result.game.run + " · " + result.game.channels
+          + " morphs matched · CPU error " + result.game.maxError.toPrecision(3) + " GU" : "");
+    } catch (error) { label.className = "error"; label.textContent = error.message; }
+  }
+  el("gravity-clear-game").addEventListener("click", () => {
+    el("gravity-game").value = "";
+    el("gravity-clear-game").disabled = true;
+    gameReport = null;
+    gameError = "";
+    renderGravity();
+  });
+  async function loadGravity(event) {
+    const field = event.target, file = field.files[0];
+    const game = field.id === "gravity-game";
+    if (game) { gameReport = null; gameError = ""; el("gravity-clear-game").disabled = !file; }
+    else gravity = null;
+    renderGravity();
+    if (!file) return;
+    try {
+      if (file.size > 4 * 1024 * 1024) throw new Error("File exceeds 4 MiB.");
+      const text = await file.text();
+      if (file !== field.files[0]) return;
+      const value = JSON.parse(text);
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected a JSON object.");
+      if (game) gameReport = value;
+      else gravity = value;
+      renderGravity();
+    } catch (error) {
+      if (file === field.files[0]) {
+        if (game) gameError = error.message;
+        el("gravity-status").className = "error";
+        el("gravity-status").textContent = error.message;
+      }
+    }
+  }
+  for (const id of ["gravity-file", "gravity-game"]) el(id).addEventListener("change", loadGravity);
   function geometryShapes() { return geometry ? ["human", "wolf"].flatMap(role => geometry.models[role].shapes.map(shape => ({ role, shape }))) : []; }
   function renderGeometry() {
     const entry = geometryShapes()[Number(el("geometry-shape").value)]; el("geometry-rows").replaceChildren(); if (!entry) return;
@@ -520,7 +579,8 @@
   el("geometry-page").addEventListener("change", renderGeometry);
   el("geometry-read").addEventListener("click", async () => {
     busy = true; buttons(); status("Reading every shape's current and initial vertex positions in both previews\u2026");
-    try { geometry = await controller.readGeometry(); el("geometry-shape").replaceChildren();
+    geometry = null; renderGravity();
+    try { geometry = await controller.readGeometry(); renderGravity(); el("geometry-shape").replaceChildren();
       geometryShapes().forEach((entry, index) => { const option = document.createElement("option"); option.value = String(index);
         option.textContent = entry.role + " / " + entry.shape.name + " (" + entry.shape.vertexCount + " vertices)"; el("geometry-shape").appendChild(option); });
       el("geometry-shape").disabled = false; el("geometry-page").disabled = false; el("geometry-page").value = "0"; renderGeometry();

@@ -38,7 +38,8 @@ response to a known input. It does not predict the solver displacement.
 Inspect the HKX identity and every joint's setup frames. An abdomen
 `attachment_setup` assumes that the provider merges the branch under
 `NPC Spine [Spn0]`. Confirm the live body independently in the game.
-Use the MorphBench Python reference above for this SE package.
+Use the [paired browser test](../../morphbench-plugin/README.md#se-gravity-preflight)
+to check the same NIF and TRI with the packaged editor.
 
 ## In game
 
