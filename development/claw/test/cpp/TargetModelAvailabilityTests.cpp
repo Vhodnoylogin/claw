@@ -13,12 +13,15 @@ struct Node {
     std::string name;
     bool geometry{};
     std::vector<Node*> children;
+    bool skinnedDecal{};
+    Node* AsGeometry() { return geometry ? this : nullptr; }
+    Node* AsSkinnedDecalTriShape() { return skinnedDecal ? this : nullptr; }
 };
 
 template<std::size_t maxObjects = claw::targetModelMaxObjects>
 claw::TargetModelObservation sample(Node* root) {
     return claw::collectTargetModel<maxObjects>(root, [](Node* node) {
-        claw::TargetModelObject result{node->geometry};
+        claw::TargetModelObject result{claw::actorModelGeometry(node) != nullptr};
         for (std::size_t i = 0; i < claw::targetModelRoles.size(); ++i) {
             // Fake the provider's case-insensitive identity without engine calls.
             if (claw::MorphNameLess::compare(node->name, claw::targetModelRoles[i]) == 0) {
@@ -61,6 +64,30 @@ void presenceAndTypes() {
     Node empty{"world"};
     assert(claw::targetModelAvailability(sample(&empty)) == A::missing);
     assert(claw::targetModelAvailability(sample(nullptr)) == A::unloaded);
+}
+
+void hitDecalsDoNotDisplaceTheBody() {
+    using A = claw::TargetModelAvailability;
+    using C = claw::TargetModelCollection;
+    Model model;
+    // In the VR inventory from 20261228-181207-fdea60, 21 shapes on the
+    // active body shared an actor root with up to 47 skinned effects.
+    std::vector<Node> additional(17, Node{"fur", true});
+    for (auto& n : additional) model.root.children.push_back(&n);
+    std::vector<Node> effects(47, Node{"SkinnedDecal", true, {}, true});
+    for (auto& n : effects) model.root.children.push_back(&n);
+    const auto body = model.sample();
+    assert(body.objects == 69 && body.geometries == 21);
+    assert(claw::targetModelAvailability(body) == A::ready);
+    assert(sample<68>(&model.root).collection == C::objectLimit);
+    model.root.children.push_back(&effects.back());
+    assert(model.sample().collection == C::repeatedObject);
+    model.root.children.pop_back();
+    effects[0].name = "body";
+    assert(claw::targetModelAvailability(model.sample()) == A::ambiguous);
+    effects[0].name = "SkinnedDecal";
+    for (auto& n : effects) n.skinnedDecal = false;
+    assert(model.sample().collection == C::geometryLimit);
 }
 
 void boundedTraversal() {
@@ -192,6 +219,7 @@ int main() {
     assert(!claw::awaitingFirstWolfBody(sample(&pending), false));
     assert(!claw::awaitingFirstWolfBody(sample<1>(&pending), false));
     presenceAndTypes();
+    hitDecalsDoNotDisplaceTheBody();
     boundedTraversal();
     freshLifecycleAndViews();
     missingGeometryRevokesAnInFlightPhysicsFit();

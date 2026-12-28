@@ -949,7 +949,7 @@ inline bool Runtime::applyWolf(RE::Actor* actor, IOverrideInterface* provider,
     const auto readScene = [&] {
         const CoatGeometryRoles roles{actor, root};
         return collectCoatGeometry<RE::BSGeometry, coatRuntimeRoleCount>(root, [&](RE::NiAVObject* object) {
-            auto* geometry = object->AsGeometry();
+            auto* geometry = actorModelGeometry(object);
             return std::pair{geometry, roles.match(object, geometry)};
         }, visitModelChildren);
     };
