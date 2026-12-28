@@ -154,9 +154,13 @@ wolf must qualify again under the same layout. A successful append alone
 does not establish contact. The provider does not enumerate installed
 shapes, report the touching hand or acknowledge a rendering frame.
 
-On load, a nonempty ledger from a previous runtime blocks automatic
-reactivation until cleanup or a verified provider reset. Restarting the
-session alone does not confirm cleanup. Use disposable saves for testing.
+For testing, save in human form on a disposable profile. The ordinary
+player can resume an empty assignment or a complete reservation for the
+same body and private receiver map. The next transformation requests a
+full replacement. Loading does not certify that CBPC discarded anything.
+Saves in Beast Form, partial maps, outstanding NPC reservations and
+explicit provider sessions have no automatic recovery through this path.
+Keep the optional scripts, skeleton and VR DLL from the same archive.
 
 ### Build and check
 

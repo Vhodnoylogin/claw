@@ -1,4 +1,14 @@
-# CLAW VR add-on 0.5.0 inspection scene
+# CLAW VR inspection
+
+## 0.15.0
+
+The [field of view comparison](sightline/torso-fur-015.md) covers both
+eyes and the female torso fix. [Loading and re-entry](contacts-load-015.json)
+records the two failing builds, the original human saves tested in a
+fresh process and the same-session comparisons for both player bodies.
+Check the input hashes before comparing these trials with a new archive.
+
+## Historical 0.5.0 inspection scene
 
 For the 0.14.0-core camera issue use the [sightline controls](sightline/README.md)
 to distinguish supplemental fur, the body, the separate chest, and the skeleton.

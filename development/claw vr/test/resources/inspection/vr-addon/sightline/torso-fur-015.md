@@ -37,6 +37,23 @@ looking down. All 24 return inventories matched the original human.
 The release builder reproduces the [same mesh](../../../../../src/components/vr-body/IMPLEMENTATION.md)
 from the static core and requires matching compiled asset hashes.
 
+## Packaged dev.3
+
+The installed add-on and the static dev.1 core were checked against both
+archive receipts and the prelaunch file observation. These two tests used
+the standard VR DLL with CBPC and the SE motion reader absent.
+
+| Trial | Player | VFS checks | Level, lower | Down, centre | Human inventory restored |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 20261228-060155-fea160 | Female | 67 | 1008/1008 | 324/324 | 24/24 |
+| 20261228-063457-4004d0 | Male | 66 | 1008/1008 | 324/324 | 24/24 |
+
+Each scenario completed 237 steps. Each of the 66 beast inventories
+contained ten visible parts, from 21 female or 22 male parts. The hands
+were visible when looking down. The initial blank stereo pair was
+discarded in each run. Both tests restored the 22 aliases and VRIK
+settings, exited normally with code zero and left saves unchanged.
+
 ## Measurement limits
 
 Use the [settled pair procedure](../../../../README.md#stock-cbpc-and-diagnostic-comparison)
