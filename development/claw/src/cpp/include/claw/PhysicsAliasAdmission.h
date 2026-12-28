@@ -114,6 +114,19 @@ enum class PhysicsAliasAdmission {
     evaluatorUnavailable, evaluatorMismatch, admitted, hidden
 };
 
+// Lifetime of a single player binding. An inconsistent scan never grants a
+// route. Withdraw the previous one and confirm on an independent scan before
+// permanently blocking a known player. A second mismatch is terminal.
+class PhysicsAliasRecheck {
+public:
+    constexpr bool suspend(PhysicsAliasAdmission result, bool hadAlias) {
+        pending = hadAlias && result == PhysicsAliasAdmission::shapeMismatch && !pending;
+        return pending || result == PhysicsAliasAdmission::hidden;
+    }
+private:
+    bool pending{};
+};
+
 constexpr PhysicsAliasAdmission admitPlayerAliasContact(bool female, const PhysicsAliasObservation& observation,
         std::string_view evaluatorIdentity) {
     if (!observation.vrRuntime || observation.player != 0x14 || observation.base != 7 || observation.race != 0xCDD84 ||

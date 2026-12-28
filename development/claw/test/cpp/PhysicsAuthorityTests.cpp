@@ -43,6 +43,44 @@ struct AliasRouteFixture {
     }
 };
 
+void transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel() {
+    using enum PhysicsAliasAdmission;
+    for (bool female : {false, true}) {
+        AliasRouteFixture fixture{female};
+        PhysicsAliasRecheck check;
+        auto scan = [&](bool previous, PhysicsAliasAdmission expected, bool suspended) {
+            const auto result = selectContactRoute(stockContactForms, std::nullopt, true, true, "",
+                female, &fixture.observation, playerAliasContactModel);
+            assert(result.aliasAdmission == expected);
+            assert(result.route.has_value() == (expected == admitted));
+            assert(check.suspend(result.aliasAdmission, previous) == suspended);
+        };
+        const auto original = fixture.storage;
+        scan(false, admitted, false);
+        // The opener crosses a transition. No grant from a partial model,
+        // from the fully culled interval, or from a partial reveal.
+        fixture.storage[0].visible = false;
+        scan(true, shapeMismatch, true);
+        for (auto& s : fixture.storage) s.visible = false;
+        scan(true, hidden, true);
+        scan(true, hidden, true);
+        fixture.storage[0].visible = true;
+        scan(true, shapeMismatch, true);
+        fixture.storage = original;
+        scan(true, admitted, false);
+        // A fresh or consistently malformed clone remains a hard failure.
+        fixture.storage[1].extent.vertices++;
+        scan(false, shapeMismatch, false);
+        scan(true, shapeMismatch, true);
+        scan(true, shapeMismatch, false);
+        for (auto result : {actorOrRouteMismatch, assetMismatch, evaluatorUnavailable, evaluatorMismatch, unobserved}) {
+            PhysicsAliasRecheck fresh;
+            assert(fresh.suspend(shapeMismatch, true));
+            assert(!fresh.suspend(result, true));
+        }
+    }
+}
+
 void fixedProfileAliasRequiresExactOwnRouteAndEvaluator() {
     for (bool female : {false, true}) {
         AliasRouteFixture fixture{female};
@@ -349,6 +387,7 @@ int main() {
     assert(!claw::indexedPhysicsTriangles(sections));
     sections[1] = {};
     assert(!claw::indexedPhysicsTriangles(sections));
+    transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel();
     fixedProfileAliasRequiresExactOwnRouteAndEvaluator();
     fixedProfileAliasRejectsPartialOrForeignEvidence();
     rejectionSurvivesDroppedReceiptsAndLifecycle(); cleanupRevocationIsIndependentOfFirstTerminalReason();
