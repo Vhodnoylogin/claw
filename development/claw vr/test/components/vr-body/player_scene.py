@@ -169,7 +169,7 @@ def loaded_human(sex):
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
-def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None):
+def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -199,7 +199,7 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
     yield from activate(sex)
     if view:
         yield from settings('active ', view)
-    yield from observe(sex, contacts, touch, sweep, view)
+    yield from observe(sex, contacts, touch, sweep, view, journal)
 
 
 def activate(sex):
@@ -240,7 +240,42 @@ def player_probes(plan):
             yield tracked(label + ' last')
 
 
-def observe(sex, contacts, touch=None, sweep=False, view=None):
+def journal_intervals(journal):
+    return (0.3, 0.11, 0.47, 0.22, 0.66, 0.91) if journal == 'stress' else (0.3,)
+
+
+def journal_cycle(delay=0.3):
+    """Exercise the engine's menu culling. Never dismiss an existing dialog."""
+    def menus(label, opened=False):
+        row = step('journal ' + label, 'menu', {'action': 'list'}, {'messageBoxOpen': False}, timeout=10)
+        if opened:
+            row['assert'].append({'path': 'openMenus', 'contains': 'Journal Menu'})
+        return row
+
+    def change(action):
+        return step('journal ' + action, 'menu', {'action': action, 'name': 'Journal Menu'},
+                    {}, observe=True, timeout=10)
+
+    def bank(label, delay):
+        return call('journal bank ' + label, 'CLAWContactReadback', 'Read', 0, delay)
+
+    yield bank('before', delay)
+    yield geometry('journal mesh before')
+    yield call('journal absent', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
+    yield menus('before')
+    yield change('open')
+    yield bank('during', 2.0)
+    yield menus('during', True)
+    yield geometry('journal mesh during')
+    yield menus('pre-close', True)
+    yield change('close')
+    yield bank('after', 3.8)
+    yield menus('after')
+    yield call('journal closed', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
+    yield geometry('journal mesh after')
+
+
+def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
     for index, (direction, angle, count) in enumerate(directions(sweep)):
@@ -249,6 +284,12 @@ def observe(sex, contacts, touch=None, sweep=False, view=None):
         for i in range(count):
             yield geometry(f'{direction}-{i}')
             yield tracked(f'{direction}-devices-{i}')
+        if journal and index == 0:
+            for cycle, delay in enumerate(journal_intervals(journal), 1):
+                for row in journal_cycle(delay):
+                    if cycle > 1:
+                        row['name'] = f"{cycle} {row['name']}"
+                    yield row
         if contacts and direction not in LOOKS:
             yield call(f'contacts {direction}', 'CLAWContactReadback', 'Read', 0, 0.2)
         if index == 0:
@@ -311,7 +352,7 @@ def probe_armor(rows):
 
 
 def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None,
-             guard_player=False, himbo_armor=False):
+             guard_player=False, himbo_armor=False, journal=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
     if fixture is not None:
@@ -337,7 +378,12 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
             raise ValueError('Expected two finite VRIK distances on a sweep')
         name += f' | VRIK {view[0]:g}/{view[1]:g}'
-    rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view)
+    if journal and (not contacts or reload or fixture is not None or sweep):
+        raise ValueError('The Journal test requires a fresh, stationary contacts scene')
+    if journal == 'stress' and touch is not None:
+        raise ValueError('Run timed hand holds separately from repeated menu cycles')
+    rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view,
+                 journal=journal)
     if guard_player:
         name += ' | player checks'
         rows = with_player_checks(rows)
@@ -366,6 +412,11 @@ def reload_option(parser):
     parser.add_argument('--sweep', action='store_true', help='Check additional pitch and yaw angles')
     parser.add_argument('--guard-player', action='store_true',
                         help='Check the cell, health and combat state between holds')
+    menu = parser.add_mutually_exclusive_group()
+    menu.add_argument('--journal', action='store_true',
+                      help='Check contact recovery after closing the Journal in Beast Form')
+    menu.add_argument('--journal-stress', dest='journal', action='store_const', const='stress',
+                      help='Repeat the Journal check at six offsets within one transformation')
     parser.add_argument('--himbo-armor', action='store_true',
                         help='Probe the pinned male Nord body by its generated armor name and topology')
     parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
@@ -381,7 +432,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
                     sweep=args.sweep, view=args.expect_view, guard_player=args.guard_player,
-                    himbo_armor=args.himbo_armor)
+                    himbo_armor=args.himbo_armor, journal=args.journal)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')

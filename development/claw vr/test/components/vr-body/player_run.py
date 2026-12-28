@@ -11,7 +11,7 @@ from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
 from player_scene import (DIRECTIONS, GEOMETRY_VERSION, HIMBO_ARMOR, HIMBO_POINTS, INPUTS, LOOKS, PROBES,
-                          RETURN_SAMPLES, directions, reload_option, scenario)
+                          RETURN_SAMPLES, directions, journal_intervals, reload_option, scenario)
 
 
 def inventory(data):
@@ -104,6 +104,58 @@ def verify_contacts(sex, expected, replies):
     require((back['status'], back['ledger']) in ((10, expected), (7, 0), (2, 0)),
             'Player contacts still live or cleanup unconfirmed')
     return dict(beast=active, human=back, reserved=back['status'] == 10)
+
+
+def verify_journal(sex, expected, step, sample, generation, journal=True):
+    name, _, count = DIRECTIONS[0]
+    previous = sample(f'{name}-{count - 1}')
+    checks = []
+    for index, _ in enumerate(journal_intervals(journal), 1):
+        prefix = f'{index} ' if index > 1 else ''
+        current = journal_readback(sex, expected, previous, step, sample, prefix)
+        if checks:
+            require(checks[-1]['banks'][-1]['generation'] == current['banks'][0]['generation'],
+                    'Contact bank changed between cycles')
+        previous = sample(prefix + 'journal mesh after')
+        checks.append(current)
+    require(checks[-1]['banks'][-1]['generation'] == generation, 'Journal recovery did not persist')
+    return checks[0] if len(checks) == 1 else dict(cycles=checks)
+
+
+def journal_readback(sex, expected, baseline, read, sample, prefix):
+    """Require one real hide/reveal and a new full bank on the same actor."""
+    def step(key):
+        return read(prefix + key)
+
+    for phase in ('before', 'during', 'pre-close', 'after'):
+        reply = step('journal ' + phase)
+        menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+        require(reply['messageBoxOpen'] is False and reply['openMenus'] == [menu], 'Unexpected menu stack')
+    for action in ('open', 'close'):
+        reply = step('journal ' + action)
+        require(reply['queued'] is True and reply['name'] == 'Journal Menu' and reply['action'] == action,
+                'Wrong menu request')
+    for check in ('absent', 'closed'):
+        require(step('journal ' + check)['returned'] is False, 'Journal still present')
+    shapes = baseline['geometry']['matches']
+    frames, banks = [], []
+    previous = baseline
+    for phase in ('before', 'during', 'after'):
+        mesh = sample(prefix + 'journal mesh ' + phase)
+        require(mesh['actor'] == baseline['actor'] and mesh['lifecycleEpoch'] == baseline['lifecycleEpoch']
+                and mesh['producerFrame'] > previous['producerFrame']
+                and mesh['sample']['sequence'] > previous['sample']['sequence'], 'Stale journal geometry')
+        require(inventory(mesh) == inventory(baseline) and mesh['geometry']['matches'] ==
+                ([dict(row, appCulled=True) for row in shapes] if phase == 'during' else shapes),
+                'Expected the same player shapes hidden only during the Journal')
+        frames.append(mesh['producerFrame'])
+        banks.append(contact_sample(sex, step('journal bank ' + phase)['returned']))
+        previous = mesh
+    before, during, after = banks
+    require([(b['status'], b['ledger']) for b in banks] == [(4, expected), (7, 0), (4, expected)]
+            and before['generation'] < during['generation'] <= after['generation'],
+            'Journal did not suspend and renew the contact bank')
+    return dict(frames=frames, banks=banks)
 
 
 def verify_load_events(transition, game):
@@ -262,7 +314,7 @@ def check_player_state(index, step):
 
 
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
-           guard_player=False, himbo_armor=False):
+           guard_player=False, himbo_armor=False, journal=False):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -276,7 +328,7 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     contact_count = report['installedProfile'].get('playerContactCount')
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
                         fixture=fixture, touch=touch, sweep=sweep, view=view, guard_player=guard_player,
-                        himbo_armor=himbo_armor)
+                        himbo_armor=himbo_armor, journal=journal)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -319,6 +371,9 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
         names = [name for name, _, _ in DIRECTIONS] + ['restored']
         result['contacts'] = verify_contacts(sex, contact_count,
             [step('contacts ' + name)['returned'] for name in names])
+        if journal:
+            result['journal'] = verify_journal(sex, contact_count, step, sample,
+                                               result['contacts']['beast'][0]['generation'], journal)
     if touch is not None:
         cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
         bank = result['contacts']['beast'][-1]
@@ -365,5 +420,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
-                            view=args.expect_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor),
+                            view=args.expect_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
+                            journal=args.journal),
                      indent=2, allow_nan=False))

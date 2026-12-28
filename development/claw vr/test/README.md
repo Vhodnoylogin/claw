@@ -383,6 +383,43 @@ roll back the accepted slots and test the last refused slot first on the
 next empty registration. An ambiguous reply retains its cleanup obligation.
 Renewals with reservations, pose deltas and removals keep their own rules.
 
+Use `--journal` on both `vr-player-scene` and `check-vr-player` to
+distinguish a temporary loss of visibility from a rejected contact request.
+Start a new contacts scene with `--guard-player` and a fixed camera.
+For the male fixture also pass `--himbo-armor`. With a diagnostic DLL
+and a hand test add `--journal` to `replay-vr-contacts --player-reach`.
+The scenario opens and closes the Journal once through DevBench. It
+checks UI state and the actual menu list separately. It never sends a
+keyboard shortcut or dismisses a message box.
+
+| Sample | Shapes visible | CBPC result |
+| --- | --- | --- |
+| Before opening | 10 | All 95 male or 108 female calls accepted |
+| Journal only | 0 | Matching removals reported, zero recorded slots |
+| After closing | 10 | Full count restored under a new model generation |
+
+Require the same actor, world, branch and shape inventory throughout.
+The joined pose and hand test must still pass after closing the Journal.
+An engine command marked queued and a successful Autotest exit cannot
+establish this. The diagnostic log distinguishes the time of the first
+confirmation from the later Papyrus observation.
+
+For the interrupted update control, use `--journal-stress` instead of
+`--journal` in both commands, separately from hand holds. It repeats
+the 14 steps six times in the same transformation with pre-open read
+delays of 0.30, 0.11, 0.47, 0.22, 0.66 and 0.91 seconds. The checker
+links each restored bank to the next initial bank on the same actor.
+This varies the phase of the menu relative to the provider callbacks.
+Only a trace with a pending group at the boundary demonstrates that race.
+The native contact tests also force the boundary deterministically at
+each transfer group, with a current owner and with revoked authority.
+
+While hiding, a claimed group may finish reporting the operations it
+already performed. A confirmed removal clears exactly that reservation
+if the same actor, root, generation and claim are still current. The
+interrupted pose cannot advance or publish. Lost authority or an unknown
+removal keeps the reservation. A later false reply alone cannot clear it.
+
 To exercise a persistent refusal on the female player, use a separate
 test copy of the contact overlay. Add ` AND IsMale()` only to the
 `CLAWContactLBreastP1Receiver` condition in

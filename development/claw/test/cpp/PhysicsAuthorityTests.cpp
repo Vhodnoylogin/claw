@@ -62,6 +62,29 @@ void fixedProfileAliasRequiresExactOwnRouteAndEvaluator() {
         const auto ready = selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
                                                female, &fixture.observation, playerAliasContactModel);
         assert(ready.route == PhysicsContactRoute::playerAlias && ready.aliasAdmission == PhysicsAliasAdmission::admitted);
+        // Journal/Menu can hide the entire active clone without replacing
+        // any geometry. A hidden model has no route. Only exact reappearance
+        // can produce a new grant.
+        const auto visible = fixture.storage;
+        const auto decide = [&] {
+            return selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
+                                      female, &fixture.observation, playerAliasContactModel);
+        };
+        for (auto& shape : fixture.storage) shape.visible = false;
+        const auto hidden = decide();
+        assert(!hidden.route && hidden.aliasAdmission == PhysicsAliasAdmission::hidden);
+        fixture.storage[0].visible = true;
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage[0].visible.reset();
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage[0].visible = false;
+        ++fixture.storage[0].extent.vertices;
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage[0].extent = visible[0].extent;
+        fixture.storage[0].bodyTri = "other.tri";
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage = visible;
+        assert(decide().route == PhysicsContactRoute::playerAlias);
         assert(!selectContactRoute(stockContactForms, std::nullopt, false, true, stockWorldPath,
                                    female, &fixture.observation, playerAliasContactModel).route);
         assert(!selectContactRoute(stockContactForms, std::nullopt, true, false, stockWorldPath,

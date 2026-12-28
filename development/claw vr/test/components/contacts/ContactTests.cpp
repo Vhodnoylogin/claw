@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <iostream>
 using namespace claw::physics;
+using Permission = claw::vr::ContactTransfer::Permission;
 
 constexpr PoseAffine unit{1,0,0,0, 0,1,0,0, 0,0,1,0};
 
@@ -32,7 +33,7 @@ static void checkRefusals(const claw::vr::ContactTransfer::Mask& layout) {
                     installed[i] = work.append() && !decline;
                     replies.push_back(installed[i]);
                 }
-                work.accept(replies, true, now);
+                work.accept(replies, Permission::advance, now);
                 assert(work.ledger == installed);
             }
             assert(!remaining && work.failed == (declines == 5));
@@ -48,10 +49,50 @@ static void checkRefusals(const claw::vr::ContactTransfer::Mask& layout) {
                     assert(installed.at(i));
                     installed[i] = false;
                 }
-                cleanup.accept(std::vector<std::int32_t>(cleanup.group().size(), 1), true);
+                cleanup.accept(std::vector<std::int32_t>(cleanup.group().size(), 1), Permission::advance);
             }
             assert(!cleanup.failed && installed == Transfer::Mask{} && cleanup.ledger == installed);
         }
+    }
+}
+
+// Interrupt each lane immediately before the VM returns. A stale owner
+// retains reservations. A live owner must never detach the same index twice.
+static void checkInterruptedGroups(const claw::vr::ContactTransfer::Mask& layout) {
+    using Transfer = claw::vr::ContactTransfer;
+    using Mode = Transfer::Mode;
+    for (const auto mode : {Mode::delta, Mode::full}) {
+        Transfer active(1, 6, 3, mode, layout, layout);
+        auto installed = layout;
+        while (!active.done()) {
+            auto interrupted = active;
+            auto revoked = active;
+            std::vector<std::int32_t> ok(active.group().size(), 1);
+            const auto prior = installed;
+            for (int slot : active.group()) {
+                assert(installed[slot] != active.append());
+                installed[slot] = active.append();
+            }
+            revoked.accept(ok, Permission::revoked);
+            assert(revoked.failed && revoked.failure == "revoked");
+            assert(revoked.ledger == (active.append() ? installed : prior));
+            interrupted.accept(ok, Permission::settle);
+            assert(interrupted.failed && interrupted.failure == "hidden");
+            assert(interrupted.output().size() == Transfer::slots && interrupted.ledger == installed);
+
+            auto remaining = installed;
+            Transfer cleanup(2, 7, 0, Mode::remove, interrupted.ledger, interrupted.ledger);
+            while (!cleanup.done()) {
+                for (int slot : cleanup.group()) {
+                    assert(remaining[slot]);
+                    remaining[slot] = false;
+                }
+                cleanup.accept(std::vector<std::int32_t>(cleanup.group().size(), 1), Permission::advance);
+            }
+            assert(!cleanup.failed && remaining == Transfer::Mask{} && cleanup.ledger == remaining);
+            active.accept(ok, Permission::advance);
+        }
+        assert(!active.failed && active.ledger == layout);
     }
 }
 
@@ -121,7 +162,8 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 128; ++i) every[i] = i;
     assert(Transfer::selectChanges(every, all, selected) && selected == all);
     const auto reply = [](Transfer& t, int value, bool current = true) {
-        t.accept(std::vector<std::int32_t>(t.group().size(), value), current);
+        t.accept(std::vector<std::int32_t>(t.group().size(), value),
+                 current ? Permission::advance : Permission::revoked);
     };
     Transfer fresh(1, 1, 1, Mode::full, {}, all);
     for (int lane = 0; lane < 4; ++lane) {
@@ -162,7 +204,7 @@ int main(int argc, char** argv) {
         std::vector<std::int32_t> values(mixed.group().size(), ContactBatch::confirmed);
         values[1] = error;
         values[2] = ContactBatch::declined;
-        mixed.accept(values, true);
+        mixed.accept(values, Permission::advance);
         assert(mixed.done() && mixed.failure == ContactBatch::failure(error) && mixed.failedSlot == 4);
         assert(mixed.ledger[0] && mixed.ledger[4] && !mixed.ledger[8] && mixed.ledger[124]);
         assert(mixed.output().size() == Transfer::slots);
@@ -171,7 +213,7 @@ int main(int argc, char** argv) {
     reply(denied, ContactBatch::declined);
     auto now = Transfer::Clock::time_point{};
     for (int delay : {125, 250, 500, 1000}) {
-        denied.accept(std::vector<std::int32_t>(denied.group().size(), 0), true, now);
+        denied.accept(std::vector<std::int32_t>(denied.group().size(), 0), Permission::advance, now);
         assert(denied.output().empty() && denied.append() && denied.group().size() == 1);
         assert(denied.group().front() == 0 && denied.ledger == Transfer::Mask{});
         now += std::chrono::milliseconds(delay);
@@ -199,7 +241,7 @@ int main(int argc, char** argv) {
     }
     Transfer bounded(10, 4, 4, Mode::full, {}, all);
     reply(bounded, 0);
-    bounded.accept(std::vector<std::int32_t>(32, 0), true, now);
+    bounded.accept(std::vector<std::int32_t>(32, 0), Permission::advance, now);
     for (int i = 0; i < 80; ++i) assert(bounded.waiting(now));
     assert(!bounded.waiting(now));
     bounded.fail("revoked");
@@ -209,12 +251,12 @@ int main(int argc, char** argv) {
     std::array<std::int32_t, 32> mixed;
     mixed.fill(1);
     mixed[1] = mixed[8] = mixed[30] = 0;
-    partial.accept(mixed, true, now);
+    partial.accept(mixed, Permission::advance, now);
     assert(partial.waiting(now) && !partial.waiting(now + std::chrono::milliseconds(125)));
     assert(partial.group().size() == 1 && partial.group()[0] == 4 && partial.append());
     reply(partial, 1);
     assert(partial.group().size() == 2 && partial.group()[0] == 32 && partial.group()[1] == 120 && partial.append());
-    partial.accept(std::array{1, ContactBatch::unknown}, true);
+    partial.accept(std::array{1, ContactBatch::unknown}, Permission::advance);
     assert(partial.failed && partial.failure == "missing" && partial.failedSlot == 120);
     assert(partial.ledger[0] && partial.ledger[4] && partial.ledger[32] && partial.ledger[120]);
     Transfer replaced(12, 4, 4, Mode::full, all, all);
@@ -229,6 +271,12 @@ int main(int argc, char** argv) {
     reply(stale, ContactBatch::confirmed, false);
     assert(stale.failed && stale.ledger == all);
     assert(stale.failure == "revoked" && stale.operation() == "detach");
+    Transfer hiding(18, 6, 5, Mode::delta, all, some);
+    hiding.accept(std::array{1}, Permission::settle);
+    assert(hiding.failure == "hidden" && !hiding.ledger[0] && hiding.ledger[43] && hiding.ledger[127]);
+    Transfer uncertain(19, 6, 5, Mode::delta, all, some);
+    uncertain.accept(std::array{ContactBatch::unknown}, Permission::settle);
+    assert(uncertain.failed && uncertain.ledger == all);
     Transfer removed(7, 6, 0, Mode::remove, some, some);
     while (!removed.done()) reply(removed, ContactBatch::confirmed);
     assert(removed.ledger == Transfer::Mask{} && removed.output() == std::vector<std::int32_t>{3});
@@ -245,12 +293,13 @@ int main(int argc, char** argv) {
         assert(map && map->complete);
         assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));
         checkRefusals(map->accepted);
+        checkInterruptedGroups(map->accepted);
         // A real player transformation declined every initial append (27
         // slots). Exercise each layout and split a cold start from a reset.
         Transfer early(14, 6, 1, Mode::full, {}, map->accepted);
         if (player && female) assert(early.group().size() == 27 && early.group().front() == 0);
         reply(early, 0);
-        early.accept(std::vector<std::int32_t>(early.group().size(), 0), true, now);
+        early.accept(std::vector<std::int32_t>(early.group().size(), 0), Permission::advance, now);
         assert(early.waiting(now) && early.ledger == Transfer::Mask{} && early.output().empty());
         assert(!early.waiting(now + std::chrono::seconds(1)));
         assert(early.group().size() == 1 && early.append());
