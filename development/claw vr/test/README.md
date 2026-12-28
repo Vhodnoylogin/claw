@@ -251,6 +251,20 @@ Keep the world guards between contact reads. A menu can emit pairs of
 In the launch control, 354 new events exceeded the 256-entry buffer in
 9.7 seconds. Reject any gap before drawing conclusions about a load.
 For `--reload after`, let the first transformation expire before saving.
+On long virtual Vive trials, add `--move-hands` to the scene and
+the checker. A controller that stays motionless for the whole first
+cycle can enter SteamVR standby during the second. Once the saved
+human has been verified, both hands move 15 cm outwards and back,
+without pressing buttons. Check the two driver receipts and the actual
+tracked positions against the starting pose before transforming again.
+The option leaves all scored holds intact. It does not apply to fixtures.
+
+The return of the Nord race can precede removal of the private wolf
+receivers on either graph. In that interval the native observer suspends
+publication immediately and defers the human event. The host checks both
+graphs again before retaining the dormant reservation. Status 10 means
+the old indices are reserved, not that contacts are still live. Require
+all 95 or 108 at status 10. Never accept a partial ledger on a load.
 For both cases, clear the test morph after saving, observe zero, then load
 the owned ESS and SKSE pair. Verify that the same process restores the
 input in a new world. Check the provider and the evidence envelope against

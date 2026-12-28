@@ -398,12 +398,43 @@ std::string_view physicsAliasDiagnostic(claw::PhysicsAliasAdmission admission) {
     return "unavailable";
 }
 
+#if defined(CLAW_VR_CONTACTS)
+// The absence of receivers on the current graphs does not establish a provider
+// reset. Keep the complete reservation until a verified full replacement.
+bool humanPlayerWithoutReceivers(RE::Actor* actor, bool female) {
+    if (!currentWorld().vr || !currentWorld().enabled || !actor || actor != RE::PlayerCharacter::GetSingleton() ||
+        !actor->GetRace() || !actors().beastRace() || actor->GetRace() == actors().beastRace() ||
+        !actor->Is3DLoaded()) return false;
+    const auto& layout = compiledPhysicsModel(female, claw::PhysicsContactRoute::playerAlias);
+    return claw::vr::receiversAbsent(layout.slots, actor->Get3D(false), actor->Get3D(true),
+        [](auto* root, const auto& node) { return root->GetObjectByName(RE::BSFixedString{node.c_str()}); });
+}
+#endif
+
 void suspendPhysicsTarget(RE::Actor* actor, PhysicsBinding& binding, std::string_view condition) {
     binding.ready = false;
     binding.observation.deferModel();
-    if (binding.condition != condition) binding.delivered = false;
+    if (binding.delivered && binding.condition == condition) return;
+#if defined(CLAW_VR_CONTACTS)
+    // A human event on the outgoing wolf graph starts a multi-group detach.
+    // The graph can disappear halfway through it, stranding a partial map
+    // that is unsafe to load. Stop publishing now, retry on the next actor
+    // observation and let the host verify the new graph independently.
+    if (condition == "human" && binding.poseRoute == claw::PhysicsContactRoute::playerAlias &&
+        actor == RE::PlayerCharacter::GetSingleton() &&
+        (binding.transfer || !humanPlayerWithoutReceivers(actor, binding.female))) {
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        if (binding.condition != "returning")
+            SKSE::log::info("CLAW player returning: waiting for contact transfer and wolf graphs to retire");
+#endif
+        binding.condition = "returning";
+        binding.delivered = false;
+        return;
+    }
+#endif
+    binding.delivered = false;
     binding.condition = condition;
-    if (!binding.delivered) physicsEvent(actor, condition);
+    physicsEvent(actor, condition);
 }
 
 bool requirePhysicsTargetModel(RE::Actor* actor, PhysicsBinding& binding) {
@@ -1901,22 +1932,7 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 #endif
 }
 
-// A human cannot use private wolf nodes. This proves only absence on the
-// current player graphs. Keep the ledger until CBPC confirms scoped removals.
 #if defined(CLAW_VR_CONTACTS)
-bool humanPlayerWithoutReceivers(RE::Actor* actor, bool female) {
-    if (!currentWorld().vr || !currentWorld().enabled || !actor || actor != RE::PlayerCharacter::GetSingleton() ||
-        !actor->GetRace() || !actors().beastRace() || actor->GetRace() == actors().beastRace() ||
-        !actor->Is3DLoaded() || !actor->Get3D(false)) return false;
-    const auto& layout = compiledPhysicsModel(female, claw::PhysicsContactRoute::playerAlias);
-    for (auto* root : {actor->Get3D(false), actor->Get3D(true)}) {
-        if (!root) continue;
-        for (const auto& slot : layout.slots)
-            if (slot.active && root->GetObjectByName(RE::BSFixedString{slot.node.c_str()})) return false;
-    }
-    return true;
-}
-
 // Only native observer ownership ends at a world boundary. The provider
 // can retain its own containers. Keep every saved slot for full replacement.
 RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* actor, RE::BSFixedString expected,

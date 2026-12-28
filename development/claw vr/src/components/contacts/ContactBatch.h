@@ -54,6 +54,17 @@ private:
     std::array<std::atomic<std::int32_t>, capacity> replies;
 };
 
+// The player can change race before either 3D graph has finished changing.
+// Missing first-person 3D is allowed. Missing world 3D proves nothing.
+template <class Node>
+bool receiversAbsent(const auto& layout, Node* body, Node* hands, const auto& contains) {
+    if (!body) return false;
+    for (const auto& slot : layout) {
+        if (slot.active && (contains(body, slot.node) || (hands && contains(hands, slot.node)))) return false;
+    }
+    return true;
+}
+
 // A transfer advances only when the alias polls from the owning world. No
 // callback issues further calls. Each phase touches a disjoint set of indices
 // spread over the body so an update never removes an entire region at once.
