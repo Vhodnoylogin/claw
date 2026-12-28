@@ -109,7 +109,26 @@ control require an absent hdtsmp64.dll with the reader still present.
 Use an owned save with a matching plugin list and a successful load event.
 Direct console entry to QASmoke did not initialize the CLAW session.
 
-Insert the steps from `claw/test/python/integration/gravity_scene.py REFERENCE --rounds 12`
+For the 0.15.0 player matrix use the paired QASmoke ESS and SKSE files
+identified by `FIXTURE` in [gravity_player.py](../../claw/test/python/integration/gravity_player.py).
+These private inputs stay outside Git. Use a matching MorphBench reference
+from the installed files and the paired editor's `catalog.json`. Run this
+from the repository root for each sex and case, with a new output file.
+
+```text
+python -B development/claw/test/python/integration/gravity_player.py CASE REFERENCE CATALOG SCENARIO
+```
+
+Use `both`, `abdomen`, `breast`, and `static` for the four installer routes,
+`zero` for both options with the five gravity factors at zero, and
+`offline` for both options without the provider. The last case runs in the
+game. The generator checks the selected drivers against the reference.
+It does not launch anything. Check the generated scenario against the
+matching disposable profile before the managed run. The female case
+changes sex in the disposable world. Both cases use the vanilla spell and
+advance its expiry only after sampling. Neither case saves the player.
+
+For a custom fixture insert the steps from `claw/test/python/integration/gravity_scene.py REFERENCE --rounds 12`
 after the player has transformed and the third-person model has loaded.
 The default twelve rounds include solver samples only for active gravity.
 Use `--names FILE` with a JSON map of reference shapes to their observed
