@@ -9,7 +9,7 @@ from active_view import compare, player_observation
 from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
-from player_scene import DIRECTIONS, GEOMETRY_VERSION, PROBES, RETURN_SAMPLES, reload_option, scenario
+from player_scene import DIRECTIONS, GEOMETRY_VERSION, INPUTS, PROBES, RETURN_SAMPLES, reload_option, scenario
 
 
 def inventory(data):
@@ -71,6 +71,31 @@ def verify_contacts(sex, expected, replies):
     return dict(beast=active, human=back, reserved=back['status'] == 10)
 
 
+def verify_load_events(transition, game):
+    events = [e for e in transition.get('events', []) if e['topic'] == 'lifecycle']
+    require(transition.get('beforeGame') == game == transition.get('afterGame')
+            and [e['data']['event'] for e in events] == ['preLoadGame', 'postLoadGame']
+            and all(type(e['seq']) is int for e in events)
+            and 0 < events[0]['seq'] < events[1]['seq'], 'Unverified load events or process change')
+
+
+def verify_fixture(state, pin, sex, previous, reply, result):
+    """The first observation in the new process must still match the old human save."""
+    transition = state['initialWorldTransition']
+    intent = state['initialFixtureLoadIntent']
+    verify_load_events(transition, state['game'])
+    require(state['fixture'] == intent['fixture'] == pin and intent['game'] == state['game']
+            and intent['requestAttempted'] and intent['acknowledged'] and state['gameplayBootstrap']['loadedFixture']
+            and transition['mode'] == 'fixture' and transition['completed']
+            and transition['worldGeneration'] == state['ownedWorldGeneration'] == 1,
+            'Unverified initial fixture')
+    human = contact_sample(sex, reply)
+    require(human['ledger'] == previous and human['status'] in ((10,) if previous else (0, 2))
+            and 0 < human['generation'] <= result['contacts']['beast'][0]['generation']
+            and result['rig']['leases'] == 1, 'Previous contact state changed or inactive')
+    return human
+
+
 def verify_reload(step, sex, count, result, world, state, *, fresh=False):
     """A successful new ledger alone cannot establish recovery of the saved player."""
     def returned(name):
@@ -80,11 +105,7 @@ def verify_reload(step, sex, count, result, world, state, *, fresh=False):
     transition = state['ownedLoadTransition']
     intent = transition['loadIntent']
     original = state['ownedSaves']['claw-nord']
-    events = transition.get('events', [])
-    require(transition.get('beforeGame') == state['game'] == transition.get('afterGame')
-            and [e['data']['event'] for e in events] == ['preLoadGame', 'postLoadGame']
-            and all(e['topic'] == 'lifecycle' and type(e['seq']) is int for e in events)
-            and 0 < events[0]['seq'] < events[1]['seq'], 'Unverified load events or process change')
+    verify_load_events(transition, state['game'])
     require(saved['completed'] and saved['ownedByAttempt'] and transition['completed'] and intent['acknowledged']
             and transition['saveTag'] == intent['saveTag'] == 'claw-nord'
             and original['sourceGame'] == intent['game'] == state['game']
@@ -126,7 +147,7 @@ def player_records(state, records):
     return records_by_name
 
 
-def verify(managed, report, *, reload=False):
+def verify(managed, report, *, reload=False, fixture=None):
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
     state = ag.read(run / 'state.json')
@@ -137,7 +158,7 @@ def verify(managed, report, *, reload=False):
             and termination['forcedGameStop'] is False
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
     contact_count = report['installedProfile'].get('playerContactCount')
-    expected = scenario(sex, contacts=contact_count is not None, reload=reload)
+    expected = scenario(sex, contacts=contact_count is not None, reload=reload, fixture=fixture)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -182,7 +203,11 @@ def verify(managed, report, *, reload=False):
         require(value == step(name + ' applied')['returned'] and step('post ' + name)['returned'] == 0
                 and (name != 'morph' or value > 0), 'Incorrect morph lifecycle')
         result[name] = value
-    if reload:
+    if fixture is not None:
+        require(step('checkpoint input returned')['returned'] == INPUTS[sex][2], 'Lost saved morph input')
+        previous = 0 if reload == 'before' else contact_count
+        result['fixtureHuman'] = verify_fixture(state, fixture, sex, previous, step('reloaded human bank')['returned'], result)
+    elif reload:
         world = state['ownedWorldGeneration']
         result['checkpoint'] = verify_reload(step, sex, contact_count, result, world, state, fresh=reload == 'before')
     return result
@@ -194,4 +219,5 @@ if __name__ == '__main__':
     parser.add_argument('reference', type=Path)
     reload_option(parser)
     args = parser.parse_args()
-    print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload), indent=2, allow_nan=False))
+    print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
+                            fixture=args.fixture), indent=2, allow_nan=False))
