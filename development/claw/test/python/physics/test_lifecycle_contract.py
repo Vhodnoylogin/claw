@@ -234,6 +234,20 @@ class LifecycleSourceContracts(unittest.TestCase):
                       "humanPlayerWithoutReceivers", "PhysicsContactRoute::playerAlias", "!saved->complete"):
             self.assertLess(native.index(guard), native.index("rotatePhysicsSession("))
 
+    def test_first_human_load_only_initializes_an_unallocated_empty_ledger(self):
+        resume = body(self.actor, "BeginLoadedPlayer")
+        setup = body(self.actor, "EnsureLedger")
+        self.assertIn("If _accepted.Length == 0", setup)
+        self.assertIn("_accepted = new Bool[128]", setup)
+        self.assertNotIn("EnsureLedger()", body(self.actor, "GetAcceptedLedgerCount"))
+        empty, populated = resume.split("Return CLAWPhysicsNative.BeginLoadedPlayerWorld(target, world, unbound, _accepted)")
+        for guard in ("_accepted.Length != 0 && _accepted.Length != 128", "GetAcceptedLedgerCount() == 0",
+                      "_nativeOwner", "_awaitingRig", "_tracked != None", "_contactNodes.Length != 0",
+                      '_acceptedModel != ""'):
+            self.assertLess(empty.index(guard), empty.index("EnsureLedger()"))
+        self.assertNotIn("EnsureLedger()", populated)
+        self.assertIn("BeginLoadedPlayerWorld(target, world, _contactNodes, _accepted)", populated)
+
     def test_host_is_finite_explicit_and_serialized(self):
         init = body(self.host, "Initialize")
         self.assertIn("ActorSlots.Length > 16", init)
