@@ -81,7 +81,7 @@ def installed_profile(args, profile, expected):
     require(args.player_sex in SEXES and args.core.resolve() == args.body.resolve(),
             'The packaged profile needs the player sex and one resolved Data tree')
     sys.path.insert(0, str(VR.parent / 'tools/release-builder/src'))
-    from package_vr import PINS, STATIC_SELECTION, runtime_metadata, vr
+    from package_vr import resource_pins, STATIC_SELECTION, runtime_metadata, vr
 
     receipt = json.loads(args.vr_receipt.read_bytes())
     source = json.loads(args.manifest.read_bytes())['sourceVersion']
@@ -100,14 +100,15 @@ def installed_profile(args, profile, expected):
             and receipt['includesCBPCProfile'] is False
             and receipt['resourceManifestSha256'] == digest(args.manifest), 'Wrong static VR build receipt')
     installed = receipt['installedSha256'][args.player_sex]
+    pins = resource_pins(source)
     require(set(installed) == {*expected, vr.ADDON, vr.NATIVE, vr.NOTICE, LEGACY_ALIAS}
-            and all(installed[name] == value for table in (expected, PINS) for name, value in table.items())
+            and all(installed[name] == value for table in (expected, pins) for name, value in table.items())
             and installed[vr.NATIVE] == receipt['members']['shared/' + vr.NATIVE]['sha256']
             and installed[LEGACY_ALIAS] == expected[resource_paths(args.player_sex, 1)],
             'The installed selection differs from the reviewed VR body')
-    winners = {RIG: profile['skeletonSha256'], vr.ADDON: PINS[vr.ADDON], vr.NATIVE: installed[vr.NATIVE]}
+    winners = {RIG: profile['skeletonSha256'], vr.ADDON: pins[vr.ADDON], vr.NATIVE: installed[vr.NATIVE]}
     static_winners(args.body, winners)
-    require(runtime_metadata(args.body / vr.NATIVE) == receipt['skseMetadata'], 'Wrong VR runtime metadata')
+    require(runtime_metadata(args.body / vr.NATIVE, source) == receipt['skseMetadata'], 'Wrong VR runtime metadata')
     result = dict(receiptSha256=digest(args.vr_receipt), winners=winners)
     if getattr(args, 'autotest_roots', None):
         world = {f'{WORLD}/{sex}bodywerewolf{suffix}': profile['inputSha256'][sex + 'bodywerewolf' + suffix]

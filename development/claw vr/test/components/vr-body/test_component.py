@@ -1,5 +1,6 @@
 """Offline current-body composition checks; never manager/engine/game calls."""
 from pathlib import Path
+from hashlib import sha256
 import importlib.util
 import itertools
 import json
@@ -188,6 +189,37 @@ class NativeCurrentCompositionTests(unittest.TestCase):
                                                             male_anatomy_hidden=self.male_anatomy_hidden)
                     self.assertEqual(receipt['visibleHeadSubtreeWeights'], 0)
                     self.assertEqual(receipt['publicMorphCount'], self.profile['publicMorphCount'][sex])
+
+    def test_exterior_fur_only_changes_backface_rendering(self):
+        report = component.resource.read_json(self.root/'build-report.json')
+        source = self.manifest['sourceVersion']
+        if source != component.vr_dispatch.MOTION_CORE:
+            self.assertNotIn('exteriorFurShaders', report)
+            return
+        pack = component.core_archive.open_tools(component.core_archive.PACKAGER.with_name('package_vr.py'))
+        for sex in ('female', 'male'):
+            name = component.resource_paths(sex, 1)
+            path = self.root/'resources'/name
+            data = path.read_bytes()
+            self.assertEqual(sha256(data).hexdigest(), pack.resource_pins(source)[name])
+            self.assertEqual(data, (self.root/'resources'/component.resource_paths(sex, 0)).read_bytes())
+            if sex == 'male':
+                self.assertEqual(sha256(data).hexdigest(), pack.PINS[name])
+                continue
+            model = self.api.NifFile(str(path))
+            previous = component.head_split.Nif(data)
+            self.assertEqual(set(report['exteriorFurShaders']), set(component.VIEW_FUR))
+            for layer, owner in report['exteriorFurShaders'].items():
+                shape = model.shape_dict[layer]
+                self.assertEqual(shape.shader.id, owner)
+                self.assertEqual(shape.shader.properties.Alpha, 1.)
+                self.assertEqual(shape.shader.properties.Shader_Flags_2, 0x8001)
+                block = bytearray(previous.blocks[owner])
+                block[20] |= 0x10
+                previous.blocks[owner] = bytes(block)
+            self.assertEqual(sha256(previous.bytes()).hexdigest(), pack.PINS[name])
+            with self.assertRaisesRegex(ValueError, 'material'):
+                component.exterior_fur(data, model)
 
     def test_actual_new_split_preserves_current_tri_material_uv_and_skin(self):
         report = component.resource.read_json(self.root/'build-report.json')

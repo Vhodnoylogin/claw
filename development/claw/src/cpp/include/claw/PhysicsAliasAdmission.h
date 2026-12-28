@@ -30,7 +30,7 @@ struct PhysicsAliasAssetPins {
 };
 
 constexpr PhysicsAliasAssetPins playerAliasContactPins(bool female) {
-    const auto nif = female ? "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693" :
+    const auto nif = female ? "dcda618f72a979a26672062ab944c310004523af3158980457f7987b20f67eb3" :
                              "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0";
     const auto tri = female ? "b7a700cddc5cabc31068675f020e1d4bba4c9cdda2847dfc6d9fbb692c8fe845" :
                              "71dec56941e491d49f05e81010c04cf41fb86a75bca28a6ce5984f75df062849";

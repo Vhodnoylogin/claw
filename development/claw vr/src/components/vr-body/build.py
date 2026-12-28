@@ -60,6 +60,33 @@ def namespace_bodytri(data, old, new):
                     'allBlocksAndIdsExact': True, 'allOtherStringsExact': True}
 
 
+VIEW_FUR = ('ChestBlend', 'fur_chest', 'fur_belly', 'fur_back')
+DOUBLE_SIDED = 1 << 4
+
+
+def exterior_fur(data, model):
+    """Keep the outer face of the near-camera cards on the female player mesh."""
+    nif = head_split.Nif(data)
+    edits = {}
+    for name in VIEW_FUR:
+        shape = model.shape_dict[name]
+        owner = shape.shader.id
+        if (shape.flags & resource.HIDDEN or nif.kind(owner) != 'BSLightingShaderProperty'
+                or [s.name for s in model.shapes if s.shader.id == owner] != [name]):
+            raise ValueError('Expected one visible fur shader owner for ' + name)
+        # SSE default lighting property with no extra data. Cross-check the offset
+        # against the native reader before changing a single bit in Flags 2.
+        block = bytearray(nif.blocks[owner])
+        if (len(block) != 100 or struct.unpack_from('<IiIi', block) != (0, -1, 0, -1)
+                or struct.unpack_from('<I', block, 20)[0] != shape.shader.properties.Shader_Flags_2
+                or not block[20] & DOUBLE_SIDED):
+            raise ValueError('Unrecognized fur material for ' + name)
+        block[20] &= ~DOUBLE_SIDED
+        nif.blocks[owner] = bytes(block)
+        edits[name] = owner
+    return nif.bytes(), edits
+
+
 def affine_box_bound(matrices, vertices, fields):
     """Bound affine displacement over independent coefficients0..1.
 
@@ -397,6 +424,8 @@ def compose(body: BodySource, skeleton_path, output, pynifly, morphbench):
             before_paths = {value for s in actual.shapes for key, value in resource.bodytri(s) if key == 'BODYTRI'}
             if len(before_paths) != 1: raise ValueError('First-person source has inconsistent BODYTRI')
             namespaced, path_receipt = namespace_bodytri(bounded.read_bytes(), next(iter(before_paths)), bodytri_path(sex))
+            if sex == 'female' and body.version == vr_dispatch.MOTION_CORE:
+                namespaced, report['exteriorFurShaders'] = exterior_fur(namespaced, actual)
             require_static_nif(namespaced, expected_sex=sex)
             tri_target = out/'resources'/resource_paths(sex); tri_target.parent.mkdir(parents=True, exist_ok=True); tri_target.write_bytes(tri.read_bytes())
             endpoints = {}
