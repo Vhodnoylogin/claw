@@ -1,4 +1,5 @@
 """Check the actual release XML generator and both fixed-profile projections."""
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -77,10 +78,22 @@ class FixedProfileCandidate(unittest.TestCase):
             rc.project(config, info, members, runtime_sha=runtime, core_version=newer)
         paired = vr.fixed_profile_xml(shared, aliases, candidate=True, core_version=newer)
         second, metadata = (ET.fromstring(paired[name]) for name in (rc.CONFIG, rc.INFO))
-        self.assertEqual(metadata.findtext("Version"), "0.15.0-dev.2")
-        self.assertEqual(rc.project(second, metadata, members, runtime_sha=runtime, core_version=newer), profiles)
+        self.assertEqual(metadata.findtext("Version"), "0.15.0-dev.3")
+        with self.assertRaisesRegex(ValueError, "reviewed body"):
+            rc.project(second, metadata, members, runtime_sha=runtime, core_version=newer)
+        female = vr.resource_paths('female', 1)
+        current = {**members, shared[female]: {"sha256": rc.resource_pins(newer)[female]}}
+        updated = rc.project(second, metadata, current, runtime_sha=runtime, core_version=newer)
+        for sex in vr.SEXES:
+            changed = {p for p in profiles[sex] if profiles[sex][p] != updated[sex][p]}
+            expected = {female, vr.resource_paths('female', 0)}
+            if sex == 'female':
+                expected.add(vr.LEGACY_ALIAS)
+            self.assertEqual(changed, expected)
+        with self.assertRaisesRegex(ValueError, "reviewed body"):
+            rc.project(config, info, current, runtime_sha=runtime)
         with self.assertRaisesRegex(ValueError, "installation instructions"):
-            rc.project(config, metadata, members, runtime_sha=runtime, core_version=newer)
+            rc.project(config, metadata, current, runtime_sha=runtime, core_version=newer)
         with self.assertRaisesRegex(ValueError, "Unsupported"):
             vr.fixed_profile_xml(shared, aliases, candidate=True, core_version="0.14.5")
         for sex in vr.SEXES:
@@ -95,6 +108,23 @@ class FixedProfileCandidate(unittest.TestCase):
         config.find(".//plugin/typeDescriptor/type").set("name", "Recommended")
         with self.assertRaisesRegex(ValueError, "player choice"):
             rc.project(config, info, members, runtime_sha=runtime)
+
+    def test_player_mesh_pins_agree_across_installation_runtime_and_contacts(self):
+        recipe = json.loads((vr.ROOT.parent / "claw vr/resources/contact-support.json").read_bytes())
+        values = []
+        for sex in vr.SEXES:
+            profile = recipe["profiles"]["player-" + sex]
+            values.extend((profile["nif"].encode(), profile["tri"].encode()))
+        current = b"\0".join(values)
+        rc.check_player_assets(current, vr.MOTION_CORE)
+        for pin in values:
+            with self.subTest(pin=pin), self.assertRaisesRegex(ValueError, "does not recognize"):
+                rc.check_player_assets(current.replace(pin, b""), vr.MOTION_CORE)
+        previous = b"\0".join(pin.encode() for pin in rc.PINS.values())
+        rc.check_player_assets(previous, vr.STATIC_CORE)
+        for binary, core in ((previous, vr.MOTION_CORE), (current, vr.STATIC_CORE)):
+            with self.assertRaisesRegex(ValueError, "does not recognize"):
+                rc.check_player_assets(binary, core)
 
     def test_legacy_body_cannot_be_presented_as_a_vr_native_build(self):
         with self.assertRaisesRegex(ValueError, "version"):

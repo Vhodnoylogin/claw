@@ -31,6 +31,14 @@ PINS = {
 }
 
 
+def resource_pins(core):
+    """Keep the legacy player model pinned for overlays on 0.14.0."""
+    pins = dict(PINS)
+    if core == vr.MOTION_CORE:
+        pins[vr.resource_paths("female", 1)] = "dcda618f72a979a26672062ab944c310004523af3158980457f7987b20f67eb3"
+    return pins
+
+
 def project(config, info, members, *, runtime_sha=None, core_version=vr.STATIC_CORE):
     """Read the serialized installer, including both choices and duplicate-source copies."""
     preview = runtime_sha is not None
@@ -48,7 +56,7 @@ def project(config, info, members, *, runtime_sha=None, core_version=vr.STATIC_C
             "Unexpected conditional or directory install")
     group, = config.findall("installSteps/installStep/optionalFileGroups/group")
     require(group.get("type") == "SelectExactlyOne", "Require one player choice")
-    pins = dict(PINS)
+    pins = resource_pins(core)
     if preview:
         pins[vr.NATIVE] = runtime_sha
     shared = {name: f"shared/{name}" for name in (*pins, vr.NOTICE)}
@@ -76,9 +84,18 @@ def project(config, info, members, *, runtime_sha=None, core_version=vr.STATIC_C
     return profiles
 
 
-def runtime_metadata(path):
+def check_player_assets(binary, core):
+    """All preview DLLs share an SKSE version, but recognize different player meshes."""
+    pins = resource_pins(core)
+    for sex in vr.SEXES:
+        for path in (vr.resource_paths(sex, 1), vr.resource_paths(sex)):
+            require(pins[path].encode() in binary, f"VR runtime does not recognize {path}")
+
+
+def runtime_metadata(path, core):
     """Check the physical DLL and SKSE exports without loading the plugin."""
     pack.x64_dll(path)
+    check_player_assets(path.read_bytes(), core)
     metadata = open_tools(Path(__file__).with_name("package-distribution.py")).pe_metadata(path)
     require(metadata == dict(dataVersion=1, pluginName="CLAWDistribution", pluginVersionPacked=15 << 16,
                              versionIndependenceEx=3, versionIndependence=0,
@@ -137,9 +154,9 @@ def build(esp, resources, tool, output, *, runtime=None, core=None):
         stage, checked, source, archive = (Path(td) / name for name in ("stage", "readback", "vr.zip", "vr.7z"))
         if runtime is not None:
             runtime_sha = pack.content(runtime)["sha256"]
-            preview["skseMetadata"] = runtime_metadata(runtime)
             preview["staticCore"] = static_core(core, tool, Path(td) / "core")
             core_version = preview["staticCore"]["version"]
+            preview["skseMetadata"] = runtime_metadata(runtime, core_version)
             version = vr.PREVIEWS[core_version]
             require(pack.read(resources / "install-manifest.json")["sourceVersion"] == core_version,
                     "The VR body and static core were built for different versions")
@@ -156,7 +173,8 @@ def build(esp, resources, tool, output, *, runtime=None, core=None):
             notice = (checked / "shared" / vr.NOTICE).read_text(encoding="utf-8")
             require(f"Body {version}\n" in notice and f"CLAW {core_version} with both" in notice,
                     "Wrong VR setup notice")
-            require(runtime_metadata(checked / "shared" / vr.NATIVE) == preview["skseMetadata"], "VR DLL changed")
+            require(runtime_metadata(checked / "shared" / vr.NATIVE, core_version) == preview["skseMetadata"],
+                    "VR DLL changed")
         record = vr.verify_record(checked / "shared" / vr.ADDON, frozenset(vr.SEXES))
         zip_bytes = source.stat().st_size
         archive.rename(output)

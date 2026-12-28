@@ -37,7 +37,14 @@ remaining destinations must match the reviewed static installation.
 | Static SE archive | Private VR overlay |
 | --- | --- |
 | 0.14.0 | 0.15.0-dev.1 |
-| 0.15.0-dev.1 | 0.15.0-dev.2 |
+| 0.15.0-dev.1 | 0.15.0-dev.3 |
+
+The female first-person mesh now renders the outside of the torso fur
+cards. This clears strands that crossed the bottom of the view when
+looking ahead. Looking down still shows both paws. The camera, morphs,
+male mesh and third-person bodies are unchanged. Replace the whole
+overlay and use the matching runtime. The DLL from dev.2 recognizes the
+old player mesh, even though its SKSE version is the same.
 
 Build the overlay with `python -B development/tools/build/build.py package-vr`.
 Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory
