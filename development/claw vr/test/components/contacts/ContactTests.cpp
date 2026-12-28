@@ -105,9 +105,82 @@ int main(int argc, char** argv) {
     reply(lost, ContactBatch::declined);
     reply(lost, ContactBatch::unknown);
     assert(lost.failed && lost.ledger[0]);
+    assert(lost.failure == "missing" && lost.operation() == "attach" && lost.failedSlot == 0);
+    // A VM error, a definite false and a lost callback are different. Even
+    // after the first error, every other reply still matters for cleanup.
+    for (const auto error : {ContactBatch::invalidReply, ContactBatch::dispatchFailed, ContactBatch::sendError}) {
+        Transfer mixed(8, 4, 4, Mode::full, {}, all);
+        reply(mixed, ContactBatch::declined);
+        std::vector<std::int32_t> values(mixed.group().size(), ContactBatch::confirmed);
+        values[1] = error;
+        values[2] = ContactBatch::declined;
+        mixed.accept(values, true);
+        assert(mixed.done() && mixed.failure == ContactBatch::failure(error) && mixed.failedSlot == 4);
+        assert(mixed.ledger[0] && mixed.ledger[4] && !mixed.ledger[8] && mixed.ledger[124]);
+        assert(mixed.output().size() == Transfer::slots);
+    }
+    Transfer denied(9, 4, 4, Mode::full, {}, all);
+    reply(denied, ContactBatch::declined);
+    auto now = Transfer::Clock::time_point{};
+    for (int delay : {125, 250, 500, 1000}) {
+        denied.accept(std::vector<std::int32_t>(denied.group().size(), 0), true, now);
+        assert(denied.output().empty() && denied.append() && denied.group().size() == 1);
+        assert(denied.group().front() == 0 && denied.ledger == Transfer::Mask{});
+        now += std::chrono::milliseconds(delay);
+        assert(denied.waiting(now - std::chrono::milliseconds(1)));
+        assert(!denied.waiting(now));
+    }
+    reply(denied, ContactBatch::declined); // Never report success on an unavailable receiver.
+    assert(denied.failed && denied.failure == "declined" && denied.ledger == Transfer::Mask{});
+    Transfer priority(15, 4, 5, Mode::full, {}, all, 120);
+    assert(priority.group().size() == 1 && priority.group()[0] == 120 && !priority.append());
+    reply(priority, 0);
+    assert(priority.append() && priority.group().size() == 1 && priority.group()[0] == 120);
+    reply(priority, 1);
+    assert(priority.ledger[120] && !priority.append() && priority.group().size() == 31);
+    while (!priority.done()) {
+        for (auto i : priority.group()) assert(i != 120);
+        reply(priority, priority.append() ? 1 : 0);
+    }
+    assert(priority.ledger == all && priority.output() == std::vector<std::int32_t>{1});
+    for (const int hint : {-1, 120, 128}) {
+        Transfer inactive(16, 4, 5, Mode::full, {}, some, hint);
+        assert(inactive.group().size() == 1 && inactive.group()[0] == 0);
+        Transfer saved(17, 4, 5, Mode::full, all, all, hint);
+        assert(saved.group().size() == ContactBatch::capacity);
+    }
+    Transfer bounded(10, 4, 4, Mode::full, {}, all);
+    reply(bounded, 0);
+    bounded.accept(std::vector<std::int32_t>(32, 0), true, now);
+    for (int i = 0; i < 80; ++i) assert(bounded.waiting(now));
+    assert(!bounded.waiting(now));
+    bounded.fail("revoked");
+    assert(bounded.done() && bounded.ledger == Transfer::Mask{});
+    Transfer partial(11, 4, 4, Mode::full, {}, all);
+    reply(partial, 0);
+    std::array<std::int32_t, 32> mixed;
+    mixed.fill(1);
+    mixed[1] = mixed[8] = mixed[30] = 0;
+    partial.accept(mixed, true, now);
+    assert(partial.waiting(now) && !partial.waiting(now + std::chrono::milliseconds(125)));
+    assert(partial.group().size() == 1 && partial.group()[0] == 4 && partial.append());
+    reply(partial, 1);
+    assert(partial.group().size() == 2 && partial.group()[0] == 32 && partial.group()[1] == 120 && partial.append());
+    partial.accept(std::array{1, ContactBatch::unknown}, true);
+    assert(partial.failed && partial.failure == "missing" && partial.failedSlot == 120);
+    assert(partial.ledger[0] && partial.ledger[4] && partial.ledger[32] && partial.ledger[120]);
+    Transfer replaced(12, 4, 4, Mode::full, all, all);
+    reply(replaced, 1);
+    reply(replaced, 0);
+    assert(replaced.failed && replaced.retryCount() == 0 && !replaced.ledger[0] && replaced.ledger[1]);
+    Transfer changed(13, 4, 4, Mode::delta, all, some);
+    reply(changed, 1);
+    reply(changed, 0);
+    assert(changed.failed && changed.retryCount() == 0);
     Transfer stale(6, 5, 5, Mode::delta, all, some);
     reply(stale, ContactBatch::confirmed, false);
     assert(stale.failed && stale.ledger == all);
+    assert(stale.failure == "revoked" && stale.operation() == "detach");
     Transfer removed(7, 6, 0, Mode::remove, some, some);
     while (!removed.done()) reply(removed, ContactBatch::confirmed);
     assert(removed.ledger == Transfer::Mask{} && removed.output() == std::vector<std::int32_t>{3});
@@ -123,6 +196,25 @@ int main(int argc, char** argv) {
         const auto map = Transfer::readMap(layout, receivers, reservations);
         assert(map && map->complete);
         assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));
+        // A real player transformation declined every initial append (27
+        // slots). Exercise each layout and split a cold start from a reset.
+        Transfer early(14, 6, 1, Mode::full, {}, map->accepted);
+        if (player && female) assert(early.group().size() == 27 && early.group().front() == 0);
+        reply(early, 0);
+        early.accept(std::vector<std::int32_t>(early.group().size(), 0), true, now);
+        assert(early.waiting(now) && early.ledger == Transfer::Mask{} && early.output().empty());
+        assert(!early.waiting(now + std::chrono::seconds(1)));
+        assert(early.group().size() == 1 && early.append());
+        Transfer::Mask installed{};
+        while (!early.done()) {
+            assert(!early.group().empty() && early.group().size() <= ContactBatch::capacity);
+            for (auto i : early.group()) {
+                assert(map->accepted[i] && !installed[i]);
+                installed[i] = early.append();
+            }
+            reply(early, early.append() ? 1 : 0);
+        }
+        assert(early.output() == std::vector<std::int32_t>{1} && installed == map->accepted && early.ledger == installed);
         if (player) {
             assert(!Transfer::readMap(ContactPlan(!female, true).layout.slots, receivers, reservations));
             assert(!Transfer::readMap(ContactPlan(female, false).layout.slots, receivers, reservations));

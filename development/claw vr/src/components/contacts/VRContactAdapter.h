@@ -47,7 +47,7 @@ public:
     ~ProviderReply() override { batch_->finish(index_, ContactBatch::unknown); }
     void SetObject(const RE::BSTSmartPointer<RE::BSScript::Object>&) override {}
     void operator()(RE::BSScript::Variable value) override {
-        batch_->finish(index_, value.IsBool() ? static_cast<int>(value.GetBool()) : ContactBatch::unknown);
+        batch_->finish(index_, value.IsBool() ? static_cast<int>(value.GetBool()) : ContactBatch::invalidReply);
     }
 private:
     std::shared_ptr<ContactBatch> batch_;
@@ -79,9 +79,9 @@ inline void sendCalls(RE::BSScript::IVirtualMachine& vm, RE::Actor* actor,
     for (std::size_t i = 0; i < calls.size(); ++i) {
         try {
             RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> reply{new ProviderReply(batch, i)};
-            if (!submit(vm, actor, calls[i], append, reply)) batch->finish(i, ContactBatch::unknown);
+            if (!submit(vm, actor, calls[i], append, reply)) batch->finish(i, ContactBatch::dispatchFailed);
         } catch (const std::exception&) {
-            batch->finish(i, ContactBatch::unknown);
+            batch->finish(i, ContactBatch::sendError);
         }
     }
 }

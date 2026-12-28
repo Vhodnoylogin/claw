@@ -360,6 +360,31 @@ active with the same actor generation throughout. The repeated session
 `20261228-100922-ae0096` accepted 108 with the same scenario and pins.
 Both closed normally. Keep the failed sample separate.
 
+In a diagnostic repeat (`20261228-125201-8f85b1`) CBPC explicitly
+declined all 27 placements in the first group on a live player. A new
+snapshot in the same world succeeded. The original sample had no per-call
+trace. Status 5 with an empty ledger also follows a successful rollback
+after a partial refusal. It cannot identify which of these occurred.
+
+On a fresh full registration with no reservations, only a boolean false
+on placement permits retry. Keep the ticket and every confirmed slot.
+Try a single declined slot after 125, 250, 500 and 1000 ms, within a
+budget of 80 deferred polls across the whole ticket. Recheck the owner,
+generation, claim and current third-person root at every poll. A success
+fills that slot once. Resume with the missing placements. On exhaustion
+roll back the accepted slots and test the last refused slot first on the
+next empty registration. An ambiguous reply retains its cleanup obligation.
+Renewals with reservations, pose deltas and removals keep their own rules.
+
+To exercise a persistent refusal on the female player, use a separate
+test copy of the contact overlay. Add ` AND IsMale()` only to the
+`CLAWContactLBreastP1Receiver` condition in
+`SKSE/Plugins/CBPCMasterConfig_CLAWVRContacts.txt`. Pin that exact file
+and leave the provider DLL untouched. Slot 120 must fail. Check that the
+26 other accepted areas of the first group are removed, that subsequent
+attempts start with 120 alone, and that no partial set gets acknowledged.
+Restore the original config before the positive controls.
+
 If this recurs, check the helper reason and outstanding ledger first.
 For a diagnostic repeat, keep the profile and scene fixed. Change only
 the pinned CLAW runtime to the build with `CLAW_TRACE_VR_POSE_ACK`.
