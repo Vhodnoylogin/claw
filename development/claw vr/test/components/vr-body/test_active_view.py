@@ -283,6 +283,29 @@ class ActiveViewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tracked_pose(pose, observed)
 
+    def test_reach_in_a_fresh_process_uses_the_saved_human_without_reseeding(self):
+        from player_scene import scenario
+        pin = dict(saveStem='Autotest_claw_nord', essSha256='a'*64, skseSha256='b'*64)
+        far, near = [.6, 1.4, -.3], [.1, 1.2, -.2]
+        plan = dict(positions=[far, near, far, near, far], receiver='CLAWContactChestReceiver',
+                    sampleAfterMove=True)
+        for sex in ('female', 'male'):
+            fresh = scenario(sex, True, touch=plan)['steps']
+            start = next(i for i, s in enumerate(fresh) if s['name'] == 'arm player')
+            for timing in ('before', 'after'):
+                loaded = scenario(sex, True, timing, pin, touch=plan)
+                self.assertEqual(loaded['fixture'], pin)
+                self.assertNotIn('startMode', loaded)
+                steps = loaded['steps']
+                names = [s['name'] for s in steps]
+                self.assertLess(names.index('reloaded human bank'), names.index('contacts forward'))
+                self.assertEqual(steps[names.index('arm player'):], fresh[start:])
+                self.assertFalse({'save_game', 'load_game', 'input', 'refresh', 'bind'} & set(names))
+                with self.assertRaises(ValueError):
+                    scenario(sex, True, timing, touch=plan)
+                with self.assertRaises(ValueError):
+                    scenario(sex, False, timing, pin, touch=plan)
+
     def test_reject_consistent_geometry_from_the_world_before_load(self):
         report, state, step = sample()
         state['ownedWorldGeneration'] = 2

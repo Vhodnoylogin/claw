@@ -373,9 +373,11 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         start = {'fixture': fixture}
         name += ' from ' + reload + ' the first transformation'
     if touch is not None:
-        if not contacts or reload or fixture is not None:
-            raise ValueError('A player reach needs a fresh contacts scene')
-        name = 'CLAW VR player | held right wand | contacts'
+        # A pinned save starts its own process. A mid-run load would mix
+        # observations from two worlds in the controller test.
+        if not contacts or (reload and fixture is None):
+            raise ValueError('A player reach needs one contacts world')
+        name = (name if fixture else 'CLAW VR player') + ' | held right wand | contacts'
         if isinstance(touch, dict) and 'receiver' in touch:
             name += ' | ' + str(touch['receiver'])
     if sweep:
@@ -422,7 +424,7 @@ def reload_option(parser):
     parser.add_argument('--move-hands', action='store_true',
                         help='Move and return both virtual hands once as a human with --reload after')
     parser.add_argument('--touch-plan', type=load_pin,
-                        help='JSON for a stationary right hand test in a new contacts scene')
+                        help='Stationary right hand plan for a new game or a pinned human save in a new process')
     parser.add_argument('--sweep', action='store_true', help='Check additional pitch and yaw angles')
     parser.add_argument('--guard-player', action='store_true',
                         help='Check the cell, health and combat state between holds')
