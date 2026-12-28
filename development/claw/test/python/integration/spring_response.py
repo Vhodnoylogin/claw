@@ -9,6 +9,9 @@ import numpy as np
 from autotest_geometry import digest, read, require
 from gravity_evidence import check_route, compare_motion
 
+RATES = (60, 90, 120)
+REPLAY = Path(__file__).resolve().parents[2] / "resources/physics/spring-015.json"
+
 
 def model(reference, installed):
     check_route(reference)
@@ -69,14 +72,38 @@ def compare(exe, hz, before, after):
                    peakBefore=peak, peakAfter=reduced, overBefore=before_over, overAfter=after_over)
 
 
+def replay(probe, fixture):
+    """Repeat the isolated step using the two saved sets of player-scaled parameters."""
+    profiles = fixture["profiles"]
+    require(profiles.keys() == {"male", "female"}, "Missing test body")
+    for sex, profile in profiles.items():
+        before, after = (measured(dict(profile, jointDampingZ=profile["records"][key]["jointDampingZ"]))
+                         for key in ("reference", "candidate"))
+        rows = [row for rate in RATES for row in compare(probe, rate, before, after)]
+        require(len(rows) == (12 if sex == "female" else 3), "Missing spring response")
+        drops = [100 * (1 - row["peakAfter"] / row["peakBefore"]) for row in rows]
+        require(np.allclose([min(drops), max(drops)], profile["peakSpeedDropPct"], atol=.001, rtol=0),
+                "Player-scaled response changed")
+        yield from (dict(row, sex=sex) for row in rows)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("probe", type=Path)
-    parser.add_argument("before", type=Path, help="0.14.0 damping reference or game report")
-    parser.add_argument("after", type=Path, help="0.15.0 damping reference or game report")
+    parser.add_argument("--replay", action="store_true", help="Use the bundled 0.15.0 solver controls")
+    parser.add_argument("before", type=Path, nargs="?", help="0.14.0 damping reference or game report")
+    parser.add_argument("after", type=Path, nargs="?", help="0.15.0 damping reference or game report")
     parser.add_argument("old_install", type=Path, nargs="?")
     parser.add_argument("new_install", type=Path, nargs="?")
     args = parser.parse_args()
+    if args.replay:
+        if args.before:
+            parser.error("The bundled replay takes no other inputs")
+        for row in replay(args.probe, read(REPLAY)):
+            print(row)
+        raise SystemExit(0)
+    if not args.after:
+        parser.error("Pass both reports or use --replay")
     before, after = read(args.before), read(args.after)
     if args.new_install:
         prior, current = model(before, args.old_install), model(after, args.new_install)
@@ -85,6 +112,6 @@ if __name__ == "__main__":
     else:
         compare_motion(after, before, damping=True)
         prior, current = measured(before), measured(after)
-    for rate in (60, 90, 120):
+    for rate in RATES:
         for row in compare(args.probe, rate, prior, current):
             print(row)

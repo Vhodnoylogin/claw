@@ -87,6 +87,18 @@ stiffness observed on the actual player, call `spring_response.py PROBE
 BASELINE_REPORT ACTIVE_REPORT` without installation paths. This replays
 the recorded parameters. It cannot reconstruct the player's animation.
 
+For a replay without capture folders, run
+`python -B development/claw/test/python/integration/spring_response.py PROBE --replay`.
+The [paired controls](../../claw/test/resources/physics/spring-015.json)
+retain the solver inputs common to the candidate, earlier damping and
+zero-gravity runs. Each XML has its own digest and run ID. The probe
+applies a 40 GU/s² load for six seconds at 60, 90 and 120 Hz. All 15
+responses reduced overshoot and peak speed. The reduction in peak speed
+was 9.57–11.49% on the female rig and 7.96–8.00% on the male rig.
+The final positions differed by less than 0.0001 GU. These figures
+describe the isolated model at measured scale. In-game motion includes
+animation, changing pose and the rest of the solver.
+
 ## In game
 
 Prepare the [private CLAW adapter](../../claw/test/python/autotest/README.md)
