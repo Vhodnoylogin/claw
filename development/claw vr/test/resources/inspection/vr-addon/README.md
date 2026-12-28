@@ -33,6 +33,31 @@ the diagnostic run measures receiver frames and compares both listeners.
 For the NPC, all 112 sampled vertices matched before skinning. Only
 50 had every live bone transform needed for the CPU pose comparison.
 
+### Hit effects during Beast Form
+
+The [impact scenario](../../../components/vr-body/player_impacts.py)
+reproduces the 64-geometry boundary. Generate the scenario outside MO2
+with `--realm` pointing at the pinned female Realm fixture and `--output`
+pointing at a new JSON file. Run it only with the private new-game VR
+test profile, save custody, VRIK 16/23/13, Contacts, the contact readback
+and Geometry 1.1.1. Verify the Realm plugin SHA-256 and full slot 0A in
+the actual test profile. This changes two NPCs, their positions and the
+player's health in the disposable world. Discard the world on exit.
+
+Use the managed result to check the config, winning files, exact generated
+scenario, process identity, save custody and restoration. With the same
+`player_run.player_records` observations as for an ordinary player test,
+call `player_impacts.score(sample, returned)`. The first callback returns
+the Geometry result by step name. The second returns the Papyrus value
+by step name. The scene needs an actual hit and enough simultaneous marks
+to exceed 64 shapes. A completed sequence alone does not qualify it.
+
+The observer lists triangle meshes. The actor model collects all geometry
+and excludes only typed skinned decals with the engine name. Both counts
+are taken independently. Check the actor, 21 body shapes, contact generation,
+rig release and 24 human samples. Record extra hit marks on the human
+separately. Keep the exact comparison for ordinary player trials.
+
 ## Historical 0.5.0 inspection scene
 
 For the 0.14.0-core camera issue use the [sightline controls](sightline/README.md)
