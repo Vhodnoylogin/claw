@@ -426,6 +426,19 @@ An engine command marked queued and a successful Autotest exit cannot
 establish this. The diagnostic log distinguishes the time of the first
 confirmation from the later Papyrus observation.
 
+The active player clone shares an ancestor with the visible parts. The
+runtime checks that branch before and after reading the parts so a single
+change cannot divide the roster between two visibility states. A failed
+pose scan carries its original result to both the fit and publication
+checks. Do not substitute a later read of the same graph.
+
+For an existing player route, one shape mismatch suspends contacts and
+requires another observation before a permanent rejection. A second
+consecutive mismatch rejects the binding. A hidden or inconsistent model
+never qualifies. Fresh malformed clones, wrong owner, wrong assets and a
+missing or different evaluator still fail immediately. The native
+`claw-physics-authority` tests cover both sexes and the negative cases.
+
 For the interrupted update control, use `--journal-stress` instead of
 `--journal` in both commands, separately from hand holds. It repeats
 the 14 steps six times in the same transformation with pre-open read
