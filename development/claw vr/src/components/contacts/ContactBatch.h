@@ -4,7 +4,9 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
+#include <string_view>
 #include <vector>
 
 namespace claw::vr {
@@ -51,6 +53,25 @@ public:
     static constexpr std::size_t lanes = slots / ContactBatch::capacity;
     using Mask = std::array<bool, slots>;
     static_assert(slots % ContactBatch::capacity == 0);
+
+    struct SavedMap {
+        Mask accepted{};
+        bool complete{true};
+    };
+
+    // Sparse maps are valid for cleanup. Only an exact, complete player
+    // reservation can cross a load, and only for a full replacement.
+    static std::optional<SavedMap> readMap(const auto& layout, const auto& nodes, const std::vector<bool>& ledger) {
+        if (layout.size() != slots || nodes.size() != slots || ledger.size() != slots) return {};
+        SavedMap map;
+        for (std::size_t i = 0; i < slots; ++i) {
+            const auto& slot = layout[i];
+            if (slot.active ? std::string_view(nodes[i].c_str()) != slot.node : (ledger[i] || !nodes[i].empty())) return {};
+            map.accepted[i] = ledger[i];
+            map.complete &= ledger[i] == slot.active;
+        }
+        return map;
+    }
 
     static bool selectChanges(std::span<const std::int32_t> changes, const Mask& installed, Mask& selected) {
         if (changes.empty() || changes.size() > slots) return false;

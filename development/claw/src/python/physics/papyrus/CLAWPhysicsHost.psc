@@ -11,6 +11,7 @@ Int _ordinaryAttempts = 0
 String _ordinaryRuntime = ""
 Bool _ordinaryPlayerBound = False
 Bool _ordinaryPopulationBound = False
+Bool _resumePlayer = False
 
 CLAWPhysicsActor[] _slots
 Int _slotCount = 0
@@ -39,7 +40,17 @@ Event OnInit()
   ScheduleOrdinaryContacts()
 EndEvent
 
-Function ScheduleOrdinaryContacts()
+; Read the saved grant before revoking it. An explicit integration cannot
+; be converted to an ordinary one by a load or a provider notification.
+Bool Function SavedOrdinaryPlayer()
+  If !OrdinaryContactsInstalled || _busy || !_ordinaryPlayerBound || _ordinaryRuntime == "" || _ordinaryRuntime != _runtimeSession
+    Return False
+  EndIf
+  Return IntegrationOptIn && _enabledGeneration == _sessionGeneration && Initialize() && _automatic[0] && !_retirementPending[0] && !_populationSlots[0]
+EndFunction
+
+Function ScheduleOrdinaryContacts(Bool loadedPlayer = False)
+  _resumePlayer = loadedPlayer
   If OrdinaryContactsInstalled
     _ordinaryAttempts = 0
     RegisterForSingleUpdate(1.0)
@@ -67,13 +78,20 @@ Bool Function StartOrdinaryContacts()
   If world == ""
     Return False ; No release provider witness yet.
   EndIf
+  Actor player = Game.GetPlayer()
   If _ordinaryRuntime == "" || !RuntimeCurrent(_ordinaryRuntime)
+    String runtime
+    Bool resume = _resumePlayer
     If HasRememberedCapsules()
-      ; A saved ledger is never a proof that the old provider containers reset.
-      Fail(-6, "Saved contacts require verified cleanup/reset before ordinary activation")
-      Return True
+      If !resume
+        Fail(-6, "Saved contacts require verified cleanup/reset before ordinary activation")
+        Return True
+      EndIf
+      runtime = BeginSavedPlayer(player, world)
+    Else
+      resume = False
+      runtime = CLAWPhysicsNative.BeginOrdinaryContactWorld(world)
     EndIf
-    String runtime = CLAWPhysicsNative.BeginOrdinaryContactWorld(world)
     If runtime == ""
       Return False
     EndIf
@@ -82,15 +100,22 @@ Bool Function StartOrdinaryContacts()
       Return False
     EndIf
     _ordinaryRuntime = runtime
+    _resumePlayer = resume
   EndIf
   If !IntegrationEnabled()
     Return False
   EndIf
   ; Player owns slot 0. Wait for the real native actor context if registration
   ; is not ready. No NPC subscription is enabled ahead of the player.
-  Actor player = Game.GetPlayer()
   If !_ordinaryPlayerBound
-    If Assign(0, player) != 0 || EnableAutomatic(0, player, "CLAW ordinary stock VR player", True, True, True, _ordinaryRuntime) != 0
+    If _resumePlayer
+      _busy = True
+      Bool rebound = RebindSavedPlayer(player, _ordinaryRuntime)
+      _busy = False
+      If !rebound
+        Return False
+      EndIf
+    ElseIf Assign(0, player) != 0 || EnableAutomatic(0, player, "CLAW ordinary stock VR player", True, True, True, _ordinaryRuntime) != 0
       Return False
     EndIf
     _ordinaryPlayerBound = True
@@ -98,15 +123,60 @@ Bool Function StartOrdinaryContacts()
   ; A bool from EnableAutomatic only admits a queued native request.
   ; Population subscription waits for committed player ownership.
   If !CLAWPhysicsNative.ActorCurrent(player)
-    _ordinaryPlayerBound = False
+    If !_resumePlayer
+      _ordinaryPlayerBound = False
+    EndIf
     Return False
   EndIf
+  _resumePlayer = False
   If !_ordinaryPopulationBound
     If EnableAutomaticPopulation("CLAW ordinary stock VR known-loaded beasts", True, True, True, _ordinaryRuntime) != 0
       Return False
     EndIf
     _ordinaryPopulationBound = True
   EndIf
+  Return True
+EndFunction
+
+String Function BeginSavedPlayer(Actor player, String world)
+  If !_resumePlayer || !Initialize() || !_retirementPending[0] || _retirementActors[0] != player || _retirementRuntime[0] != ""
+    Return ""
+  EndIf
+  If ActorInOtherSlot(0, player) || CLAWPhysicsNative.GetModelIdentity() != CLAWPhysicsData.ModelIdentity()
+    Return ""
+  EndIf
+  Int slot = 1
+  While slot < _slotCount
+    If _retirementPending[slot] || _slots[slot].GetAcceptedLedgerCount() > 0
+      Return ""
+    EndIf
+    slot += 1
+  EndWhile
+  Return _slots[0].BeginLoadedPlayer(player, world)
+EndFunction
+
+; The native begin verified a fresh world with no outstanding observers.
+; Replace only that old observer. Never clear the saved provider ledger.
+Bool Function RebindSavedPlayer(Actor player, String runtime)
+  If !_busy || !_resumePlayer || runtime != _ordinaryRuntime || !RuntimeCurrent(runtime) || !IntegrationEnabled()
+    Return False
+  EndIf
+  CLAWPhysicsActor helper = _slots[0]
+  If !_retirementPending[0] || _retirementActors[0] != player || _retirementRuntime[0] != "" || ActorInOtherSlot(0, player)
+    Return False
+  EndIf
+  If !_automaticProvider[0] || !_automaticIndices[0] || !_automaticFit[0] || !helper.QualifyForActor(player, helper.GetModelGeneration(), _automaticEvidence[0], True, True, True)
+    Return False
+  EndIf
+  RegisterForModEvent("CLAWPhysics_Observation", "OnPhysicsObservation")
+  _retirementPending[0] = False
+  _automaticLifecycle[0] = ""
+  _automatic[0] = RegisterAutomatic(0, player, runtime, True)
+  If !_automatic[0]
+    _retirementPending[0] = True
+    Return False
+  EndIf
+  _retirementActors[0] = None
   Return True
 EndFunction
 
@@ -852,6 +922,7 @@ Bool Function NotifySessionChanged(String expectedRuntime = "")
   ; Retains all accepted ledgers. No assumption that native containers survived.
   IntegrationOptIn = False
   _ordinaryRuntime = ""
+  _resumePlayer = False
   _ordinaryPlayerBound = False
   _ordinaryPopulationBound = False
   If _populationEnabled

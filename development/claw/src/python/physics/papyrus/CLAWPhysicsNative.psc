@@ -13,6 +13,7 @@ String Function EndSession(String expectedSession) Global Native
 String Function GetSessionToken() Global Native
 String Function OrdinaryContactWorld() Global Native
 String Function BeginOrdinaryContactWorld(String expectedWorld) Global Native
+String Function BeginLoadedPlayerWorld(Actor target, String expectedWorld, String[] nodes, Bool[] ledger) Global Native
 Bool Function ConditionCurrent(Actor target, String condition, String expectedSession) Global Native
 ; Read-only candidate events from Distribution's known loaded beast registry.
 Bool Function SetPopulationEnabled(Bool optIn, String expectedSession = "") Global Native

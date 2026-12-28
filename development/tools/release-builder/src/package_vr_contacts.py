@@ -100,7 +100,7 @@ def package(plan, dll, out, **tools):
     layout = json.loads((plan / "layout.json").read_bytes())
     binary = dll.read_bytes()
     markers = (layout["identity"].encode(), b"GetContactNodes", b"BeginContactTransfer", b"AdvanceContacts",
-               b"ContactRigAbsent", b"AttachColliderSphere", b"AttachColliderCapsule", b"DetachCollider")
+               b"ContactRigAbsent", b"BeginLoadedPlayerWorld", b"AttachColliderSphere", b"AttachColliderCapsule", b"DetachCollider")
     if binary[:2] != b"MZ" or not all(marker in binary for marker in markers):
         raise ValueError("Expected a VR contact build of CLAWDistribution for this layout")
     check_player_assets(binary, vr.MOTION_CORE)

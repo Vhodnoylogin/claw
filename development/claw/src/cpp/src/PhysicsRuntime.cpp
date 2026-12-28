@@ -1728,17 +1728,14 @@ std::int32_t beginContactTransfer(RE::StaticFunctionTag*, RE::Actor* actor, std:
     if (token && (physicsSnapshot(actor, generation, token) != &binding || !binding.poseOffer.claimed ||
         binding.offeredCapsules.size() != nodes.size())) return 0;
     const auto& layout = compiledPhysicsModel(binding.female, *binding.poseRoute).slots;
-    if (layout.size() != nodes.size()) return 0;
-    Transfer::Mask saved{}, selected{};
-    bool complete = true;
-    for (std::size_t i = 0; i < layout.size(); ++i) {
-        if (layout[i].active ? nodes[i] != std::string_view(layout[i].node) : (ledger[i] || !nodes[i].empty())) return 0;
-        saved[i] = ledger[i];
-        complete &= saved[i] == layout[i].active;
-        selected[i] = token ? layout[i].active : saved[i];
-    }
+    const auto map = Transfer::readMap(layout, nodes, ledger);
+    if (!map) return 0;
+    const auto& saved = map->accepted;
+    auto selected = saved;
+    if (token)
+        for (std::size_t i = 0; i < layout.size(); ++i) selected[i] = layout[i].active;
     auto mode = token ? Transfer::Mode::full : Transfer::Mode::remove;
-    if (token && complete && previous && binding.poseBaseSnapshot == static_cast<std::uint32_t>(previous)) {
+    if (token && map->complete && previous && binding.poseBaseSnapshot == static_cast<std::uint32_t>(previous)) {
         if (!Transfer::selectChanges(binding.poseChangedSlots, saved, selected)) return 0;
         mode = Transfer::Mode::delta;
     }
@@ -1822,22 +1819,54 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 
 // A human cannot use private wolf nodes. This proves only absence on the
 // current player graphs. Keep the ledger until CBPC confirms scoped removals.
-bool contactRigAbsent(RE::StaticFunctionTag*, RE::Actor* actor) {
 #if defined(CLAW_VR_CONTACTS)
+bool humanPlayerWithoutReceivers(RE::Actor* actor, bool female) {
     if (!currentWorld().vr || !currentWorld().enabled || !actor || actor != RE::PlayerCharacter::GetSingleton() ||
         !actor->GetRace() || !actors().beastRace() || actor->GetRace() == actors().beastRace() ||
         !actor->Is3DLoaded() || !actor->Get3D(false)) return false;
-    std::lock_guard lock(actors().mutex);
-    auto current = boundPhysics(*actor);
-    if (!current || current->binding.condition != "human" || current->binding.transfer ||
-        current->binding.poseRoute != claw::PhysicsContactRoute::playerAlias ||
-        !current->authority.cleanupAllowed(current->owner)) return false;
-    const auto& layout = compiledPhysicsModel(current->binding.female, *current->binding.poseRoute);
+    const auto& layout = compiledPhysicsModel(female, claw::PhysicsContactRoute::playerAlias);
     for (auto* root : {actor->Get3D(false), actor->Get3D(true)}) {
         if (!root) continue;
         for (const auto& slot : layout.slots)
             if (slot.active && root->GetObjectByName(RE::BSFixedString{slot.node.c_str()})) return false;
     }
+    return true;
+}
+
+// Only native observer ownership ends at a world boundary. The provider
+// can retain its own containers. Keep every saved slot for full replacement.
+RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* actor, RE::BSFixedString expected,
+        std::vector<RE::BSFixedString> nodes, std::vector<bool> ledger) {
+    if (!actor || actor != RE::PlayerCharacter::GetSingleton() || expected.empty() ||
+        ordinaryContactWorld(nullptr) != expected) return {};
+    std::lock_guard lock(actors().mutex);
+    const auto epoch = currentWorld().epoch.load();
+    if (!epoch || std::to_string(epoch) != expected.c_str() || physicsSessionWorld == epoch ||
+        physicsSessionAuthorized || !physicsBindings.empty() || !physicsRegistrationRequests.empty()) return {};
+    const auto* base = actor->GetActorBase();
+    if (!base || (base->GetSex() != RE::SEX::kFemale && base->GetSex() != RE::SEX::kMale)) return {};
+    const bool female = base->GetSex() == RE::SEX::kFemale;
+    if (!humanPlayerWithoutReceivers(actor, female) || !actor->GetRace()->HasKeywordString("ActorTypeNPC")) return {};
+    if (nodes.size() != claw::vr::ContactTransfer::slots || ledger.size() != nodes.size()) return {};
+    if (std::any_of(ledger.begin(), ledger.end(), [](bool held) { return held; })) {
+        const auto& layout = compiledPhysicsModel(female, claw::PhysicsContactRoute::playerAlias);
+        const auto saved = claw::vr::ContactTransfer::readMap(layout.slots, nodes, ledger);
+        if (!saved || !saved->complete) return {};
+    } else if (std::any_of(nodes.begin(), nodes.end(), [](const auto& node) { return !node.empty(); })) return {};
+    return RE::BSFixedString(rotatePhysicsSession(true, {}, epoch));
+}
+#endif
+
+bool contactRigAbsent(RE::StaticFunctionTag*, RE::Actor* actor) {
+#if defined(CLAW_VR_CONTACTS)
+    if (!actor || actor != RE::PlayerCharacter::GetSingleton()) return false;
+    std::lock_guard lock(actors().mutex);
+    auto current = boundPhysics(*actor);
+    // A newly bound human has no pose route until its first wolf snapshot.
+    if (!current || current->binding.condition != "human" || current->binding.transfer ||
+        (current->binding.poseRoute && current->binding.poseRoute != claw::PhysicsContactRoute::playerAlias) ||
+        !current->authority.cleanupAllowed(current->owner) ||
+        !humanPlayerWithoutReceivers(actor, current->binding.female)) return false;
 #if defined(CLAW_TRACE_VR_POSE_ACK)
     SKSE::log::info("CLAW player contacts dormant, live graph has no receivers");
 #endif
@@ -1878,6 +1907,9 @@ void registerPhysicsPapyrus(RE::BSScript::IVirtualMachine* vm) {
     vm->RegisterFunction("GetSessionToken", "CLAWPhysicsNative", physicsSession);
     vm->RegisterFunction("OrdinaryContactWorld", "CLAWPhysicsNative", ordinaryContactWorld);
     vm->RegisterFunction("BeginOrdinaryContactWorld", "CLAWPhysicsNative", beginOrdinaryContactWorld);
+#if defined(CLAW_VR_CONTACTS)
+    vm->RegisterFunction("BeginLoadedPlayerWorld", "CLAWPhysicsNative", beginLoadedPlayerWorld);
+#endif
     vm->RegisterFunction("GetContactNodes", "CLAWPhysicsNative", physicsContactNodes);
     vm->RegisterFunction("BeginContactTransfer", "CLAWPhysicsNative", beginContactTransfer);
     vm->RegisterFunction("AdvanceContacts", "CLAWPhysicsNative", advanceContacts);
