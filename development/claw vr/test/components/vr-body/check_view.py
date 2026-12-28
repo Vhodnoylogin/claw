@@ -81,7 +81,7 @@ def installed_profile(args, profile, expected):
     require(args.player_sex in SEXES and args.core.resolve() == args.body.resolve(),
             'The packaged profile needs the player sex and one resolved Data tree')
     sys.path.insert(0, str(VR.parent / 'tools/release-builder/src'))
-    from package_vr import resource_pins, STATIC_SELECTION, runtime_metadata, vr
+    from package_vr import resource_pins, selection_pin, runtime_metadata, vr
 
     receipt = json.loads(args.vr_receipt.read_bytes())
     source = json.loads(args.manifest.read_bytes())['sourceVersion']
@@ -95,7 +95,7 @@ def installed_profile(args, profile, expected):
         source = vr.STATIC_CORE
     require(source in vr.PREVIEWS and receipt['version'] == vr.PREVIEWS[source] and receipt['coreVersion'] == source
             and ((historical and source == vr.STATIC_CORE)
-                 or (base.get('version') == source and base.get('selectionSha256') == STATIC_SELECTION))
+                 or (base.get('version') == source and base.get('selectionSha256') == selection_pin(source)))
             and receipt['staticCore']['motion'] == 'off/off' and receipt['playerFSMP'] is False
             and receipt['includesCBPCProfile'] is False
             and receipt['resourceManifestSha256'] == digest(args.manifest), 'Wrong static VR build receipt')

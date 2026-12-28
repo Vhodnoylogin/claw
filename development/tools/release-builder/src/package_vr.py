@@ -19,6 +19,8 @@ require = pack.require
 CONFIG, INFO = "fomod/ModuleConfig.xml", "fomod/info.xml"
 # The 30 static destinations retained after replacing the SE DLL. Includes scripts, ESP and matrices.
 STATIC_SELECTION = "1ddada3f0ce1435339716a1b522671052904aeb96012f9c84d7b123f9d08106e"
+# Same 30 files with the local PEX source path, user and machine removed.
+PUBLIC_SELECTION = "e1fbf52e2e1e187b1f42462027d54221fb2ba1096a64b65ac1680642e9683ad8"
 
 # Fixed identity of the body the runtime recognizes. Both weight endpoints
 # and the selected legacy mesh come from the same per-sex high endpoint.
@@ -34,7 +36,7 @@ PINS = {
 def resource_pins(core):
     """Keep the legacy player model pinned for overlays on 0.14.0."""
     pins = dict(PINS)
-    if core == vr.MOTION_CORE:
+    if core in vr.EXTERIOR_FUR_CORES:
         pins[vr.resource_paths("female", 1)] = "dcda618f72a979a26672062ab944c310004523af3158980457f7987b20f67eb3"
     return pins
 
@@ -104,10 +106,14 @@ def runtime_metadata(path, core):
     return metadata
 
 
-def static_selection(files, members):
+def selection_pin(core):
+    return PUBLIC_SELECTION if core in vr.MATCHED_CORES else STATIC_SELECTION
+
+
+def static_selection(files, members, core=vr.STATIC_CORE):
     remaining = {path: members[src]["sha256"] for path, src in files.items() if path != vr.NATIVE}
     digest = sha256(json.dumps(remaining, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    require(digest == STATIC_SELECTION, "Changed static SE resources")
+    require(digest == selection_pin(core), "Changed static SE resources")
     return digest
 
 
@@ -130,7 +136,7 @@ def static_core(archive, tool, folder, *, body=None):
     profile = pack.read(vr.ROOT.parent / "claw vr/resources/current-014-chest.json")
     for name, expected in profile["inputSha256"].items():
         require(members[files[f"{pack.MESH}/{name}"]]["sha256"] == expected, "VR world body or TRI mismatch")
-    selection = static_selection(files, members)
+    selection = static_selection(files, members, receipt["version"])
     if body is not None:
         # The installer may use a single archived member for both weight endpoints.
         body.mkdir()

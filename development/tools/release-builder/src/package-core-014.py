@@ -38,6 +38,24 @@ def require(ok, reason):
     if not ok:
         raise ValueError(reason)
 
+def public_script(path):
+    """Remove build-machine details from a Skyrim PEX, leaving its timestamp and payload intact."""
+    raw = path.read_bytes()
+    require(raw[:8] == bytes.fromhex("fa57c0de03020001"), f"Unsupported Skyrim PEX header: {path.name}")
+    offset = 16
+    fields = []
+    for _ in range(3):
+        require(offset + 2 <= len(raw), "Truncated PEX metadata")
+        size, = struct.unpack_from(">H", raw, offset)
+        offset += 2
+        fields.append(raw[offset:offset + size])
+        offset += size
+    require(offset < len(raw), "Missing PEX payload")
+    name = path.with_suffix(".psc").name.encode("ascii")
+    require(fields[0].replace(b"\\", b"/").split(b"/")[-1] == name, "Unexpected PEX source")
+    # Three length-prefixed strings: source, user and computer.
+    path.write_bytes(raw[:16] + struct.pack(">H", len(name)) + name + bytes(4) + raw[offset:])
+
 def content(path):
     with path.open("rb") as stream:
         return {"bytes": path.stat().st_size, "sha256": file_digest(stream, "sha256").hexdigest()}
@@ -119,7 +137,7 @@ def changed_geometry(root, report):
             changed[model.removeprefix("assets/")] = pinned({"path": root / model, "sha256": asset["sha256"]})
     return changed
 
-def se_installer(folder):
+def se_installer(folder, *, matched=False):
     """Project the pinned template onto the four SE gravity choices in temporary staging."""
     path = folder / "fomod/ModuleConfig.xml"
     module = ET.parse(path)
@@ -149,7 +167,19 @@ def se_installer(folder):
             if "bodywerewolf" in target:
                 ET.SubElement(files, "file", source=source, destination=f"{GRAVITY}/{Path(target).name}")
     for plugin in groups.findall("group/plugins/plugin"):
-        if plugin.findtext("conditionFlags/flag") == "on":
+        flag = plugin.find("conditionFlags/flag")
+        if flag.text != "on":
+            continue
+        if matched:
+            effect = {
+                "abdomenMotion": "Your werewolf's belly sags under its own weight and settles after you move. Works for both sexes.",
+                "breastMotion": "Your female werewolf's chest moves with gravity and settles after you move.",
+            }[flag.get("name")]
+            plugin.find("description").text = (
+                effect + " Requires Skyrim SE 1.7.104 and Faster HDT-SMP 4.1.1. "
+                "Without a supported solver the standard body stays active. Leave this off in VR."
+            )
+        else:
             plugin.find("description").text += (
                 " Requires Skyrim SE 1.7.104 and a supported Faster HDT-SMP 4.1.1 build."
                 " CLAW keeps the ordinary body when the provider is unavailable.")
@@ -334,6 +364,14 @@ def release_text(stage, version, readme):
     module.write_bytes(original.replace(old, f" {version}</moduleName>".encode()))
     require(ET.parse(module).findtext("moduleName").endswith(" " + version), "Installer name mismatch")
     require(readme == RC_README.read_bytes() and readme.count(b"@VERSION@") == 1, "Expected reviewed RC instructions")
+    if matched_version(version):
+        readme = readme.replace(
+            b"## Optional motion",
+            b"## Optional motion\n\n"
+            b"In 0.15.0 the belly and chest settle more gently after movement. "
+            b"The resting shape and the amount of sag are unchanged. "
+            b"For Skyrim VR, leave both options off and use the matching VR Body add-on.",
+        )
     (stage / "README.md").write_bytes(readme.replace(b"@VERSION@", version.encode()))
     upstream = {item["file"]: item["sha256"] for item in read(STOCK / "UPSTREAM.json")}
     for name in NOTICE_FILES:
@@ -424,6 +462,9 @@ def stage_matrices(stage, hashes):
     return edits, additions, directories
 
 
+def matched_version(version):
+    return version.startswith("0.15.0") and "-dev." not in version
+
 def build(spec, output, expected=None):
     require(spec["schemaVersion"] in (1, 2) and spec["templateVersion"] == "0.13.0", "Unsupported parent release")
     require(("matrixSha256" in spec) == (spec["schemaVersion"] == 2), "Wrong matrix manifest schema")
@@ -474,9 +515,13 @@ def build(spec, output, expected=None):
             matrix_edits, fragments, directories = stage_matrices(stage, spec["matrixSha256"])
             edits.update(matrix_edits)
             additions.update(fragments)
-        removed = se_installer(stage)
+        removed = se_installer(stage, matched=matched_version(spec["version"]))
         if damped:
             edits.update(damp_motion(stage))
+            if matched_version(spec["version"]):
+                for path in stage.rglob("*.pex"):
+                    public_script(path)
+                    edits.add(path.relative_to(stage).as_posix())
         edits.add("fomod/ModuleConfig.xml")
         edits -= removed
         expected_tree, stage_names = tree(stage)

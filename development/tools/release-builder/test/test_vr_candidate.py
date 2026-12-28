@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from xml.etree import ElementTree as ET
 
@@ -58,6 +59,22 @@ class FixedProfileCandidate(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "static SE resources"):
                     rc.static_selection(changed, data)
 
+    def test_public_skyrim_script_keeps_compiled_body(self):
+        header = bytes.fromhex("fa57c0de03020001") + bytes(range(8))
+        body = b"\x00\x02\x00\x01a\x00\x01b"
+        strings = (b"D:\\Temp\\CLAW.psc", b"user", b"machine")
+        raw = header + b"".join(len(v).to_bytes(2, "big") + v for v in strings) + body
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "CLAW.pex"
+            path.write_bytes(raw)
+            rc.pack.public_script(path)
+            self.assertEqual(path.read_bytes(), header + b"\x00\x08CLAW.psc" + bytes(4) + body)
+            for wrong in (b"other", raw[:17], raw[:-len(body)], raw.replace(b"CLAW.psc", b"Test.psc")):
+                path.write_bytes(wrong)
+                with self.assertRaises(ValueError):
+                    rc.pack.public_script(path)
+                self.assertEqual(path.read_bytes(), wrong)
+
     def test_runtime_overlay_selects_one_vr_dll_and_one_player_alias(self):
         shared = {p: f"shared/{p}" for p in (*rc.PINS, vr.NOTICE, vr.NATIVE)}
         aliases = {sex: shared[vr.resource_paths(sex, 1)] for sex in vr.SEXES}
@@ -84,6 +101,16 @@ class FixedProfileCandidate(unittest.TestCase):
         female = vr.resource_paths('female', 1)
         current = {**members, shared[female]: {"sha256": rc.resource_pins(newer)[female]}}
         updated = rc.project(second, metadata, current, runtime_sha=runtime, core_version=newer)
+        for version in ("0.15.0-rc1", "0.15.0"):
+            pair = vr.fixed_profile_xml(shared, aliases, candidate=True, core_version=version)
+            installer, details = (ET.fromstring(pair[name]) for name in (rc.CONFIG, rc.INFO))
+            self.assertEqual(details.findtext("Version"), version)
+            self.assertIn("paws", details.findtext("Description"))
+            self.assertEqual(rc.project(installer, details, current, runtime_sha=runtime, core_version=version), updated)
+            with self.assertRaisesRegex(ValueError, "reviewed body"):
+                rc.project(installer, details, members, runtime_sha=runtime, core_version=version)
+            with self.assertRaisesRegex(ValueError, "core version"):
+                rc.project(installer, details, current, runtime_sha=runtime, core_version=newer)
         for sex in vr.SEXES:
             changed = {p for p in profiles[sex] if profiles[sex][p] != updated[sex][p]}
             expected = {female, vr.resource_paths('female', 0)}
