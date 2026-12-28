@@ -334,7 +334,7 @@ Bool Function AcknowledgeProviderReset(Actor previousActor, Bool previousContain
 EndFunction
 
 Function EnsureLedger()
-  If _accepted == None
+  If _accepted.Length == 0
     _accepted = new Bool[128]
   EndIf
 EndFunction
@@ -507,14 +507,15 @@ String Function BeginLoadedPlayer(Actor target, String world)
   If target == None || target != Game.GetPlayer() || _qualifiedActor != target || GetActorReference() != target
     Return ""
   EndIf
-  If _accepted.Length != 128
+  If _accepted.Length != 0 && _accepted.Length != 128
     Return ""
   EndIf
   If GetAcceptedLedgerCount() == 0
-    ; Assignment allocates the empty ledger before the first transformation.
-    If _nativeOwner || _awaitingRig || _tracked != None || _contactNodes.Length != 0
+    ; A human save before first use can have no array at all.
+    If _nativeOwner || _awaitingRig || _tracked != None || _contactNodes.Length != 0 || _acceptedModel != ""
       Return ""
     EndIf
+    EnsureLedger()
     String[] unbound = new String[128]
     Return CLAWPhysicsNative.BeginLoadedPlayerWorld(target, world, unbound, _accepted)
   EndIf
