@@ -143,7 +143,15 @@ class ControlTests(unittest.TestCase):
             for case, switches in OPTIONS.items():
                 installed = gravity_options(sex, *switches)
                 ref = dict(sex=sex, installed=installed, enabled=() if case == "offline" else installed,
-                           zero=case == "zero", fallback=case == "offline", drivers={}, surfaces={"body": surface})
+                           zero=case.endswith("zero"), fallback=case == "offline", drivers={}, surfaces={"body": surface},
+                           jointDampingZ=.65 if case == "baseline" else .8)
+                if case == "breastzero" and sex == "male":
+                    with self.assertRaisesRegex(ValueError, "No driver"):
+                        scenario(case, ref, catalog)
+                    continue
+                if installed:
+                    with self.assertRaisesRegex(ValueError, "Wrong damping profile"):
+                        scenario(case, dict(ref, jointDampingZ=.7), catalog)
                 spec = scenario(case, ref, catalog)
                 self.assertTrue(spec["requireSaveCustody"])
                 self.assertEqual(spec["cell"], "QASmoke")

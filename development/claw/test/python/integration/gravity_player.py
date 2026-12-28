@@ -14,7 +14,8 @@ FIXTURE = dict(saveStem="Autotest_20261028_175824_9c9a70_baseline_save",
                essSha256="0eab8c2f87be9ba00753606e2c45ea21b5973d459b09652b46040fed3c4d0171",
                skseSha256="fc15c73318ee5ae0071540831fa648c87938c0e2b6d265e3c6dac48bfbad4be5")
 OPTIONS = {"both": (True, True), "abdomen": (True, False), "breast": (False, True),
-           "static": (False, False), "zero": (True, True), "offline": (True, True)}
+           "static": (False, False), "offline": (True, True), "baseline": (True, True),
+           "zero": (True, True), "abdomenzero": (True, False), "breastzero": (False, True)}
 # Also request the neighboring reference bones on static and provider-absent controls.
 NEIGHBORS = (*BREAST, "NPC L PreBreast P1", "NPC R PreBreast P1", "NPC Spine [Spn0]", "NPC Jaw [Jaw]",
              "NPC L ForearmTwist2 [LLt2]", "NPC L Finger00 [RF00]", *BELLY)
@@ -122,9 +123,12 @@ def scenario(case, reference, catalog):
     sex = reference["sex"]
     require(sex in ("female", "male") and case in OPTIONS, "Unknown gravity scenario")
     installed = gravity_options(sex, *OPTIONS[case])
-    require(reference["zero"] == (case == "zero") and reference["fallback"] == (case == "offline")
+    require(reference["zero"] == case.endswith("zero") and reference["fallback"] == (case == "offline")
             and tuple(reference["installed"]) == installed
             and tuple(reference["enabled"]) == (() if case == "offline" else installed), "Wrong reference")
+    require(not case.endswith("zero") or installed, "No driver to test with zero gravity")
+    if installed:
+        require(reference["jointDampingZ"] == (.65 if case == "baseline" else .8), "Wrong damping profile")
     family = "CLAW.3BA.2.48.Geometry1" if sex == "female" else "CLAW.HIMBO.5.8.Geometry1"
     profile, = (p for p in catalog["profiles"] if p["id"] == family)
     return dict(schemaVersion=1, cell="QASmoke", requireSaveCustody=True, fixture=dict(FIXTURE),
