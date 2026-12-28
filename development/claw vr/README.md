@@ -167,6 +167,11 @@ when the body is ready. CLAW now tries one declined area again after a
 short delay and fills in the gaps when it succeeds. It keeps confirmed
 areas and checks that the actor and body are still current. A persistent
 refusal cancels the attempt. The body and paws still work independently.
+
+Opening the Journal in Beast Form can hide the entire body. CLAW removes
+the contact areas while the body is hidden. After you close the Journal,
+give the game a few seconds to restore the contacts. You can stay in Beast
+Form. A different mesh or a partially hidden body still fails validation.
 See the [registration checks](test/README.md#when-the-player-has-no-contact-areas)
 for the limits of this recovery.
 

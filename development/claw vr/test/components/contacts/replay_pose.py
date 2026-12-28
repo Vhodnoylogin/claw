@@ -144,7 +144,8 @@ def replay(args):
         from player_run import verify
         check = verify(Path(managed), json.loads(Path(reference).read_bytes()),
                        touch=json.loads(Path(touch).read_bytes()), guard_player=args.guard_player,
-                       himbo_armor=args.himbo_armor, reach_probe=partial(windows.check_player, int(slot)))
+                       himbo_armor=args.himbo_armor, journal=args.journal,
+                       reach_probe=partial(windows.check_player, int(slot)))
         require(all(r['scaleSource'] == 'engine' and r['profile'] == 'player-' + check['sex'] for r in results),
                 'Expected a single player and observed scales')
         report['player'] = dict(run=run.name, sex=check['sex'], **check['touch'])
@@ -167,7 +168,8 @@ if __name__ == '__main__':
                           help='Check a managed player reach test and its measured diagnostic slot')
     parser.add_argument('--guard-player', action='store_true', help='Require player checks in the reach scenario')
     parser.add_argument('--himbo-armor', action='store_true', help='Check the pinned male armor in the reach scene')
+    parser.add_argument('--journal', action='store_true', help='Require a hidden and restored player before the reach')
     args = parser.parse_args()
-    if (args.guard_player or args.himbo_armor) and not args.player_reach:
+    if (args.guard_player or args.himbo_armor or args.journal) and not args.player_reach:
         parser.error('Player checks require --player-reach')
     replay(args)

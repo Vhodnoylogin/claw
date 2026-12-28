@@ -61,6 +61,7 @@ class ContactTransfer {
 public:
     enum class Mode { remove, full, delta };
     enum class Phase { detach, place, verify, replace };
+    enum class Permission { advance, settle, revoked };
     static constexpr std::size_t slots = 128;
     static constexpr std::size_t lanes = slots / ContactBatch::capacity;
     using Mask = std::array<bool, slots>;
@@ -148,9 +149,14 @@ public:
 
     unsigned retryCount() const { return retries; }
 
-    void accept(std::span<const std::int32_t> results, bool current, Clock::time_point now = Clock::now()) {
+    void accept(std::span<const std::int32_t> results, Permission permission, Clock::time_point now = Clock::now()) {
         if (done() || results.size() != count) { fail("reply-count"); return; }
+        // A fully hidden player can still own the exact in-flight group.
+        // Account for its replies before stopping, but never issue the next
+        // group or acknowledge the interrupted pose.
+        const bool current = permission != Permission::revoked;
         if (!current) fail("revoked");
+        else if (permission == Permission::settle) fail("hidden");
         std::int32_t refused = -1;
         for (std::size_t i = 0; i < count; ++i) {
             const auto slot = indices[i];

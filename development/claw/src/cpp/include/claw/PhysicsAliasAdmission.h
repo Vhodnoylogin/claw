@@ -111,7 +111,7 @@ struct PhysicsAliasObservation {
 
 enum class PhysicsAliasAdmission {
     unobserved, actorOrRouteMismatch, assetMismatch, shapeMismatch,
-    evaluatorUnavailable, evaluatorMismatch, admitted
+    evaluatorUnavailable, evaluatorMismatch, admitted, hidden
 };
 
 constexpr PhysicsAliasAdmission admitPlayerAliasContact(bool female, const PhysicsAliasObservation& observation,
@@ -124,6 +124,7 @@ constexpr PhysicsAliasAdmission admitPlayerAliasContact(bool female, const Physi
     if (observation.assets != playerAliasContactPins(female)) return PhysicsAliasAdmission::assetMismatch;
     if (observation.shapes.size() != (female ? 21U : 22U)) return PhysicsAliasAdmission::shapeMismatch;
     std::array<bool, playerAliasContactShapes.size()> seen{};
+    bool allHidden = true, visibilityMatches = true;
     for (const auto& shape : observation.shapes) {
         const auto slot = std::ranges::find_if(playerAliasContactShapes, [&](const auto& expected) {
             return std::ranges::equal(shape.name, expected.name, {}, physicsAsciiLower);
@@ -131,14 +132,19 @@ constexpr PhysicsAliasAdmission admitPlayerAliasContact(bool female, const Physi
         if (slot == playerAliasContactShapes.end()) return PhysicsAliasAdmission::shapeMismatch;
         const auto index = static_cast<std::size_t>(slot - playerAliasContactShapes.begin());
         const auto expectedExtent = female ? slot->female : slot->male;
-        if (seen[index] || !expectedExtent.vertices || shape.extent != expectedExtent || shape.visible != slot->visible ||
+        if (seen[index] || !expectedExtent.vertices || shape.extent != expectedExtent || !shape.visible.has_value() ||
             !samePhysicsAssetPath(shape.bodyTri, playerAliasContactTri(female)))
             return PhysicsAliasAdmission::shapeMismatch;
+        allHidden &= !*shape.visible;
+        visibilityMatches &= *shape.visible == slot->visible;
         seen[index] = true;
     }
+    if (!visibilityMatches && !allHidden) return PhysicsAliasAdmission::shapeMismatch;
     if (evaluatorIdentity.empty()) return PhysicsAliasAdmission::evaluatorUnavailable;
     if (evaluatorIdentity != playerAliasContactModel) return PhysicsAliasAdmission::evaluatorMismatch;
-    return PhysicsAliasAdmission::admitted;
+    // A menu can cull an entire valid clone through an ancestor. Its pose
+    // is unusable until all ten visible parts are observed again.
+    return allHidden ? PhysicsAliasAdmission::hidden : PhysicsAliasAdmission::admitted;
 }
 
 } // namespace claw

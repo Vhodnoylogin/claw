@@ -35,6 +35,73 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_journal_requires_a_real_hide_and_new_contact_bank(self):
+        from player_scene import scenario
+        from player_run import verify_journal
+        for kwargs in ({}, dict(contacts=True, reload='after'), dict(contacts=True, sweep=True)):
+            with self.assertRaises(ValueError):
+                scenario('male', journal=True, **kwargs)
+        rows = scenario('male', True, journal=True, guard_player=True)['steps']
+        self.assertEqual([r['args']['action'] for r in rows if r['tool'] == 'menu'],
+                         ['list', 'open', 'list', 'list', 'close', 'list'])
+        self.assertEqual([r for r in rows if not r['name'].startswith('journal ')],
+                         scenario('male', True, guard_player=True)['steps'])
+        replies = {}
+        for phase in ('before', 'during', 'pre-close', 'after'):
+            menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+            replies['journal ' + phase] = dict(openMenus=[menu], messageBoxOpen=False)
+        for action in ('open', 'close'):
+            replies['journal ' + action] = dict(queued=True, action=action, name='Journal Menu')
+        for name in ('absent', 'closed'):
+            replies['journal ' + name] = dict(returned=False)
+        for phase, gen, status, ledger in [('before', 6, 4, 95), ('during', 7, 7, 0), ('after', 8, 4, 95)]:
+            replies['journal bank ' + phase] = dict(
+                returned=f'sex=0|active=TRUE|generation={gen}|status={status}|ledger={ledger}')
+        for frame, label in enumerate(['forward-22', 'journal mesh before', 'journal mesh during', 'journal mesh after']):
+            shape = dict(name='BODY', vertexCount=2, triangleCount=1, appCulled=frame == 2)
+            replies[label] = dict(actor=20, lifecycleEpoch=1, producerFrame=frame + 1, truncated=False,
+                sample=dict(sequence=frame), geometry=dict(status='inventory', perspective='third-person',
+                    origin='engine_world', matchCount=1, matches=[shape]))
+
+        def check(data):
+            return verify_journal('male', 95, data.get, data.get, 8)
+
+        self.assertEqual(check(replies)['frames'], [2, 3, 4])
+        stress = scenario('male', True, journal='stress', guard_player=True)['steps']
+        self.assertEqual(len(stress), len(rows) + 5 * 14)
+        self.assertEqual(len(stress), len({r['name'] for r in stress}))
+        self.assertEqual([r['args']['args'][-1] for r in stress if r['name'].endswith('journal bank before')],
+                         [0.3, 0.11, 0.47, 0.22, 0.66, 0.91])
+        repeated = deepcopy(replies)
+        for i in range(1, 6):
+            for key, reply in replies.items():
+                if not key.startswith('journal '):
+                    continue
+                item = deepcopy(reply)
+                if 'producerFrame' in item:
+                    item['producerFrame'] += i * 3
+                    item['sample']['sequence'] += i * 3
+                if 'bank' in key:
+                    for gen in (8, 7, 6):
+                        item['returned'] = item['returned'].replace(f'generation={gen}|', f'generation={gen+2*i}|')
+                repeated[f'{i+1} {key}'] = item
+
+        def run_series():
+            return verify_journal('male', 95, repeated.get, repeated.get, 18, 'stress')
+
+        self.assertEqual(run_series()['cycles'][-1]['frames'], [17, 18, 19])
+        repeated['2 journal bank before'] = replies['journal bank before']
+        with self.assertRaisesRegex(ValueError, 'between cycles'):
+            run_series()
+        for label, change in [('during', dict(openMenus=['HUD Menu'])), ('after', dict(messageBoxOpen=True)),
+                              ('bank after', replies['journal bank during']), ('bank during', replies['journal bank before']),
+                              ('mesh during', dict(geometry=replies['forward-22']['geometry'])),
+                              ('mesh after', dict(actor=22)), ('mesh after', dict(producerFrame=3))]:
+            bad = deepcopy(replies)
+            bad['journal ' + label].update(change)
+            with self.assertRaises(ValueError):
+                check(bad)
+
     def test_optional_player_checks_leave_historical_holds_intact(self):
         from player_scene import scenario
         from player_run import check_player_state
