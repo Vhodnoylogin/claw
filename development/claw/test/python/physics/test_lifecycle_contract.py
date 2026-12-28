@@ -209,6 +209,31 @@ class LifecycleSourceContracts(unittest.TestCase):
         self.assertIn("_accepted[i] = replies[i] != 0", batch)
         self.assertIn("RunContactBatch(cleanupGeneration, 0)", body(self.actor, "CleanupInternal"))
 
+    def test_loaded_player_requires_a_saved_ordinary_observer_and_matching_map(self):
+        relay = body(source("CLAWPhysicsLoadRelay.psc"), "OnPlayerLoadGame", "Event")
+        self.assertLess(relay.index("host.SavedOrdinaryPlayer()"), relay.index("host.NotifySessionChanged()"))
+        self.assertLess(relay.index("host.NotifySessionChanged()"), relay.index("host.ScheduleOrdinaryContacts(ordinary)"))
+        grant = body(self.host, "SavedOrdinaryPlayer")
+        for guard in ("_ordinaryRuntime != _runtimeSession", "_automatic[0]", "!_retirementPending[0]",
+                      "_enabledGeneration == _sessionGeneration", "!_populationSlots[0]"):
+            self.assertIn(guard, grant)
+        start = body(self.host, "BeginSavedPlayer")
+        for guard in ("_retirementActors[0] != player", "ActorInOtherSlot(0, player)", "_retirementPending[slot]",
+                      "_slots[slot].GetAcceptedLedgerCount() > 0", "CLAWPhysicsData.ModelIdentity()"):
+            self.assertLess(start.index(guard), start.index(".BeginLoadedPlayer("))
+        actor = body(self.actor, "BeginLoadedPlayer")
+        for guard in ("_accepted.Length != 128", "_contactNodes.Length != 128", "_tracked != target",
+                      "_qualifiedActor != target", "!_awaitingRig", "_acceptedModel != CLAWPhysicsData.AttachmentIdentity()"):
+            self.assertIn(guard, actor)
+        rebind = body(self.host, "RebindSavedPlayer")
+        self.assertIn("RegisterAutomatic(0, player, runtime, True)", rebind)
+        self.assertIn("_retirementPending[0] = True", rebind)
+        self.assertNotRegex(start + actor + rebind, r"AcknowledgeProviderReset|\.Cleanup\(|_accepted\s*=")
+        native = definition("PhysicsRuntime", "RE::BSFixedString beginLoadedPlayerWorld(")
+        for guard in ("physicsSessionWorld == epoch", "!physicsBindings.empty()", "!physicsRegistrationRequests.empty()",
+                      "humanPlayerWithoutReceivers", "PhysicsContactRoute::playerAlias", "!saved->complete"):
+            self.assertLess(native.index(guard), native.index("rotatePhysicsSession("))
+
     def test_host_is_finite_explicit_and_serialized(self):
         init = body(self.host, "Initialize")
         self.assertIn("ActorSlots.Length > 16", init)

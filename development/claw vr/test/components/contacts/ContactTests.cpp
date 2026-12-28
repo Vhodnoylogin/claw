@@ -113,6 +113,37 @@ int main(int argc, char** argv) {
     assert(removed.ledger == Transfer::Mask{} && removed.output() == std::vector<std::int32_t>{3});
     for (bool player : {false, true}) for (bool female : {false, true}) {
         const auto& p = ContactPlan(female, player);
+        std::vector<std::string> receivers;
+        std::vector<bool> reservations;
+        for (const auto& entry : p.layout.slots) {
+            receivers.emplace_back(entry.active ? entry.node : "");
+            reservations.push_back(entry.active);
+        }
+        const auto& layout = p.layout.slots;
+        const auto map = Transfer::readMap(layout, receivers, reservations);
+        assert(map && map->complete);
+        assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));
+        if (player) {
+            assert(!Transfer::readMap(ContactPlan(!female, true).layout.slots, receivers, reservations));
+            assert(!Transfer::readMap(ContactPlan(female, false).layout.slots, receivers, reservations));
+            reservations.at(20) = true;
+            assert(!Transfer::readMap(layout, receivers, reservations));
+            reservations.at(20) = false;
+            receivers.at(20) = "unowned";
+            assert(!Transfer::readMap(layout, receivers, reservations));
+            receivers.at(20).clear();
+        }
+        const auto index = p.pose.slotIndexes.front();
+        reservations.at(index) = false;
+        const auto partial = Transfer::readMap(layout, receivers, reservations);
+        assert(partial && !partial->complete && !partial->accepted[index]);
+        receivers.at(index) += "stale";
+        assert(!Transfer::readMap(layout, receivers, reservations));
+        receivers.at(index) = layout.at(index).node;
+        reservations.pop_back();
+        assert(!Transfer::readMap(layout, receivers, reservations));
+        receivers.pop_back();
+        assert(!Transfer::readMap(layout, receivers, reservations));
         assert(p.pose.slotIndexes.size() == (player ? (female ? 108 : 95) : (female ? 128 : 120)));
         assert(p.layout.slots[20].active == !player && p.layout.slots[88].active == !player);
         assert(p.layout.slots[120].active == female);

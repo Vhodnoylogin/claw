@@ -498,6 +498,32 @@ Bool Function CanRenewContacts(Actor target)
   Return _awaitingRig && _tracked == target && _nativeOwner && ProviderQualified && ExclusiveIndexRange && _acceptedModel == CLAWPhysicsData.AttachmentIdentity() && CLAWPhysicsData.ContactMapRequired() && CLAWPhysicsNative.ActorCurrent(target)
 EndFunction
 
+; Called after the load relay revoked the saved generation. Only the same
+; human player can resume a dormant map. No index is released here.
+String Function BeginLoadedPlayer(Actor target, String world)
+  If _busy || !_generationUnknown || !CLAWPhysicsData.ContactMapRequired() || _acceptedNativeToken != 0
+    Return ""
+  EndIf
+  If target == None || target != Game.GetPlayer() || _qualifiedActor != target || GetActorReference() != target
+    Return ""
+  EndIf
+  If _accepted.Length != 128
+    Return ""
+  EndIf
+  If GetAcceptedLedgerCount() == 0
+    ; Assignment allocates the empty ledger before the first transformation.
+    If _nativeOwner || _awaitingRig || _tracked != None || _contactNodes.Length != 0
+      Return ""
+    EndIf
+    String[] unbound = new String[128]
+    Return CLAWPhysicsNative.BeginLoadedPlayerWorld(target, world, unbound, _accepted)
+  EndIf
+  If !_awaitingRig || !_nativeOwner || _tracked != target || _acceptedModel != CLAWPhysicsData.AttachmentIdentity() || _contactNodes.Length != 128
+    Return ""
+  EndIf
+  Return CLAWPhysicsNative.BeginLoadedPlayerWorld(target, world, _contactNodes, _accepted)
+EndFunction
+
 ; Only the serialized alias supplies the saved map. A matching native ticket
 ; owns the pending calls. Empty replies mean busy, one value is completion,
 ; and a full 128-element ledger records exactly what still needs cleanup.
