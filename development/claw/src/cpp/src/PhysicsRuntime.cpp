@@ -10,6 +10,7 @@
 #include CLAW_PHYSICS_MODEL_HEADER
 #if defined(CLAW_VR_CONTACTS)
 #include "VRContactAdapter.h"
+#include "ReceiverTransition.h"
 #if defined(CLAW_TRACE_VR_POSE_ACK)
 #include "LiveTrace.h"
 #endif
@@ -196,6 +197,72 @@ std::string physicsSessionToken() {
 }
 bool physicsSessionMatches(std::string_view expected) { return !expected.empty() && expected == physicsSessionToken(); }
 claw::PhysicsOwner physicsOwner(const State& state) { return {currentWorld().epoch.load(), state.runtimeSerial}; }
+
+#if defined(CLAW_VR_CONTACTS)
+// Vanilla WerewolfChange (00092C48) applies this effect before changing
+// race. Events publish only the world. The next main task verifies the
+// optional contact session and the outgoing human skeleton independently.
+class PlayerChange final : public RE::BSTEventSink<RE::TESMagicEffectApplyEvent> {
+public:
+    RE::BSEventNotifyControl ProcessEvent(const RE::TESMagicEffectApplyEvent* event,
+            RE::BSTEventSource<RE::TESMagicEffectApplyEvent>*) override {
+        if (event && event->magicEffect == 0x92C45 && event->target && event->target->formID == 0x14 &&
+            event->caster == event->target && currentWorld().enabled)
+            requested = currentWorld().epoch.load();
+        return RE::BSEventNotifyControl::kContinue;
+    }
+
+    void tick() {
+        if (!transition.active() && !requested.load(std::memory_order_relaxed)) return;
+        const auto request = requested.exchange(0);
+        const auto world = currentWorld().epoch.load();
+        const bool enabled = currentWorld().enabled && physicsSessionAuthorized && physicsSessionWorld == world;
+        auto* player = enabled ? RE::PlayerCharacter::GetSingleton() : nullptr;
+        auto* body = player && player->Is3DLoaded() ? player->Get3D(false) : nullptr;
+        const auto now = Clock::now();
+        auto* ui = RE::UI::GetSingleton();
+        const bool retired = transition.retire(world, now, body, ui && ui->GameIsPaused());
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        if (retired) SKSE::log::info("CLAW transition retired");
+#endif
+        if (retired || !request || request != world || transition.active() || !body || !body->AsNode() ||
+            !player->loadedData || player->loadedData->data3D.get() != body ||
+            !player->GetRace() || player->GetRace() == actors().beastRace() ||
+            !player->GetRace()->HasKeywordString("ActorTypeNPC") || !claw::vr::providerAvailable()) return;
+        const auto* base = player->GetActorBase();
+        if (!base || (base->GetSex() != RE::SEX::kFemale && base->GetSex() != RE::SEX::kMale)) return;
+        const auto& pose = compiledPhysicsPose(base->GetSex() == RE::SEX::kFemale, claw::PhysicsContactRoute::playerAlias);
+        auto* hands = player->Get3D(true);
+        const auto present = [&](std::string_view name) {
+            const RE::BSFixedString key{name.data()};
+            return body->GetObjectByName(key) || (hands && hands->GetObjectByName(key));
+        };
+        const auto create = [&](std::string_view name) {
+            Pin node{RE::NiNode::Create()};
+            if (node) {
+                node->name = RE::BSFixedString{name.data()};
+                node->local = RE::NiTransform{};
+                node->world = body->world;
+            }
+            return node;
+        };
+        if (!transition.prepare(world, now, Pin{body->AsNode()}, pose, present, create)) {
+            SKSE::log::warn("CLAW contact receiver names unavailable during player transformation");
+        }
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        else SKSE::log::info("CLAW transition prepared");
+#endif
+    }
+
+private:
+    using Pin = RE::NiPointer<RE::NiNode>;
+    using Clock = std::chrono::steady_clock;
+    std::atomic_uint64_t requested{};
+    claw::vr::ReceiverTransition<Pin> transition;
+};
+// As with the pose leases, never release a live graph from DLL teardown.
+auto& playerChange = *new PlayerChange();
+#endif
 
 void physicsEvent(RE::Actor* actor, std::string_view kind, std::uint32_t sequence = 0) {
 #if defined(CLAW_TRACE_VR_POSE_ACK)
@@ -496,6 +563,9 @@ bool requirePhysicsTargetModel(RE::Actor* actor, PhysicsBinding& binding) {
 } // namespace
 
 void collectPhysicsRoots() {
+#if defined(CLAW_VR_CONTACTS)
+    playerChange.tick();
+#endif
     for (auto it = physicsRoots.begin(); it != physicsRoots.end();) {
         const auto binding = physicsBindings.find(it->first);
         auto* state = actors().find(it->first);
@@ -1250,6 +1320,14 @@ void observePhysics(RE::Actor* actor, bool retryPose) {
 #endif
 }
 
+void watchPlayerTransformation(RE::ScriptEventSourceHolder& source) {
+#if defined(CLAW_VR_CONTACTS)
+    source.AddEventSink<RE::TESMagicEffectApplyEvent>(&playerChange);
+#else
+    (void)source;
+#endif
+}
+
 std::chrono::milliseconds physicsPosePeriod() {
 #if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
     return claw::physics::vrPosePeriod;
@@ -1267,6 +1345,9 @@ void queuePhysicsPoseScan() {
         pending = false;
         std::lock_guard lock(actors().mutex);
         if (!currentWorld().enabled || token != currentWorld().epoch) return;
+#if defined(CLAW_VR_CONTACTS)
+        playerChange.tick();
+#endif
 #if defined(CLAW_VR_CONTACTS) && defined(CLAW_TRACE_VR_POSE_ACK)
         if (currentWorld().vr && !physicsBindings.empty()) {
             claw::vr::testing::observe();
