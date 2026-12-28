@@ -181,7 +181,7 @@ class ActiveViewTests(unittest.TestCase):
         from player_run import tracked_pose
         far, near = [.6, 1.4, -.3], [.1, 1.2, -.2]
         touch = dict(positions=[far, near, far, near, far], receiver='CLAWContactChestReceiver')
-        for bad in (dict(positions=[far]), dict(positions=[near] * 5),
+        for bad in (dict(positions=[far]), dict(positions=[near] * 5), dict(sampleAfterMove=1),
                     dict(receiver='hand'), dict(positions=[[0, 0, float('inf')]])):
             with self.assertRaises(ValueError):
                 scenario('female', True, touch=touch | bad)
@@ -190,6 +190,10 @@ class ActiveViewTests(unittest.TestCase):
                 scenario('female', contacts, reload, touch=touch)
         scene = scenario('female', True, touch=touch)
         self.assertIn(touch['receiver'], scene['name'])
+        extra = scenario('female', True, touch=touch | dict(sampleAfterMove=True))
+        self.assertEqual([s for s in extra['steps'] if not s['name'].endswith(' transition')], scene['steps'])
+        self.assertEqual([s['name'] for s in extra['steps'] if s['name'].endswith(' transition')],
+                         [f'touch {i} transition' for i in range(5)])
         self.assertNotEqual(scene, scenario('female', True, touch=dict(touch, receiver='CLAWContactSpineReceiver')))
         rows = {s['name']: s['args'] for s in scene['steps']}
         self.assertEqual(len(rows), len(scene['steps']))

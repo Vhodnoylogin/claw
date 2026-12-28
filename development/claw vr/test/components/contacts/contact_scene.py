@@ -68,8 +68,9 @@ def listener(name, actor):
 
 def wand_positions(plan):
     """Either collect a calibration or repeat a predeclared far / near test twice."""
-    if not isinstance(plan, dict) or set(plan) - {'positions', 'receiver'}:
-        raise ValueError('Expected positions and an optional target receiver')
+    if (not isinstance(plan, dict) or set(plan) - {'positions', 'receiver', 'sampleAfterMove'}
+            or type(plan.get('sampleAfterMove', False)) is not bool):
+        raise ValueError('Expected positions, optional target receiver and boolean sampleAfterMove')
     poses = plan.get('positions')
     if (not isinstance(poses, list) or not poses
             or not all(isinstance(p, list) and len(p) == 3
