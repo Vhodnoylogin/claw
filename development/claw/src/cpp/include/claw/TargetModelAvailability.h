@@ -25,6 +25,16 @@ struct TargetModelObservation {
     std::array<std::size_t, targetModelRoles.size()> roleObjects{}, roleGeometries{};
 };
 
+// Actor-wide role and coat scans share the root with temporary hit marks.
+// Keep visiting those objects and counting their child links. A name alone
+// cannot exempt a shape. The separate Body32 clone check counts every mesh.
+template<class Object>
+auto* actorModelGeometry(Object* object) {
+    auto* geometry = object->AsGeometry();
+    const bool decal = geometry && object->name == "SkinnedDecal" && geometry->AsSkinnedDecalTriShape();
+    return decal ? nullptr : geometry;
+}
+
 // Empty child slots count towards the traversal limit. Forward them to the
 // collector and stop at the first refusal, including on sparse engine nodes.
 inline constexpr auto visitModelChildren = [](auto* object, auto&& push) {
