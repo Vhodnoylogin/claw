@@ -393,6 +393,26 @@ invalidation and the final acknowledgment. A published snapshot alone
 does not identify a missing reply, a refusal or a stale pose. Reject
 the run for contact coverage even if the transformation itself worked.
 
+### Controls for the player scene
+
+Pass the same optional flags to `vr-player-scene`, `check-vr-player`
+and, for a diagnostic reach, `replay-vr-contacts --player-reach`.
+Omitting them preserves the original scenario for a direct repeat.
+
+* `--guard-player` checks the active cell, health, death and combat
+  between holds, including before the cast and after the return.
+  A failed check disqualifies the session. This samples the player
+  at checkpoints, so it cannot exclude all activity between them.
+* Use `--himbo-armor` for the male Nord fixture at 75% weight when
+  the runtime body takes the name of armor add-on 00000D67 and armor
+  00000D64. The test checks both pinned HIMBO weight files. In MorphBench
+  0.11.0, blend the two `HIMBO - Body HP` vertex arrays with weights
+  0.25 and 0.75. Check that ArmsSide has no offsets at 0, 734 or 14596.
+  The test compares these three CPU positions and the full triangle
+  fingerprint before and after transformation, and still requires the
+  complete inventory to return. It pairs each probe with the adjacent
+  inventory because child paths can change when the human body reloads.
+
 ## Looking down from the werewolf torso
 
 Use the disposable TEST VR female 3BA scene in QASmoke. Confirm the exact player,

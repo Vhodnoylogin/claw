@@ -143,7 +143,8 @@ def replay(args):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'vr-body'))
         from player_run import verify
         check = verify(Path(managed), json.loads(Path(reference).read_bytes()),
-                       touch=json.loads(Path(touch).read_bytes()), reach_probe=partial(windows.check_player, int(slot)))
+                       touch=json.loads(Path(touch).read_bytes()), guard_player=args.guard_player,
+                       himbo_armor=args.himbo_armor, reach_probe=partial(windows.check_player, int(slot)))
         require(all(r['scaleSource'] == 'engine' and r['profile'] == 'player-' + check['sex'] for r in results),
                 'Expected a single player and observed scales')
         report['player'] = dict(run=run.name, sex=check['sex'], **check['touch'])
@@ -164,4 +165,9 @@ if __name__ == '__main__':
     controls.add_argument('--probes', type=Path, help='Optional measured NPC contact windows (JSON)')
     controls.add_argument('--player-reach', nargs=4, metavar=('MANAGED', 'REFERENCE', 'PLAN', 'SLOT'),
                           help='Check a managed player reach test and its measured diagnostic slot')
-    replay(parser.parse_args())
+    parser.add_argument('--guard-player', action='store_true', help='Require player checks in the reach scenario')
+    parser.add_argument('--himbo-armor', action='store_true', help='Check the pinned male armor in the reach scene')
+    args = parser.parse_args()
+    if (args.guard_player or args.himbo_armor) and not args.player_reach:
+        parser.error('Player checks require --player-reach')
+    replay(args)
