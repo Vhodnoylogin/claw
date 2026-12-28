@@ -1,4 +1,4 @@
-"""Check stationary, single-hand NPC probes independently of pose fitting."""
+"""Check held contact windows independently of pose fitting."""
 from dataclasses import dataclass
 
 import numpy as np
@@ -39,31 +39,55 @@ def callback_batches(samples):
         previous, end = events, cb['windowEndNs']
 
 
-def check_holds(samples, targets, duration_ns=1_000_000_000):
+def held_batches(samples, labels, duration_ns):
     """Test a fixed suffix after each commanded far / held move, including final release.
 
     A cumulative sample also contains transitions since the previous read.
     Retain those events in the total but never credit them as held contacts.
     """
     rows = list(samples)
-    if len(rows) < 2 or duration_ns <= 0 or [label for label, _, _ in rows[1:]] != list(targets):
+    if len(rows) < 2 or duration_ns <= 0 or [label for label, _, _ in rows[1:]] != list(labels):
         raise ValueError('Missing or reordered controls')
     batches = list(callback_batches(rows))
     _, subject, first = rows[0]
     end = first['cbpc']['windowEndNs']
-    report = {}
     for (_, request, data), (label, events) in zip(rows[1:], batches[1:], strict=True):
         previous, end = end, data['cbpc']['windowEndNs']
         if request['targetFormId'] != subject['targetFormId'] or end - previous < duration_ns:
             raise ValueError('Changed actor or too little observation time')
-        held = [e for e in events if e['observedNs'] > end - duration_ns]
+        yield label, len(events), [e for e in events if e['observedNs'] > end - duration_ns]
+
+
+def check_holds(samples, targets, duration_ns=1_000_000_000):
+    """Distant NPC controls require silence at every node."""
+    report = {}
+    for label, count, held in held_batches(samples, targets, duration_ns):
         target = targets[label]
         if target is None:
             if held:
                 raise ValueError('Unexpected contact during ' + label)
         elif not any((e['name'], e['stringArg']) == target for e in held):
             raise ValueError('Missing receiver during ' + label)
-        report[label] = dict(total=len(events), held=[e['stringArg'] for e in held])
+        report[label] = dict(total=count, held=[e['stringArg'] for e in held])
+    return report
+
+
+def player_holds(samples, sex, plan):
+    """A moving player's hands can touch nearby leaves. Score the declared receiver only."""
+    from contact_scene import wand_positions
+    labels = [f'touch {i} report' for i in range(len(wand_positions(plan)))]
+    target = plan.get('receiver')
+    if (not samples or samples[0][0] != 'arm player' or samples[0][1]['targetFormId'] != 20
+            or sex not in ('female', 'male')):
+        raise ValueError('Expected an armed player listener')
+    kind = 'CBPCPlayerCollisionWith' + sex.title() + 'Event'
+    report = []
+    for i, (label, count, held) in enumerate(held_batches(samples, labels, 1_000_000_000)):
+        hits = [e['name'] for e in held if e['stringArg'] == target]
+        if target and (bool(hits) != bool(i % 2) or any(name != kind for name in hits)):
+            raise ValueError('Wrong target response during ' + label)
+        report.append(dict(total=count, targetHits=len(hits) if target else None,
+                           held=[e['stringArg'] for e in held]))
     return report
 
 

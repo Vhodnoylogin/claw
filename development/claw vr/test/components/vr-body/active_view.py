@@ -86,17 +86,19 @@ def match_body(expected, geometry):
     return parent, missing_sizes
 
 
-def player_observation(state, step):
-    """Bind each view, mesh probe and human inventory to the final owned world."""
+def player_observation(state, step, *, provider='geometry'):
+    """Bind each player sample to the final owned world and expected observer."""
     origin, data = step['evidence'], step['result']
     source, sample = origin['provider']['sample'], data['sample']
     actor, game = data['actor'], origin['game']
-    require(step['extension']['extension'] == 'autotest.geometry' and step['extension']['operation'] == 'sample'
-            and data['provider'] == 'autotest_geometry' and origin['gameEdition'] == 'vr'
+    require(provider in ('geometry', 'cbpc') and step['extension']['extension'] == 'autotest.' + provider
+            and step['extension']['operation'] == 'sample'
+            and data['provider'] == 'autotest_' + provider and origin['gameEdition'] == 'vr'
             and origin['runId'] == state['id'] and game == state['game'] == source['game']
             and game['pid'] == data['process']['pid'] and game['birth'] == data['process']['createdFileTime100ns']
             and actor['form'] == 20 and actor['runtimeHandle'] > 0
-            and data['available'] is True and data['ok'] is True and data['truncated'] is False
+            and data['available'] is True and data['ok'] is True
+            and (data.get('truncated') is False or (provider == 'cbpc' and 'truncated' not in data))
             and source['epoch'] == data['lifecycleEpoch'] == sample['lifecycleEpoch']
             and source['worldGeneration'] == origin['worldGeneration'] == state['ownedWorldGeneration']
             and source['sequence'] == sample['sequence'], 'Stale or incomplete player sample')

@@ -1,0 +1,27 @@
+--- a/mirror_capture.cpp
++++ b/mirror_capture.cpp
+@@ -205,5 +205,5 @@
+     graphics.context->Flush();
+     D3D11_MAPPED_SUBRESOURCE data{};
+-    const auto deadline = std::chrono::steady_clock::now() + 250ms;
++    const auto deadline = std::chrono::steady_clock::now() + 650ms;
+     HRESULT map{};
+     do {
+@@ -381,5 +381,16 @@
+             compositor.GetFrameTiming, "OpenVR frame provenance entry points unavailable");
+     const auto graphics = openVrGraphics(vr.table<VR_IVRSystem_FnTable>(IVRSystem_Version));
+-    const auto before = frame(compositor, game);
++    // Wait before the first timed sample only. Never substitute a pose across a copy.
++    const auto initial = frame(compositor, game);
++    auto before = initial;
++    if (!initial.timing.m_HmdPose.bPoseIsValid || !initial.timing.m_HmdPose.bDeviceIsConnected) {
++        const auto deadline = std::chrono::steady_clock::now() + 250ms;
++        do {
++            require(std::chrono::steady_clock::now() < deadline, "No fresh tracked HMD before mirror hold");
++            std::this_thread::sleep_for(20ms);
++            before = frame(compositor, game);
++        } while (!advancing(initial, before) || !before.timing.m_HmdPose.bPoseIsValid ||
++                 !before.timing.m_HmdPose.bDeviceIsConnected);
++    }
+     std::this_thread::sleep_for(100ms);
+     const auto leftBefore = frame(compositor, game);

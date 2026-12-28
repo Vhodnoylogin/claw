@@ -93,9 +93,10 @@ records this in `ignoredPostProbeTail`.
 
 ### Stock CBPC and diagnostic comparison
 
-The [0.15.0 results](resources/inspection/vr-addon/contacts-015.json)
-separate the controlled NPC contacts from player registration and reversion.
-Only the NPC test moves the hands through known targets and checks callbacks.
+The [first 0.15.0 results](resources/inspection/vr-addon/contacts-015.json)
+cover controlled NPC contacts and the initial player registration and
+reversion tests. The separate [player reach](#player-reach) requires a
+callback on the transformed player.
 The player test inspects both compositor mirrors after each pose settles.
 An OpenVR pose change can precede the image update, even when the tracked
 pose is stable. Exclude the first pair after each change of direction.
@@ -141,6 +142,22 @@ owns the session. The helper never launches a game or opens a queue ticket.
 Warm up on an earlier inventory in the same world. A blank image or a
 timing error there is inconclusive. Keep it out of the six scored pairs.
 If a required pair is missing, repeat the scenario for the visual check.
+
+The cold-load series hit `DXGI_ERROR_WAS_STILL_DRAWING` on the staging
+texture. One earlier compositor sample also lacked a valid HMD pose.
+To reproduce the repeat, use a private copy of the CLAW mirror reader
+with `mirror_capture.cpp` SHA-256
+`6990ca05a939f41a57a3f68e67e59f786e9bbd3475ea2632b1236d780df359d1`.
+Apply [the bounded wait](components/vr-body/mirror-wait.patch) there with
+`git -c core.autocrlf=false apply PATH_TO_PATCH`. Keep the original LF line
+endings and build for x64 with the original CMake file. The SHA-256 of the new source
+is `c6c494fd422115bbfb136afbdfcc91dc7dc052343c1fd7c53ef125249572831d`.
+The map timeout is 650 ms per eye. If the initial compositor sample has
+no tracking, wait up to 250 ms for a tracked frame with both a newer
+index and a later timestamp. Every ownership and clock check stays
+active. All four recorded poses must still pass. Never replace a missing
+eye with a later capture. Check the three PNGs from `--self-test` and
+the four `--self-test-rejection` cases against the original reader.
 
 1. Use the [two-creature fixture](../../docs/tests/creature-motion.md)
    and its resolved VR scenario with the real werewolf shape and path.
@@ -212,6 +229,39 @@ model, profile and load order. The test reads the persisted input, family
 and reservations before transforming. It never seeds the input or calls
 Refresh during initialization. Verify the hashes of both original files
 after the managed restoration.
+
+### Player reach
+
+Use a fresh, right-handed VR contacts profile. Pin both Autotest Geometry
+1.1.1 and Autotest CBPC 1.0.0. Use a separate session for save tests.
+Run the following commands from the checkout, with one managed playthrough
+between them. Supply the same plan to both commands.
+
+```powershell
+python -B development/tools/build/build.py vr-player-scene female $scenario --contacts --touch-plan $plan
+python -B development/tools/build/build.py check-vr-player $managed $reference --touch-plan $plan
+```
+
+For calibration, the JSON plan contains only `positions`, a list of
+right controller XYZ triples in virtual Vive metres. Compare the tracked
+poses and the observed wand centres with the current receiver frames.
+Use the diagnostic DLL for this measurement. Replay the accepted capsules
+in MorphBench. A calibration makes no assertion of contact.
+
+Before the comparison, choose one torso `receiver` and write it into the
+plan. Alternate two fixed positions in the order far, near, far, near,
+far. Use the identical generated scenario with the diagnostic and ordinary
+DLLs. The virtual left hand stays fixed. HMD and controller matrices must
+match the command at both ends of each hold. Both controllers stay neutral.
+The verifier checks that contact registration retains its generation and
+count, then checks the return to the starting pose and human form.
+
+Only score the last second of each window. Both near windows require
+the declared node and a matching event for the player's sex. All three
+far windows must be silent at that node. Other nodes remain in the
+report. Movement between windows can trigger separate events. CBPC does
+not identify which controller, finger or capsule produced a callback.
+Delivery alone cannot establish a force, surface deformation or haptic output.
 
 ## Looking down from the werewolf torso
 

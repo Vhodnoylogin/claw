@@ -147,7 +147,44 @@ def player_records(state, records):
     return records_by_name
 
 
-def verify(managed, report, *, reload=False, fixture=None):
+def tracked_pose(pose, observed):
+    """Require actual tracking for all three devices, not just a published driver packet."""
+    from math import dist
+    require(observed['originCode'] == pose['originCode'], 'Changed tracking origin')
+    for key in ('left', 'right', 'hmd'):
+        device = observed[key]
+        require(device['connected'] and device['available'] and device['valid']
+                and dist(device['matrix'], pose[key]['matrix']) < 1e-5, 'Unexpected pose for ' + key)
+        if key != 'hmd':
+            require(all(device['controller'][k] == v for k, v in pose[key]['controller'].items()),
+                    'Unexpected controller input')
+
+
+def check_reach(managed, manifest, state, step, commands, sex, actor, bank, touch):
+    from probe_windows import player_holds
+    records = ag.extension_records(managed, manifest, 'autotest.cbpc', '1.0.0', edition='vr',
+                                   runtime_handle=actor['runtimeHandle'])
+    samples = [(name, request, player_observation(state, record, provider='cbpc'))
+               for name, request, record in records]
+    holds = player_holds(samples, sex, touch)
+    for i in range(len(holds) + 1):
+        label = f'touch {i}' if i < len(holds) else 'release hands'
+        pose = commands[label + ' move']['args']['frame']
+        ack = step(label + ' ack')
+        require(ack['controlsNeutral'] and ack['acknowledgedByDriver'] and not ack['expired']
+                and ack['publication'] == step(label + ' move')['publication'],
+                'Unconfirmed controller position')
+        tracked_pose(pose, step(label + ' first')['frame'])
+        if i < len(holds):
+            tracked_pose(pose, step(label + ' last')['frame'])
+            sample = contact_sample(sex, step(label + ' bank')['returned'])
+            require(sample['generation'] == bank['generation'] and sample['ledger'] == bank['ledger']
+                    and sample['status'] in (4, 8), 'Player receivers changed during probe')
+            holds[i]['status'] = sample['status']
+    return dict(receiver=touch.get('receiver'), holds=holds)
+
+
+def verify(managed, report, *, reload=False, fixture=None, touch=None):
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
     state = ag.read(run / 'state.json')
@@ -158,7 +195,7 @@ def verify(managed, report, *, reload=False, fixture=None):
             and termination['forcedGameStop'] is False
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
     contact_count = report['installedProfile'].get('playerContactCount')
-    expected = scenario(sex, contacts=contact_count is not None, reload=reload, fixture=fixture)
+    expected = scenario(sex, contacts=contact_count is not None, reload=reload, fixture=fixture, touch=touch)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -182,6 +219,10 @@ def verify(managed, report, *, reload=False, fixture=None):
         names = [name for name, _, _ in DIRECTIONS] + ['restored']
         result['contacts'] = verify_contacts(sex, contact_count,
             [step('contacts ' + name)['returned'] for name in names])
+    if touch is not None:
+        cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
+        result['touch'] = check_reach(managed, cbpc, state, step, {s['name']: s for s in expected['steps']},
+                                      sex, sample('mesh body')['actor'], result['contacts']['beast'][-1], touch)
     result['meshes'] = {}
     for name, ids in PROBES.items():
         ref = report['playerProfile']['probes'][name]
@@ -220,4 +261,4 @@ if __name__ == '__main__':
     reload_option(parser)
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
-                            fixture=args.fixture), indent=2, allow_nan=False))
+                            fixture=args.fixture, touch=args.touch_plan), indent=2, allow_nan=False))

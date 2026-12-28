@@ -1,5 +1,6 @@
 """Build the VR hand control from a resolved CreatureMotion plan. No live I/O."""
 from copy import deepcopy
+from math import isfinite
 
 
 # Virtual Vive metres in the private RealmLorkhan scene. Taken from the
@@ -51,6 +52,30 @@ def frame(hand=None, xyz=None):
     return data
 
 
+def listener(name, actor):
+    args = dict(extension='autotest.cbpc', version='1.0.0', operation='sample', request=dict(targetFormId=actor))
+    checks = {'result.actor.form': actor, 'result.cbpc.sinkReady': True, 'result.cbpc.dropped': 0}
+    return dict(name=name, tool='test-extension', args=args, timeout=15,
+                **{'assert': [dict(path=k, equals=v) for k, v in checks.items()]})
+
+
+def wand_positions(plan):
+    """Either collect a calibration or repeat a predeclared far / near test twice."""
+    if not isinstance(plan, dict) or set(plan) - {'positions', 'receiver'}:
+        raise ValueError('Expected positions and an optional target receiver')
+    poses = plan.get('positions')
+    if (not isinstance(poses, list) or not poses
+            or not all(isinstance(p, list) and len(p) == 3
+                       and all(type(v) in (float, int) and isfinite(v) for v in p) for p in poses)):
+        raise ValueError('Expected finite right wand coordinates in metres')
+    if 'receiver' in plan:
+        if (len(poses) != 5 or poses[0] == poses[1] or poses[2:] != [poses[0], poses[1], poses[0]]
+                or plan['receiver'] not in ('CLAWContactChestReceiver', 'CLAWContactSpine1Receiver',
+                                            'CLAWContactSpineReceiver', 'CLAWContactPelvisReceiver')):
+            raise ValueError('Expected two identical torso probes bracketed by distant controls')
+    return poses
+
+
 def scenario(creatures, master, neutral):
     """Use only the isolated NPC, never move the ordinary wolf or a real follower."""
     scene = deepcopy(creatures)
@@ -73,10 +98,7 @@ def scenario(creatures, master, neutral):
         return dict(name=name, tool='papyrus', args=action, timeout=18, **{'assert': [dict(path='called', equals=True)]})
 
     def listen(name):
-        args = dict(extension='autotest.cbpc', version='1.0.0', operation='sample', request=dict(targetFormId=actor))
-        checks = {'result.actor.form': actor, 'result.cbpc.sinkReady': True, 'result.cbpc.dropped': 0}
-        return dict(name=name, tool='test-extension', args=args, timeout=15,
-                    **{'assert': [dict(path=k, equals=v) for k, v in checks.items()]})
+        return listener(name, actor)
 
     def move(label, pose):
         args = dict(action='publish', frame=pose, holdSeconds=20)

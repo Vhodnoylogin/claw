@@ -35,6 +35,57 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_touch_is_bound_to_the_player_session_and_observer(self):
+        from active_view import player_observation
+        _, state, row = sample()
+        with self.assertRaises(ValueError):
+            player_observation(state, row, provider='cbpc')
+        row['extension']['extension'] = 'autotest.cbpc'
+        row['result']['provider'] = 'autotest_cbpc'
+        row['result'].pop('truncated')
+        self.assertIs(player_observation(state, row, provider='cbpc'), row['result'])
+        with self.assertRaises(ValueError):
+            player_observation(state, row)
+        state['ownedWorldGeneration'] += 1
+        with self.assertRaises(ValueError):
+            player_observation(state, row, provider='cbpc')
+
+    def test_reach_brackets_each_hold_and_resets_both_hands(self):
+        from player_scene import scenario
+        from player_run import tracked_pose
+        far, near = [.6, 1.4, -.3], [.1, 1.2, -.2]
+        touch = dict(positions=[far, near, far, near, far], receiver='CLAWContactChestReceiver')
+        for bad in (dict(positions=[far]), dict(positions=[near] * 5),
+                    dict(receiver='hand'), dict(positions=[[0, 0, float('inf')]])):
+            with self.assertRaises(ValueError):
+                scenario('female', True, touch=touch | bad)
+        for contacts, reload in ((False, False), (True, 'after')):
+            with self.assertRaises(ValueError):
+                scenario('female', contacts, reload, touch=touch)
+        scene = scenario('female', True, touch=touch)
+        self.assertIn(touch['receiver'], scene['name'])
+        self.assertNotEqual(scene, scenario('female', True, touch=dict(touch, receiver='CLAWContactSpineReceiver')))
+        rows = {s['name']: s['args'] for s in scene['steps']}
+        self.assertEqual(len(rows), len(scene['steps']))
+        for key in ('left', 'right', 'hmd'):
+            self.assertEqual(rows['release hands move']['frame'][key], rows['gaze 0']['frame'][key])
+        for i, xyz in enumerate(touch['positions']):
+            pose = rows[f'touch {i} move']['frame']
+            self.assertEqual(pose['right']['matrix'][3::4], xyz)
+            self.assertEqual(rows[f'touch {i} report']['request'], dict(targetFormId=20))
+        observed = deepcopy(pose)
+        for key in ('left', 'right', 'hmd'):
+            observed[key].update(available=True, valid=True, connected=True)
+        tracked_pose(pose, observed)
+        for key in ('left', 'right', 'hmd'):
+            bad = deepcopy(observed)
+            bad[key]['matrix'][3] += .05
+            with self.assertRaises(ValueError):
+                tracked_pose(pose, bad)
+        observed['right']['controller']['pressed'] = 1
+        with self.assertRaises(ValueError):
+            tracked_pose(pose, observed)
+
     def test_reject_consistent_geometry_from_the_world_before_load(self):
         report, state, step = sample()
         state['ownedWorldGeneration'] = 2

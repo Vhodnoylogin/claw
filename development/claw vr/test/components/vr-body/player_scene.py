@@ -2,8 +2,12 @@
 import argparse
 import json
 import re
+import sys
 from math import cos, radians, sin
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'contacts'))
+from contact_scene import frame as wand_frame, listener, wand_positions
 
 PLAYER = {'form': '0x00000014'}
 PLAYER_BASE = {'form': '0x00000007'}
@@ -147,7 +151,7 @@ def loaded_human(sex):
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
-def steps(sex, contacts=False, reload=False, *, pinned=False):
+def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -175,7 +179,7 @@ def steps(sex, contacts=False, reload=False, *, pinned=False):
         yield from before_reload(sex, reload)
     yield geometry('human meshes')
     yield from activate(sex)
-    yield from observe(sex, contacts)
+    yield from observe(sex, contacts, touch)
 
 
 def activate(sex):
@@ -196,7 +200,25 @@ def activate(sex):
         yield claw(command, command)
 
 
-def observe(sex, contacts):
+def player_probes(plan):
+    yield listener('arm player', 20)
+    for i, xyz in enumerate([*wand_positions(plan), None]):
+        label = f'touch {i}' if xyz else 'release hands'
+        frame = wand_frame('right', xyz) if xyz else next(gaze(0, i + 4))['args']['frame']
+        frame['seq'] = i + 4
+        yield step(label + ' move', 'driver', dict(action='publish', frame=frame, holdSeconds=20),
+                   {'published': True}, timeout=16)
+        yield driver_ok(label + ' ack')
+        yield tracked(label + ' first')
+        if xyz:
+            sample = call(label + ' bank', 'CLAWContactReadback', 'Read', 0, 1.65)
+            sample['args']['timeoutMs'] = 12000
+            yield sample
+            yield listener(label + ' report', 20)
+            yield tracked(label + ' last')
+
+
+def observe(sex, contacts, touch=None):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
     for index, (direction, angle, count) in enumerate(DIRECTIONS):
@@ -217,6 +239,8 @@ def observe(sex, contacts):
         engine_name = 'BODY' if name == 'body' else name
         yield geometry('mesh ' + name, dict(name=engine_name, topology=True, indices=indices))
 
+    if touch is not None:
+        yield from player_probes(touch)
     yield call('timer confirmed', 'Quest', 'IsRunning', target=TIMER, expected=True)
     yield call('Nord restored', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=180)
     yield call('wolf-garment-off', 'Actor', 'IsEquipped', GEAR, target=PLAYER, expected=False)
@@ -239,7 +263,7 @@ def observe(sex, contacts):
     yield from settings('after ')
 
 
-def scenario(sex, contacts=False, reload=False, fixture=None):
+def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
     if fixture is not None:
@@ -251,21 +275,29 @@ def scenario(sex, contacts=False, reload=False, fixture=None):
             raise ValueError('Expected a pinned human save and its original transformation stage')
         start = {'fixture': fixture}
         name += ' from ' + reload + ' the first transformation'
+    if touch is not None:
+        if not contacts or reload or fixture is not None:
+            raise ValueError('A player reach needs a fresh contacts scene')
+        name = 'CLAW VR player | held right wand | contacts'
+        if isinstance(touch, dict) and 'receiver' in touch:
+            name += ' | ' + str(touch['receiver'])
     return dict(name=name, schemaVersion=1, **start, cell='RealmLorkhan', requireSaveCustody=True,
-                steps=list(steps(sex, contacts, reload, pinned=fixture is not None)))
+                steps=list(steps(sex, contacts, reload, pinned=fixture is not None, touch=touch)))
 
 
 def reload_option(parser):
     def load_pin(path):
         pin = json.loads(Path(path).read_bytes())
         if not isinstance(pin, dict):
-            raise argparse.ArgumentTypeError('Expected a JSON object with the two save hashes')
+            raise argparse.ArgumentTypeError('Expected a JSON object')
         return pin
 
     parser.add_argument('--reload', nargs='?', choices=('before', 'after'), const='after',
                         help='Save and load the human before the first transformation or after it expires')
     parser.add_argument('--fixture', type=load_pin,
                         help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
+    parser.add_argument('--touch-plan', type=load_pin,
+                        help='JSON for a stationary right hand test in a new contacts scene')
 
 
 if __name__ == '__main__':
@@ -275,7 +307,7 @@ if __name__ == '__main__':
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
     reload_option(parser)
     args = parser.parse_args()
-    spec = scenario(args.sex, args.contacts, args.reload, args.fixture)
+    spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')

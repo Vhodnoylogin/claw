@@ -118,6 +118,34 @@ class ContactWindowTests(unittest.TestCase):
     node = 'CLAWContactNoseReceiver'
     kind = 'CBPCPlayerCollisionWithFemaleEvent'
 
+    def test_self_contact_requires_two_held_responses_and_three_releases(self):
+        from probe_windows import player_holds
+        target = 'CLAWContactChestReceiver'
+        plan = dict(positions=[[i % 2, 1, 0] for i in range(5)], receiver=target)
+
+        def listen(hits=(1, 3), offset=1, kind=self.kind):
+            events, rows = [], []
+            for i in range(-1, 5):
+                end = (i + 1) * 2_000_000_000
+                name = 'arm player' if i < 0 else f'touch {i} report'
+                if i >= 0:
+                    events.append(dict(senderForm=20, name=kind, stringArg=target if i in hits else self.node,
+                                       observedNs=end - offset, sequence=len(events) + 1))
+                cb = dict(moduleLoaded=True, sinkReady=True, dropped=0, unattributed=0, contentionDropsSinceLoad=0,
+                          status='observed' if events else 'armed', count=len(events), sequence=len(events),
+                          windowStartNs=0, windowEndNs=end, events=events.copy())
+                rows.append((name, dict(targetFormId=20), dict(cbpc=cb)))
+            return rows
+
+        result = player_holds(listen(), 'female', plan)
+        self.assertEqual([r['targetHits'] for r in result], [0, 1, 0, 1, 0])
+        self.assertEqual(result[4]['held'], [self.node])
+        for invalid in (listen((3,)), listen((1,)), listen((0, 1, 3)), listen((1, 2, 3)),
+                        listen((1, 3, 4)), listen(offset=1_000_000_000), listen(kind='wrong'), listen()[:-1]):
+            with self.assertRaises(ValueError):
+                player_holds(invalid, 'female', plan)
+        self.assertIsNone(player_holds(listen(), 'female', dict(positions=plan['positions']))[0]['targetHits'])
+
     def test_directed_moves_touch_only_one_controller_at_a_time(self):
         from contact_scene import TARGETS, controls, frame
 
