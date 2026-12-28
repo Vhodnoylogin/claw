@@ -28,6 +28,55 @@ def example():
 
 @unittest.skipUnless(find_spec("cv2"), "OpenCV needed for mirror comparison")
 class MirrorTest(unittest.TestCase):
+    def test_record_only_a_live_pair_in_the_original_hold(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from visibility_optics import record_hold
+        from test_active_view import sample
+
+        _, state, row = sample()
+        scene = dict(steps=[dict(name=n) for n in ("down-1", "down-9", "gaze 0")])
+        row["evidence"]["step"] = dict(index=1, name="down-9")
+        angles = dict(orientationDegrees=0, translationMetres=0)
+        proof = dict(pose=dict(pitchDownDegrees=25), inHoldDrift=[angles] * 3)
+        for case in ("good", "world", "late", "other", "tracking"):
+            with self.subTest(case=case), TemporaryDirectory() as root:
+                directory = Path(root)
+                run = directory / "runs/owned"
+                run.mkdir(parents=True)
+                state.update(done=False, restored=False, scenario=scene, scenarioHash="scenario",
+                             configuration=dict(runtime=root), preflight=dict(runtime="OpenVR"))
+                (directory / "scenario.json").write_text(json.dumps(scene))
+                (run / "state.json").write_text(json.dumps(state))
+                (run / "step-001.json").write_text(json.dumps(row))
+                record = directory / "eyes-down-9/verified.json"
+
+                def capture(runtime, game, folder):
+                    self.assertEqual((runtime, game), ("OpenVR", state["game"]))
+                    start = json.loads((run / "state.json").read_bytes())
+                    folder.mkdir()
+                    if case == "late":
+                        (run / "step-002.json").touch()
+                    if case == "world":
+                        start["ownedWorldGeneration"] += 1
+                    if case == "other":
+                        start["game"]["pid"] += 1
+                    (run / "state.json").write_text(json.dumps(start))
+
+                def read_pair(folder, game):
+                    return dict(proof, inHoldDrift=[]) if case == "tracking" else proof
+
+                args = (directory, run, "down-9", capture, read_pair)
+                if case == "good":
+                    self.assertEqual(record_hold(*args), (1, 1))
+                    self.assertEqual(json.loads(record.read_bytes())["frame"], 35)
+                    with self.assertRaises(FileExistsError):
+                        record_hold(*args)
+                else:
+                    with self.assertRaises(ValueError):
+                        record_hold(*args)
+                    self.assertFalse(record.exists())
+
     def test_room_control_uses_the_same_eye_and_pitch(self):
         import visibility_optics as opt
         control = [(hold, pitch, side, side + hold)

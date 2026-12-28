@@ -132,6 +132,16 @@ completed step in `last` and the reader's decoded pair in `eyes` in
 `verified.json` beside the PNGs. Never infer a rendered frame ID from the
 Geometry step. Compare both eyes before removing the temporary trial.
 
+During the owned run, use `visibility_optics.record_hold(directory, run,
+name, capture, eye_files)` once per settled trigger. The capture callback
+receives the attested OpenVR runtime, game identity and a new output path.
+Run the checked external reader with those arguments in the order
+`RUNTIME PID BIRTH GAME_EXE OUTPUT` and raise on failure. The caller
+owns the session. The helper never launches a game or opens a queue ticket.
+Warm up on an earlier inventory in the same world. A blank image or a
+timing error there is inconclusive. Keep it out of the six scored pairs.
+If a required pair is missing, repeat the scenario for the visual check.
+
 1. Use the [two-creature fixture](../../docs/tests/creature-motion.md)
    and its resolved VR scenario with the real werewolf shape and path.
    Keep the test-only reader and the 1.0.0 CBPC observer in the temporary

@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from active_view import player_observation
 from visibility_intervention import check_series
 
 
@@ -112,10 +113,53 @@ def hold_pitch(name, first, last, steps, proof):
     return angle
 
 
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def trigger_frame(run, state, name, index):
+    sample = read(run / f"step-{index:03}.json")
+    result = player_observation(state, sample)
+    ev = sample["evidence"]
+    if (state["id"] != run.name or ev["step"]["index"] != index or ev["step"]["name"] != name
+            or ev["scenarioSha256"] != state["scenarioHash"] or result["geometry"]["status"] != "inventory"
+            or type(result["producerFrame"]) is not int or result["producerFrame"] <= 0):
+        raise ValueError(f"Wrong Geometry trigger at {name}")
+    return result["producerFrame"]
+
+
+def record_hold(directory, run, name, capture, eye_files):
+    """Call the owner's mirror reader once during an existing managed VR session."""
+    state = read(run / "state.json")
+    scenario = read(directory / "scenario.json")
+    steps = [row["name"] for row in scenario["steps"]]
+    first = steps.index(name)
+    stage = name.partition("-")[0]
+    if (name not in {f"{stage}-{i}" for i in HOLDS.get(stage, ())}
+            or state["gameEdition"] != "vr" or state["done"] or state["restored"]
+            or scenario != state["scenario"] or run.parent != Path(state["configuration"]["runtime"]) / "runs"
+            or state["vrSkseDispatch"]["prelaunchVfs"]["runId"] != run.name
+            or (run / f"step-{steps.index(ENDS[stage]):03}.json").exists()):
+        raise ValueError("Not in an active VR hold")
+    frame = trigger_frame(run, state, name, first)
+    folder = directory / ("eyes-" + name)
+    if folder.exists():
+        raise FileExistsError(folder)
+    capture(state["preflight"]["runtime"], state["game"].copy(), folder)
+    end = read(run / "state.json")
+    if (end["done"] or end["restored"] or end["game"] != state["game"]
+            or trigger_frame(run, end, name, first) != frame):
+        raise ValueError("Session changed during capture")
+    last = max(int(p.stem[5:]) for p in run.glob("step-???.json"))
+    proof = eye_files(folder, state["game"])
+    hold_pitch(name, first, last, steps, proof)
+    with (folder / "verified.json").open("x", encoding="utf-8") as stream:
+        json.dump(dict(first=first, last=last, frame=frame, eyes=proof), stream, allow_nan=False)
+    return first, last
+
+
 def held_pairs(directory, eye_files):
     """Read after player_run.verify. eye_files validates the original OpenVR pair against the game."""
-    def read(path):
-        return json.loads(path.read_bytes())
 
     managed = read(directory / "managed.json")
     run = Path(managed["run"])
@@ -134,14 +178,8 @@ def held_pairs(directory, eye_files):
             row = read(folder / "verified.json")
             proof = eye_files(folder, state["game"])
             angle = hold_pitch(name, row["first"], row["last"], steps, proof)
-            sample = read(run / f"step-{row['first']:03}.json")
-            evidence, result = sample["evidence"], sample["result"]
-            if (state["id"] != run.name or evidence["runId"] != run.name or evidence["game"] != state["game"]
-                    or evidence["gameEdition"] != "vr" or evidence["step"]["index"] != row["first"]
-                    or evidence["step"]["name"] != name or evidence["scenarioSha256"] != state["scenarioHash"]
-                    or evidence["worldGeneration"] != state["ownedWorldGeneration"]
-                    or result["actor"]["form"] != 20 or result["geometry"]["status"] != "inventory"
-                    or result["producerFrame"] != row["frame"] or json.loads(json.dumps(proof)) != row["eyes"]):
+            if (trigger_frame(run, state, name, row["first"]) != row["frame"]
+                    or json.loads(json.dumps(proof)) != row["eyes"]):
                 raise ValueError(f"Wrong game, player, geometry sample or capture at {name}")
             for side in ("left", "right"):
                 frame, digest = image(folder / (side + ".png"))
