@@ -62,7 +62,7 @@ def step(label, *, actor=20, shape=None, indices=(), nodes=(), path=None):
                        {"path": "result.geometry.status", "equals": "available" if shape else "inventory"}]}
 
 
-def extension_samples(managed, manifest, extension, version, *, edition="se", actor=20, runtime_handle=None):
+def extension_records(managed, manifest, extension, version, *, edition="se", actor=20, runtime_handle=None):
     """Check one provider's ordered observations against its manifest and managed session."""
     receipt = read(managed)
     run = Path(receipt["run"])
@@ -101,7 +101,15 @@ def extension_samples(managed, manifest, extension, version, *, edition="se", ac
         nonces.add(sample["requestNonce"])
         identity, previous = key, sample["sequence"]
         require(data["ok"] and data["available"], "Unavailable observer result")
-        yield record["name"], args["request"], data
+        yield record["name"], args["request"], row
+
+
+def extension_samples(managed, manifest, extension, version, *, edition="se", actor=20, runtime_handle=None):
+    """Expose just the observed data to callers that do not need the evidence envelope."""
+    records = extension_records(managed, manifest, extension, version,
+                                edition=edition, actor=actor, runtime_handle=runtime_handle)
+    for label, request, record in records:
+        yield label, request, record["result"]
 
 
 def samples(managed, manifest, *, edition="se", actor=20, runtime_handle=None):

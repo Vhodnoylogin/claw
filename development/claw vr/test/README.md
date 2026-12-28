@@ -184,8 +184,10 @@ In the launch control, 354 new events exceeded the 256-entry buffer in
 The first transformation expires normally before saving. Clear the test
 morph, observe zero, then load the owned ESS and SKSE pair. Verify that
 the same process restores the input in a new world. All geometry probes
-belong to that world. Require a second transformation, a new live contact
-acknowledgment and a second complete return to human form.
+belong to that world. Check the provider and the evidence envelope against
+the final owned world for every inventory and mesh probe, including the
+human baseline and return. Require a second transformation, a new live
+contact acknowledgment and a second complete return to human form.
 
 ## Looking down from the werewolf torso
 
