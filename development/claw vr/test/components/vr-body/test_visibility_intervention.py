@@ -28,6 +28,48 @@ def example():
 
 @unittest.skipUnless(find_spec("cv2"), "OpenCV needed for mirror comparison")
 class MirrorTest(unittest.TestCase):
+    def test_live_state_retries_only_the_checkpoint_open(self):
+        import visibility_optics as opt
+        with patch.object(opt.time, 'sleep') as pause, patch.object(opt, 'read') as read:
+            read.side_effect = [FileNotFoundError(), PermissionError(), {'id': 'valid'}]
+            self.assertEqual(opt.live_state(Path('run')), {'id': 'valid'})
+            self.assertEqual(pause.call_count, 2)
+            for exc, count in [(PermissionError, 5), (ValueError, 1), (OSError, 1)]:
+                read.reset_mock()
+                read.side_effect = exc
+                with self.assertRaises(exc):
+                    opt.live_state(Path('run'))
+                self.assertEqual(read.call_count, count)
+
+    def test_deep_comparison_crosses_holds_without_swapping_eyes_or_angles(self):
+        import visibility_optics as opt
+        samples = [(f'{label}-{index}', angle, side, (label, index, side))
+                   for label, angle in [('deep', 60), ('feet', 75)]
+                   for index in (10, 17) for side in ('left', 'right')]
+
+        def check(a, b):
+            self.assertEqual((a[0], 27 - a[1], a[2]), b)
+            return .2, -.4
+
+        with patch.object(opt, 'held_pairs', return_value=samples), patch.object(
+                opt, 'points', side_effect=lambda f: f), patch.object(
+                opt, 'displacement', side_effect=check) as shift, patch.object(
+                opt, 'patch_counts', return_value={'matched': 2, 'scored': 3}) as count:
+            rows = opt.compare_deep('a', 'b', None)
+            self.assertEqual(len(rows), 8)
+            with patch.object(opt, 'held_pairs', side_effect=[samples[1:], samples]):
+                with self.assertRaisesRegex(ValueError, 'Missing counterpart'):
+                    opt.compare_deep('a', 'b', None)
+            shift.side_effect = None
+            for delta in [(30., 0.), (0., float('nan'))]:
+                shift.return_value = delta
+                with self.assertRaisesRegex(ValueError, 'Different background'):
+                    opt.compare_deep('a', 'b', None)
+            shift.return_value = (0., 0.)
+            count.return_value = {'scored': 0}
+            with self.assertRaisesRegex(ValueError, 'Uninformative'):
+                opt.compare_deep('a', 'b', None)
+
     def test_record_only_a_live_pair_in_the_original_hold(self):
         import json
         from tempfile import TemporaryDirectory
@@ -94,6 +136,19 @@ class MirrorTest(unittest.TestCase):
             compare.return_value["lower"]["scored"] = 0
             with self.assertRaisesRegex(ValueError, "textured"):
                 opt.compare_holds("run", "reference", None)
+
+    def test_turn_requires_the_right_yaw_and_must_end_before_the_next_turn(self):
+        from visibility_optics import hold_pitch
+        from math import cos, sin, radians
+        c, s = cos(radians(55)), sin(radians(55))
+        steps = ["gaze up", "gaze left", "left-10", "left-17", "gaze right", "right-10", "gaze deep"]
+        pose = dict(rotation=[[c, 0, s], [0, 1, 0], [-s, 0, c]], translationMetres=[0, 1.65, 0],
+                    pitchDownDegrees=0)
+        proof = dict(pose=pose, inHoldDrift=[dict(orientationDegrees=0, translationMetres=0)] * 3)
+        self.assertEqual(hold_pitch("left-10", 2, 3, steps, proof), 0)
+        for name, first, last in [("right-10", 5, 5), ("left-10", 2, 4)]:
+            with self.assertRaises(ValueError):
+                hold_pitch(name, first, last, steps, proof)
 
     def test_pose_and_step_interval_are_independent_guards(self):
         from visibility_optics import hold_pitch

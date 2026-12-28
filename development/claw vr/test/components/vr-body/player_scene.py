@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 import sys
-from math import cos, radians, sin
+from math import cos, isfinite, radians, sin
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'contacts'))
@@ -24,9 +24,17 @@ INPUTS = {
 KEY = 'CLAW.AdapterTest'
 OWNER = 'CLAW.Distribution'
 DIRECTIONS = (('forward', 0, 23), ('down', 25, 23), ('level', 0, 20))
+LOOKS = {'up': (-35, 0), 'left': (0, 55), 'right': (0, -55), 'deep': (60, 0), 'feet': (75, 0)}
 RETURN_SAMPLES = 24
 PROBES = {'body': [0, 700, 951, 9980, 12681], 'fur_arms': [0, 23, 524, 1055]}
 GEOMETRY_VERSION = '1.1.1'
+
+
+def directions(sweep):
+    if not sweep:
+        return DIRECTIONS
+    turns = tuple((name, pitch, 23) for name, (pitch, _) in LOOKS.items())
+    return DIRECTIONS[:2] + turns + DIRECTIONS[2:]
 
 
 def step(name, tool, args, checks, **options):
@@ -72,21 +80,26 @@ def tracked(name):
                 {f'frame.{device}.valid': True for device in ('hmd', 'left', 'right')})
 
 
-def gaze(angle, seq):
-    def device(x, y, z, pitch=0):
+def gaze(angle, seq, turn=None):
+    def device(x, y, z, pitch=0, yaw=0):
         c, s = cos(radians(pitch)), sin(radians(pitch))
+        a, b = cos(radians(yaw)), sin(radians(yaw))
+        first = [a, -b*s, b*c] if yaw else [1, 0, 0]
+        last = [-b, -a*s, a*c] if yaw else [0, -s, c]
         return dict(controller=dict(axes=[[0, 0]] * 5, pressed=0, touched=0),
-                    matrix=[1, 0, 0, x, 0, c, s, y, 0, -s, c, z])
+                    matrix=[*first, x, 0, c, s, y, *last, z])
 
-    frame = dict(hmd=device(0, 1.65, 0, angle), left=device(-0.3, 1.2, -0.35),
+    label = turn or angle
+    yaw = LOOKS[turn][1] if turn else 0
+    frame = dict(hmd=device(0, 1.65, 0, angle, yaw), left=device(-0.3, 1.2, -0.35),
                  right=device(0.3, 1.2, -0.35), originCode=1, seq=seq, tMs=0)
-    yield step(f'gaze {angle}', 'driver', dict(action='publish', frame=frame, holdSeconds=22),
+    yield step(f'gaze {label}', 'driver', dict(action='publish', frame=frame, holdSeconds=22),
                {'published': True}, timeout=24)
-    yield driver_ok(f'ack {angle}')
+    yield driver_ok(f'ack {label}')
 
 
-def settings(prefix):
-    for key, value in (('headInFrontDistance', 10.0), ('headAboveDistance', 13.0)):
+def settings(prefix, view):
+    for key, value in zip(('headInFrontDistance', 'headAboveDistance'), view or (10., 13.), strict=True):
         yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
 
 
@@ -151,7 +164,7 @@ def loaded_human(sex):
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
-def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None):
+def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -174,12 +187,14 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None):
         yield claw('human', 'GetStatus', expected=5, wait=30)
         yield claw('family', 'GetMorphFamily', expected=family)
     yield claw('human-error', 'GetLastError', expected='')
-    yield from settings('before ')
+    yield from settings('before ', view)
     if reload and not pinned:
         yield from before_reload(sex, reload)
     yield geometry('human meshes')
     yield from activate(sex)
-    yield from observe(sex, contacts, touch)
+    if view:
+        yield from settings('active ', view)
+    yield from observe(sex, contacts, touch, sweep, view)
 
 
 def activate(sex):
@@ -218,16 +233,16 @@ def player_probes(plan):
             yield tracked(label + ' last')
 
 
-def observe(sex, contacts, touch=None):
+def observe(sex, contacts, touch=None, sweep=False, view=None):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
-    for index, (direction, angle, count) in enumerate(DIRECTIONS):
+    for index, (direction, angle, count) in enumerate(directions(sweep)):
         if index:
-            yield from gaze(angle, index)
+            yield from gaze(angle, index, direction if direction in LOOKS else None)
         for i in range(count):
             yield geometry(f'{direction}-{i}')
             yield tracked(f'{direction}-devices-{i}')
-        if contacts:
+        if contacts and direction not in LOOKS:
             yield call(f'contacts {direction}', 'CLAWContactReadback', 'Read', 0, 0.2)
         if index == 0:
             yield call('timer-running', 'Quest', 'IsRunning', target=TIMER, expected=True)
@@ -260,10 +275,10 @@ def observe(sex, contacts, touch=None):
     yield claw('after-return-error', 'GetLastError', expected='')
     yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
     yield call('input cleared', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
-    yield from settings('after ')
+    yield from settings('after ', view)
 
 
-def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None):
+def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
     if fixture is not None:
@@ -281,8 +296,17 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None):
         name = 'CLAW VR player | held right wand | contacts'
         if isinstance(touch, dict) and 'receiver' in touch:
             name += ' | ' + str(touch['receiver'])
+    if sweep:
+        if reload or fixture is not None or touch is not None:
+            raise ValueError('A directional sweep needs its own timed transformation')
+        name += ' | directional sweep'
+    if view is not None:
+        if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
+            raise ValueError('Expected two finite VRIK distances on a sweep')
+        name += f' | VRIK {view[0]:g}/{view[1]:g}'
     return dict(name=name, schemaVersion=1, **start, cell='RealmLorkhan', requireSaveCustody=True,
-                steps=list(steps(sex, contacts, reload, pinned=fixture is not None, touch=touch)))
+                steps=list(steps(sex, contacts, reload, pinned=fixture is not None, touch=touch,
+                                 sweep=sweep, view=view)))
 
 
 def reload_option(parser):
@@ -298,6 +322,9 @@ def reload_option(parser):
                         help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
     parser.add_argument('--touch-plan', type=load_pin,
                         help='JSON for a stationary right hand test in a new contacts scene')
+    parser.add_argument('--sweep', action='store_true', help='Check additional pitch and yaw angles')
+    parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
+                        help='Verify the isolated VRIK profile before, during and after transformation')
 
 
 if __name__ == '__main__':
@@ -307,7 +334,8 @@ if __name__ == '__main__':
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
     reload_option(parser)
     args = parser.parse_args()
-    spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan)
+    spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
+                    sweep=args.sweep, view=args.expect_view)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')

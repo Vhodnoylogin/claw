@@ -46,6 +46,16 @@ male mesh and third-person bodies are unchanged. Replace the whole
 overlay and use the matching runtime. The DLL from dev.2 recognizes the
 old player mesh, even though its SKSE version is the same.
 
+If fur crosses the view when you look down towards your feet, check
+your VRIK calibration. With the virtual Vive, raising
+`headAboveDistance` from 13 to 23 while keeping `headInFrontDistance`
+at 10 cleared the large obstruction on both bodies. This also changes
+how much of your torso you see. Test it on a copy of your own settings.
+Keep `nearClipDistance` at 13 for this comparison. At 5 we saw a dark
+shape near the female player's paws when looking down by 25 degrees.
+The add-on does not install a VRIK calibration. See the
+[tested views](test/resources/inspection/vr-addon/sweep-015.json).
+
 Build the overlay with `python -B development/tools/build/build.py package-vr`.
 Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory
 containing install-manifest.json and resources), `--seven-zip`, `--runtime`

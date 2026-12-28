@@ -159,6 +159,48 @@ active. All four recorded poses must still pass. Never replace a missing
 eye with a later capture. Check the three PNGs from `--self-test` and
 the four `--self-test-rejection` cases against the original reader.
 
+### Timed directional sweep
+
+Use `--sweep` on both `vr-player-scene` and `check-vr-player` for a
+fresh Realm of Lorkhan transformation. Use the same contact option
+as in the installed profile. This run uses neither a save nor a reach
+plan. Keep both hands still. The driver adds five holds between the
+usual downward view and the final return to level.
+
+Extend capture to `visibility_optics.SWEEP_HOLDS`. Warm up on inventory
+1 of each additional direction and take both measured pairs at 10 and
+17. After a normal exit, verify all 181 body inventories and read
+`held_pairs(directory, eye_files, sweep=True)`. Expect 16 verified pairs.
+Compare yaw as well as pitch against the requested head matrix. Review
+each side separately for interior faces and clipping. Only ordinary
+level and 25° down views have a calibrated pitch shift here.
+
+To quantify the two steeper views, run `visibility_optics.py RUN REFERENCE
+--deep-holds` with two verified sweeps of the same body. Compare each
+eye with the other settled time at the same angle in the reference.
+Each 96 × 96 patch starts on a 12 × 8 grid at x=798 and y=960 or 1728.
+Require the feature displacement below 30 pixels on both axes.
+Exclude uniform reference patches. Even a reference compared to itself
+can show movement between the two times. A difference can be a normal
+change in how much of the character's legs are visible.
+
+For the alternate VRIK calibration, pass `--expect-view 16 23` to
+both commands. Change only the private profile's INI before launch.
+This option reads back the two distances on the human, in Beast Form
+and after reversion. It never writes a VRIK setting. Exclude a sweep
+when the actor root moves by 0.01 GU or more in this fixed scene.
+Allow the driver to renew an unexpired hold with the same owner and
+command. Verify the updated sequence and time as well as the resulting
+tracked pose.
+
+If a checkpoint is temporarily unavailable, `record_hold` retries
+reading its state for up to four 10 ms intervals. A malformed record,
+changed player world or missed capture still invalidates the hold.
+The reader never retakes a picture to fill an earlier gap.
+See [the comparison and exclusions](resources/inspection/vr-addon/sweep-015.json).
+
+### Isolated NPC control
+
 1. Use the [two-creature fixture](../../docs/tests/creature-motion.md)
    and its resolved VR scenario with the real werewolf shape and path.
    Keep the test-only reader and the 1.0.0 CBPC observer in the temporary

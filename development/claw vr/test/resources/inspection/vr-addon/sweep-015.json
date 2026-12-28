@@ -1,0 +1,263 @@
+{
+  "schema": "claw-vr-sweep/1",
+  "scope": "Local dev.3 with optional contacts in Skyrim VR 1.4.15. Right-handed VRIK and a virtual Vive. Stock CBPC 1.7.2. No physical headset or user profile.",
+  "contacts": {
+    "sha256": "9f720fecfea64e7865d543c3a24bca4eaa3a98e51f3c1df927f1254c747b1d1b",
+    "distribution": "b641608e27793611f48e321cdb66930bb74cccd59ffd5a0599b0e1b0b6001342",
+    "actorPex": "f4537f86076a887de57ca1a62420f5deba410ec944b6a2ddf3770e788b9cfb1c",
+    "cbpc": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729",
+    "layout": "CLAW.VR.ae138536fdb77a6586c79aea0af246e06e1199ebc70f69ef7850e45c5cb62e29"
+  },
+  "mirror": "08cf9d0813919336e02e9d26d158c058d6b37b6a833520a2ee23ae1b6833284b",
+  "checks": {
+    "heldPairs": 16,
+    "bodyInventories": 181,
+    "visibleParts": 10,
+    "female": {"parts":21,"activeSlots":108},
+    "male": {"parts":22,"activeSlots":95},
+    "humanInventoriesMatched": 24,
+    "exit": 0,
+    "restored": true,
+    "queueClosed": true,
+    "saves": "unchanged"
+  },
+  "protocol": {
+    "settings": "VRIK front, above, near. INI pins for all three. Front and above read before and after, also in Beast Form for alternate trials. No live near-plane value.",
+    "angleOrder": ["forward","down 25","up 35","left 55","right 55","down 60","down 75","level"],
+    "images": "SHA-256 of the sorted map from each hold and eye to its original PNG SHA-256. The eyes were read separately under the same tracked pose.",
+    "regions": "For the common male control and the same-sex no-contact control. Each row lists matched, scored for the lower field at level then the center at 25 degrees. Patches are 96 pixels square.",
+    "deep": "60 then 75 degrees. Maximum absolute landmark displacement in pixels, center matched/scored, lower matched/scored. Compared with opposite hold of the same eye and sex at 16/23/13. These scores measure texture agreement only.",
+    "dark": "Largest 8-connected region with all three RGB channels <= 24 in original 2748 x 2880 mirrors at 25 degrees. First pair left and right, then second pair. This describes image pixels only."
+  },
+  "observations": [
+    "At near 13 the two ordinary views matched the reference on both models. The male shows clipped strands and the female a strip across the legs in the 10/13 deep view.",
+    "Raising above from 13 to 23 cleared most fur at 75 degrees but changed the view of the torso. Moving forward alone did not clear the obstruction.",
+    "At near 5 the female model showed a dark shape at 25 degrees. The male had heavy fur at steep pitch. No synchronized draw matrices or verified pixel owner."
+  ],
+  "morphBench": {
+    "version": "0.11.0",
+    "test": "Active NIF with respect_file_visibility(True). Each entry contains the shape block, vertex count, vertices weighted to Head, Jaw and Neck. This is file visibility only.",
+    "female": {
+      "ChestBlend": [83,1410,0,0,1104],
+      "body": [76,18359,0,0,47],
+      "body_CLAWChest": [161,2166,0,0,1597],
+      "claws": [91,3798,0,0,0],
+      "fur_arms": [183,1056,0,0,0],
+      "fur_back": [105,28409,0,0,3051],
+      "fur_belly": [113,10750,0,0,1948],
+      "fur_chest": [121,492,0,0,272],
+      "fur_shoulders": [137,4806,0,0,858],
+      "fur_tailtip": [145,1056,0,0,0]
+    },
+    "male": {
+      "ChestBlend": [77,698,0,0,392],
+      "body": [70,18359,0,0,47],
+      "body_CLAWChest": [163,1310,0,0,736],
+      "claws": [85,3798,0,0,0],
+      "fur_arms": [99,1056,0,0,0],
+      "fur_back": [107,27293,0,0,1935],
+      "fur_belly": [115,10086,0,0,1284],
+      "fur_chest": [123,360,0,0,140],
+      "fur_shoulders": [139,4806,0,0,858],
+      "fur_tailtip": [147,1056,0,0,0]
+    }
+  },
+  "trials": [
+    {
+      "run": "20261228-093306-a55fa2",
+      "sex": "female",
+      "steps": 481,
+      "pins": 91,
+      "ini": "602336a3083e0768bc4d91a7f69a1cfecde5d3f7bcf17648be4d54b94a9112e9",
+      "settings": [10,13,13],
+      "scenario": "becdd33cac8df4c6c0a0b32084ba4dac703eb440478cc11f35300e8bd160b6d4",
+      "images": "6c6a50d53f66a4bad1f1aece93c7560d42d5ffa19d75b968ce35669eb0c95ddf",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.328,360,384,368,384],[0.501,378,384,153,353]],
+      "dark": [46022,46265,40498,39516]
+    },
+    {
+      "run": "20261228-095013-8f6589",
+      "sex": "male",
+      "steps": 481,
+      "pins": 90,
+      "ini": "602336a3083e0768bc4d91a7f69a1cfecde5d3f7bcf17648be4d54b94a9112e9",
+      "settings": [10,13,13],
+      "scenario": "9a659dc76ac3628dd2a63d3a11269a95a00b8acb92075699b9c9b9abd9eaa72a",
+      "images": "c625dd7fbe185752e23ec5384db51e76d13115db1050a5e3218425aeab1615dc",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.511,235,384,8,384],[0.556,136,384,0,350]],
+      "dark": [35422,34899,35801,44044]
+    },
+    {
+      "run": "20261228-102337-6bd993",
+      "sex": "female",
+      "steps": 483,
+      "pins": 91,
+      "ini": "298f1d481a36a4ddf12647e5b3a0359191657bbe96dca3d01325aaaa6421e656",
+      "settings": [10,23,13],
+      "scenario": "5315328aba4bbfabac4282a11537fdde1614cf7ea70a09f3c5671e6cc816108c",
+      "images": "9a0041d52e7bd1bc8f9b7892d48fc0d605b355690fac628b1f76770f345ebb4d",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.533,366,384,378,384],[0.355,380,384,263,353]],
+      "dark": [43917,43885,39961,37328]
+    },
+    {
+      "run": "20261228-102847-f6f8ad",
+      "sex": "male",
+      "steps": 483,
+      "pins": 90,
+      "ini": "298f1d481a36a4ddf12647e5b3a0359191657bbe96dca3d01325aaaa6421e656",
+      "settings": [10,23,13],
+      "scenario": "a2c810553c836e880670e69f65e92dcb482d7b350126e6026679dcea6cd8eb91",
+      "images": "986537a3ca3ddaba5a0d081d237fe804841a9cc53a06785b9184fb40b59ea731",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.957,357,384,384,384],[0.847,380,384,265,350]],
+      "dark": [42788,42547,40151,40165]
+    },
+    {
+      "run": "20261228-101639-517491",
+      "sex": "female",
+      "steps": 483,
+      "pins": 91,
+      "ini": "6684ef01040d68a09a017defeac696b7687a13b975b6f02b2be548a28a5c5546",
+      "settings": [16,13,13],
+      "scenario": "3634106be7f687a9225f4798c4b184dec076d66da526ea6c3e57ab6b66fed26e",
+      "images": "ddbab640a158d70b7f7342f687b697cf605bbacbb9a172eda82cc4d7b9e68abc",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.427,358,384,358,384],[0.476,370,384,134,353]],
+      "dark": [46280,44476,37202,36512]
+    },
+    {
+      "run": "20261228-103358-e9d2cc",
+      "sex": "male",
+      "steps": 483,
+      "pins": 90,
+      "ini": "6684ef01040d68a09a017defeac696b7687a13b975b6f02b2be548a28a5c5546",
+      "settings": [16,13,13],
+      "scenario": "fe5bc1820bd0a0f6cbf08cdf851547d129632124fc6ac1576aa97e726dcfdcc5",
+      "images": "9d195a4e583da7ba4c8b6e4a4aea38f14cdbc4d2bcb68913a59a1f41a579ab0b",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.772,355,384,367,384],[0.375,363,384,83,350]],
+      "dark": [36930,35366,45020,43181]
+    },
+    {
+      "run": "20261228-100922-ae0096",
+      "sex": "female",
+      "steps": 483,
+      "pins": 91,
+      "ini": "cab308980dad4d33b080b68d13dcc6612313076def31cb779987afe31dfe70a1",
+      "settings": [16,23,13],
+      "scenario": "b2ffe29b571a230d12a2adac4e6ecd169372778ce3713ee74745c5791673764b",
+      "images": "c1c9c6d0a6e15e8165e5be5e1d2363f2852ba0d1c578152a561834843002cf00",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.429,369,384,383,384],[0.274,376,384,348,353]],
+      "dark": [40411,38994,46889,44732]
+    },
+    {
+      "run": "20261228-100312-6f8754",
+      "sex": "male",
+      "steps": 483,
+      "pins": 90,
+      "ini": "cab308980dad4d33b080b68d13dcc6612313076def31cb779987afe31dfe70a1",
+      "settings": [16,23,13],
+      "scenario": "f27d7259ec7e26be25ffbf5370a74d7e2c0e8fc505b7ac63ca7b075053585eb8",
+      "images": "ba74202dc9e9736558f278360d65c19f46bad131abe8cf3de8180a1a1721c226",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.479,374,384,384,384],[0.09,380,384,273,350]],
+      "dark": [36948,36604,45606,43938]
+    },
+    {
+      "run": "20261228-103933-72c4ae",
+      "sex": "female",
+      "steps": 483,
+      "pins": 91,
+      "ini": "09ce23a0cc493981ada1d66314d8c3e810cb5685f999b30da14662e5128ef935",
+      "settings": [10,13,5],
+      "scenario": "1b1a8be3e176f0cccf10252d7baf1491ea033d1ff59f246f49b439e9bb09b870",
+      "images": "464e2b382bd976bc4bb2294834955e1caad057878d1f17048400358ddcaa7d50",
+      "regions": [[978,1008,232,324],[978,1008,229,324]],
+      "deep": [[0.571,354,384,367,384],[0.563,377,384,164,353]],
+      "dark": [796612,904920,875458,897419]
+    },
+    {
+      "run": "20261228-105623-6b405d",
+      "sex": "male",
+      "steps": 483,
+      "pins": 90,
+      "ini": "09ce23a0cc493981ada1d66314d8c3e810cb5685f999b30da14662e5128ef935",
+      "settings": [10,13,5],
+      "scenario": "58a7b004b3d945e2503afcd84aebd93057ede49cedabc9bc124ee7c95b4bab23",
+      "images": "4f748ec36c89efb67244baff46a87a05433a35eda4ad88fe46c816cf9836912a",
+      "regions": [[1008,1008,324,324],[1008,1008,324,324]],
+      "deep": [[0.564,320,384,46,384],[0.266,68,384,0,350]],
+      "dark": [45066,40251,42306,42058]
+    }
+  ],
+  "exclusions": [
+    {
+      "restored": true,
+      "queueClosed": true,
+      "saves": "unchanged",
+      "exit": 0,
+      "run": "20261228-093926-a91a76",
+      "sex": "male",
+      "reason": "Root moved during the hold. Eye registration failed.",
+      "repeated": "20261228-095013-8f6589",
+      "displacementGU": 125.16952
+    },
+    {
+      "restored": true,
+      "queueClosed": true,
+      "saves": "unchanged",
+      "exit": 0,
+      "run": "20261228-095608-55d1d0",
+      "sex": "female",
+      "reason": "Activation failed and no slots remained. The ordinary DLL cannot distinguish refusal, missing reply and loss of snapshot validity.",
+      "offers": 78,
+      "statuses": [5,5,5,0],
+      "slots": [0,0,0,0],
+      "repeated": "20261228-100922-ae0096"
+    },
+    {
+      "restored": true,
+      "queueClosed": true,
+      "saves": "unchanged",
+      "exit": 0,
+      "run": "20261228-104513-7c850d",
+      "sex": "male",
+      "steps": 483,
+      "reason": "Live checkpoint read failed after capture. The original pair was excluded without substituting a later image.",
+      "missing": ["up-10"],
+      "repeated": "20261228-105623-6b405d"
+    },
+    {
+      "restored": true,
+      "queueClosed": true,
+      "saves": "unchanged",
+      "exit": 0,
+      "run": "20261228-105107-caf7b9",
+      "sex": "female",
+      "reason": "Movement after down-9. Only the first 25 degree mirror pair is used for qualitative confirmation.",
+      "sameScenarioAndPins": "20261228-103933-72c4ae",
+      "firstPairSteps": [106,114],
+      "firstDisplacedStep": 118,
+      "dark": [722292,724183]
+    }
+  ],
+  "captures": {
+    "pairs": 160,
+    "files": 320,
+    "uniqueImages": 317,
+    "sameImageInTwoHolds": [
+      ["20261228-103933-72c4ae","up","right",4119,4229,4611,4719],
+      ["20261228-102847-f6f8ad","deep","right",5345,5499,5693,5846],
+      ["20261228-100312-6f8754","forward","left",3339,3439,3652,3748]
+    ],
+    "columns": "Run, direction, eye, two Geometry producer frames and two OpenVR frame indices. The frame indices advanced. Static pixels alone cannot show when an eye was rendered."
+  },
+  "controls": {
+    "male": "20261228-013841-b4031c",
+    "sameSex": {"female":"20261228-060155-fea160","male":"20261228-063457-4004d0"}
+  }
+}

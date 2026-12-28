@@ -8,6 +8,12 @@ records the two failing builds, the original human saves tested in a
 fresh process and the same-session comparisons for both player bodies.
 Check the input hashes before comparing these trials with a new archive.
 
+The [directional sweep](sweep-015.json) compares both eyes at eight
+holds on two bodies. Use [the capture procedure](../../../README.md#timed-directional-sweep)
+to repeat the comparison. Low near-clip settings leave a dark shape in
+front of the female body in this fixture. The data cannot identify which
+triangles produced it.
+
 ## Historical 0.5.0 inspection scene
 
 For the 0.14.0-core camera issue use the [sightline controls](sightline/README.md)
