@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from active_view import compare
+from active_view import compare, player_observation
 from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
@@ -112,6 +112,15 @@ def verify_reload(step, sex, count, result, world, state, *, fresh=False):
     return dict(before=before, humanAfterLoad=dormant, world=world)
 
 
+def player_records(state, records):
+    records_by_name = {}
+    for name, _, record in records:
+        require(name not in records_by_name, 'Duplicate player observation')
+        player_observation(state, record)
+        records_by_name[name] = record
+    return records_by_name
+
+
 def verify(managed, report, *, reload=False):
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -126,17 +135,21 @@ def verify(managed, report, *, reload=False):
     expected = scenario(sex, contacts=contact_count is not None, reload=reload)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
-    samples = {name: row for name, _, row in ag.extension_samples(
-        managed, manifest, ag.EXTENSION, GEOMETRY_VERSION, edition='vr')}
+    records = player_records(state, ag.extension_records(
+        managed, manifest, ag.EXTENSION, GEOMETRY_VERSION, edition='vr'))
     index = {s['name']: i for i, s in enumerate(expected['steps'])}
+
     def step(name):
         return ag.read(run / f'step-{index[name]:03}.json')
 
+    def sample(name):
+        return records[name]['result']
+
     holds = [f'{prefix}-{i}' for prefix, _, n in DIRECTIONS for i in range(n)]
-    result = compare(report, state, (step(name) for name in holds))
+    result = compare(report, state, (records[name] for name in holds))
     require(result['sizesComplete'], 'Unobserved player mesh sizes')
-    result['return'] = restoration(samples['human meshes'],
-        (samples[f'return-{i}'] for i in range(RETURN_SAMPLES)), sex)
+    result['return'] = restoration(sample('human meshes'),
+        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex)
     verify_timer([step(f'return timer-{i}')['returned'] for i in range(RETURN_SAMPLES)])
     result['rig'] = verify_rig_log((run / 'evidence/CLAWDistribution.log').read_text(encoding='utf8').splitlines())
     if contact_count is not None:
@@ -146,11 +159,11 @@ def verify(managed, report, *, reload=False):
     result['meshes'] = {}
     for name, ids in PROBES.items():
         ref = report['playerProfile']['probes'][name]
-        geometry = samples['mesh ' + name]['geometry']
+        geometry = sample('mesh ' + name)['geometry']
         path = ag.verify_mesh(geometry, ref, allow_sparse=True)
         require(ref['indices'] == ids and geometry['matches'][0]['appCulled'] is False
                 and all(any(row['path'] == path and row['name'].casefold() == name
-                            for row in samples[label]['geometry']['matches']) for label in holds), 'Changed shape')
+                            for row in sample(label)['geometry']['matches']) for label in holds), 'Changed shape')
         if name == 'fur_arms':
             partitions = geometry['partitions']
             expected_rows = ([(0, 0, [-1] * len(ids))] if sex == 'female' else []) + [
@@ -165,7 +178,7 @@ def verify(managed, report, *, reload=False):
                 and (name != 'morph' or value > 0), 'Incorrect morph lifecycle')
         result[name] = value
     if reload:
-        world = step(holds[0])['evidence']['worldGeneration']
+        world = state['ownedWorldGeneration']
         result['checkpoint'] = verify_reload(step, sex, contact_count, result, world, state, fresh=reload == 'before')
     return result
 

@@ -86,6 +86,23 @@ def match_body(expected, geometry):
     return parent, missing_sizes
 
 
+def player_observation(state, step):
+    """Bind each view, mesh probe and human inventory to the final owned world."""
+    origin, data = step['evidence'], step['result']
+    source, sample = origin['provider']['sample'], data['sample']
+    actor, game = data['actor'], origin['game']
+    require(step['extension']['extension'] == 'autotest.geometry' and step['extension']['operation'] == 'sample'
+            and data['provider'] == 'autotest_geometry' and origin['gameEdition'] == 'vr'
+            and origin['runId'] == state['id'] and game == state['game'] == source['game']
+            and game['pid'] == data['process']['pid'] and game['birth'] == data['process']['createdFileTime100ns']
+            and actor['form'] == 20 and actor['runtimeHandle'] > 0
+            and data['available'] is True and data['ok'] is True and data['truncated'] is False
+            and source['epoch'] == data['lifecycleEpoch'] == sample['lifecycleEpoch']
+            and source['worldGeneration'] == origin['worldGeneration'] == state['ownedWorldGeneration']
+            and source['sequence'] == sample['sequence'], 'Stale or incomplete player sample')
+    return data
+
+
 def compare(report, state, steps):
     expected = reference(report)
     proof = state['vrSkseDispatch']['prelaunchVfs']
@@ -94,20 +111,10 @@ def compare(report, state, steps):
     identity, frames, sequence = None, [], None
     unavailable = {}
     for step in steps:
-        origin, data = step['evidence'], step['result']
+        origin, data = step['evidence'], player_observation(state, step)
         source, sample = origin['provider']['sample'], data['sample']
-        actor, game = data['actor'], origin['game']
-        require(step['extension']['extension'] == 'autotest.geometry' and step['extension']['operation'] == 'sample'
-                and data['provider'] == 'autotest_geometry' and origin['gameEdition'] == 'vr'
-                and origin['runId'] == state['id'] and game == state['game'] == source['game']
-                and game['pid'] == data['process']['pid'] and game['birth'] == data['process']['createdFileTime100ns']
-                and actor['form'] == 20 and actor['runtimeHandle'] > 0
-                and data['available'] is True and data['ok'] is True and data['truncated'] is False
-                and source['epoch'] == data['lifecycleEpoch'] == sample['lifecycleEpoch']
-                and source['worldGeneration'] == origin['worldGeneration']
-                and source['sequence'] == sample['sequence'], 'Stale or incomplete player sample')
         branch, missing = match_body(expected, data['geometry'])
-        current = (actor, source['epoch'], source['worldGeneration'], branch, origin['scenarioSha256'])
+        current = (data['actor'], source['epoch'], source['worldGeneration'], branch, origin['scenarioSha256'])
         require(identity is None or identity == current, 'Actor, world or scene branch changed')
         identity = current
         frame = data['producerFrame']

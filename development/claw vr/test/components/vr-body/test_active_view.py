@@ -17,7 +17,8 @@ def sample():
     files = [dict(pin, status='not-found' if 'absent' in pin else 'verified') for pin in pins]
     proof = dict(runId='owned', observation=dict(complete=True, files=files))
     game = dict(pid=100, birth=200)
-    state = dict(id='owned', gameEdition='vr', game=game, vrSkseDispatch=dict(prelaunchVfs=proof))
+    state = dict(id='owned', gameEdition='vr', game=game, ownedWorldGeneration=1,
+                 vrSkseDispatch=dict(prelaunchVfs=proof))
     rows = [dict(name=n.upper(), appCulled=i >= 3, path=f'0.7.{i}', skinned=True,
                  vertexCount=15, triangleCount=12) for i, n in enumerate(names)]
     rows.append(dict(name='Equipment', path='0.2.0'))
@@ -34,6 +35,27 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_reject_consistent_geometry_from_the_world_before_load(self):
+        report, state, step = sample()
+        state['ownedWorldGeneration'] = 2
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            compare(report, state, [step])
+
+    def test_non_pose_observations_belong_to_the_same_world(self):
+        from player_run import player_records
+        _, state, step = sample()
+        for name in ('human meshes', 'mesh fur_arms', 'return-23'):
+            with self.subTest(name=name):
+                records = [(name, {}, step)]
+                self.assertIs(player_records(state, records)[name], step)
+                previous = deepcopy(step)
+                previous['evidence']['worldGeneration'] = 0
+                previous['evidence']['provider']['sample']['worldGeneration'] = 0
+                with self.assertRaisesRegex(ValueError, 'Stale'):
+                    player_records(state, [(name, {}, previous)])
+                with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                    player_records(state, records * 2)
+
     def test_checkpoint_is_explicit_and_never_reuses_a_world_sample(self):
         from player_scene import scenario
         with self.assertRaises(ValueError):
