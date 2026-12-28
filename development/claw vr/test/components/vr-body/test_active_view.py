@@ -34,6 +34,34 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_contact_controls_are_opt_in_and_reserved_slots_are_not_live(self):
+        from player_run import verify_contacts
+        from player_scene import DIRECTIONS, scenario
+        for sex, count in [('female', 108), ('male', 95)]:
+            steps = scenario(sex, contacts=True)['steps']
+            plain = [s for s in steps if s['args'].get('script') != 'CLAWContactReadback']
+            self.assertEqual(plain, scenario(sex)['steps'])
+            self.assertEqual(len(steps) - len(plain), len(DIRECTIONS) + 1)
+            base = f'sex={int(sex == "female")}|active=TRUE|generation=2|ledger={count}|status='
+            live, human = [base + '4'] * len(DIRECTIONS), base + '10'
+            self.assertTrue(verify_contacts(sex, count, live + [human])['reserved'])
+            busy = base + '8|busyRetries=20'
+            settled = base + '4|busyRetries=1'
+            samples = verify_contacts(sex, count, [busy, settled, busy, human])
+            self.assertEqual([row['busyRetries'] for row in samples['beast']], [20, 1, 20])
+            with self.assertRaisesRegex(ValueError, 'No observed contact acknowledgment'):
+                verify_contacts(sex, count, [busy] * len(live) + [human])
+            for invalid in (settled + '|status=4', settled + '00', base + '8|busyRetries=2'):
+                with self.assertRaises(ValueError):
+                    verify_contacts(sex, count, [invalid, *live[1:], human])
+            for bad in (live, live + [base + '4'], live + [base + '6'],
+                        [base + '8'] * len(live) + [human], live + [human.replace('TRUE', 'FALSE')],
+                        [live[0].replace('generation=2', 'generation=1'), *live[1:], human]):
+                with self.assertRaises(ValueError):
+                    verify_contacts(sex, count, bad)
+            with self.assertRaises(ValueError):
+                verify_contacts(sex, count - 1, live + [human])
+
     def test_timer_must_finish_and_remain_off(self):
         from player_run import verify_timer
         from player_scene import RETURN_SAMPLES

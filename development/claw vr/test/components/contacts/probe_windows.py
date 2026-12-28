@@ -4,6 +4,96 @@ from dataclasses import dataclass
 import numpy as np
 
 
+def callback_batches(samples):
+    """Yield only new callbacks from consecutive Autotest CBPC 1.0.0 snapshots.
+
+    Use validated extension_samples so process, actor and epoch stay fixed.
+    One observer sequence is cumulative within a window. An empty interval
+    says only that there were no retained callbacks for this actor.
+    """
+    previous, start, end = [], None, None
+    for label, request, data in samples:
+        cb = data['cbpc']
+        if (not cb['moduleLoaded'] or not cb['sinkReady'] or cb['dropped']
+                or cb['unattributed'] or cb['contentionDropsSinceLoad']):
+            raise ValueError('Incomplete CBPC listener coverage')
+        events = cb['events']
+        if start is None:
+            if cb['status'] != 'armed' or events:
+                raise ValueError('Missing initial CBPC arm')
+            start = end = cb['windowStartNs']
+        elif cb['status'] != ('observed' if events else 'no_matching_events'):
+            raise ValueError('Interrupted CBPC observation')
+        if (cb['windowStartNs'] != start or cb['windowEndNs'] < end
+                or len(events) != cb['count'] or len(events) != cb['sequence']
+                or events[:len(previous)] != previous):
+            raise ValueError('Stale or inconsistent CBPC window')
+        fresh = events[len(previous):]
+        last_seen = end
+        for seq, event in enumerate(fresh, 1 + len(previous)):
+            if (event['senderForm'] != request['targetFormId'] or seq != event['sequence']
+                    or not last_seen <= event['observedNs'] <= cb['windowEndNs']):
+                raise ValueError('Foreign or reordered callback')
+            last_seen = event['observedNs']
+        yield label, fresh
+        previous, end = events, cb['windowEndNs']
+
+
+def check_holds(samples, targets, duration_ns=1_000_000_000):
+    """Test a fixed suffix after each commanded far / held move, including final release.
+
+    A cumulative sample also contains transitions since the previous read.
+    Retain those events in the total but never credit them as held contacts.
+    """
+    rows = list(samples)
+    if len(rows) < 2 or duration_ns <= 0 or [label for label, _, _ in rows[1:]] != list(targets):
+        raise ValueError('Missing or reordered controls')
+    batches = list(callback_batches(rows))
+    _, subject, first = rows[0]
+    end = first['cbpc']['windowEndNs']
+    report = {}
+    for (_, request, data), (label, events) in zip(rows[1:], batches[1:], strict=True):
+        previous, end = end, data['cbpc']['windowEndNs']
+        if request['targetFormId'] != subject['targetFormId'] or end - previous < duration_ns:
+            raise ValueError('Changed actor or too little observation time')
+        held = [e for e in events if e['observedNs'] > end - duration_ns]
+        target = targets[label]
+        if target is None:
+            if held:
+                raise ValueError('Unexpected contact during ' + label)
+        elif not any((e['name'], e['stringArg']) == target for e in held):
+            raise ValueError('Missing receiver during ' + label)
+        report[label] = dict(total=len(events), held=[e['stringArg'] for e in held])
+    return report
+
+
+def compare_callbacks(samples, trace):
+    """Compare CLAW diagnostic events to the second listener over its actual window."""
+    rows = list(samples)
+    if len(rows) < 2:
+        raise ValueError('No complete observation interval')
+    actor = rows[0][1]['targetFormId']
+    if any(request['targetFormId'] != actor for _, request, _ in rows):
+        raise ValueError('CBPC subject changed')
+    events = [e for _, batch in callback_batches(rows) for e in batch
+              if e['stringArg'].startswith('CLAWContact')]
+    start = rows[0][2]['cbpc']['windowStartNs']
+    end = rows[-1][2]['cbpc']['windowEndNs']
+    recorded = [(t, kind, node, value) for t, who, kind, node, value in trace
+                if who == actor and start <= t * 1000 <= end]
+    if len(recorded) != len(events):
+        raise ValueError('Different callback counts')
+    offsets = []
+    for (stamp, kind, node, value), event in zip(recorded, events, strict=True):
+        # SKSE carries numArg as a float. The trace prints its shortest
+        # round-trip decimal, while the observer exports a widened double.
+        if (not np.isfinite(value) or (kind, node, float(np.float32(value))) !=
+                (event['name'], event['stringArg'], event['numberArg'])):
+            raise ValueError('Different callback order, receiver or argument')
+        offsets.append(abs(stamp * 1000 - event['observedNs']))
+    return dict(callbacks=len(events), maxDeliveryOffsetNs=max(offsets, default=None))
+
+
 @dataclass(frozen=True)
 class Observation:
     time: int
@@ -61,6 +151,19 @@ class ContactWindows:
     def acknowledged(self, entry, bank):
         self.current[entry['actor']] = entry, bank
 
+    def stationary(self, actor, minimum_us=1_000_000):
+        """Select holds from paired wand poses only, before checking events or overlaps."""
+        groups = []
+        for sample in self.samples:
+            if sample.identity[1] != actor:
+                continue
+            if (not groups or groups[-1][0].identity != sample.identity
+                    or np.max(np.abs(groups[-1][0].hands - sample.hands)) > .06):
+                groups.append([])
+            groups[-1].append(sample)
+        return [(g[0].time, g[-1].time) for g in groups
+                if len(g) >= 2 and g[-1].time - g[0].time >= minimum_us]
+
     def consume(self, line):
         if 'CLAW wands ' in line:
             stamp, *values = line.split('CLAW wands ', 1)[1].split()
@@ -68,8 +171,8 @@ class ContactWindows:
                 raise ValueError('Incomplete wand sample')
             self.wands = [int(stamp), *map(float, values)]
         elif 'CLAW CBPC event ' in line:
-            stamp, actor, kind, node, _ = line.split('CLAW CBPC event ', 1)[1].split()
-            self.events.append((int(stamp), int(actor), kind, node))
+            stamp, actor, kind, node, value = line.split('CLAW CBPC event ', 1)[1].split()
+            self.events.append((int(stamp), int(actor), kind, node, float(value)))
         elif 'CLAW receivers ' in line:
             fields = line.split('CLAW receivers ', 1)[1].split()
             if not line.endswith('\n'):
@@ -105,7 +208,7 @@ class ContactWindows:
         if receiver != probe['node'] or any(s.names != held[0].names for s in samples):
             raise ValueError('Target receiver changed')
         kind = 'CBPCPlayerCollisionWith' + ('Female' if female else 'Male') + 'Event'
-        events = [(t, k, n) for t, who, k, n in self.events if who == actor]
+        events = [(t, k, n) for t, who, k, n, _ in self.events if who == actor]
         negative = sum(a < t <= b for t, _, _ in events)
         matches = [t for t, k, n in events if c < t <= d and k == kind and n == receiver]
         index = list(held[0].names).index(slot)

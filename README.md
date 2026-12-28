@@ -16,7 +16,9 @@ changing options. This release omits tail physics, CBPC and VR.
 ## VR development
 
 The [0.15.0 VR add-on](development/claw%20vr/README.md) uses the static
-assets from 0.14.0 with both effects off and a separate VR-only DLL.
+core with both SE motion options off and its own VR DLL. Pair VR dev.2
+with the 0.15.0-dev.1 core. The earlier VR dev.1 uses the 0.14.0 core.
+The optional CBPC contact overlay is a separate VR experiment.
 
 ## Development workspace
 

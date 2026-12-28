@@ -3,6 +3,24 @@
 The [scene catalogue](resources/inspection/vr-addon/README.md) lists the existing fixtures.
 Keep live profiles, saves, captures and measurement output outside this repository.
 
+## Offline inputs
+
+Run `python -B development/tools/build/build.py test-vr` from the checkout.
+To include the file-backed cases, set these variables for this process.
+
+| Variable | Input |
+| --- | --- |
+| `CLAW_VR_COMPONENT_ROOT` | Built directory with `resources`, `install-manifest.json` and `build-report.json` |
+| `CLAW_VR_COMPONENT_PYNIFLY`, `CLAW_VR_COMPONENT_MORPHBENCH` | The same release's `launcher/vendor/io_scene_nifly` and `app` |
+| `CLAW_VR_SOURCE_BODY` | For a split core, the static installation's `Meshes/Actors/WerewolfBeast/Character Assets` |
+| `CLAW_HANDS33_BASELINE` | Archived human and stock hand controls |
+| `CLAW_VR_PLAYER_ARMOR_ROOT`, `CLAW_VR_PLAYER_WORLD_EAR_ROOT` | Historical armor and ear fixtures, each with its matching test plugin and ZIP |
+
+Keep the historical outfits paired with their original component. To test
+the current split separately, point the first four variables at its inputs
+and run `python -B -m unittest discover -s "development/claw vr/test/components/vr-body" -p test_component.py`.
+The source hashes must match the static selection with both SE motion options off.
+
 ## CBPC contact checks
 
 Use the [optional overlay build](../README.md#build-and-check) with diagnostic
@@ -72,6 +90,64 @@ the specific primitive on a shared node. An unconfirmed probe fails the
 command after writing the report. A truncated receiver line from older
 traces can be ignored only after the last requested interval. The report
 records this in `ignoredPostProbeTail`.
+
+### Stock CBPC and diagnostic comparison
+
+The [0.15.0 results](resources/inspection/vr-addon/contacts-015.json)
+separate the controlled NPC contacts from player registration and reversion.
+Only the NPC test moves the hands through known targets and checks callbacks.
+The player test inspects both compositor mirrors after each pose settles.
+An OpenVR pose change can precede the image update, even when the tracked
+pose is stable. Exclude the first pair after each change of direction.
+
+For each eye separately, retain the two later holds at forward 10/17,
+down 9/16 and level 8/14. Check the game identity, hold boundaries,
+tracking matrices and PNG hashes before using the images. Call
+`visibility_optics.held_comparison` on the original 2748 × 2880 images
+with the level landmark features, a same-sex no-contact reference from
+forward 17 or down 16, the trial image and the pitch (0 or 25).
+The level landmark for the 0.15.0 study is the male reference at forward
+17. The function checks the actual vertical image shift independently
+of the headset data. OpenCV compares 96-pixel tiles with 30 pixels of
+search margin. Report untextured tiles separately. A changed sky,
+exposure or moving NPC can also reduce the score. Inspect the full pair.
+
+1. Use the [two-creature fixture](../../docs/tests/creature-motion.md)
+   and its resolved VR scenario with the real werewolf shape and path.
+   Keep the test-only reader and the 1.0.0 CBPC observer in the temporary
+   profile. The observer has to match the installed VR provider.
+2. Call `contact_scene.scenario(creatures, master, neutral)` with that plan,
+   the text of `CBPCMasterConfig_CLAWVRContacts.txt` and the neutral
+   controller frame from `next(player_scene.gaze(0, 2))['args']['frame']`.
+   This moves only the disposable werewolf reference 0x901, without
+   pushing either actor. The positions in the script are for a virtual Vive
+   in this room. Recalibrate using a separate run if the scene changes.
+3. Use the same command sequence twice. The only different pinned Data file
+   should be the diagnostic and production builds of `CLAWDistribution.dll`.
+   Check the actor, driver publication and acknowledgment for each movement,
+   actual 3D, VFS winners, Papyrus responses and recovery in both runs.
+4. Feed `autotest_geometry.extension_samples` for that actor and handle to
+   `probe_windows.check_holds(samples, contact_scene.controls())`. The
+   listener returns a cumulative sequence. The last second of each read
+   must contain the expected event or be silent for a control. Count earlier
+   events separately. A delayed callback after moving away is not a new hit.
+5. On the diagnostic build alone, use `ContactWindows.stationary` to select
+   holds by both hands before reading events. Compare the listener stream to
+   the trace with `compare_callbacks` and replay all accepted slots against
+   the same NIF, TRI and skeleton in MorphBench. Distinguish overlap with a
+   specific slot from delivery to a node shared by several slots.
+
+For the timed player scenario use `player_scene.py --contacts` with the
+ordinary VR contacts build and the test reader. Preserve the reviewed player
+mesh and alias. Update the expected skeleton, DLL, provider and overlay pins
+from the inputs before dispatch. Set `installedProfile.playerContactCount`
+from the matching player row of the compiled layout. The default scenario
+uses no contact reader. The test reader retries only status 8 (busy), up
+to 20 times with a 50 ms wait. It reports retries and rejects a change
+of binding or generation. At least one status 4 must be observed in beast
+form, even if all busy samples already have the expected number of slots.
+An alias with status 10 after reversion reserves
+indices for replacement. That count does not establish live human receivers.
 
 ## Looking down from the werewolf torso
 

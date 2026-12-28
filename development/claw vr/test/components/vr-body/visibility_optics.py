@@ -55,17 +55,42 @@ def displacement(src, dst):
     return delta
 
 
-def central_agreement(reference, frame):
-    matched = 0
-    for y in range(960, 1824, 96):
-        for x in range(942, 1806, 96):
+def patch_counts(reference, frame, xs, ys):
+    """Count textured matches without treating uniform sky as a match or an occlusion."""
+    if reference.shape != frame.shape or reference.ndim != 2:
+        raise ValueError("Expected aligned grayscale images")
+    matched = scored = 0
+    for y in ys:
+        for x in xs:
             patch = reference[y:y+96, x:x+96]
-            if patch.std() < 6:
-                raise ValueError("Uninformative reference tile")
             area = frame[y-30:y+126, x-30:x+126]
+            if area.shape != (156, 156) or patch.shape != (96, 96):
+                raise ValueError("Incomplete comparison area")
+            if patch.std() < 6:
+                continue
+            scored += 1
             peak = cv2.matchTemplate(area, patch, cv2.TM_CCOEFF_NORMED).max()
             matched += int(peak >= .80)
-    return matched
+    return dict(matched=matched, scored=scored, total=len(xs)*len(ys))
+
+
+def central_agreement(reference, frame):
+    result = patch_counts(reference, frame, range(942, 1806, 96), range(960, 1824, 96))
+    if result['scored'] != result['total']:
+        raise ValueError("Uninformative reference tile")
+    return result['matched']
+
+
+def held_comparison(level_features, reference, frame, pitch):
+    """Realm of Lorkhan with the virtual Vive. Check actual camera motion for each eye."""
+    if pitch not in (0, 25):
+        raise ValueError("Only level and 25 degree holds have calibrated shifts")
+    dx, dy = displacement(level_features, points(frame))
+    if not np.isfinite([dx, dy]).all() or abs(dx) >= 30 or abs(dy + (639 if pitch else 0)) >= 10:
+        raise ValueError("Unsettled eye or changed view")
+    center = patch_counts(reference, frame, range(942, 1806, 96), range(960, 1824, 96))
+    lower = patch_counts(reference, frame, range(366, 2382, 96), range(2208, 2784, 96))
+    return dict(shift=[round(float(dx), 2), round(float(dy), 2)], center=center, lower=lower)
 
 
 def review(directory, reference, hide):
