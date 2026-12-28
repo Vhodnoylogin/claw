@@ -4,6 +4,9 @@ from dataclasses import dataclass
 import numpy as np
 
 
+WINDOW_CAPACITY = 128  # autotest.cbpc 1.0.0, Window.h
+
+
 def callback_batches(samples):
     """Yield only new callbacks from consecutive Autotest CBPC 1.0.0 snapshots.
 
@@ -11,32 +14,42 @@ def callback_batches(samples):
     One observer sequence is cumulative within a window. An empty interval
     says only that there were no retained callbacks for this actor.
     """
-    previous, start, end = [], None, None
+    previous, start, end, subject, seen = [], None, None, None, 0
     for label, request, data in samples:
         cb = data['cbpc']
-        if (not cb['moduleLoaded'] or not cb['sinkReady'] or cb['dropped']
+        if (not cb['moduleLoaded'] or not cb['sinkReady']
                 or cb['unattributed'] or cb['contentionDropsSinceLoad']):
             raise ValueError('Incomplete CBPC listener coverage')
         events = cb['events']
+        serial = cb['sequence']
+        if type(serial) is not int or serial < seen:
+            raise ValueError('Invalid CBPC sequence')
+        # The observer counts both overwrites and rejected payloads as drops.
+        # Only an already witnessed prefix may roll off a player's window.
+        offset = max(0, serial - WINDOW_CAPACITY)
+        overlap = seen - offset
+        if (cb['dropped'] != offset or len(events) != cb['count'] or len(events) != serial - offset
+                or (offset and (subject != 20 or overlap <= 0))):
+            raise ValueError('Unaccounted CBPC events')
         if start is None:
             if cb['status'] != 'armed' or events:
                 raise ValueError('Missing initial CBPC arm')
             start = end = cb['windowStartNs']
-        elif cb['status'] != ('observed' if events else 'no_matching_events'):
+            subject = request['targetFormId']
+        elif cb['status'] != ('partial' if offset else 'observed' if events else 'no_matching_events'):
             raise ValueError('Interrupted CBPC observation')
-        if (cb['windowStartNs'] != start or cb['windowEndNs'] < end
-                or len(events) != cb['count'] or len(events) != cb['sequence']
-                or events[:len(previous)] != previous):
+        if (subject != request['targetFormId'] or cb['windowStartNs'] != start or cb['windowEndNs'] < end
+                or events[:overlap] != previous[len(previous) - overlap:]):
             raise ValueError('Stale or inconsistent CBPC window')
-        fresh = events[len(previous):]
+        fresh = events[overlap:]
         last_seen = end
-        for seq, event in enumerate(fresh, 1 + len(previous)):
+        for seq, event in enumerate(fresh, seen + 1):
             if (event['senderForm'] != request['targetFormId'] or seq != event['sequence']
                     or not last_seen <= event['observedNs'] <= cb['windowEndNs']):
                 raise ValueError('Foreign or reordered callback')
             last_seen = event['observedNs']
         yield label, fresh
-        previous, end = events, cb['windowEndNs']
+        previous, end, seen = events, cb['windowEndNs'], serial
 
 
 def held_batches(samples, labels, duration_ns):
@@ -126,6 +139,7 @@ class Observation:
     hands: np.ndarray
     names: dict
     gaps: np.ndarray
+    midpoints: np.ndarray
 
 
 def observe(wands, fields, ack, bank):
@@ -158,7 +172,24 @@ def observe(wands, fields, ack, bank):
     gaps = np.linalg.norm(offset - fraction[:, :, None] * axis, axis=2)
     gaps -= scale * g[:, 6] + hands[:, 3, None] * 3
     identity = tuple(ack[k] for k in ('world', 'actor', 'registration', 'generation', 'female'))
-    return Observation(wands[0], delay, identity, hands, names, gaps)
+    return Observation(wands[0], delay, identity, hands, names, gaps, start + .5 * axis)
+
+
+def calibrate_right(positions, groups, column):
+    """Fit on four commands, check unused poses and predict one capsule centre."""
+    if len(groups) < 5 or len(groups) != len(positions):
+        raise ValueError('Expected four calibration poses and independent controls')
+    x = np.column_stack([positions, np.ones(len(groups))])
+    y = np.array([np.median([s.hands[1, :3] for s in group], axis=0) for group in groups])
+    centre = np.median([s.midpoints[column] for g in groups for s in g], axis=0)
+    if not all(np.isfinite(a).all() for a in (x, y, centre)) or np.linalg.matrix_rank(x[:4]) != 4:
+        raise ValueError('Missing or dependent calibration inputs')
+    transform = np.linalg.solve(x[:4], y[:4])
+    if np.linalg.matrix_rank(transform[:3]) != 3:
+        raise ValueError('Degenerate measured controller frame')
+    target = np.linalg.solve(transform[:3].T, centre - transform[3])
+    error = np.linalg.norm(x[4:] @ transform - y[4:], axis=1)
+    return dict(rightMetres=target.tolist(), controlErrorsGU=error.tolist())
 
 
 class ContactWindows:
@@ -209,6 +240,49 @@ class ContactWindows:
             if self.wands is None:
                 raise ValueError('Missing wand sample')
             self.samples.append(observe(self.wands, fields, entry, bank))
+
+    def check_player(self, slot, rows, sex, bank, plan):
+        """Compare the measured player wand gaps with two independent listeners."""
+        start = rows[0][2]['cbpc']['windowStartNs']
+        ends = [row['cbpc']['windowEndNs'] for _, _, row in rows[1:]]
+        samples = [s for s in self.samples if s.identity[1] == 20 and start <= 1000*s.time <= ends[-1]]
+        if len({s.identity for s in samples}) != 1 or any(a.time >= b.time for a, b in zip(samples, samples[1:])):
+            raise ValueError('Missing or reordered player poses or changed receiver registration')
+        _, _, registration, generation, female = samples[0].identity
+        names = samples[0].names
+        if (generation != bank['generation'] or female != (sex == 'female') or len(names) != bank['ledger']
+                or any(s.names != names for s in samples) or slot not in names):
+            raise ValueError('Player pose bank differs from the live alias')
+        node = names[slot]
+        if plan.get('receiver', node) != node:
+            raise ValueError('Diagnostic slot belongs to a different receiver')
+        column = list(names).index(slot)
+        columns = [i for i, name in enumerate(names.values()) if name == node]
+        groups = [[s for s in samples if stop - 1_000_000_000 < 1000*s.time <= stop] for stop in ends]
+        holds = []
+        for i, group in enumerate(groups):
+            if len(group) < 2 or any(np.max(np.abs(s.hands - group[0].hands)) > .06 for s in group):
+                raise ValueError('Missing or moving player wands during a hold')
+            gaps = np.stack([s.gaps for s in group])
+            if not np.isfinite(gaps).all():
+                raise ValueError('Invalid player gap')
+            right = gaps[:, 1, column]
+            left_node = float(gaps[:, 0, columns].min())
+            right_node = float(gaps[:, 1, columns].min())
+            if 'receiver' in plan:
+                # A callback can identify only the node. Test the chosen slot
+                # on approach and every slot on that node during release.
+                if left_node < .75 or (right.max() > -.75 if i % 2 else right_node < .75):
+                    raise ValueError(f'Ambiguous wand or failed clearance in player hold {i}')
+            holds.append(dict(samples=len(group), spanUs=group[-1].time - group[0].time,
+                              slotGapGU=[float(right.min()), float(right.max())],
+                              minLeftGU=left_node, minRightGU=right_node))
+        result = dict(slot=slot, node=node, registration=registration, paired=len(samples),
+                      maxPairDelayUs=max(s.delay for s in samples), holds=holds,
+                      listeners=compare_callbacks(rows, self.events))
+        if 'receiver' not in plan:
+            result['calibration'] = calibrate_right(plan['positions'], groups, column)
+        return result
 
     def check(self, probe):
         actor, slot = probe['actor'], probe['slot']

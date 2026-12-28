@@ -208,10 +208,11 @@ def check_reach(managed, manifest, state, step, commands, sex, actor, bank, touc
             require(sample['generation'] == bank['generation'] and sample['ledger'] == bank['ledger']
                     and sample['status'] in (4, 8), 'Player receivers changed during probe')
             holds[i]['status'] = sample['status']
-    return dict(receiver=touch.get('receiver'), holds=holds)
+    return dict(receiver=touch.get('receiver'), holds=holds), samples
 
 
-def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None):
+def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None):
+    require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
     state = ag.read(run / 'state.json')
@@ -264,8 +265,11 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
             [step('contacts ' + name)['returned'] for name in names])
     if touch is not None:
         cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
-        result['touch'] = check_reach(managed, cbpc, state, step, {s['name']: s for s in expected['steps']},
-                                      sex, sample('mesh body')['actor'], result['contacts']['beast'][-1], touch)
+        bank = result['contacts']['beast'][-1]
+        result['touch'], samples = check_reach(managed, cbpc, state, step, {s['name']: s for s in expected['steps']},
+                                               sex, sample('mesh body')['actor'], bank, touch)
+        if reach_probe is not None:
+            result['touch']['diagnostic'] = reach_probe(samples, sex, bank, touch)
     result['meshes'] = {}
     for name, ids in PROBES.items():
         ref = report['playerProfile']['probes'][name]

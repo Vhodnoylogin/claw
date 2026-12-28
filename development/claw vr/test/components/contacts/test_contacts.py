@@ -118,6 +118,37 @@ class ContactWindowTests(unittest.TestCase):
     node = 'CLAWContactNoseReceiver'
     kind = 'CBPCPlayerCollisionWithFemaleEvent'
 
+    def test_self_contacts_require_complete_overlapping_windows(self):
+        from probe_windows import callback_batches
+
+        def sample(n, subject=20, **changes):
+            first = max(0, n - 128)
+            rows = [dict(sequence=i, senderForm=subject, observedNs=i, stringArg=self.node)
+                    for i in range(first + 1, n + 1)]
+            status = 'partial' if first else 'observed' if rows else 'armed'
+            data = dict(moduleLoaded=True, sinkReady=True, dropped=first, unattributed=0,
+                        contentionDropsSinceLoad=0, windowStartNs=0, windowEndNs=n,
+                        status=status, count=len(rows), sequence=n, events=rows)
+            return str(n), dict(targetFormId=subject), dict(cbpc=data | changes)
+
+        # Includes a repeat at the boundary and a single-event overlap after two wraps.
+        cases = [0, 38, 85, 133, 133, 212, 339]
+        batches = list(callback_batches(map(sample, cases)))
+        self.assertEqual([len(rows) for _, rows in batches], [0, 38, 47, 48, 0, 79, 127])
+        self.assertEqual([e['sequence'] for _, rows in batches for e in rows], list(range(1, 340)))
+        corrupted = sample(133)
+        corrupted[2]['cbpc']['events'][0]['stringArg'] = 'Changed'
+        gap = sample(133)
+        gap[2]['cbpc']['events'][-1]['sequence'] += 1
+        for bad in (corrupted, gap, sample(133, status='observed'), sample(133, dropped=6),
+                    sample(133, dropped=4), sample(133, count=127), sample(133, windowStartNs=1),
+                    sample(133, contentionDropsSinceLoad=1), sample(133, unattributed=1),
+                    sample(213), sample(214), sample(84), sample(133, subject=42)):
+            with self.assertRaises(ValueError):
+                list(callback_batches([sample(0), sample(85), bad]))
+        with self.assertRaises(ValueError):
+            list(callback_batches([sample(n, 42) for n in (0, 85, 133)]))
+
     def test_self_contact_requires_two_held_responses_and_three_releases(self):
         from probe_windows import player_holds
         target = 'CLAWContactChestReceiver'
@@ -145,6 +176,67 @@ class ContactWindowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 player_holds(invalid, 'female', plan)
         self.assertIsNone(player_holds(listen(), 'female', dict(positions=plan['positions']))[0]['targetHits'])
+
+    def test_calibration_predicts_the_point_without_fitting_the_control(self):
+        from probe_windows import calibrate_right
+        commands = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [.2, .4, .6]]
+        groups = []
+        for x, y, z in commands:
+            hands = np.array([[1, 2, 3, 1], [20 - y*4, 10 + z*2, 5 + x*4, 1.]])
+            groups.append([SimpleNamespace(hands=hands, midpoints=[[0, 0, 0], [18, 13, 6]])])
+        groups[-1][0].hands[1, 0] += .5
+        result = calibrate_right(commands, groups, 1)
+        np.testing.assert_allclose(result['rightMetres'], [.25, .5, 1.5])
+        np.testing.assert_allclose(result['controlErrorsGU'], [.5])
+        for inputs, poses in ((commands[:4], groups[:4]), ([commands[0]]*5, groups),
+                              (commands, [groups[0]]*5)):
+            with self.assertRaises(ValueError):
+                calibrate_right(inputs, poses, 1)
+
+    def test_measured_slot_and_all_controls_are_independent_of_node_callbacks(self):
+        from probe_windows import ContactWindows, Observation
+        from dataclasses import replace
+
+        node = 'CLAWContactChestReceiver'
+        names = {13: node, 15: node, 21: self.node}
+        bank = dict(ledger=len(names), generation=7)
+        windows = ContactWindows(10_000_000)
+        rows = [(None, {}, dict(cbpc=dict(windowStartNs=0)))]
+        for i in range(5):
+            end = (i + 1) * 2_000_000
+            rows.append((None, {}, dict(cbpc=dict(windowEndNs=end*1000))))
+            for at in (end - 700_000, end):
+                gaps = np.array([[2., 1., -2.], [1., -1. if i % 2 else 2., -1.]])
+                windows.samples.append(Observation(at, 8, (1, 20, 2, 7, True), np.zeros((2, 4)),
+                                                   names, gaps, np.zeros((3, 3))))
+
+        def check(slot=15):
+            return windows.check_player(slot, rows, 'female', bank, dict(receiver=node))
+
+        # The last column overlaps on both hands throughout. Only the
+        # selected node has to stay clear on the three release controls.
+        with patch('probe_windows.compare_callbacks', return_value={'callbacks': 6}):
+            self.assertEqual(check()['paired'], 10)
+            for bad_slot in (13, 21, 14):
+                with self.assertRaises(ValueError):
+                    check(bad_slot)
+            for index, hand, column, bad in ((0, 1, 0, .74), (3, 0, 0, .1), (7, 1, 1, -.74), (9, 1, 1, np.nan)):
+                original = windows.samples[index]
+                gaps = original.gaps.copy()
+                gaps[hand, column] = bad
+                windows.samples[index] = replace(original, gaps=gaps)
+                with self.assertRaises(ValueError):
+                    check()
+                windows.samples[index] = original
+            last = windows.samples[-1]
+            for bad in (dict(identity=(1, 20, 3, 7, True)), dict(hands=last.hands + .07),
+                        dict(time=last.time - 700_000), dict(names={15: node})):
+                windows.samples[-1] = replace(last, **bad)
+                with self.assertRaises(ValueError):
+                    check()
+            windows.samples.pop()
+            with self.assertRaises(ValueError):
+                check()
 
     def test_directed_moves_touch_only_one_controller_at_a_time(self):
         from contact_scene import TARGETS, controls, frame

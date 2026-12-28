@@ -54,7 +54,14 @@ def frame(hand=None, xyz=None):
 
 def listener(name, actor):
     args = dict(extension='autotest.cbpc', version='1.0.0', operation='sample', request=dict(targetFormId=actor))
-    checks = {'result.actor.form': actor, 'result.cbpc.sinkReady': True, 'result.cbpc.dropped': 0}
+    checks = {'result.actor.form': actor, 'result.cbpc.sinkReady': True}
+    if actor == 20:
+        # The player's own forearms can fill the window. Verify every sequence
+        # and the complete overlap in callback_batches after the run.
+        checks.update({'result.cbpc.moduleLoaded': True, 'result.cbpc.contentionDropsSinceLoad': 0,
+                       'result.cbpc.unattributed': 0})
+    else:
+        checks['result.cbpc.dropped'] = 0
     return dict(name=name, tool='test-extension', args=args, timeout=15,
                 **{'assert': [dict(path=k, equals=v) for k, v in checks.items()]})
 
