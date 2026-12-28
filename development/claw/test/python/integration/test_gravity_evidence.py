@@ -135,6 +135,29 @@ class ControlTests(unittest.TestCase):
         with patch("spring_response.response", side_effect=[raw, {"belly": np.array([0., -.9, -1.1, -1.])}]):
             self.assertEqual(list(compare(None, 60, prior, current))[0]["drift"], 0)
 
+    def test_owned_player_scenario_matches_the_route_and_reverts_before_exit(self):
+        from gravity_player import OPTIONS, scenario
+        surface = dict(indices=[3], groups={}, deltas={"Belly": [[0, 0, 1]]})
+        for sex, family in (("female", "CLAW.3BA.2.48.Geometry1"), ("male", "CLAW.HIMBO.5.8.Geometry1")):
+            catalog = dict(profiles=[dict(id=family, rules=[dict(source="$human.height")])])
+            for case, switches in OPTIONS.items():
+                installed = gravity_options(sex, *switches)
+                ref = dict(sex=sex, installed=installed, enabled=() if case == "offline" else installed,
+                           zero=case == "zero", fallback=case == "offline", drivers={}, surfaces={"body": surface})
+                spec = scenario(case, ref, catalog)
+                self.assertTrue(spec["requireSaveCustody"])
+                self.assertEqual(spec["cell"], "QASmoke")
+                steps = spec["steps"]
+                names = [s["name"] for s in steps]
+                self.assertEqual(len(names), len(set(names)))
+                self.assertEqual("choose-disposable-female-3ba" in names, sex == "female")
+                self.assertEqual(sum(k.startswith("CLAW solver ") for k in names), 12 if ref["enabled"] else 0)
+                self.assertLess(names.index("CLAW effective after"), names.index("advance-only-disposable-wolf-expiry"))
+                self.assertLess(names.index("wait-normal-return-to-original-human"), names.index("back"))
+                self.assertTrue(all(s["guardWorld"] for s in steps if s.get("poll")))
+                with self.assertRaisesRegex(ValueError, "Wrong reference"):
+                    scenario(case, dict(ref, zero=not ref["zero"]), catalog)
+
     def test_default_scene_has_enough_samples_and_only_observes_an_active_solver(self):
         surface = {"indices": [3], "groups": {}, "deltas": {"Belly": [[0, 0, 1]]}}
         ref = dict(surfaces={"body": surface}, sex="male", drivers={}, enabled=[])
