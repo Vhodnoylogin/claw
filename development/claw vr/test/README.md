@@ -289,7 +289,7 @@ after the managed restoration.
 ### Player reach
 
 Use a fresh, right-handed VR contacts profile. Pin both Autotest Geometry
-1.1.1 and Autotest CBPC 1.0.0. Use a separate session for save tests.
+1.1.1 and Autotest CBPC 1.0.0. Keep each hand test in a single world.
 Run the following commands from the checkout, with one managed playthrough
 between them. Supply the same plan to both commands.
 
@@ -297,6 +297,14 @@ between them. Supply the same plan to both commands.
 python -B development/tools/build/build.py vr-player-scene female $scenario --contacts --touch-plan $plan
 python -B development/tools/build/build.py check-vr-player $managed $reference --touch-plan $plan
 ```
+
+To test the same reaches after restarting the game, add `--fixture PIN.json`
+and the corresponding `--reload before` or `--reload after` to both commands.
+Use the matching profile and save pair described above. Require the saved
+human inputs and receiver state before the cast. Reuse the five holds and
+check actual events on the newly transformed body. A complete reservation
+in the save cannot establish that these contacts still work. Do not load a
+second world during the hand test.
 
 For calibration, the JSON plan contains only `positions`, a list of
 right controller XYZ triples in virtual Vive metres. Compare the tracked
