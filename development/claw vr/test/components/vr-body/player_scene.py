@@ -90,6 +90,13 @@ def checkpoint(action, checks, timeout):
     return step(action, 'platform', dict(operation='input.perform', request=request), checks, timeout=timeout)
 
 
+def settled(name, minimum):
+    row = step(name, 'inspect', {'kind': 'scene'}, {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+               poll=True, guardWorld=True, timeout=100)
+    row['assert'].append({'path': 'daysPassed', 'min': minimum})
+    return row
+
+
 def before_reload(sex):
     """Save the human after natural expiry. No live handle or geometry crosses the load."""
     _, source, value, channel = INPUTS[sex]
@@ -98,8 +105,12 @@ def before_reload(sex):
         yield dict(row, name='first ' + row['name'])
     yield claw('first morph', 'GetOwnMorph', channel)
     yield call('first applied', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER)
+    # The initial rig is still settling. Keep reading the native lifecycle
+    # while waiting for the same observation window as a normal first hold.
+    yield settled('first contact window', .354)
     for i in range(len(DIRECTIONS)):
-        yield call(f'first bank {i}', 'CLAWContactReadback', 'Read', 0, 3.0 if i == 0 else 1.0)
+        yield claw(f'first active {i}', 'GetStatus', expected=2, wait=8)
+        yield call(f'first bank {i}', 'CLAWContactReadback', 'Read', 0, 0.2)
     yield call('first timer', 'Quest', 'IsRunning', target=TIMER, expected=True)
     yield call('first Nord', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=180)
     yield claw('first back', 'GetStatus', expected=5, wait=30)
@@ -150,12 +161,8 @@ def steps(sex, contacts=False, reload=False):
 
 
 def activate(sex):
-
     # A new-game quest can still be starting when the world first becomes readable.
-    ready = step('initial world settled', 'inspect', {'kind': 'scene'},
-                 {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, poll=True, guardWorld=True, timeout=100)
-    ready['assert'].append({'path': 'daysPassed', 'min': 0.3503})
-    yield ready
+    yield settled('initial world settled', .3503)
     yield call('initializer-stage', 'Quest', 'GetCurrentStageID', target=INITIALIZER, expected=1)
     yield call('initializer-active', 'Quest', 'IsRunning', target=INITIALIZER, expected=True)
     for control in ('IsDead', 'IsInCombat', 'IsOnMount'):

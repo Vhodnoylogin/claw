@@ -15,10 +15,13 @@ changing options. This release omits tail physics, CBPC and VR.
 
 ## VR development
 
-The [0.15.0 VR add-on](development/claw%20vr/README.md) uses the static
-core with both SE motion options off and its own VR DLL. Pair VR dev.2
-with the 0.15.0-dev.1 core. The earlier VR dev.1 uses the 0.14.0 core.
-The optional CBPC contact overlay is a separate VR experiment.
+The [0.15.0 VR add-on](development/claw%20vr/README.md) gives you a
+first-person werewolf body and paws. The female mesh in dev.3 keeps
+torso fur out of the lower view when looking ahead.
+
+Install VR dev.3 over the 0.15.0-dev.1 core with both SE motion options
+off. Replace the entire previous VR add-on so the VR DLL matches the
+player mesh. The optional CBPC contact overlay is a separate VR experiment.
 
 ## Development workspace
 
