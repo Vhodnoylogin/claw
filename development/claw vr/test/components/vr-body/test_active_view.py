@@ -58,6 +58,10 @@ class ActiveViewTests(unittest.TestCase):
                        'reloaded human bank', 'human meshes', 'ordinary-beast-form', 'contacts restored')]
             self.assertEqual(indexes, sorted(indexes))
             self.assertFalse(any(s['tool'] == 'test-extension' for s in steps[:names.index('load_game')]))
+            early = [s['name'] for s in scenario(sex, contacts=True, reload='before')['steps']]
+            self.assertNotIn('first ordinary-beast-form', early)
+            self.assertLess(early.index('fresh human bank'), early.index('save_game'))
+            self.assertLess(early.index('reloaded human bank'), early.index('ordinary-beast-form'))
 
     def test_reload_requires_the_pair_the_new_world_and_a_dormant_human(self):
         from player_run import verify_reload
@@ -86,6 +90,22 @@ class ActiveViewTests(unittest.TestCase):
             return verify_reload(data.__getitem__, 'female', 108, result, 2, state)
 
         self.assertTrue(control()['before']['reserved'])
+        fresh = deepcopy(data)
+        empty = base.replace('ledger=108', 'ledger=0') + '0'
+        fresh['fresh human bank'] = dict(returned=empty)
+        active = empty.replace('generation=5', 'generation=8')
+        fresh['reloaded human bank'] = dict(returned=active)
+        once = dict(result, rig={'leases': 1})
+
+        def first():
+            return verify_reload(fresh.__getitem__, 'female', 108, once, 2, state, fresh=True)
+
+        self.assertEqual(first()['fresh']['ledger'], 0)
+        for bad in (empty, active.replace('TRUE', 'False'), active.replace('ledger=0', 'ledger=1'),
+                    active.replace('status=0', 'status=6')):
+            fresh['reloaded human bank']['returned'] = bad
+            with self.assertRaises(ValueError):
+                first()
         for row, key, bad in [(data['save_game']['save'], 'skseSha256', ''),
                               (data['save_game']['save'], 'essSha256', 'f'*64),
                               (intent, 'files', dict(pair, skse=dict(sha256='c'*64))),
