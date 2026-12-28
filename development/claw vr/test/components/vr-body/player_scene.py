@@ -97,10 +97,8 @@ def settled(name, minimum):
     return row
 
 
-def before_reload(sex):
-    """Save the human after natural expiry. No live handle or geometry crosses the load."""
-    _, source, value, channel = INPUTS[sex]
-    key = (PLAYER, source, KEY)
+def first_cycle(sex):
+    channel = INPUTS[sex][3]
     for row in activate(sex):
         yield dict(row, name='first ' + row['name'])
     yield claw('first morph', 'GetOwnMorph', channel)
@@ -118,6 +116,17 @@ def before_reload(sex):
     # The normal timer can still be running when the Nord race first returns.
     yield call('first bank restored', 'CLAWContactReadback', 'Read', 0, 3.0)
     yield call('first expiry', 'Quest', 'IsRunning', target=TIMER, expected=False)
+
+
+def before_reload(sex, timing):
+    """Save a human. No live handle or geometry crosses the load."""
+    _, source, value, channel = INPUTS[sex]
+    key = (PLAYER, source, KEY)
+    if timing == 'before':
+        yield settled('fresh world settled', .3503)
+        yield call('fresh human bank', 'CLAWContactReadback', 'Read', 0, 0.2)
+    else:
+        yield from first_cycle(sex)
     yield checkpoint('save_game', {'save.completed': True, 'save.ownedByAttempt': True,
                                    'save.cell.editorId': 'RealmLorkhan'}, 60)
     yield call('clear checkpoint input', 'NiOverride', 'ClearBodyMorph', *key)
@@ -154,7 +163,7 @@ def steps(sex, contacts=False, reload=False):
     yield claw('human-error', 'GetLastError', expected='')
     yield from settings('before ')
     if reload:
-        yield from before_reload(sex)
+        yield from before_reload(sex, reload)
     yield geometry('human meshes')
     yield from activate(sex)
     yield from observe(sex, contacts)
@@ -227,12 +236,17 @@ def scenario(sex, contacts=False, reload=False):
                 cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex, contacts, reload)))
 
 
+def reload_option(parser):
+    parser.add_argument('--reload', nargs='?', choices=('before', 'after'), const='after',
+                        help='Save and load the human before the first transformation or after it expires')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sex', choices=INPUTS)
     parser.add_argument('output', type=Path)
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
-    parser.add_argument('--reload', action='store_true', help='Verify a second transformation after an owned load')
+    reload_option(parser)
     args = parser.parse_args()
     spec = scenario(args.sex, args.contacts, args.reload)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:

@@ -9,7 +9,7 @@ from active_view import compare
 from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
-from player_scene import DIRECTIONS, GEOMETRY_VERSION, PROBES, RETURN_SAMPLES, scenario
+from player_scene import DIRECTIONS, GEOMETRY_VERSION, PROBES, RETURN_SAMPLES, reload_option, scenario
 
 
 def inventory(data):
@@ -42,24 +42,26 @@ def verify_timer(states):
     require(not states[-1] and states == sorted(states, reverse=True), 'Timer still running or restarted')
 
 
+def contact_sample(sex, value):
+    parts = value.split('|')
+    fields = dict(pair.split('=', 1) for pair in parts)
+    require(len(fields) == len(parts) and fields.keys() >= {'generation', 'ledger', 'status'},
+            'Ambiguous contact sample')
+    require(fields.get('sex') == str(int(sex == 'female')) and fields.get('active') == 'TRUE',
+            'Wrong player or inactive integration')
+    sample = {key: int(fields[key]) for key in ('status', 'generation', 'ledger')}
+    if 'busyRetries' in fields:
+        retries = int(fields['busyRetries'])
+        require(0 <= retries <= 20 and (sample['status'] != 8 or retries == 20), 'Invalid busy wait')
+        sample['busyRetries'] = retries
+    return sample
+
+
 def verify_contacts(sex, expected, replies):
     """The player alias may retain reserved indices after the receiving rig disappears."""
     require(len(replies) == len(DIRECTIONS) + 1 and type(expected) is int and 0 < expected <= 128,
             'Incomplete contact controls')
-    samples = []
-    for value in replies:
-        parts = value.split('|')
-        fields = dict(pair.split('=', 1) for pair in parts)
-        require(len(fields) == len(parts) and fields.keys() >= {'generation', 'ledger', 'status'},
-                'Ambiguous contact sample')
-        require(fields.get('sex') == str(int(sex == 'female')) and fields.get('active') == 'TRUE',
-                'Wrong player or inactive integration')
-        sample = {key: int(fields[key]) for key in ('status', 'generation', 'ledger')}
-        if 'busyRetries' in fields:
-            retries = int(fields['busyRetries'])
-            require(0 <= retries <= 20 and (sample['status'] != 8 or retries == 20), 'Invalid busy wait')
-            sample['busyRetries'] = retries
-        samples.append(sample)
+    samples = [contact_sample(sex, value) for value in replies]
     active, back = samples[:-1], samples[-1]
     require(any(s['status'] == 4 for s in active), 'No observed contact acknowledgment')
     require(all(s['status'] in (4, 8) and s['ledger'] == expected for s in active)
@@ -69,7 +71,7 @@ def verify_contacts(sex, expected, replies):
     return dict(beast=active, human=back, reserved=back['status'] == 10)
 
 
-def verify_reload(step, sex, count, result, world, state):
+def verify_reload(step, sex, count, result, world, state, *, fresh=False):
     """A successful new ledger alone cannot establish recovery of the saved player."""
     def returned(name):
         return step(name)['returned']
@@ -89,8 +91,15 @@ def verify_reload(step, sex, count, result, world, state):
             and loaded['oldReferenceTagsInvalidated'] and loaded['worldGeneration'] == world
             and loaded['destinationCell']['editorId'] == saved['cell']['editorId'] == 'RealmLorkhan',
             'Unverified save pair or load boundary')
-    require(returned('checkpoint input absent') == 0 and returned('checkpoint input returned') == returned('source') > 0
-            and returned('first morph') == returned('first applied') == result['morph']
+    require(returned('checkpoint input absent') == 0 and returned('checkpoint input returned') == returned('source') > 0,
+            'Missing persisted morph input')
+    if fresh:
+        human = [contact_sample(sex, returned(n)) for n in ('fresh human bank', 'reloaded human bank')]
+        require(all(row['ledger'] == 0 and row['status'] in (0, 2) for row in human)
+                and human[0]['generation'] < human[1]['generation'] <= result['contacts']['beast'][0]['generation']
+                and result['rig']['leases'] == 1, 'Unverified first activation from a human save')
+        return dict(fresh=human[0], humanAfterLoad=human[1], world=world)
+    require(returned('first morph') == returned('first applied') == result['morph']
             and result['rig']['leases'] == 2, 'Missing reactivation of the saved player')
     first = [returned(f'first bank {i}') for i in range(len(DIRECTIONS))]
     before = verify_contacts(sex, count, first + [returned('first bank restored')])
@@ -157,7 +166,7 @@ def verify(managed, report, *, reload=False):
         result[name] = value
     if reload:
         world = step(holds[0])['evidence']['worldGeneration']
-        result['checkpoint'] = verify_reload(step, sex, contact_count, result, world, state)
+        result['checkpoint'] = verify_reload(step, sex, contact_count, result, world, state, fresh=reload == 'before')
     return result
 
 
@@ -165,6 +174,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('managed', type=Path)
     parser.add_argument('reference', type=Path)
-    parser.add_argument('--reload', action='store_true', help='Expect the owned contact reload test')
+    reload_option(parser)
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload), indent=2, allow_nan=False))

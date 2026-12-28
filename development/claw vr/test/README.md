@@ -171,6 +171,9 @@ indices for replacement. That count does not establish live human receivers.
 
 For the optional load check, generate the player scenario with
 `--contacts --reload` and verify it with `player_run.py --reload`.
+Use `--reload before` on both commands for a new human save before the
+first transformation. That case requires zero reserved slots on both
+sides of the load and exactly one subsequent rig lease.
 Use a fresh empty profile with local saves, `allow_owned_save_load`
 and the `devbench-files` mapping pinned to the effective VR DevBench DLL.
 Suppress the VRIK welcome prompt only in the isolated test overlay.
