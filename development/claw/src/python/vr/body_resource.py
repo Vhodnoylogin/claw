@@ -16,6 +16,9 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'src/python/build-tools'))
+from locate import local_config
+
 HIDDEN = 1  # NiAVObject::Flag::kHidden, CommonLibSSE-NG RE/N/NiAVObject.h.
 ENGINE_ENTRY = 'meshes/actors/character/character assets/1stperson_werewolf_hands.nif'
 HIDDEN_SHAPES = ['eyes', 'fur_face', 'FurfaceBlend', 'mouth', 'ScalpFurBlend']
@@ -158,8 +161,7 @@ def morphbench_module(nifpatch, module, *, digest=None):
 
 
 def dependencies(pynifly=None, morphbench=None):
-    config_file = ROOT / 'build.local.json'
-    config = read_json(config_file) if config_file.exists() else {}
+    config = {} if pynifly and morphbench else local_config(ROOT)
     addon_value = pynifly or config.get('pynifly')
     mb_value = morphbench or config.get('morphbench')
     if not addon_value or not mb_value:
