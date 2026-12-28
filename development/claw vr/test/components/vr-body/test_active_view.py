@@ -34,6 +34,60 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_checkpoint_is_explicit_and_never_reuses_a_world_sample(self):
+        from player_scene import scenario
+        with self.assertRaises(ValueError):
+            scenario('female', reload=True)
+        for sex in ('male', 'female'):
+            steps = scenario(sex, contacts=True, reload=True)['steps']
+            names = [s['name'] for s in steps]
+            self.assertEqual(len(set(names)), len(steps))
+            operations = [s['args']['request'] for s in steps if s['tool'] == 'platform']
+            self.assertEqual(operations, [dict(action=op, saveTag='claw-nord', scope='owned-disposable-profile')
+                                          for op in ('save_game', 'load_game')])
+            self.assertEqual({s['args']['function'] for s in steps if s['tool'] == 'papyrus' and s.get('poll')},
+                             {'GetRace', 'GetStatus'})
+            indexes = [names.index(n) for n in ('first bank restored', 'first expiry', 'save_game',
+                       'checkpoint input absent', 'load_game', 'checkpoint input returned',
+                       'reloaded human bank', 'human meshes', 'ordinary-beast-form', 'contacts restored')]
+            self.assertEqual(indexes, sorted(indexes))
+            self.assertFalse(any(s['tool'] == 'test-extension' for s in steps[:names.index('load_game')]))
+
+    def test_reload_requires_the_pair_the_new_world_and_a_dormant_human(self):
+        from player_run import verify_reload
+        base = 'sex=1|active=TRUE|generation=5|ledger=108|status='
+        cell = {'editorId': 'RealmLorkhan'}
+        data = {name: {'returned': value} for name, value in {
+            'source': .25, 'checkpoint input absent': 0., 'checkpoint input returned': .25,
+            'first morph': .5, 'first applied': .5,
+            'first bank restored': base.replace('generation=5', 'generation=7') + '10',
+            'reloaded human bank': base.replace('generation=5', 'generation=9') + '10',
+            **{f'first bank {i}': base + '4' for i in range(3)}
+        }.items()}
+        data['save_game'] = dict(save=dict(completed=True, ownedByAttempt=True, cell=cell,
+                                           essSha256='a'*64, skseSha256='b'*64))
+        data['load_game'] = dict(lifecycle=dict(worldReady=True, pidChanged=False, generationChanged=True,
+                                                oldReferenceTagsInvalidated=True, worldGeneration=2, destinationCell=cell))
+        next_bank = {'generation': 9}
+        result = dict(morph=.5, rig={'leases': 2}, contacts=dict(beast=[next_bank]))
+        def control():
+            return verify_reload(data.__getitem__, 'female', 108, result, 2)
+
+        self.assertTrue(control()['before']['reserved'])
+        for row, key, bad in [(data['save_game']['save'], 'skseSha256', ''),
+                              (data['load_game']['lifecycle'], 'worldGeneration', 1),
+                              (data['load_game']['lifecycle'], 'pidChanged', True),
+                              (data['checkpoint input returned'], 'returned', 0.),
+                              (next_bank, 'generation', 7),
+                              (data['reloaded human bank'], 'returned', data['first bank restored']['returned']),
+                              (data['reloaded human bank'], 'returned', base.replace('ledger=108', 'ledger=0') + '2'),
+                              (data['reloaded human bank'], 'returned', base + '4')]:
+            old = row[key]
+            row[key] = bad
+            with self.assertRaises(ValueError):
+                control()
+            row[key] = old
+
     def test_contact_controls_are_opt_in_and_reserved_slots_are_not_live(self):
         from player_run import verify_contacts
         from player_scene import DIRECTIONS, scenario

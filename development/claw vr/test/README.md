@@ -112,6 +112,26 @@ of the headset data. OpenCV compares 96-pixel tiles with 30 pixels of
 search margin. Report untextured tiles separately. A changed sky,
 exposure or moving NPC can also reduce the score. Inspect the full pair.
 
+For the lower-edge fur comparison, use one unobstructed male control for
+both player profiles. This measures the visible background at a fixed
+location. Use a same-sex control to isolate the contact overlay itself.
+Place the verified `Tools/CLAW/eyes/frames` on `PYTHONPATH` for its
+`held_eye_pair.eye_files` reader. Run the following from this directory
+after `player_run.py` checks the run and the control.
+
+```text
+python -B components/vr-body/visibility_optics.py TRIAL CONTROL --holds
+```
+
+Each trial directory contains the original scenario, managed result and
+`eyes-<hold>` directories. Capture only within the matching managed
+session using the external OpenVR mirror reader with the attested runtime,
+process ID, creation time and executable path. Record the triggering
+Geometry step index in `first`, its producer frame in `frame`, the last
+completed step in `last` and the reader's decoded pair in `eyes` in
+`verified.json` beside the PNGs. Never infer a rendered frame ID from the
+Geometry step. Compare both eyes before removing the temporary trial.
+
 1. Use the [two-creature fixture](../../docs/tests/creature-motion.md)
    and its resolved VR scenario with the real werewolf shape and path.
    Keep the test-only reader and the 1.0.0 CBPC observer in the temporary
@@ -148,6 +168,17 @@ of binding or generation. At least one status 4 must be observed in beast
 form, even if all busy samples already have the expected number of slots.
 An alias with status 10 after reversion reserves
 indices for replacement. That count does not establish live human receivers.
+
+For the optional load check, generate the player scenario with
+`--contacts --reload` and verify it with `player_run.py --reload`.
+Use a fresh empty profile with local saves, `allow_owned_save_load`
+and the `devbench-files` mapping pinned to the effective VR DevBench DLL.
+Suppress the VRIK welcome prompt only in the isolated test overlay.
+The first transformation expires normally before saving. Clear the test
+morph, observe zero, then load the owned ESS and SKSE pair. Verify that
+the same process restores the input in a new world. All geometry probes
+belong to that world. Require a second transformation, a new live contact
+acknowledgment and a second complete return to human form.
 
 ## Looking down from the werewolf torso
 

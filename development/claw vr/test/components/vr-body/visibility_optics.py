@@ -93,6 +93,77 @@ def held_comparison(level_features, reference, frame, pitch):
     return dict(shift=[round(float(dx), 2), round(float(dy), 2)], center=center, lower=lower)
 
 
+# The first mirror of a hold can still display the previous direction.
+HOLDS = {"forward": (10, 17), "down": (9, 16), "level": (8, 14)}
+ENDS = {"forward": "gaze 25", "down": "gaze 0", "level": "Nord restored"}
+
+
+def hold_pitch(name, first, last, steps, proof):
+    """Check the sampled interval and actual tracked pose before scoring pixels."""
+    stage, number = name.split("-")
+    if (int(number) not in HOLDS[stage] or steps.index(name) != first
+            or not first <= last < steps.index(ENDS[stage])):
+        raise ValueError("Mirror outside settled hold")
+    angle = 25 if stage == "down" else 0
+    drift = proof["inHoldDrift"]
+    if (not abs(proof["pose"]["pitchDownDegrees"] - angle) < .1 or len(drift) != 3
+            or not all(0 <= d["orientationDegrees"] < .1 and 0 <= d["translationMetres"] < .001 for d in drift)):
+        raise ValueError("Wrong pitch or tracking drift")
+    return angle
+
+
+def held_pairs(directory, eye_files):
+    """Read after player_run.verify. eye_files validates the original OpenVR pair against the game."""
+    def read(path):
+        return json.loads(path.read_bytes())
+
+    managed = read(directory / "managed.json")
+    run = Path(managed["run"])
+    state = read(run / "state.json")
+    if (managed["result"] != "passed" or not managed["launchNoticeClosed"] or not managed["restored"]
+            or not state["done"] or not state["restored"] or state["restoreErrors"]):
+        raise ValueError("Expected a completed and restored VR run")
+    scenario = read(run / "scenario.json")
+    if scenario != state["scenario"] or scenario != read(directory / "scenario.json"):
+        raise ValueError("Different VR scenario")
+    steps = [step["name"] for step in scenario["steps"]]
+    for stage, positions in HOLDS.items():
+        for index in positions:
+            name = f"{stage}-{index}"
+            folder = directory / ("eyes-" + name)
+            row = read(folder / "verified.json")
+            proof = eye_files(folder, state["game"])
+            angle = hold_pitch(name, row["first"], row["last"], steps, proof)
+            sample = read(run / f"step-{row['first']:03}.json")
+            evidence, result = sample["evidence"], sample["result"]
+            if (state["id"] != run.name or evidence["runId"] != run.name or evidence["game"] != state["game"]
+                    or evidence["gameEdition"] != "vr" or evidence["step"]["index"] != row["first"]
+                    or evidence["step"]["name"] != name or evidence["scenarioSha256"] != state["scenarioHash"]
+                    or evidence["worldGeneration"] != state["ownedWorldGeneration"]
+                    or result["actor"]["form"] != 20 or result["geometry"]["status"] != "inventory"
+                    or result["producerFrame"] != row["frame"] or json.loads(json.dumps(proof)) != row["eyes"]):
+                raise ValueError(f"Wrong game, player, geometry sample or capture at {name}")
+            for side in ("left", "right"):
+                frame, digest = image(folder / (side + ".png"))
+                if digest != proof["eyes"][side]["sha256"]:
+                    raise ValueError(f"Mirror changed at {name} {side}")
+                yield name, angle, side, frame
+
+
+def compare_holds(directory, reference, eye_files):
+    """Use a clear eye from the matching pose, never the opposite eye or the first frame."""
+    refs = {(side, pitch): frame for name, pitch, side, frame in held_pairs(reference, eye_files)
+            if name in ("forward-17", "down-16")}
+    level = {side: points(refs[side, 0]) for side in ("left", "right")}
+    rows = []
+    for name, pitch, side, frame in held_pairs(directory, eye_files):
+        counts = held_comparison(level[side], refs[side, pitch], frame, pitch)
+        if not counts["center"]["scored"] or not counts["lower"]["scored"]:
+            raise ValueError("No textured reference patches")
+        rows.append(dict(hold=name, angle=pitch, eye=side, **counts))
+    return rows
+
+
 def review(directory, reference, hide):
     record = json.loads((directory / 'CLAW-0140-LIFECYCLE.json').read_bytes())
     visible = check_series(record, hide)
@@ -126,9 +197,16 @@ def review(directory, reference, hide):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("reference", type=Path, help="Tamaska claw-camera-eyes directory from the scene")
-    parser.add_argument("--hide", nargs="+", default=[])
+    parser.add_argument("reference", type=Path, help="Tamaska eye directory or clear managed VR control")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--hide", nargs="+", default=[])
+    mode.add_argument("--holds", action="store_true", help="Compare two managed Realm of Lorkhan trials")
     options = parser.parse_args()
     cv2.setNumThreads(2)
     cv2.setRNGSeed(29)
-    print(json.dumps(review(options.run, options.reference, options.hide), indent=2))
+    if options.holds:
+        from held_eye_pair import eye_files
+        result = compare_holds(options.run, options.reference, eye_files)
+    else:
+        result = review(options.run, options.reference, options.hide)
+    print(json.dumps(result, indent=2, allow_nan=False))
