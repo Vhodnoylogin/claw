@@ -35,6 +35,69 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_optional_player_checks_leave_historical_holds_intact(self):
+        from player_scene import scenario
+        from player_run import check_player_state
+        for options in [dict(sweep=True), dict(reload='after'), dict(contacts=False)]:
+            cfg = dict(contacts=True) | options
+            trial = scenario('female', guard_player=True, **cfg)
+            rows = trial['steps']
+            self.assertEqual(len(rows), len({s['name'] for s in rows}))
+            self.assertEqual([s for s in rows if not s['name'].startswith('guard ')],
+                             scenario('female', **cfg)['steps'])
+            names = [s['name'] for s in rows]
+            self.assertIn('guard timer confirmed health', names)
+            for name in names:
+                if name.startswith('guard ') and name.endswith(' world'):
+                    self.assertTrue(rows[names.index(name)]['guardWorld'])
+        fixture = {'world': dict(playerLoaded=True, cell={'editorId': 'RealmLorkhan'}),
+                   'health': dict(returned=95.), 'IsInCombat': dict(returned=False), 'IsDead': dict(returned=False)}
+        def verify(sample):
+            return check_player_state(['guard hold health'], lambda k: sample[k.split()[-1]])
+        self.assertEqual(verify(fixture), {'samples': 1, 'minHealth': 95.})
+        for key, value in [('IsInCombat', True), ('IsDead', True), ('health', float('nan')),
+                           ('health', True), ('health', 0), ('health', -7)]:
+            with self.assertRaises(ValueError):
+                verify(fixture | {key: dict(returned=value)})
+        with self.assertRaises(ValueError):
+            verify(fixture | {'world': dict(playerLoaded=True, cell={'editorId': 'VRPlayroom01'})})
+
+    def test_himbo_armor_requires_both_files_and_the_same_mesh_after_return(self):
+        from player_scene import HIMBO_ARMOR, HIMBO_POINTS, RETURN_SAMPLES, scenario
+        from player_run import armor_topology
+        with self.assertRaises(ValueError):
+            scenario('female', himbo_armor=True)
+        labels = [s['name'] for s in scenario('male', himbo_armor=True)['steps']]
+        pins = [dict(path=f'meshes/actors/character/character assets/malebody_{i}.nif', sha256=h)
+                for i, h in enumerate(['4f72e36d456ff60fccc5bd99612dd28dd4bfc017d49276952caf6b458bc8f5bb',
+                                       '12cbb4624f74f1d7182545d4bb7d9dc3dc1c2e4218df02e5254925b410fd060d'])]
+        data = {}
+        for i, key in enumerate(('human meshes', f'return-{RETURN_SAMPLES - 1}')):
+            self.assertEqual(labels[labels.index(key) + 1], 'armor ' + key)
+            mesh = dict(name=HIMBO_ARMOR, path=f'0.{4-i}', vertexCount=14597, triangleCount=28346,
+                        skinned=True, dynamic=False)
+            data[key] = dict(producerFrame=10*i, geometry=dict(matches=[mesh.copy()]))
+            topology = dict(triangleCount=28346, directFNV64=None, mappedFNV64='eab7df6f56b4d3ce')
+            g = dict(status='available', topologyStatus='available', matchCount=1, matches=[mesh], topology=topology,
+                     origin='engine_world', perspective='third-person', vertexStatus='available', vertexSamples=3,
+                     vertices=[dict(index=k, cpuPosition=v) for k, v in HIMBO_POINTS.items()])
+            data['armor ' + key] = dict(producerFrame=10*i+1, truncated=False, geometry=g)
+        self.assertEqual(armor_topology(data.get, pins), 'eab7df6f56b4d3ce')
+        with self.assertRaises(ValueError):
+            armor_topology(data.get, pins[:1])
+        for key in ('armor human meshes', f'armor return-{RETURN_SAMPLES - 1}'):
+            for field in ('name', 'path', 'vertexCount', 'triangleCount', 'topology', 'vertex'):
+                bad = deepcopy(data)
+                g = bad[key]['geometry']
+                if field == 'topology':
+                    g['topology']['mappedFNV64'] = 'changed'
+                elif field == 'vertex':
+                    g['vertices'][0]['cpuPosition'] = [0., 0., 0.]
+                else:
+                    g['matches'][0][field] = 'other'
+                with self.assertRaises(ValueError):
+                    armor_topology(bad.get, pins)
+
     def test_timed_directional_sweep_keeps_both_hands_and_the_return_check(self):
         from gaze_sweep import pose
         from player_scene import scenario

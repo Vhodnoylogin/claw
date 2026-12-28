@@ -11,6 +11,11 @@ from contact_scene import frame as wand_frame, listener, wand_positions
 
 PLAYER = {'form': '0x00000014'}
 PLAYER_BASE = {'form': '0x00000007'}
+HIMBO_ARMOR = ' (00000D67)[0]/ (00000D64) [75%]'
+# MorphBench 0.11.0 at 75% weight. ArmsSide has no deltas on these vertices.
+HIMBO_POINTS = {0: (23.82426834, .79820287, 79.80885315),
+                734: (-11.16654015, -.08947992, 70.92584991),
+                14596: (-7.55763578, 4.92191696, 66.67437744)}
 NORD, WOLF = '0x00013746', '0x000CDD84'
 INITIALIZER, TIMER = {'form': '0x0004B2D9'}, {'form': '0x0002BA16'}
 GEAR = {'form': '0x000CDD86'}
@@ -278,7 +283,33 @@ def observe(sex, contacts, touch=None, sweep=False, view=None):
     yield from settings('after ', view)
 
 
-def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None):
+def with_player_checks(rows):
+    """Sample the player between holds without moving the hands or altering combat."""
+    for row in rows:
+        name = row['name']
+        if (name.endswith('ordinary-beast-form') or name.startswith(('contacts ', 'first bank ', 'gaze '))
+                or name in ('arm player', 'timer confirmed', 'first timer', 'final race')):
+            prefix = 'guard ' + name + ' '
+            yield step(prefix + 'world', 'inspect', {'kind': 'scene'},
+                       {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+                       timeout=8, poll=True, guardWorld=True)
+            health = call(prefix + 'health', 'Actor', 'GetActorValue', 'Health', target=PLAYER)
+            health['assert'].append({'path': 'returned', 'min': 0.001})
+            yield health
+            for check in ('IsDead', 'IsInCombat'):
+                yield call(prefix + check, 'Actor', check, target=PLAYER, expected=False)
+        yield row
+
+
+def probe_armor(rows):
+    for row in rows:
+        yield row
+        if row['name'] in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
+            yield geometry('armor ' + row['name'], dict(name=HIMBO_ARMOR, topology=True, indices=list(HIMBO_POINTS)))
+
+
+def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None,
+             guard_player=False, himbo_armor=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
     if fixture is not None:
@@ -304,9 +335,17 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
             raise ValueError('Expected two finite VRIK distances on a sweep')
         name += f' | VRIK {view[0]:g}/{view[1]:g}'
+    rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view)
+    if guard_player:
+        name += ' | player checks'
+        rows = with_player_checks(rows)
+    if himbo_armor:
+        if sex != 'male':
+            raise ValueError('The HIMBO armor fixture requires a male player')
+        name += ' | HIMBO armor'
+        rows = probe_armor(rows)
     return dict(name=name, schemaVersion=1, **start, cell='RealmLorkhan', requireSaveCustody=True,
-                steps=list(steps(sex, contacts, reload, pinned=fixture is not None, touch=touch,
-                                 sweep=sweep, view=view)))
+                steps=list(rows))
 
 
 def reload_option(parser):
@@ -323,6 +362,10 @@ def reload_option(parser):
     parser.add_argument('--touch-plan', type=load_pin,
                         help='JSON for a stationary right hand test in a new contacts scene')
     parser.add_argument('--sweep', action='store_true', help='Check additional pitch and yaw angles')
+    parser.add_argument('--guard-player', action='store_true',
+                        help='Check the cell, health and combat state between holds')
+    parser.add_argument('--himbo-armor', action='store_true',
+                        help='Probe the pinned male Nord body by its generated armor name and topology')
     parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
                         help='Verify the isolated VRIK profile before, during and after transformation')
 
@@ -335,7 +378,8 @@ if __name__ == '__main__':
     reload_option(parser)
     args = parser.parse_args()
     spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
-                    sweep=args.sweep, view=args.expect_view)
+                    sweep=args.sweep, view=args.expect_view, guard_player=args.guard_player,
+                    himbo_armor=args.himbo_armor)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')
