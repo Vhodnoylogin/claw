@@ -7,6 +7,54 @@ using namespace claw::physics;
 
 constexpr PoseAffine unit{1,0,0,0, 0,1,0,0, 0,0,1,0};
 
+// A refusal can occur anywhere in a sparse layout. Model the provider's
+// actual set independently, including cleanup after exhausting the budget.
+static void checkRefusals(const claw::vr::ContactTransfer::Mask& layout) {
+    using Transfer = claw::vr::ContactTransfer;
+    using Mode = Transfer::Mode;
+    for (int slot = 0; slot < static_cast<int>(layout.size()); ++slot) {
+        if (!layout[slot]) continue;
+        for (int hint : {-1, slot}) for (int declines = 1; declines <= 5; ++declines) {
+            Transfer work(1, 6, 3, Mode::full, {}, layout, hint);
+            Transfer::Mask installed{};
+            auto now = Transfer::Clock::time_point{};
+            int remaining = declines, groups = 0;
+            while (!work.done()) {
+                now += std::chrono::seconds(2);
+                ++groups;
+                const bool waiting = work.waiting(now);
+                assert(!waiting && !work.group().empty() && groups <= 20);
+                std::vector<std::int32_t> replies;
+                for (int i : work.group()) {
+                    assert(layout.at(i) && !installed[i]);
+                    const bool decline = work.append() && i == slot && remaining;
+                    if (decline) --remaining;
+                    installed[i] = work.append() && !decline;
+                    replies.push_back(installed[i]);
+                }
+                work.accept(replies, true, now);
+                assert(work.ledger == installed);
+            }
+            assert(!remaining && work.failed == (declines == 5));
+            if (!work.failed) {
+                assert(installed == layout && work.output() == std::vector<std::int32_t>{1});
+                continue;
+            }
+            assert(work.failedSlot == slot && work.output().size() == layout.size());
+            if (hint == slot) assert(installed == Transfer::Mask{});
+            Transfer cleanup(2, 6, 0, Mode::remove, installed, work.ledger);
+            while (!cleanup.done()) {
+                for (int i : cleanup.group()) {
+                    assert(installed.at(i));
+                    installed[i] = false;
+                }
+                cleanup.accept(std::vector<std::int32_t>(cleanup.group().size(), 1), true);
+            }
+            assert(!cleanup.failed && installed == Transfer::Mask{} && cleanup.ledger == installed);
+        }
+    }
+}
+
 // The external MorphBench check supplies an independent set of rest frames or
 // a captured game snapshot. Owner matrices are inverted here, just as in game.
 int main(int argc, char** argv) {
@@ -196,6 +244,7 @@ int main(int argc, char** argv) {
         const auto map = Transfer::readMap(layout, receivers, reservations);
         assert(map && map->complete);
         assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));
+        checkRefusals(map->accepted);
         // A real player transformation declined every initial append (27
         // slots). Exercise each layout and split a cold start from a reset.
         Transfer early(14, 6, 1, Mode::full, {}, map->accepted);

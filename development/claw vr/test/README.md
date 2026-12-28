@@ -392,6 +392,13 @@ and leave the provider DLL untouched. Slot 120 must fail. Check that the
 attempts start with 120 alone, and that no partial set gets acknowledged.
 Restore the original config before the positive controls.
 
+The native `claw-vr-contacts` test also refuses each active slot in turn.
+For each of 451 slots across four layouts, reject the first one to five
+placements, with and without a priority hint. A separate provider mask
+checks that confirmed placements are never appended twice. The fifth
+refusal requires a failed transfer and complete removal of its partial set.
+These 4,510 cases exercise registration logic independently of game timing.
+
 If this recurs, check the helper reason and outstanding ledger first.
 For a diagnostic repeat, keep the profile and scene fixed. Change only
 the pinned CLAW runtime to the build with `CLAW_TRACE_VR_POSE_ACK`.
