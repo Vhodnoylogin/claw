@@ -80,6 +80,11 @@ def verify_reload(step, sex, count, result, world, state, *, fresh=False):
     transition = state['ownedLoadTransition']
     intent = transition['loadIntent']
     original = state['ownedSaves']['claw-nord']
+    events = transition.get('events', [])
+    require(transition.get('beforeGame') == state['game'] == transition.get('afterGame')
+            and [e['data']['event'] for e in events] == ['preLoadGame', 'postLoadGame']
+            and all(e['topic'] == 'lifecycle' and type(e['seq']) is int for e in events)
+            and 0 < events[0]['seq'] < events[1]['seq'], 'Unverified load events or process change')
     require(saved['completed'] and saved['ownedByAttempt'] and transition['completed'] and intent['acknowledged']
             and transition['saveTag'] == intent['saveTag'] == 'claw-nord'
             and original['sourceGame'] == intent['game'] == state['game']

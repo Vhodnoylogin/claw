@@ -105,8 +105,11 @@ class ActiveViewTests(unittest.TestCase):
         pair = dict(ess=dict(sha256='a'*64), skse=dict(sha256='b'*64))
         intent = dict(acknowledged=True, saveTag='claw-nord', stem='pair', game=1, files=pair)
         original = dict(stem='pair', sourceGame=1, sourceWorldGeneration=1, files=pair)
-        state = dict(game=1, ownedSaves={'claw-nord': original}, ownedLoadTransition=dict(
-            completed=True, saveTag='claw-nord', worldGeneration=2, loadIntent=intent))
+        events = [dict(seq=i, topic='lifecycle', data=dict(event=name))
+                  for i, name in [(78, 'preLoadGame'), (93, 'postLoadGame')]]
+        transition = dict(completed=True, saveTag='claw-nord', worldGeneration=2, loadIntent=intent,
+                          beforeGame=1, afterGame=1, events=events)
+        state = dict(game=1, ownedSaves={'claw-nord': original}, ownedLoadTransition=transition)
 
         def control():
             return verify_reload(data.__getitem__, 'female', 108, result, 2, state)
@@ -132,6 +135,10 @@ class ActiveViewTests(unittest.TestCase):
                               (data['save_game']['save'], 'essSha256', 'f'*64),
                               (intent, 'files', dict(pair, skse=dict(sha256='c'*64))),
                               (intent, 'game', 2), (intent, 'acknowledged', False),
+                              (transition, 'beforeGame', 2), (transition, 'afterGame', 2),
+                              (transition, 'events', events[1:]), (transition, 'events', events * 2),
+                              (transition, 'events', events[::-1]), (events[0], 'seq', 93),
+                              (events[1], 'topic', 'other'), (events[1]['data'], 'event', 'newGame'),
                               (original, 'sourceWorldGeneration', 2), (original, 'stem', 'other'),
                               (data['load_game']['lifecycle'], 'worldGeneration', 1),
                               (data['load_game']['lifecycle'], 'pidChanged', True),
