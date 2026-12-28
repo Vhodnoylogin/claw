@@ -85,7 +85,7 @@ def settings(prefix):
         yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
 
 
-def steps(sex):
+def steps(sex, contacts=False):
     family, source, value, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
     yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
@@ -129,6 +129,8 @@ def steps(sex):
         for i in range(count):
             yield geometry(f'{direction}-{i}')
             yield tracked(f'{direction}-devices-{i}')
+        if contacts:
+            yield call(f'contacts {direction}', 'CLAWContactReadback', 'Read', 0, 0.2)
         if index == 0:
             yield call('timer-running', 'Quest', 'IsRunning', target=TIMER, expected=True)
             for name, output in [('morph', channel), ('torso', 'CLAWTorsoGirth')]:
@@ -151,6 +153,8 @@ def steps(sex):
         yield geometry(f'return-{i}')
         yield call(f'return timer-{i}', 'Quest', 'IsRunning', target=TIMER)
     yield call('final race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    if contacts:
+        yield call('contacts restored', 'CLAWContactReadback', 'Read', 0, 0.2)
     yield claw('final status', 'GetStatus', expected=5)
     yield call('final morph', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield claw('after-return-error', 'GetLastError', expected='')
@@ -159,16 +163,17 @@ def steps(sex):
     yield from settings('after ')
 
 
-def scenario(sex):
+def scenario(sex, contacts=False):
     return dict(name=f'CLAW VR {sex} timed Beast Form', schemaVersion=1, startMode='new-game',
-                cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex)))
+                cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex, contacts)))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sex', choices=INPUTS)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
     args = parser.parse_args()
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
-        json.dump(scenario(args.sex), dest, indent=2)
+        json.dump(scenario(args.sex, args.contacts), dest, indent=2)
         dest.write('\n')

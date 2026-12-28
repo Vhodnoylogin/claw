@@ -41,6 +41,33 @@ def verify_timer(states):
     require(not states[-1] and states == sorted(states, reverse=True), 'Timer still running or restarted')
 
 
+def verify_contacts(sex, expected, replies):
+    """The player alias may retain reserved indices after the receiving rig disappears."""
+    require(len(replies) == len(DIRECTIONS) + 1 and type(expected) is int and 0 < expected <= 128,
+            'Incomplete contact controls')
+    samples = []
+    for value in replies:
+        parts = value.split('|')
+        fields = dict(pair.split('=', 1) for pair in parts)
+        require(len(fields) == len(parts) and fields.keys() >= {'generation', 'ledger', 'status'},
+                'Ambiguous contact sample')
+        require(fields.get('sex') == str(int(sex == 'female')) and fields.get('active') == 'TRUE',
+                'Wrong player or inactive integration')
+        sample = {key: int(fields[key]) for key in ('status', 'generation', 'ledger')}
+        if 'busyRetries' in fields:
+            retries = int(fields['busyRetries'])
+            require(0 <= retries <= 20 and (sample['status'] != 8 or retries == 20), 'Invalid busy wait')
+            sample['busyRetries'] = retries
+        samples.append(sample)
+    active, back = samples[:-1], samples[-1]
+    require(any(s['status'] == 4 for s in active), 'No observed contact acknowledgment')
+    require(all(s['status'] in (4, 8) and s['ledger'] == expected for s in active)
+            and len({s['generation'] for s in active}) == 1, 'Incomplete or replaced contact bank')
+    require((back['status'], back['ledger']) in ((10, expected), (7, 0), (2, 0)),
+            'Player contacts still live or cleanup unconfirmed')
+    return dict(beast=active, human=back, reserved=back['status'] == 10)
+
+
 def verify(managed, report):
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -51,7 +78,8 @@ def verify(managed, report):
             and termination['identityVerified'] and termination['exitCode'] == 0
             and termination['forcedGameStop'] is False
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
-    expected = scenario(sex)
+    contact_count = report['installedProfile'].get('playerContactCount')
+    expected = scenario(sex, contacts=contact_count is not None)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     samples = {name: row for name, _, row in ag.extension_samples(
@@ -67,6 +95,10 @@ def verify(managed, report):
         (samples[f'return-{i}'] for i in range(RETURN_SAMPLES)), sex)
     verify_timer([step(f'return timer-{i}')['returned'] for i in range(RETURN_SAMPLES)])
     result['rig'] = verify_rig_log((run / 'evidence/CLAWDistribution.log').read_text(encoding='utf8').splitlines())
+    if contact_count is not None:
+        names = [name for name, _, _ in DIRECTIONS] + ['restored']
+        result['contacts'] = verify_contacts(sex, contact_count,
+            [step('contacts ' + name)['returned'] for name in names])
     result['meshes'] = {}
     for name, ids in PROBES.items():
         ref = report['playerProfile']['probes'][name]

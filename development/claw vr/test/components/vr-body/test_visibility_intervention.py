@@ -1,6 +1,8 @@
 import sys
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from visibility_intervention import check_series, HIDDEN, VISIBLE
@@ -22,6 +24,34 @@ def example():
         rows[f'{angle}-{side}-series-topology-raw'] = dict(
             status='ready', pid=10, nonce=index, epoch=1, schema='claw-vr-model-topology/8', sample=sample)
     return dict(game={'pid': 10}, measurements=rows)
+
+
+@unittest.skipUnless(find_spec("cv2"), "OpenCV needed for mirror comparison")
+class MirrorTest(unittest.TestCase):
+    def test_uniform_tiles_are_not_matches(self):
+        import numpy as np
+        from visibility_optics import central_agreement, patch_counts
+        source = np.zeros((200, 300), dtype=np.uint8)
+        source[32:128, 32:128] = np.random.default_rng(0).integers(256, size=(96, 96))
+        self.assertEqual(patch_counts(source, source, [32, 150], [32]), dict(total=2, scored=1, matched=1))
+        self.assertEqual(patch_counts(source, np.zeros_like(source), [32], [32])['matched'], 0)
+        with self.assertRaises(ValueError):
+            patch_counts(source, source, [0], [32])
+        uniform = np.zeros((2880, 2748), dtype=np.uint8)
+        with self.assertRaisesRegex(ValueError, 'Uninformative'):
+            central_agreement(uniform, uniform)
+
+    def test_tracking_change_can_precede_the_pixels(self):
+        import numpy as np
+        import visibility_optics as opt
+        frame = np.zeros((2880, 2748), dtype=np.uint8)
+        with patch.object(opt, 'points', return_value=None), patch.object(opt, 'displacement') as movement:
+            for shift in [(0, 0), (0, 639), (30, -639), (0, float('nan'))]:
+                movement.return_value = shift
+                with self.assertRaises(ValueError):
+                    opt.held_comparison(None, frame, frame, 25)
+            movement.return_value = (.1, -638.7)
+            self.assertEqual(opt.held_comparison(None, frame, frame, 25)['center']['scored'], 0)
 
 
 class VisibilityTest(unittest.TestCase):

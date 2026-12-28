@@ -118,6 +118,81 @@ class ContactWindowTests(unittest.TestCase):
     node = 'CLAWContactNoseReceiver'
     kind = 'CBPCPlayerCollisionWithFemaleEvent'
 
+    def test_directed_moves_touch_only_one_controller_at_a_time(self):
+        from contact_scene import TARGETS, controls, frame
+
+        rest = frame()
+        expected = controls()
+        self.assertIsNone(expected['final listener'])
+        for slot, (name, side, xyz) in TARGETS.items():
+            pose = frame(side, xyz)
+            self.assertEqual([k for k in pose if rest[k] != pose[k]], [side])
+            self.assertEqual(pose[side]['controller'], rest[side]['controller'])
+            self.assertIsNone(expected[f'{slot} far events'])
+            self.assertEqual(expected[f'{slot} held events'][1], 'CLAWContact' + name + 'Receiver')
+
+    def test_head_and_muzzle_require_distinct_leaves_under_the_same_parent(self):
+        from contact_scene import check_receivers
+
+        nodes = {profiles.HEAD: 'Head', 'Nose': profiles.NOSE, 'Unused': 'Other'}
+        slots = [[profiles.HEAD]] + [None] * 19 + [[profiles.HEAD]]
+        head = dict(name='Head', parent=dict(name=profiles.HEAD), world=dict(scale=1.))
+        nose = dict(head, name=profiles.NOSE)
+        stats = check_receivers(dict(nodes=[head, nose]), slots, nodes)
+        self.assertEqual(stats['activeReceiverNames'], 2)
+        for rows in ([head], [nose, nose], [head, nose, nose], [head, dict(nose, world=None)],
+                     [head, dict(nose, parent=dict(name='Nose'))]):
+            with self.assertRaises(ValueError):
+                check_receivers(dict(nodes=rows), slots, nodes)
+
+    def test_observer_only_counts_new_callbacks(self):
+        from probe_windows import callback_batches, check_holds, compare_callbacks
+
+        event = dict(sequence=1, observedNs=15, senderForm=42, name=self.kind, stringArg=self.node,
+                     numberArg=0.3241666555404663)
+
+        def sample(label, status, last, rows, **changes):
+            data = dict(moduleLoaded=True, sinkReady=True, dropped=0, unattributed=0,
+                        contentionDropsSinceLoad=0, events=rows, count=len(rows), sequence=len(rows),
+                        status=status, windowStartNs=10, windowEndNs=last)
+            return label, dict(targetFormId=42), dict(cbpc=data | changes)
+
+        arm = sample('start', 'armed', 10, [])
+        far = sample('control', 'no_matching_events', 12, [])
+        hand = sample('probe', 'observed', 20, [event])
+        later = sample('repeat', 'observed', 30, [event])
+        self.assertEqual(dict(callback_batches([arm, far, hand, later])),
+                         dict(start=[], control=[], probe=[event], repeat=[]))
+        targets = {'probe': (self.kind, self.node), 'repeat': None}
+        self.assertEqual(check_holds([arm, hand, later], targets, 7)['repeat']['held'], [])
+        for wrong, duration in ((targets, 4), (targets, 11), (dict(targets, probe=None), 7),
+                                (dict(targets, probe=(self.kind, 'other')), 7),
+                                (dict(targets, repeat=(self.kind, self.node)), 7)):
+            with self.assertRaises(ValueError):
+                check_holds([arm, hand, later], wrong, duration)
+        live = [sample('start', 'armed', 10, []),
+                sample('held', 'observed', 4100, [dict(event, observedNs=2010)])]
+        matching = [(2, 42, self.kind, self.node, 0.32416666)]
+        self.assertEqual(compare_callbacks(live, matching),
+                         dict(callbacks=1, maxDeliveryOffsetNs=10))
+        for wrong in ([], matching * 2, [(2, 43, self.kind, self.node, 0.32416666)],
+                      [(2, 42, self.kind, 'other', 0.32416666)], [(5, 42, self.kind, self.node, 0.32416666)],
+                      [(2, 42, self.kind, self.node, 0.3241667)]):
+            with self.assertRaises(ValueError):
+                compare_callbacks(live, wrong)
+        for bad in (dict(dropped=1), dict(unattributed=1), dict(contentionDropsSinceLoad=1),
+                    dict(windowStartNs=12), dict(sequence=2), dict(sinkReady=False),
+                    dict(moduleLoaded=False), dict(windowEndNs=11)):
+            with self.assertRaises(ValueError):
+                list(callback_batches([arm, far, sample('bad', 'observed', 20, [event], **bad)]))
+        for wrong in (dict(senderForm=43), dict(observedNs=11), dict(sequence=2)):
+            with self.assertRaises(ValueError):
+                list(callback_batches([arm, far, sample('bad', 'observed', 20, [event | wrong])]))
+        for bad in ([hand], [arm, arm], [arm, hand, far], [arm, hand, sample(
+                'repeat', 'observed', 30, [dict(event, stringArg='wrong')])]):
+            with self.assertRaises(ValueError):
+                list(callback_batches(bad))
+
     def fixture(self, *, other=40., target=4., far=50., generation=2, scale=2.):
         from probe_windows import ContactWindows
 
@@ -140,23 +215,31 @@ class ContactWindowTests(unittest.TestCase):
         for event in [(250, 42, self.kind, self.node), (450, 43, self.kind, self.node),
                       (450, 42, 'CBPCPlayerCollisionWithMaleEvent', self.node),
                       (450, 42, self.kind, 'CLAWContactChestReceiver')]:
-            w.events.append(event)
+            w.events.append((*event, 0.2))
         self.assertFalse(w.check(self.probe)['confirmed'])
         w.consume(f'CLAW CBPC event 401 42 {self.kind} {self.node} 0.2\n')
         result = w.check(self.probe)
         self.assertTrue(result['confirmed'])
         self.assertEqual((result['closestEventUs'], result['maxPairDelayUs']), (1, 3))
-        w.events.append((150, 42, self.kind, self.node))
+        w.events.append((150, 42, self.kind, self.node, 0.2))
         self.assertFalse(w.check(self.probe)['confirmed'])
+
+    def test_holds_are_selected_before_looking_at_events(self):
+        w = self.fixture()
+        self.assertEqual(w.stationary(42, 100), [(100, 200), (300, 500)])
+        w.events.append((400, 42, self.kind, self.node, 0.2))
+        self.assertEqual(w.stationary(42, 150), [(300, 500)])
+        self.assertEqual(w.stationary(20, 100), [])
+        self.assertEqual(self.fixture(generation=3).stationary(42, 100), [(100, 200), (300, 500)])
 
     def test_isolation_scale_and_geometry_are_independent_of_replies(self):
         for option in [dict(far=4.), dict(target=9.), dict(other=0.), dict(scale=.5)]:
             with self.subTest(option):
                 w = self.fixture(**option)
-                w.events.append((400, 42, self.kind, self.node))
+                w.events.append((400, 42, self.kind, self.node, 0.2))
                 self.assertFalse(w.check(self.probe)['confirmed'])
         w = self.fixture()
-        w.events.append((400, 42, self.kind, self.node))
+        w.events.append((400, 42, self.kind, self.node, 0.2))
         self.assertFalse(w.check(dict(self.probe, hand='right'))['confirmed'])
 
     def test_rejects_mixed_identity_stale_token_and_truncation_during_measurement(self):
