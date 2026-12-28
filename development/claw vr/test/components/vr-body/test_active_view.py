@@ -153,6 +153,50 @@ class ActiveViewTests(unittest.TestCase):
                 control()
             row[key] = old
 
+    def test_previous_build_fixture_cannot_reseed_the_morph_or_rebind_the_player(self):
+        from player_scene import scenario
+        from player_run import verify_fixture
+        pin = dict(saveStem='Autotest_old_claw_nord', essSha256='a'*64, skseSha256='b'*64)
+        spec = scenario('female', True, 'before', pin)
+        self.assertEqual(spec['fixture'], pin)
+        self.assertNotIn('startMode', spec)
+        calls = [row['args'].get('function') for row in spec['steps']]
+        for setter in ('SetBodyMorph', 'ConfigureMorphFamily', 'Refresh'):
+            self.assertNotIn(setter, calls)
+        self.assertEqual(calls.count('Cast'), 1)
+        self.assertFalse(any(row['name'] in ('save_game', 'load_game') for row in spec['steps']))
+        self.assertIn('checkpoint input returned', [row['name'] for row in spec['steps']])
+        for bad in (dict(pin, saveStem='../old'), dict(pin, essSha256='a'), dict(pin, skseSha256='')):
+            with self.assertRaises(ValueError):
+                scenario('female', True, 'before', bad)
+        with self.assertRaises(ValueError):
+            scenario('female', True, False, pin)
+        events = [dict(topic='lifecycle', data={'event': v}, seq=i)
+                  for i, v in enumerate(['preLoadGame', 'postLoadGame'], 2)]
+        transition = dict(mode='fixture', beforeGame=3, afterGame=3, events=events, completed=True, worldGeneration=1)
+        intent = dict(game=3, fixture=pin, acknowledged=True, requestAttempted=True)
+        state = dict(game=3, fixture=pin, ownedWorldGeneration=1, initialWorldTransition=transition,
+                     gameplayBootstrap=dict(loadedFixture=True), initialFixtureLoadIntent=intent)
+        reply = 'sex=1|active=TRUE|generation=6|ledger=0|status=0'
+        result = dict(rig={'leases': 1}, contacts={'beast': [{'generation': 9}]})
+
+        def check(value=reply, previous=0):
+            return verify_fixture(state, pin, 'female', previous, value, result)
+
+        self.assertEqual(check()['ledger'], 0)
+        dormant = reply.replace('ledger=0|status=0', 'ledger=108|status=10')
+        self.assertEqual(check(dormant, 108)['ledger'], 108)
+        for bad in (reply.replace('TRUE', 'False'), dormant, reply.replace('generation=6', 'generation=10')):
+            with self.assertRaises(ValueError):
+                check(bad)
+        for row, field, bad in ((intent, 'game', 4), (intent, 'fixture', dict(pin, saveStem='other')),
+                                (transition, 'afterGame', 4), (transition, 'events', events[1:]),
+                                (transition, 'worldGeneration', 2), (state['gameplayBootstrap'], 'loadedFixture', False)):
+            old, row[field] = row[field], bad
+            with self.assertRaises(ValueError):
+                check()
+            row[field] = old
+
     def test_contact_controls_are_opt_in_and_reserved_slots_are_not_live(self):
         from player_run import verify_contacts
         from player_scene import DIRECTIONS, scenario

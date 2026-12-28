@@ -201,6 +201,18 @@ complete return to human form. The first-use path starts with no reserved
 indices. The second-use path must carry all previous reservations across
 the load until a complete replacement is accepted.
 
+To check an upgrade in a **new process**, keep the original test pair
+until the second run finishes. Take `saveStem`, `essSha256` and `skseSha256`
+from that owned save's receipt and put these three strings in a private
+JSON object. Point Autotest's `fixture_dir` at the directory containing the
+two verified files. Add `--fixture PIN.json` to the generator and checker
+with the original `--reload before` or `--reload after` timing. Leave
+`--contacts` on the generator. Use the new DLL and scripts with the same
+model, profile and load order. The test reads the persisted input, family
+and reservations before transforming. It never seeds the input or calls
+Refresh during initialization. Verify the hashes of both original files
+after the managed restoration.
+
 ## Looking down from the werewolf torso
 
 Use the disposable TEST VR female 3BA scene in QASmoke. Confirm the exact player,

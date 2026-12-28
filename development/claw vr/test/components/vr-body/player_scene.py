@@ -1,6 +1,7 @@
 """Build a disposable VR player scenario for Autotest. Never starts MO2 or the game."""
 import argparse
 import json
+import re
 from math import cos, radians, sin
 from pathlib import Path
 
@@ -120,8 +121,7 @@ def first_cycle(sex):
 
 def before_reload(sex, timing):
     """Save a human. No live handle or geometry crosses the load."""
-    _, source, value, channel = INPUTS[sex]
-    key = (PLAYER, source, KEY)
+    key = (PLAYER, INPUTS[sex][1], KEY)
     if timing == 'before':
         yield settled('fresh world settled', .3503)
         yield call('fresh human bank', 'CLAWContactReadback', 'Read', 0, 0.2)
@@ -134,15 +134,20 @@ def before_reload(sex, timing):
     yield checkpoint('load_game', {'lifecycle.worldReady': True, 'lifecycle.pidChanged': False,
                                    'lifecycle.generationChanged': True, 'lifecycle.oldReferenceTagsInvalidated': True,
                                    'lifecycle.destinationCell.editorId': 'RealmLorkhan'}, 120)
+    yield from loaded_human(sex)
+
+
+def loaded_human(sex):
+    family, source, value, channel = INPUTS[sex]
     yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
     yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
-    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', *key, expected=value)
-    yield claw('reloaded family', 'GetMorphFamily', expected=INPUTS[sex][0])
+    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY, expected=value)
+    yield claw('reloaded family', 'GetMorphFamily', expected=family)
     yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
-def steps(sex, contacts=False, reload=False):
+def steps(sex, contacts=False, reload=False, *, pinned=False):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -153,16 +158,20 @@ def steps(sex, contacts=False, reload=False):
     yield tracked('tracked devices')
     yield call('race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
     yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
-    yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
-    yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
-    yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
-    yield claw('bound', 'GetStatus', expected=5, wait=30)
-    yield claw('refresh', 'Refresh', expected=True)
-    yield claw('human', 'GetStatus', expected=5, wait=30)
-    yield claw('family', 'GetMorphFamily', expected=family)
+    if pinned:
+        # Inspect the previous build's save before any script can seed it again.
+        yield from loaded_human(sex)
+    else:
+        yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
+        yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
+        yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
+        yield claw('bound', 'GetStatus', expected=5, wait=30)
+        yield claw('refresh', 'Refresh', expected=True)
+        yield claw('human', 'GetStatus', expected=5, wait=30)
+        yield claw('family', 'GetMorphFamily', expected=family)
     yield claw('human-error', 'GetLastError', expected='')
     yield from settings('before ')
-    if reload:
+    if reload and not pinned:
         yield from before_reload(sex, reload)
     yield geometry('human meshes')
     yield from activate(sex)
@@ -230,15 +239,33 @@ def observe(sex, contacts):
     yield from settings('after ')
 
 
-def scenario(sex, contacts=False, reload=False):
+def scenario(sex, contacts=False, reload=False, fixture=None):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
-    return dict(name=name, schemaVersion=1, startMode='new-game',
-                cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex, contacts, reload)))
+    start = {'startMode': 'new-game'}
+    if fixture is not None:
+        if (reload not in ('before', 'after') or not isinstance(fixture, dict)
+                or set(fixture) != {'saveStem', 'essSha256', 'skseSha256'}
+                or not all(isinstance(v, str) for v in fixture.values())
+                or not re.fullmatch('[a-zA-Z0-9_-]+', fixture['saveStem'])
+                or not all(re.fullmatch('[a-f0-9]{64}', fixture[k+'Sha256']) for k in ('ess', 'skse'))):
+            raise ValueError('Expected a pinned human save and its original transformation stage')
+        start = {'fixture': fixture}
+        name += ' from ' + reload + ' the first transformation'
+    return dict(name=name, schemaVersion=1, **start, cell='RealmLorkhan', requireSaveCustody=True,
+                steps=list(steps(sex, contacts, reload, pinned=fixture is not None)))
 
 
 def reload_option(parser):
+    def load_pin(path):
+        pin = json.loads(Path(path).read_bytes())
+        if not isinstance(pin, dict):
+            raise argparse.ArgumentTypeError('Expected a JSON object with the two save hashes')
+        return pin
+
     parser.add_argument('--reload', nargs='?', choices=('before', 'after'), const='after',
                         help='Save and load the human before the first transformation or after it expires')
+    parser.add_argument('--fixture', type=load_pin,
+                        help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
 
 
 if __name__ == '__main__':
@@ -248,7 +275,7 @@ if __name__ == '__main__':
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
     reload_option(parser)
     args = parser.parse_args()
-    spec = scenario(args.sex, args.contacts, args.reload)
+    spec = scenario(args.sex, args.contacts, args.reload, args.fixture)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')
