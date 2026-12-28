@@ -120,10 +120,13 @@ from the repository root for each sex and case, with a new output file.
 python -B development/claw/test/python/integration/gravity_player.py CASE REFERENCE CATALOG SCENARIO
 ```
 
-Use `both`, `abdomen`, `breast`, and `static` for the four installer routes,
-`zero` for both options with the five gravity factors at zero, and
-`offline` for both options without the provider. The last case runs in the
-game. The generator checks the selected drivers against the reference.
+Use `both`, `abdomen`, `breast`, and `static` for the four installer routes.
+Use `zero`, `abdomenzero` and `breastzero` to test the corresponding active
+drivers with only their gravity removed. The last control applies to the
+female model only. For `baseline`, select both options and substitute
+only the earlier XMLs with vertical damping 0.65. Use `offline` for both
+options in game without the provider. The generator checks the selected
+drivers and damping against the reference.
 It does not launch anything. Check the generated scenario against the
 matching disposable profile before the managed run. The female case
 changes sex in the disposable world. Both cases use the vanilla spell and
