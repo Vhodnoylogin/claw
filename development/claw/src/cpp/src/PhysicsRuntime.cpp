@@ -114,6 +114,8 @@ struct PhysicsBinding {
     std::optional<claw::PhysicsContactRoute> poseRoute;
 #if defined(CLAW_VR_CONTACTS)
     std::shared_ptr<claw::vr::ContactTransfer> transfer;
+    std::uint32_t contactFailures{};
+    std::int32_t refusedSlot{-1};
 #endif
     claw::physics::VRPoseOffer poseOffer;
     std::vector<claw::physics::Capsule> offeredCapsules;
@@ -1305,6 +1307,10 @@ bool registerPhysics(RE::Actor* actor, std::int32_t generation,
         if (ticket.admission == claw::PhysicsAdmission::renewal && previous != physicsBindings.end()) {
             auto& binding = previous->second;
             binding.registration = ticket.request; binding.generation = generation;
+#if defined(CLAW_VR_CONTACTS)
+            binding.refusedSlot = -1;
+            binding.contactFailures = 0;
+#endif
             binding.authorityRevision = state.physicsAuthority.revision();
             binding.ready = false; binding.delivered = false;
 #if defined(CLAW_PHYSICS_MODEL_HEADER)
@@ -1718,30 +1724,35 @@ std::int32_t beginContactTransfer(RE::StaticFunctionTag*, RE::Actor* actor, std:
         std::int32_t token, std::int32_t previous, std::vector<RE::BSFixedString> nodes, std::vector<bool> ledger) {
 #if defined(CLAW_VR_CONTACTS)
     using Transfer = claw::vr::ContactTransfer;
+    const auto refused = [&](std::string_view reason) {
+        SKSE::log::warn("CLAW contacts refused actor={:08X} generation={} token={} reason={}",
+            actor ? actor->GetFormID() : 0, generation, token, reason);
+        return 0;
+    };
     if (!currentWorld().vr || !actor || generation < 0 || token < 0 || previous < 0 ||
-        nodes.size() != Transfer::slots || ledger.size() != nodes.size()) return 0;
+        nodes.size() != Transfer::slots || ledger.size() != nodes.size()) return refused("arguments");
     std::lock_guard lock(actors().mutex);
     auto current = boundPhysics(*actor);
-    if (!current || !currentWorld().enabled || !current->authority.cleanupAllowed(current->owner)) return 0;
+    if (!current || !currentWorld().enabled || !current->authority.cleanupAllowed(current->owner)) return refused("owner");
     auto& binding = current->binding;
-    if (!binding.poseRoute || binding.transfer) return 0;
+    if (!binding.poseRoute || binding.transfer) return refused(binding.transfer ? "ticket-busy" : "route");
     if (token && (physicsSnapshot(actor, generation, token) != &binding || !binding.poseOffer.claimed ||
-        binding.offeredCapsules.size() != nodes.size())) return 0;
+        binding.offeredCapsules.size() != nodes.size())) return refused("offer");
     const auto& layout = compiledPhysicsModel(binding.female, *binding.poseRoute).slots;
     const auto map = Transfer::readMap(layout, nodes, ledger);
-    if (!map) return 0;
+    if (!map) return refused("receiver-map");
     const auto& saved = map->accepted;
     auto selected = saved;
     if (token)
         for (std::size_t i = 0; i < layout.size(); ++i) selected[i] = layout[i].active;
     auto mode = token ? Transfer::Mode::full : Transfer::Mode::remove;
     if (token && map->complete && previous && binding.poseBaseSnapshot == static_cast<std::uint32_t>(previous)) {
-        if (!Transfer::selectChanges(binding.poseChangedSlots, saved, selected)) return 0;
+        if (!Transfer::selectChanges(binding.poseChangedSlots, saved, selected)) return refused("delta");
         mode = Transfer::Mode::delta;
     }
     static std::int32_t next = 1;
-    if (next == std::numeric_limits<std::int32_t>::max()) return 0;
-    binding.transfer = std::make_shared<Transfer>(next++, generation, token, mode, saved, selected);
+    if (next == std::numeric_limits<std::int32_t>::max()) return refused("ticket-limit");
+    binding.transfer = std::make_shared<Transfer>(next++, generation, token, mode, saved, selected, binding.refusedSlot);
     return binding.transfer->id;
 #else
     return 0;
@@ -1763,7 +1774,10 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
     {
         std::lock_guard lock(actors().mutex);
         auto current = boundPhysics(*actor);
-        if (!current || !current->binding.transfer || current->binding.transfer->id != ticket) return {-1};
+        if (!current || !current->binding.transfer || current->binding.transfer->id != ticket) {
+            SKSE::log::warn("CLAW contacts lost ticket actor={:08X} id={}", actor->GetFormID(), ticket);
+            return {-1};
+        }
         auto& binding = current->binding;
         auto& work = *binding.transfer;
         const auto token = work.token;
@@ -1776,6 +1790,7 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
                 base->GetSex() == (binding.female ? RE::SEX::kFemale : RE::SEX::kMale) &&
                 physicsSnapshot(actor, work.generation, token) == &binding && binding.poseOffer.claimed &&
                 binding.offeredCapsules.size() == claw::vr::ContactTransfer::slots &&
+                actor->loadedData && actor->loadedData->data3D.get() == root &&
                 reinterpret_cast<std::uintptr_t>(root) == binding.observation.root;
         }
         if (work.pending) {
@@ -1784,26 +1799,53 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 #if defined(CLAW_TRACE_VR_POSE_ACK)
             SKSE::log::info("CLAW contacts replies actor={:08X} id={} token={} append={} confirmed={} declined={} unknown={}",
                 actor->GetFormID(), ticket, token, work.append(), std::count(replies.begin(), replies.end(), 1),
-                std::count(replies.begin(), replies.end(), 0), std::count(replies.begin(), replies.end(), -1));
+                std::count(replies.begin(), replies.end(), 0), std::count_if(replies.begin(), replies.end(), [](auto v) { return v < 0; }));
 #endif
+            const auto retries = work.retryCount();
             work.accept(replies, live);
+            if ((work.failed || work.retryCount() != retries) &&
+                (binding.contactFailures < 3 || binding.contactFailures % 32 == 0)) {
+                const auto accepted = std::count(replies.begin(), replies.end(), 1);
+                const auto declined = std::count(replies.begin(), replies.end(), 0);
+                const auto slot = work.failed ? work.failedSlot : work.group().front();
+                SKSE::log::info("CLAW contacts {} actor={:08X} id={} token={} operation={} slot={} reason={} confirmed={} declined={} unknown={} live={} reserved={} retries={}",
+                    work.failed ? "failed" : "waiting", actor->GetFormID(), ticket, token, work.operation(), slot,
+                    work.failed ? work.failure : "declined", accepted, declined, replies.size() - accepted - declined,
+                    live, std::count(work.ledger.begin(), work.ledger.end(), true), work.retryCount());
+            }
             work.pending.reset();
         }
-        if (!live) work.failed = true;
+        if (!live && !work.failed) {
+            SKSE::log::warn("CLAW contacts revoked actor={:08X} id={} token={} authorized={}", actor->GetFormID(), ticket, token, authorized);
+            work.fail("revoked");
+        }
+        if (work.waiting(claw::vr::ContactTransfer::Clock::now())) return {};
         if (!work.done()) {
             const auto& layout = compiledPhysicsModel(binding.female, *binding.poseRoute).slots;
             append = work.append();
             for (auto slot : work.group()) {
                 const RE::BSFixedString node{layout[slot].node.c_str()};
                 const auto value = append ? binding.offeredCapsules[slot] : claw::physics::Capsule{};
-                if (!root->GetObjectByName(node) || (append && !(value.radius > 0.0))) {
-                    work.failed = true;
+                const bool found = root->GetObjectByName(node) != nullptr;
+                if (!found || (append && !(value.radius > 0.0))) {
+                    work.fail(found ? "radius" : "node", slot);
+                    SKSE::log::warn("CLAW contacts invalid actor={:08X} id={} slot={} reason={}",
+                        actor->GetFormID(), ticket, slot, work.failure);
                     break;
                 }
                 calls.push_back({node, slot, value});
             }
         }
         if (work.done()) {
+            if (work.failed) {
+                if (work.append() && work.failure == "declined") binding.refusedSlot = work.failedSlot;
+                ++binding.contactFailures;
+            } else if (token && (binding.contactFailures || work.retryCount())) {
+                SKSE::log::info("CLAW contacts recovered actor={:08X} id={} token={} failures={} retries={}",
+                    actor->GetFormID(), ticket, token, binding.contactFailures, work.retryCount());
+                binding.contactFailures = 0;
+                binding.refusedSlot = -1;
+            }
             auto results = work.output();
             binding.transfer.reset();
             return results;

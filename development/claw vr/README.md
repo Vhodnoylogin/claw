@@ -162,10 +162,13 @@ responded at the spine and tail. These observations cover CBPC events
 on the tested bodies. They do not establish feedback in a physical
 controller or the force of a touch.
 
-One [separate view test](test/README.md#when-the-player-has-no-contact-areas)
-failed to register the player areas. A fresh run with the same inputs
-succeeded. Until the cause is known, treat this overlay as experimental.
-The body and paws work independently of it.
+During a transformation, CBPC can initially decline every contact even
+when the body is ready. CLAW now tries one declined area again after a
+short delay and fills in the gaps when it succeeds. It keeps confirmed
+areas and checks that the actor and body are still current. A persistent
+refusal cancels the attempt. The body and paws still work independently.
+See the [registration checks](test/README.md#when-the-player-has-no-contact-areas)
+for the limits of this recovery.
 
 The [vertex ranges](resources/contact-support.json) describe the supported
 NIF and TRI revisions. The native adapter reads each geometry's indexed skin
