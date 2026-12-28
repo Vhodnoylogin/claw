@@ -191,13 +191,15 @@ Keep the world guards between contact reads. A menu can emit pairs of
 `WSActivateRollover` events each frame even without an open dialog.
 In the launch control, 354 new events exceeded the 256-entry buffer in
 9.7 seconds. Reject any gap before drawing conclusions about a load.
-The first transformation expires normally before saving. Clear the test
-morph, observe zero, then load the owned ESS and SKSE pair. Verify that
-the same process restores the input in a new world. All geometry probes
-belong to that world. Check the provider and the evidence envelope against
-the final owned world for every inventory and mesh probe, including the
-human baseline and return. Require a second transformation, a new live
-contact acknowledgment and a second complete return to human form.
+For `--reload after`, let the first transformation expire before saving.
+For both cases, clear the test morph after saving, observe zero, then load
+the owned ESS and SKSE pair. Verify that the same process restores the
+input in a new world. Check the provider and the evidence envelope against
+that world for each of the 93 geometry probes, including the human baseline
+and return. Require a new live contact acknowledgment in beast form and a
+complete return to human form. The first-use path starts with no reserved
+indices. The second-use path must carry all previous reservations across
+the load until a complete replacement is accepted.
 
 ## Looking down from the werewolf torso
 
