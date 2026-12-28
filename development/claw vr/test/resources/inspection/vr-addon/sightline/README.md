@@ -1,5 +1,8 @@
 # TEST VR sightline isolation
 
+For the current player mesh, see the [0.15.0 torso fur comparison](torso-fur-015.md).
+The earlier QASmoke controls below describe the original reference mesh.
+
 Use the 3BA player in the controlled QASmoke review. Preserve the VRIK DLL,
 the third-person and first-person equipment records, the original TRI files,
 the camera and game pose, skin, animation sources, and actor weight. A menu

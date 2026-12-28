@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import re
 
 from active_view import compare
 from check_view import require
@@ -68,7 +69,33 @@ def verify_contacts(sex, expected, replies):
     return dict(beast=active, human=back, reserved=back['status'] == 10)
 
 
-def verify(managed, report):
+def verify_reload(step, sex, count, result, world):
+    """A successful new ledger alone cannot establish recovery of the saved player."""
+    def returned(name):
+        return step(name)['returned']
+
+    saved, loaded = step('save_game')['save'], step('load_game')['lifecycle']
+    require(saved['completed'] and saved['ownedByAttempt'] and
+            all(re.fullmatch('[a-f0-9]{64}', saved[k]) for k in ('essSha256', 'skseSha256'))
+            and loaded['worldReady'] and not loaded['pidChanged'] and loaded['generationChanged']
+            and loaded['oldReferenceTagsInvalidated'] and loaded['worldGeneration'] == world
+            and loaded['destinationCell']['editorId'] == saved['cell']['editorId'] == 'RealmLorkhan',
+            'Unverified save pair or load boundary')
+    require(returned('checkpoint input absent') == 0 and returned('checkpoint input returned') == returned('source') > 0
+            and returned('first morph') == returned('first applied') == result['morph']
+            and result['rig']['leases'] == 2, 'Missing reactivation of the saved player')
+    first = [returned(f'first bank {i}') for i in range(len(DIRECTIONS))]
+    before = verify_contacts(sex, count, first + [returned('first bank restored')])
+    dormant = verify_contacts(sex, count, first + [returned('reloaded human bank')])['human']
+    if before['reserved']:
+        require(dormant['status'] == 10
+                and before['beast'][0]['generation'] < before['human']['generation']
+                < dormant['generation'] <= result['contacts']['beast'][0]['generation'],
+                'Saved reservations vanished or an old contact generation was reused')
+    return dict(before=before, humanAfterLoad=dormant, world=world)
+
+
+def verify(managed, report, *, reload=False):
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
     state = ag.read(run / 'state.json')
@@ -79,7 +106,7 @@ def verify(managed, report):
             and termination['forcedGameStop'] is False
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
     contact_count = report['installedProfile'].get('playerContactCount')
-    expected = scenario(sex, contacts=contact_count is not None)
+    expected = scenario(sex, contacts=contact_count is not None, reload=reload)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     samples = {name: row for name, _, row in ag.extension_samples(
@@ -120,6 +147,9 @@ def verify(managed, report):
         require(value == step(name + ' applied')['returned'] and step('post ' + name)['returned'] == 0
                 and (name != 'morph' or value > 0), 'Incorrect morph lifecycle')
         result[name] = value
+    if reload:
+        world = step(holds[0])['evidence']['worldGeneration']
+        result['checkpoint'] = verify_reload(step, sex, contact_count, result, world)
     return result
 
 
@@ -127,5 +157,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('managed', type=Path)
     parser.add_argument('reference', type=Path)
+    parser.add_argument('--reload', action='store_true', help='Expect the owned contact reload test')
     args = parser.parse_args()
-    print(json.dumps(verify(args.managed, ag.read(args.reference)), indent=2, allow_nan=False))
+    print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload), indent=2, allow_nan=False))

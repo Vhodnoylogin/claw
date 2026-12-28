@@ -85,8 +85,47 @@ def settings(prefix):
         yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
 
 
-def steps(sex, contacts=False):
-    family, source, value, channel = INPUTS[sex]
+def checkpoint(action, checks, timeout):
+    request = dict(action=action, scope='owned-disposable-profile', saveTag='claw-nord')
+    return step(action, 'platform', dict(operation='input.perform', request=request), checks, timeout=timeout)
+
+
+def before_reload(sex):
+    """Save the human after natural expiry. No live handle or geometry crosses the load."""
+    _, source, value, channel = INPUTS[sex]
+    key = (PLAYER, source, KEY)
+    for row in activate(sex):
+        yield dict(row, name='first ' + row['name'])
+    yield claw('first morph', 'GetOwnMorph', channel)
+    yield call('first applied', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER)
+    for i in range(len(DIRECTIONS)):
+        yield call(f'first bank {i}', 'CLAWContactReadback', 'Read', 0, 3.0 if i == 0 else 1.0)
+    yield call('first timer', 'Quest', 'IsRunning', target=TIMER, expected=True)
+    yield call('first Nord', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=180)
+    yield claw('first back', 'GetStatus', expected=5, wait=30)
+    yield call('first cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
+    # The normal timer can still be running when the Nord race first returns.
+    yield call('first bank restored', 'CLAWContactReadback', 'Read', 0, 3.0)
+    yield call('first expiry', 'Quest', 'IsRunning', target=TIMER, expected=False)
+    yield checkpoint('save_game', {'save.completed': True, 'save.ownedByAttempt': True,
+                                   'save.cell.editorId': 'RealmLorkhan'}, 60)
+    yield call('clear checkpoint input', 'NiOverride', 'ClearBodyMorph', *key)
+    yield call('checkpoint input absent', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
+    yield checkpoint('load_game', {'lifecycle.worldReady': True, 'lifecycle.pidChanged': False,
+                                   'lifecycle.generationChanged': True, 'lifecycle.oldReferenceTagsInvalidated': True,
+                                   'lifecycle.destinationCell.editorId': 'RealmLorkhan'}, 120)
+    yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
+    yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
+    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', *key, expected=value)
+    yield claw('reloaded family', 'GetMorphFamily', expected=INPUTS[sex][0])
+    yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
+    yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
+
+
+def steps(sex, contacts=False, reload=False):
+    if reload and not contacts:
+        raise ValueError('The checkpoint scenario requires contacts')
+    family, source, value, _ = INPUTS[sex]
     key = (PLAYER, source, KEY)
     yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
                {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, timeout=8)
@@ -103,7 +142,14 @@ def steps(sex, contacts=False):
     yield claw('family', 'GetMorphFamily', expected=family)
     yield claw('human-error', 'GetLastError', expected='')
     yield from settings('before ')
+    if reload:
+        yield from before_reload(sex)
     yield geometry('human meshes')
+    yield from activate(sex)
+    yield from observe(sex, contacts)
+
+
+def activate(sex):
 
     # A new-game quest can still be starting when the world first becomes readable.
     ready = step('initial world settled', 'inspect', {'kind': 'scene'},
@@ -123,6 +169,11 @@ def steps(sex, contacts=False):
     yield claw('GetLastError', 'GetLastError', expected='')
     for command in ('GetAppliedCoatPattern', 'GetCoatPatternStatus', 'GetHumanWeight', 'GetBeastWeight'):
         yield claw(command, command)
+
+
+def observe(sex, contacts):
+    _, source, _, channel = INPUTS[sex]
+    key = (PLAYER, source, KEY)
     for index, (direction, angle, count) in enumerate(DIRECTIONS):
         if index:
             yield from gaze(angle, index)
@@ -163,9 +214,10 @@ def steps(sex, contacts=False):
     yield from settings('after ')
 
 
-def scenario(sex, contacts=False):
-    return dict(name=f'CLAW VR {sex} timed Beast Form', schemaVersion=1, startMode='new-game',
-                cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex, contacts)))
+def scenario(sex, contacts=False, reload=False):
+    name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
+    return dict(name=name, schemaVersion=1, startMode='new-game',
+                cell='RealmLorkhan', requireSaveCustody=True, steps=list(steps(sex, contacts, reload)))
 
 
 if __name__ == '__main__':
@@ -173,7 +225,9 @@ if __name__ == '__main__':
     parser.add_argument('sex', choices=INPUTS)
     parser.add_argument('output', type=Path)
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
+    parser.add_argument('--reload', action='store_true', help='Verify a second transformation after an owned load')
     args = parser.parse_args()
+    spec = scenario(args.sex, args.contacts, args.reload)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
-        json.dump(scenario(args.sex, args.contacts), dest, indent=2)
+        json.dump(spec, dest, indent=2)
         dest.write('\n')

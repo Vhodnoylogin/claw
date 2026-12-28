@@ -28,6 +28,39 @@ def example():
 
 @unittest.skipUnless(find_spec("cv2"), "OpenCV needed for mirror comparison")
 class MirrorTest(unittest.TestCase):
+    def test_room_control_uses_the_same_eye_and_pitch(self):
+        import visibility_optics as opt
+        control = [(hold, pitch, side, side + hold)
+                   for hold, pitch in (("forward-10", 0), ("forward-17", 0), ("down-16", 25))
+                   for side in ("left", "right")]
+        trial = [("down-9", 25, "right", "x"), ("level-14", 0, "left", "y")]
+        with (patch.object(opt, "held_pairs", side_effect=[control, trial, control, trial]),
+              patch.object(opt, "points", side_effect=lambda frame: "features " + frame),
+              patch.object(opt, "held_comparison") as compare):
+            compare.return_value = dict(center={"scored": 7}, lower={"scored": 2})
+            self.assertEqual(len(opt.compare_holds("run", "reference", None)), 2)
+            self.assertEqual([args.args for args in compare.call_args_list], [
+                ("features rightforward-17", "rightdown-16", "x", 25),
+                ("features leftforward-17", "leftforward-17", "y", 0)])
+            compare.return_value["lower"]["scored"] = 0
+            with self.assertRaisesRegex(ValueError, "textured"):
+                opt.compare_holds("run", "reference", None)
+
+    def test_pose_and_step_interval_are_independent_guards(self):
+        from visibility_optics import hold_pitch
+        steps = ["down-1", "down-9", "down-16", "gaze 0", "level-8", "level-14", "Nord restored"]
+        drift = dict(orientationDegrees=.01, translationMetres=.0009)
+        sample = dict(pose={"pitchDownDegrees": 25}, inHoldDrift=[drift] * 3)
+        self.assertEqual(hold_pitch("down-9", 1, 2, steps, sample), 25)
+        for name, first, last in [("down-1", 0, 1), ("down-9", 2, 2), ("down-16", 2, 1),
+                                  ("down-16", 2, 3), ("level-8", 4, 5)]:
+            with self.subTest(name=name, first=first, last=last), self.assertRaises(ValueError):
+                hold_pitch(name, first, last, steps, sample)
+        for invalid in [[], [drift] * 2, [drift, drift, dict(drift, orientationDegrees=float("nan"))],
+                        [drift, dict(drift, translationMetres=.001), drift]]:
+            with self.assertRaises(ValueError):
+                hold_pitch("down-9", 1, 2, steps, dict(sample, inHoldDrift=invalid))
+
     def test_uniform_tiles_are_not_matches(self):
         import numpy as np
         from visibility_optics import central_agreement, patch_counts
