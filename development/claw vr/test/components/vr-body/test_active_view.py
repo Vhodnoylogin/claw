@@ -47,6 +47,12 @@ class ActiveViewTests(unittest.TestCase):
                                           for op in ('save_game', 'load_game')])
             self.assertEqual({s['args']['function'] for s in steps if s['tool'] == 'papyrus' and s.get('poll')},
                              {'GetRace', 'GetStatus'})
+            window = steps[names.index('first contact window')]
+            self.assertTrue(window['guardWorld'] and window['poll'])
+            for i in range(3):
+                guard = steps[names.index(f'first bank {i}') - 1]
+                self.assertTrue(guard['poll'] and guard['guardWorld'])
+                self.assertEqual(guard['args']['function'], 'GetStatus')
             indexes = [names.index(n) for n in ('first bank restored', 'first expiry', 'save_game',
                        'checkpoint input absent', 'load_game', 'checkpoint input returned',
                        'reloaded human bank', 'human meshes', 'ordinary-beast-form', 'contacts restored')]
@@ -64,17 +70,27 @@ class ActiveViewTests(unittest.TestCase):
             'reloaded human bank': base.replace('generation=5', 'generation=9') + '10',
             **{f'first bank {i}': base + '4' for i in range(3)}
         }.items()}
-        data['save_game'] = dict(save=dict(completed=True, ownedByAttempt=True, cell=cell,
+        data['save_game'] = dict(save=dict(completed=True, ownedByAttempt=True, stem='pair', cell=cell,
                                            essSha256='a'*64, skseSha256='b'*64))
         data['load_game'] = dict(lifecycle=dict(worldReady=True, pidChanged=False, generationChanged=True,
                                                 oldReferenceTagsInvalidated=True, worldGeneration=2, destinationCell=cell))
         next_bank = {'generation': 9}
         result = dict(morph=.5, rig={'leases': 2}, contacts=dict(beast=[next_bank]))
+        pair = dict(ess=dict(sha256='a'*64), skse=dict(sha256='b'*64))
+        intent = dict(acknowledged=True, saveTag='claw-nord', stem='pair', game=1, files=pair)
+        original = dict(stem='pair', sourceGame=1, sourceWorldGeneration=1, files=pair)
+        state = dict(game=1, ownedSaves={'claw-nord': original}, ownedLoadTransition=dict(
+            completed=True, saveTag='claw-nord', worldGeneration=2, loadIntent=intent))
+
         def control():
-            return verify_reload(data.__getitem__, 'female', 108, result, 2)
+            return verify_reload(data.__getitem__, 'female', 108, result, 2, state)
 
         self.assertTrue(control()['before']['reserved'])
         for row, key, bad in [(data['save_game']['save'], 'skseSha256', ''),
+                              (data['save_game']['save'], 'essSha256', 'f'*64),
+                              (intent, 'files', dict(pair, skse=dict(sha256='c'*64))),
+                              (intent, 'game', 2), (intent, 'acknowledged', False),
+                              (original, 'sourceWorldGeneration', 2), (original, 'stem', 'other'),
                               (data['load_game']['lifecycle'], 'worldGeneration', 1),
                               (data['load_game']['lifecycle'], 'pidChanged', True),
                               (data['checkpoint input returned'], 'returned', 0.),

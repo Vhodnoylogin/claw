@@ -69,14 +69,22 @@ def verify_contacts(sex, expected, replies):
     return dict(beast=active, human=back, reserved=back['status'] == 10)
 
 
-def verify_reload(step, sex, count, result, world):
+def verify_reload(step, sex, count, result, world, state):
     """A successful new ledger alone cannot establish recovery of the saved player."""
     def returned(name):
         return step(name)['returned']
 
     saved, loaded = step('save_game')['save'], step('load_game')['lifecycle']
-    require(saved['completed'] and saved['ownedByAttempt'] and
-            all(re.fullmatch('[a-f0-9]{64}', saved[k]) for k in ('essSha256', 'skseSha256'))
+    transition = state['ownedLoadTransition']
+    intent = transition['loadIntent']
+    original = state['ownedSaves']['claw-nord']
+    require(saved['completed'] and saved['ownedByAttempt'] and transition['completed'] and intent['acknowledged']
+            and transition['saveTag'] == intent['saveTag'] == 'claw-nord'
+            and original['sourceGame'] == intent['game'] == state['game']
+            and original['sourceWorldGeneration'] + 1 == transition['worldGeneration'] == world
+            and original['stem'] == intent['stem'] == saved['stem'] and original['files'] == intent['files']
+            and all(re.fullmatch('[a-f0-9]{64}', saved[k + 'Sha256'])
+                    and saved[k + 'Sha256'] == original['files'][k]['sha256'] for k in ('ess', 'skse'))
             and loaded['worldReady'] and not loaded['pidChanged'] and loaded['generationChanged']
             and loaded['oldReferenceTagsInvalidated'] and loaded['worldGeneration'] == world
             and loaded['destinationCell']['editorId'] == saved['cell']['editorId'] == 'RealmLorkhan',
@@ -149,7 +157,7 @@ def verify(managed, report, *, reload=False):
         result[name] = value
     if reload:
         world = step(holds[0])['evidence']['worldGeneration']
-        result['checkpoint'] = verify_reload(step, sex, contact_count, result, world)
+        result['checkpoint'] = verify_reload(step, sex, contact_count, result, world, state)
     return result
 
 

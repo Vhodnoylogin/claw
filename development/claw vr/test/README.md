@@ -174,6 +174,10 @@ For the optional load check, generate the player scenario with
 Use a fresh empty profile with local saves, `allow_owned_save_load`
 and the `devbench-files` mapping pinned to the effective VR DevBench DLL.
 Suppress the VRIK welcome prompt only in the isolated test overlay.
+Keep the world guards between contact reads. A menu can emit pairs of
+`WSActivateRollover` events each frame even without an open dialog.
+In the launch control, 354 new events exceeded the 256-entry buffer in
+9.7 seconds. Reject any gap before drawing conclusions about a load.
 The first transformation expires normally before saving. Clear the test
 morph, observe zero, then load the owned ESS and SKSE pair. Verify that
 the same process restores the input in a new world. All geometry probes
