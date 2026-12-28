@@ -209,6 +209,20 @@ class LifecycleSourceContracts(unittest.TestCase):
         self.assertIn("_accepted[i] = replies[i] != 0", batch)
         self.assertIn("RunContactBatch(cleanupGeneration, 0)", body(self.actor, "CleanupInternal"))
 
+    def test_outgoing_wolf_cannot_start_human_cleanup(self):
+        pause = definition("PhysicsRuntime", "void suspendPhysicsTarget(")
+        pending, notify = pause.split('binding.condition = "returning"')
+        self.assertIn('binding.ready = false', pending)
+        self.assertIn('condition == "human"', pending)
+        self.assertIn('binding.poseRoute == claw::PhysicsContactRoute::playerAlias', pending)
+        self.assertIn('binding.transfer || !humanPlayerWithoutReceivers(', pending)
+        self.assertNotIn('physicsEvent(', pending)
+        self.assertLess(notify.index('return;'), notify.index('physicsEvent('))
+        host = body(self.host, "ProcessAutomatic")
+        human = host[host.index('If kind == "human" && helper.AwaitReceiverReturn'):]
+        self.assertLess(human.index('AcknowledgeLifecycle'), human.index('helper.Cleanup('))
+        self.assertIn("humanPlayerWithoutReceivers(", definition("PhysicsRuntime", "bool contactRigAbsent("))
+
     def test_loaded_player_requires_a_saved_ordinary_observer_and_matching_map(self):
         relay = body(source("CLAWPhysicsLoadRelay.psc"), "OnPlayerLoadGame", "Event")
         self.assertLess(relay.index("host.SavedOrdinaryPlayer()"), relay.index("host.NotifySessionChanged()"))

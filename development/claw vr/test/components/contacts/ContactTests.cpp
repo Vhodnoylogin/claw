@@ -289,6 +289,20 @@ int main(int argc, char** argv) {
             reservations.push_back(entry.active);
         }
         const auto& layout = p.layout.slots;
+        if (player) {
+            // In a real return to human form, the first two groups detached
+            // before the wolf graph disappeared, leaving 48 out of 95.
+            const std::string blank;
+            const std::string* missing = nullptr;
+            const auto has = [](auto* root, const auto& node) { return *root == node; };
+            assert(!claw::vr::receiversAbsent(layout, missing, &blank, has));
+            assert(claw::vr::receiversAbsent(layout, &blank, missing, has));
+            assert(claw::vr::receiversAbsent(layout, &blank, &blank, has));
+            for (const auto& receiver : receivers) if (!receiver.empty()) {
+                assert(!claw::vr::receiversAbsent(layout, &receiver, &blank, has));
+                assert(!claw::vr::receiversAbsent(layout, &blank, &receiver, has));
+            }
+        }
         const auto map = Transfer::readMap(layout, receivers, reservations);
         assert(map && map->complete);
         assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));

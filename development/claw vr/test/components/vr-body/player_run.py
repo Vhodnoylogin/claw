@@ -314,7 +314,7 @@ def check_player_state(index, step):
 
 
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
-           guard_player=False, himbo_armor=False, journal=False):
+           guard_player=False, himbo_armor=False, journal=False, move_hands=False):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -328,7 +328,7 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     contact_count = report['installedProfile'].get('playerContactCount')
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
                         fixture=fixture, touch=touch, sweep=sweep, view=view, guard_player=guard_player,
-                        himbo_armor=himbo_armor, journal=journal)
+                        himbo_armor=himbo_armor, journal=journal, move_hands=move_hands)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -345,6 +345,15 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     result = compare(report, state, (records[name] for name in holds))
     if guard_player:
         result['playerChecks'] = check_player_state(index, step)
+    if move_hands:
+        for label in ('hands out', 'hands back'):
+            move = 'gaze ' + label
+            check_driver(step, move, 'ack ' + label, state['hardwareOwner'])
+            command = expected['steps'][index[move]]['args']['frame']
+            tracked_pose(command, step(label + ' observed')['frame'])
+            if label == 'hands back':
+                tracked_pose(command, step('tracked devices')['frame'])
+        result['handMovementVerified'] = True
     if view:
         for phase in ('before', 'active', 'after'):
             values = [step(phase + ' ' + key)['returned'] for key in ('headInFrontDistance', 'headAboveDistance')]
@@ -421,5 +430,5 @@ if __name__ == '__main__':
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
                             view=args.expect_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
-                            journal=args.journal),
+                            journal=args.journal, move_hands=args.move_hands),
                      indent=2, allow_nan=False))

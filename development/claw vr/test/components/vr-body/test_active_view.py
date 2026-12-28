@@ -304,6 +304,36 @@ class ActiveViewTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Duplicate'):
                     player_records(state, records * 2)
 
+    def test_long_reload_exercises_both_wands_only_after_the_human_check(self):
+        from player_scene import scenario
+        from player_run import tracked_pose
+        for options in ({}, dict(reload='before'), dict(reload='after', fixture=dict(
+                saveStem='Save', essSha256='a' * 64, skseSha256='b' * 64))):
+            with self.assertRaisesRegex(ValueError, 'Hand movement'):
+                scenario('female', contacts=True, move_hands=True, **options)
+        rows = scenario('male', contacts=True, reload='after', guard_player=True, move_hands=True)['steps']
+        names = [row['name'] for row in rows]
+        order = ['reloaded human bank', 'gaze hands out', 'hands out observed', 'gaze hands back',
+                 'hands back observed', 'human meshes', 'ordinary-beast-form']
+        indices = [names.index(n) for n in order]
+        self.assertEqual(indices, sorted(indices))
+        poses = [row['args']['frame'] for row in rows if row['name'].startswith('gaze ')]
+        self.assertEqual([p['seq'] for p in poses], [1, 2, 3, 4])
+        outside, neutral, _, level = poses
+        self.assertEqual(outside['hmd'], neutral['hmd'])
+        for k, sign in (('left', -1), ('right', 1)):
+            self.assertAlmostEqual(outside[k]['matrix'][3] - neutral[k]['matrix'][3], sign * .15)
+            self.assertEqual(neutral[k], level[k])
+        observed = deepcopy(outside)
+        for k in ('left', 'right', 'hmd'):
+            observed[k].update(available=True, valid=True, connected=True)
+        tracked_pose(outside, observed)
+        with self.assertRaises(ValueError):
+            tracked_pose(neutral, observed)
+        observed['left']['valid'] = False
+        with self.assertRaises(ValueError):
+            tracked_pose(outside, observed)
+
     def test_checkpoint_is_explicit_and_never_reuses_a_world_sample(self):
         from player_scene import scenario
         with self.assertRaises(ValueError):
