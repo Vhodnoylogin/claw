@@ -148,6 +148,18 @@ The default build and SE do not enable this overlay.
 | NPC | 120 | 128 | Torso, limbs, head, muzzle, ears and tail |
 | Player | 95 | 108 | Visible first-person regions only |
 
+In the [player and NPC trials](test/resources/inspection/vr-addon/contacts-reach-015.json)
+the chest responded on both player bodies when we moved a virtual hand
+to it. The events stopped when we moved the hand away. A male NPC also
+responded at the spine and tail. These observations cover CBPC events
+on the tested bodies. They do not establish feedback in a physical
+controller or the force of a touch.
+
+One [separate view test](test/README.md#when-the-player-has-no-contact-areas)
+failed to register the player areas. A fresh run with the same inputs
+succeeded. Until the cause is known, treat this overlay as experimental.
+The body and paws work independently of it.
+
 The [vertex ranges](resources/contact-support.json) describe the supported
 NIF and TRI revisions. The native adapter reads each geometry's indexed skin
 transforms and the private receiver transforms in one snapshot. The worker

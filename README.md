@@ -26,7 +26,10 @@ torso fur out of the lower view when looking ahead.
 Install VR dev.3 over the 0.15.0-dev.1 core with both SE motion options
 off. Replace the entire previous VR add-on so the VR DLL matches the
 player mesh. An [optional CBPC overlay](development/claw%20vr/README.md#optional-vr-contacts)
-adds contact targets to VR. Use a separate test profile for these builds.
+lets CBPC detect touches on the transformed player and other werewolves.
+Use a separate test profile for these builds. The
+[VR test results](development/claw%20vr/test/resources/inspection/vr-addon/README.md)
+cover both eyes, touch events and the return to human form.
 
 ## Development workspace
 
