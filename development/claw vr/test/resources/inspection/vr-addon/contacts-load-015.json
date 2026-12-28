@@ -1,0 +1,393 @@
+{
+  "schema": "claw-vr-contacts-load/1",
+  "inputs": {
+    "game": "Skyrim VR 1.4.15",
+    "scene": "RealmLorkhan",
+    "headset": "Virtual Vive, right-handed VRIK, neutral and 25 degrees down",
+    "producer": "Skyrim Autotest 0.5.1, Geometry 1.1.1",
+    "core": {
+      "edition": "SE 0.15.0-dev.1, HIMBO + 3BA, both motion switches disabled",
+      "sha256": "d3471dd05979ac087566122b640d3f5188848eb33fc78f295fc5f05ded785b3f"
+    },
+    "vr": {
+      "version": "0.15.0-dev.3",
+      "sha256": "c011c37769e08239e4c7351ef0c38f74f2831dda61fbdf76fd4f3ae2f7c9b2b6"
+    },
+    "contacts": {
+      "sha256": "9f720fecfea64e7865d543c3a24bca4eaa3a98e51f3c1df927f1254c747b1d1b",
+      "distribution": "b641608e27793611f48e321cdb66930bb74cccd59ffd5a0599b0e1b0b6001342",
+      "actorPex": "f4537f86076a887de57ca1a62420f5deba410ec944b6a2ddf3770e788b9cfb1c",
+      "cbpc": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729",
+      "layout": "CLAW.VR.ae138536fdb77a6586c79aea0af246e06e1199ebc70f69ef7850e45c5cb62e29"
+    },
+    "higgsOnlyPair": {
+      "higgs": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527",
+      "planck": false,
+      "exit": "08d5baffd573a8a901916d238a854359bca82a7c6542c65a8fb4bf3f4f65d0b1",
+      "finalizer": "5a071b33666a9ad1e439b8ffcc3d5358759cacc689b7407dade73c0ed011309a",
+      "versions": "HIGGS 1.10.10, both files of VR Havok Exit 0.1.1 alpha. Female player with and without the optional overlay. No PLANCK. Grip during exit not tested. The run with contacts also used a separate VRIK test INI. Use this as compatibility evidence only."
+    }
+  },
+  "controls": [
+    {
+      "run": "20261228-062023-690a94",
+      "contactArchive": "03a507707cb7bce0996bbb506248a27dda2434955b5e2bbce29aa9a1b0780a57",
+      "scenario": "ef7f48aa350982da76e63eb1256fa18f8311b77ba8cff97ffd8a0a40c5481b8c",
+      "slots": 108,
+      "allocated": true,
+      "inactiveReadings": 5,
+      "managed": "passed",
+      "product": "rejected",
+      "playerActive": false,
+      "cause": "The earlier host held all player reservations but blocked a new observer on load.",
+      "fixedRun": "20261228-065447-993516",
+      "repeatedSameScenario": true,
+      "unchangedPins": 84,
+      "replacedFiles": 7
+    },
+    {
+      "run": "20261228-072536-e996b5",
+      "contactArchive": "627c55779afe9dd560907608ddbb5aa594474a03fdb2931accffa11867953424",
+      "scenario": "763e367bdce0d190bad4cc6b174332b1171b4648543928cc1c230d2f71af02c6",
+      "slots": 0,
+      "allocated": false,
+      "inactiveReadings": 5,
+      "managed": "passed",
+      "product": "rejected",
+      "playerActive": false,
+      "cause": "An unallocated array prevented the first registration after loading a new human save.",
+      "fixedRun": "20261228-075638-a5f1f5",
+      "repeatedSameScenario": true,
+      "unchangedPins": 85,
+      "replacedFiles": 6
+    }
+  ],
+  "firstFix": {
+    "run": {
+      "run": "20261228-065447-993516",
+      "sex": "female",
+      "scenario": "after",
+      "steps": 282,
+      "pins": 91,
+      "transformations": 2,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 323,
+      "saved": 108,
+      "postLoad": 108,
+      "events": [
+        602,
+        617
+      ],
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 108,
+      "firstBeastStatus": [
+        4,
+        4,
+        4
+      ]
+    },
+    "contacts": "627c55779afe9dd560907608ddbb5aa594474a03fdb2931accffa11867953424",
+    "note": "Intermediate fix for complete human reservations, before the unallocated array fix."
+  },
+  "visualExclusions": [
+    {
+      "run": "20261228-071201-746424",
+      "usablePairs": 5,
+      "excluded": [
+        "forward-10"
+      ],
+      "reason": "Excluded from mirror scoring. The reader rejected the forward-10 pair as uniform or incompatible.",
+      "repeatedBy": "20261228-080650-0ada74",
+      "sameScenario": true,
+      "unchangedPins": 84
+    },
+    {
+      "run": "20261228-082027-a32ba6",
+      "usablePairs": 5,
+      "excluded": [
+        "level-8"
+      ],
+      "reason": "Visual comparison excluded. One GPU staging timeout.",
+      "sameScenario": true,
+      "unchangedPins": 91,
+      "repeatedBy": "20261228-085956-e5b7ea"
+    },
+    {
+      "run": "20261228-082942-dbff60",
+      "usablePairs": 4,
+      "excluded": [
+        "forward-17",
+        "down-16"
+      ],
+      "reason": "Visual comparison excluded. One GPU staging timeout and one missing initial compositor pose.",
+      "sameScenario": true,
+      "unchangedPins": 91,
+      "repeatedBy": "20261228-084820-094919"
+    },
+    {
+      "run": "20261228-083850-0f0360",
+      "usablePairs": 5,
+      "excluded": [
+        "forward-17"
+      ],
+      "reason": "Visual comparison excluded. A pre-capture sample lacked a stable tracked clock.",
+      "sameScenario": true,
+      "unchangedPins": 91,
+      "repeatedBy": "20261228-085956-e5b7ea"
+    }
+  ],
+  "reader": {
+    "initial": "06734b8e265e87eed54b58b11cf292686ebe468db343c030fe85a5bc2524f94a",
+    "repeat": "08cf9d0813919336e02e9d26d158c058d6b37b6a833520a2ee23ae1b6833284b",
+    "controls": "3 PNGs matched, 4 invalid synthetic pairs rejected with the same diagnostics. Each scored eye pair requires four tracked compositor samples.",
+    "duration": {
+      "count": 11,
+      "scoredPairs": 66,
+      "rangesMS": [
+        185,
+        469
+      ],
+      "coverage": "Ten candidate runs and one intermediate fix. The initial warmup and four excluded trials do not contribute."
+    }
+  },
+  "evidence": {
+    "admission": "Each listed run exited normally with code 0. Saves unchanged, original files restored, no restore errors, queue tickets closed.",
+    "replay": "before and after use an owned human save in the same process, world 1 to 2. import-empty and import-reserved load both original files from each rejected build in a new process without binding or seeding the input.",
+    "geometry": "93 samples per scored trial include 66 beast scene inventories with ten visible parts, a human baseline, body and fur probes and 24 checks after expiry.",
+    "status": "4 records provider acceptance. 8 means busy. At least one 4 is required per active cycle. After expiry, all contact cases retained the same indices with status 10 on a human actor without the receiver graph.",
+    "scores": "Six settled stereo pairs per scored trial. Counts compare textured tiles against the unblocked male control at each pitch. Maximum 1008 lower tiles at level, 324 central tiles looking down. A nearby character moved through some downward tiles in the male after-load trial. The intermediate female trial had one nonmatching central tile. Inspected both eyes. No torso fur covering the straight-ahead view.",
+    "limits": "Virtual Vive compositor mirrors. No same-frame stereo or physical headset claim. The player load scenarios do not assert contact delivery, live shape enumeration, a save in beast form, a left-handed rig, or recovery of unqualified mappings.",
+    "returnCheck": "24/24 original human inventories in each scored trial after the final transformation. The initial transformation in after trials has separate timer, contact ledger and rig checks.",
+    "active": "An active run uses the CBPC overlay with no save. Base runs omit this overlay and the CBPC DLL.",
+    "replaced": "A different file hash does not imply a script source change. The unchanged pin counts include required absences."
+  },
+  "runs": [
+    {
+      "run": "20261228-060155-fea160",
+      "sex": "female",
+      "scenario": "base",
+      "steps": 237,
+      "pins": 67,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "scenarioSha256": "be205c40dfd96636fd453ed884fcb0ff832b81254ecce7afb5124f6cab8d9cda",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-063457-4004d0",
+      "sex": "male",
+      "scenario": "base",
+      "steps": 237,
+      "pins": 66,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "scenarioSha256": "3383a515e2c3afd08883d59286960b8a162962c4cae1b7590698afbeacb4dc60",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-073832-5a818f",
+      "sex": "female",
+      "scenario": "base",
+      "steps": 237,
+      "pins": 74,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "higgs": true,
+      "scenarioSha256": "be205c40dfd96636fd453ed884fcb0ff832b81254ecce7afb5124f6cab8d9cda",
+      "exitCommand": "menu-main-quit"
+    },
+    {
+      "run": "20261228-075638-a5f1f5",
+      "sex": "female",
+      "scenario": "before",
+      "steps": 253,
+      "pins": 91,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "saved": 0,
+      "postLoad": 0,
+      "events": [
+        78,
+        93
+      ],
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 108,
+      "scenarioSha256": "763e367bdce0d190bad4cc6b174332b1171b4648543928cc1c230d2f71af02c6",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-090859-51e614",
+      "sex": "male",
+      "scenario": "before",
+      "steps": 253,
+      "pins": 90,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "saved": 0,
+      "postLoad": 0,
+      "events": [
+        78,
+        93
+      ],
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 95,
+      "scenarioSha256": "d008f9dc1ac9945fb9332255edc1e1a0fa89e8ca2e0555d6f71728dd386554b1",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-091703-d4ab2e",
+      "sex": "female",
+      "scenario": "after",
+      "steps": 282,
+      "pins": 91,
+      "transformations": 2,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "saved": 108,
+      "postLoad": 108,
+      "events": [
+        714,
+        729
+      ],
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 108,
+      "firstBeastStatus": [
+        4,
+        4,
+        4
+      ],
+      "scenarioSha256": "ef7f48aa350982da76e63eb1256fa18f8311b77ba8cff97ffd8a0a40c5481b8c",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-080650-0ada74",
+      "sex": "male",
+      "scenario": "after",
+      "steps": 282,
+      "pins": 90,
+      "transformations": 2,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 316,
+      "saved": 95,
+      "postLoad": 95,
+      "events": [
+        702,
+        717
+      ],
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 95,
+      "firstBeastStatus": [
+        4,
+        4,
+        4
+      ],
+      "scenarioSha256": "aaf6b4d586dfc614e559b71bcf2475e890de8922d5be2044416f84ac3edee0fa",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-092633-ebebf1",
+      "sex": "female",
+      "scenario": "active",
+      "steps": 241,
+      "pins": 98,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "higgs": true,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 108,
+      "scenarioSha256": "73dc3c5e0e7aabf5e9f12a53bf46f3c73fb4b32dbd419f7df7e314c4097aeff1",
+      "exitCommand": "menu-main-quit"
+    },
+    {
+      "run": "20261228-084820-094919",
+      "sex": "female",
+      "scenario": "import-reserved",
+      "steps": 240,
+      "pins": 91,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "sourceRun": "20261228-062023-690a94",
+      "differentPins": 7,
+      "events": [
+        34,
+        51
+      ],
+      "postLoad": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 108,
+      "scenarioSha256": "aa80b7964ae31a8258cef7e7827acab4d0af12e0006cd6677b5f0f362ce1dc3e",
+      "exitCommand": "qqq"
+    },
+    {
+      "run": "20261228-085956-e5b7ea",
+      "sex": "female",
+      "scenario": "import-empty",
+      "steps": 240,
+      "pins": 91,
+      "transformations": 1,
+      "matchedHuman": 24,
+      "levelLower": 1008,
+      "downCenter": 324,
+      "sourceRun": "20261228-072536-e996b5",
+      "differentPins": 6,
+      "events": [
+        38,
+        51
+      ],
+      "postLoad": 0,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "accepted": 108,
+      "scenarioSha256": "5017eca835bb7106d6ac6194aa98fa3271113ade3032f5b98799e77371c86eed",
+      "exitCommand": "qqq"
+    }
+  ]
+}

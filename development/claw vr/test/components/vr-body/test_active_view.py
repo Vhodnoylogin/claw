@@ -35,6 +35,120 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_timed_directional_sweep_keeps_both_hands_and_the_return_check(self):
+        from gaze_sweep import pose
+        from player_scene import scenario
+        trial = scenario('female', True, sweep=True)
+        rows = {s['name']: s for s in trial['steps']}
+        self.assertEqual(len(rows), len(trial['steps']))
+        hands = rows['gaze 0']['args']['frame']
+        for key, direction in [('up', (-35, 0)), ('left', (0, 55)), ('right', (0, -55)),
+                               ('deep', (60, 0)), ('feet', (75, 0))]:
+            frame = rows['gaze ' + key]['args']['frame']
+            for side in ('left', 'right'):
+                self.assertEqual(frame[side], hands[side])
+            m = frame['hmd']['matrix']
+            pose({'hmdTrackingMatrix': [m[i:i+4] for i in (0, 4, 8)]}, direction, (0, 1.65, 0))
+            self.assertIn(key + '-devices-22', rows)
+        self.assertLess(list(rows).index('feet-22'), list(rows).index('gaze 0'))
+        self.assertLess(list(rows).index('level-19'), list(rows).index('Nord restored'))
+        for bad in (dict(reload='before'), dict(touch={'positions': [[0, 1, 0]]})):
+            with self.assertRaises(ValueError):
+                scenario('male', True, sweep=True, **bad)
+    def test_sweep_verifies_camera_distances_without_writing_to_vrik(self):
+        from player_scene import scenario
+        case = scenario('male', sweep=True, view=[16., 23.])
+        reads = [s for s in case['steps'] if s['args'].get('script') == 'VRIK']
+        self.assertEqual([s['name'] for s in reads], [
+            f'{phase} head{key}Distance' for phase in ('before', 'active', 'after') for key in ('InFront', 'Above')])
+        self.assertTrue(all(s['args']['function'] == 'VrikGetSetting' for s in reads))
+        for sweep, view in ((False, [16., 23.]), (True, [float('nan'), 23.]), (True, [16.])):
+            with self.assertRaises(ValueError):
+                scenario('male', sweep=sweep, view=view)
+
+    def test_turn_rejects_a_temporary_displacement_even_if_the_camera_returns(self):
+        from player_run import check_stationary
+        start = [5578.376464844, -17423.75390625, 4506.60693359]
+        check_stationary([start, [5578.376953125, *start[1:]], start])
+        for x in (start[0] + 10.86, float('nan')):
+            with self.assertRaisesRegex(ValueError, 'Actor moved'):
+                check_stationary([start, [x, *start[1:]], start])
+
+    def test_driver_renewal_is_for_the_same_owned_command(self):
+        from player_run import check_driver
+        owner = 'a' * 32
+        first = dict(version=2, owner=owner, command='b'*32, sequence=50, publishedTickMs=2000, expiresTickMs=7000)
+        sent = dict(published=True, controlsNeutral=True, publication=first)
+        current = dict(first, sequence=51, publishedTickMs=2078, expiresTickMs=7078)
+        ack = dict(controlsNeutral=True, acknowledgedByDriver=True, expired=False, protocolVersion=2,
+                   rolesUpdated=7, errorRoles=0, command=first['command'], sequence=51, publication=current,
+                   acknowledgedTickMs=2093, observedTickMs=2171)
+
+        def verify(**change):
+            check_driver({'turn': sent, 'ack': ack | change}.__getitem__, 'turn', 'ack', owner)
+
+        verify()
+        verify(sequence=50, publication=first)
+        for wrong in (dict(expired=True), dict(acknowledgedByDriver=False), dict(sequence=50),
+                      dict(sequence=49, publication=dict(current, sequence=49)),
+                      dict(sequence=50, publication=dict(current, sequence=50)),
+                      dict(publication=dict(current, owner='c'*32)), dict(observedTickMs=7078),
+                      dict(acknowledgedTickMs=2077), dict(publication=dict(current, publishedTickMs=1999)),
+                      dict(command='d'*32, publication=dict(current, command='d'*32))):
+            with self.assertRaises(ValueError):
+                verify(**wrong)
+
+    def test_touch_is_bound_to_the_player_session_and_observer(self):
+        from active_view import player_observation
+        _, state, row = sample()
+        with self.assertRaises(ValueError):
+            player_observation(state, row, provider='cbpc')
+        row['extension']['extension'] = 'autotest.cbpc'
+        row['result']['provider'] = 'autotest_cbpc'
+        row['result'].pop('truncated')
+        self.assertIs(player_observation(state, row, provider='cbpc'), row['result'])
+        with self.assertRaises(ValueError):
+            player_observation(state, row)
+        state['ownedWorldGeneration'] += 1
+        with self.assertRaises(ValueError):
+            player_observation(state, row, provider='cbpc')
+
+    def test_reach_brackets_each_hold_and_resets_both_hands(self):
+        from player_scene import scenario
+        from player_run import tracked_pose
+        far, near = [.6, 1.4, -.3], [.1, 1.2, -.2]
+        touch = dict(positions=[far, near, far, near, far], receiver='CLAWContactChestReceiver')
+        for bad in (dict(positions=[far]), dict(positions=[near] * 5),
+                    dict(receiver='hand'), dict(positions=[[0, 0, float('inf')]])):
+            with self.assertRaises(ValueError):
+                scenario('female', True, touch=touch | bad)
+        for contacts, reload in ((False, False), (True, 'after')):
+            with self.assertRaises(ValueError):
+                scenario('female', contacts, reload, touch=touch)
+        scene = scenario('female', True, touch=touch)
+        self.assertIn(touch['receiver'], scene['name'])
+        self.assertNotEqual(scene, scenario('female', True, touch=dict(touch, receiver='CLAWContactSpineReceiver')))
+        rows = {s['name']: s['args'] for s in scene['steps']}
+        self.assertEqual(len(rows), len(scene['steps']))
+        for key in ('left', 'right', 'hmd'):
+            self.assertEqual(rows['release hands move']['frame'][key], rows['gaze 0']['frame'][key])
+        for i, xyz in enumerate(touch['positions']):
+            pose = rows[f'touch {i} move']['frame']
+            self.assertEqual(pose['right']['matrix'][3::4], xyz)
+            self.assertEqual(rows[f'touch {i} report']['request'], dict(targetFormId=20))
+        observed = deepcopy(pose)
+        for key in ('left', 'right', 'hmd'):
+            observed[key].update(available=True, valid=True, connected=True)
+        tracked_pose(pose, observed)
+        for key in ('left', 'right', 'hmd'):
+            bad = deepcopy(observed)
+            bad[key]['matrix'][3] += .05
+            with self.assertRaises(ValueError):
+                tracked_pose(pose, bad)
+        observed['right']['controller']['pressed'] = 1
+        with self.assertRaises(ValueError):
+            tracked_pose(pose, observed)
+
     def test_reject_consistent_geometry_from_the_world_before_load(self):
         report, state, step = sample()
         state['ownedWorldGeneration'] = 2

@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+from math import dist
 from pathlib import Path
 import re
 
@@ -9,7 +10,8 @@ from active_view import compare, player_observation
 from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
-from player_scene import DIRECTIONS, GEOMETRY_VERSION, INPUTS, PROBES, RETURN_SAMPLES, reload_option, scenario
+from player_scene import (DIRECTIONS, GEOMETRY_VERSION, INPUTS, LOOKS, PROBES,
+                          RETURN_SAMPLES, directions, reload_option, scenario)
 
 
 def inventory(data):
@@ -147,7 +149,70 @@ def player_records(state, records):
     return records_by_name
 
 
-def verify(managed, report, *, reload=False, fixture=None):
+def tracked_pose(pose, observed):
+    """Require actual tracking for all three devices, not just a published driver packet."""
+    require(observed['originCode'] == pose['originCode'], 'Changed tracking origin')
+    for key in ('left', 'right', 'hmd'):
+        device = observed[key]
+        require(device['connected'] and device['available'] and device['valid']
+                and dist(device['matrix'], pose[key]['matrix']) < 1e-5, 'Unexpected pose for ' + key)
+        if key != 'hmd':
+            require(all(device['controller'][k] == v for k, v in pose[key]['controller'].items()),
+                    'Unexpected controller input')
+
+
+def check_stationary(positions):
+    """Reject a moving actor when comparing the same floor between head turns."""
+    positions = iter(positions)
+    origin = next(positions)
+    # Float32 world coordinates in this cell have steps of up to ~0.002 GU.
+    require(len(origin) == 3 and all(len(point) == 3 and dist(origin, point) < .01 for point in positions),
+            'Actor moved during the stationary view comparison')
+
+
+def check_driver(step, move, ack, owner):
+    """A held command can be renewed between the publish and status steps."""
+    sent, receipt = step(move), step(ack)
+    first, current = sent['publication'], receipt['publication']
+    for item in (first, current):
+        require(item['version'] == 2 and item['owner'] == owner
+                and all(re.fullmatch('[0-9a-f]{32}', item[k]) for k in ('owner', 'command'))
+                and 0 < item['sequence'] < 2**63
+                and 0 < item['expiresTickMs'] - item['publishedTickMs'] <= 5000,
+                'Invalid publication at ' + move)
+    require(sent['published'] and sent['controlsNeutral'] and receipt['controlsNeutral']
+            and receipt['acknowledgedByDriver'] and not receipt['expired']
+            and receipt['protocolVersion'] == 2 and receipt['rolesUpdated'] == 7 and not receipt['errorRoles']
+            and current['command'] == first['command'] == receipt['command']
+            and current['sequence'] == receipt['sequence']
+            and (current == first or current['sequence'] > first['sequence'])
+            and first['publishedTickMs'] <= current['publishedTickMs'] <= receipt['acknowledgedTickMs']
+            <= receipt['observedTickMs'] < current['expiresTickMs'], 'Unconfirmed pose at ' + move)
+
+
+def check_reach(managed, manifest, state, step, commands, sex, actor, bank, touch):
+    from probe_windows import player_holds
+    records = ag.extension_records(managed, manifest, 'autotest.cbpc', '1.0.0', edition='vr',
+                                   runtime_handle=actor['runtimeHandle'])
+    samples = [(name, request, player_observation(state, record, provider='cbpc'))
+               for name, request, record in records]
+    holds = player_holds(samples, sex, touch)
+    for i in range(len(holds) + 1):
+        label = f'touch {i}' if i < len(holds) else 'release hands'
+        pose = commands[label + ' move']['args']['frame']
+        check_driver(step, label + ' move', label + ' ack', state['hardwareOwner'])
+        tracked_pose(pose, step(label + ' first')['frame'])
+        if i < len(holds):
+            tracked_pose(pose, step(label + ' last')['frame'])
+            sample = contact_sample(sex, step(label + ' bank')['returned'])
+            require(sample['generation'] == bank['generation'] and sample['ledger'] == bank['ledger']
+                    and sample['status'] in (4, 8), 'Player receivers changed during probe')
+            holds[i]['status'] = sample['status']
+    return dict(receiver=touch.get('receiver'), holds=holds), samples
+
+
+def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None):
+    require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
     state = ag.read(run / 'state.json')
@@ -158,7 +223,8 @@ def verify(managed, report, *, reload=False, fixture=None):
             and termination['forcedGameStop'] is False
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
     contact_count = report['installedProfile'].get('playerContactCount')
-    expected = scenario(sex, contacts=contact_count is not None, reload=reload, fixture=fixture)
+    expected = scenario(sex, contacts=contact_count is not None, reload=reload,
+                        fixture=fixture, touch=touch, sweep=sweep, view=view)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -171,8 +237,23 @@ def verify(managed, report, *, reload=False, fixture=None):
     def sample(name):
         return records[name]['result']
 
-    holds = [f'{prefix}-{i}' for prefix, _, n in DIRECTIONS for i in range(n)]
+    holds = [f'{prefix}-{i}' for prefix, _, n in directions(sweep) for i in range(n)]
     result = compare(report, state, (records[name] for name in holds))
+    if view:
+        for phase in ('before', 'active', 'after'):
+            values = [step(phase + ' ' + key)['returned'] for key in ('headInFrontDistance', 'headAboveDistance')]
+            require(values == list(view), 'VRIK settings changed at ' + phase)
+        result['view'] = list(view)
+    if sweep:
+        check_stationary(sample(name)['geometry']['rootWorld']['translation'] for name in holds)
+        for label, pitch, count in directions(True)[1:]:
+            key = label if label in LOOKS else pitch
+            move = f'gaze {key}'
+            check_driver(step, move, f'ack {key}', state['hardwareOwner'])
+            pose = expected['steps'][index[move]]['args']['frame']
+            for i in range(8, count):
+                tracked_pose(pose, step(f'{label}-devices-{i}')['frame'])
+        result['sweep'] = list(LOOKS)
     require(result['sizesComplete'], 'Unobserved player mesh sizes')
     result['return'] = restoration(sample('human meshes'),
         (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex)
@@ -182,6 +263,13 @@ def verify(managed, report, *, reload=False, fixture=None):
         names = [name for name, _, _ in DIRECTIONS] + ['restored']
         result['contacts'] = verify_contacts(sex, contact_count,
             [step('contacts ' + name)['returned'] for name in names])
+    if touch is not None:
+        cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
+        bank = result['contacts']['beast'][-1]
+        result['touch'], samples = check_reach(managed, cbpc, state, step, {s['name']: s for s in expected['steps']},
+                                               sex, sample('mesh body')['actor'], bank, touch)
+        if reach_probe is not None:
+            result['touch']['diagnostic'] = reach_probe(samples, sex, bank, touch)
     result['meshes'] = {}
     for name, ids in PROBES.items():
         ref = report['playerProfile']['probes'][name]
@@ -220,4 +308,5 @@ if __name__ == '__main__':
     reload_option(parser)
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
-                            fixture=args.fixture), indent=2, allow_nan=False))
+                            fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
+                            view=args.expect_view), indent=2, allow_nan=False))

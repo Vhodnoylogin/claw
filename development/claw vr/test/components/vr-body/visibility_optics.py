@@ -6,12 +6,14 @@ same room. This score is not a foreground area, a frame ID, or a headset test.
 import argparse
 import hashlib
 import json
+import time
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 from active_view import player_observation
+from player_scene import LOOKS
 from visibility_intervention import check_series
 
 
@@ -97,15 +99,27 @@ def held_comparison(level_features, reference, frame, pitch):
 # The first mirror of a hold can still display the previous direction.
 HOLDS = {"forward": (10, 17), "down": (9, 16), "level": (8, 14)}
 ENDS = {"forward": "gaze 25", "down": "gaze 0", "level": "Nord restored"}
+SWEEP_HOLDS = {**HOLDS, **dict.fromkeys(LOOKS, (10, 17))}
+SWEEP_ENDS = {**ENDS, **dict(zip(("down", *LOOKS), (f"gaze {k}" for k in (*LOOKS, 0)), strict=True))}
+
+
+def hold_plan(steps):
+    return (SWEEP_HOLDS, SWEEP_ENDS) if "gaze up" in steps else (HOLDS, ENDS)
 
 
 def hold_pitch(name, first, last, steps, proof):
     """Check the sampled interval and actual tracked pose before scoring pixels."""
     stage, number = name.split("-")
-    if (int(number) not in HOLDS[stage] or steps.index(name) != first
-            or not first <= last < steps.index(ENDS[stage])):
+    positions, ends = hold_plan(steps)
+    if (int(number) not in positions.get(stage, ()) or steps.index(name) != first
+            or not first <= last < steps.index(ends[stage])):
         raise ValueError("Mirror outside settled hold")
-    angle = 25 if stage == "down" else 0
+    angle, yaw = LOOKS.get(stage, (25 if stage == "down" else 0, 0))
+    if "gaze up" in steps:
+        from gaze_sweep import pose
+        actual = proof["pose"]
+        rows = [[*r, d] for r, d in zip(actual["rotation"], actual["translationMetres"], strict=True)]
+        pose({"hmdTrackingMatrix": rows}, (angle, yaw), (0, 1.65, 0))
     drift = proof["inHoldDrift"]
     if (not abs(proof["pose"]["pitchDownDegrees"] - angle) < .1 or len(drift) != 3
             or not all(0 <= d["orientationDegrees"] < .1 and 0 <= d["translationMetres"] < .001 for d in drift)):
@@ -128,26 +142,39 @@ def trigger_frame(run, state, name, index):
     return result["producerFrame"]
 
 
+def live_state(run):
+    """A checkpoint can be replaced while the mirror reader is opening it."""
+    for attempt in range(5):
+        try:
+            return read(run / "state.json")
+        except (PermissionError, FileNotFoundError):
+            if attempt == 4:
+                raise
+            time.sleep(.01)
+
+
 def record_hold(directory, run, name, capture, eye_files):
     """Call the owner's mirror reader once during an existing managed VR session."""
-    state = read(run / "state.json")
+    state = live_state(run)
     scenario = read(directory / "scenario.json")
     steps = [row["name"] for row in scenario["steps"]]
     first = steps.index(name)
     stage = name.partition("-")[0]
-    if (name not in {f"{stage}-{i}" for i in HOLDS.get(stage, ())}
+    positions, ends = hold_plan(steps)
+    if (name not in {f"{stage}-{i}" for i in positions.get(stage, ())}
             or state["gameEdition"] != "vr" or state["done"] or state["restored"]
             or scenario != state["scenario"] or run.parent != Path(state["configuration"]["runtime"]) / "runs"
             or state["vrSkseDispatch"]["prelaunchVfs"]["runId"] != run.name
-            or (run / f"step-{steps.index(ENDS[stage]):03}.json").exists()):
+            or (run / f"step-{steps.index(ends[stage]):03}.json").exists()):
         raise ValueError("Not in an active VR hold")
     frame = trigger_frame(run, state, name, first)
     folder = directory / ("eyes-" + name)
     if folder.exists():
         raise FileExistsError(folder)
     capture(state["preflight"]["runtime"], state["game"].copy(), folder)
-    end = read(run / "state.json")
-    if (end["done"] or end["restored"] or end["game"] != state["game"]
+    end = live_state(run)
+    if (end["done"] or end["restored"] or end["game"] != state["game"] or end["scenario"] != scenario
+            or end["ownedWorldGeneration"] != state["ownedWorldGeneration"]
             or trigger_frame(run, end, name, first) != frame):
         raise ValueError("Session changed during capture")
     last = max(int(p.stem[5:]) for p in run.glob("step-???.json"))
@@ -158,7 +185,7 @@ def record_hold(directory, run, name, capture, eye_files):
     return first, last
 
 
-def held_pairs(directory, eye_files):
+def held_pairs(directory, eye_files, *, sweep=False):
     """Read after player_run.verify. eye_files validates the original OpenVR pair against the game."""
 
     managed = read(directory / "managed.json")
@@ -171,7 +198,10 @@ def held_pairs(directory, eye_files):
     if scenario != state["scenario"] or scenario != read(directory / "scenario.json"):
         raise ValueError("Different VR scenario")
     steps = [step["name"] for step in scenario["steps"]]
-    for stage, positions in HOLDS.items():
+    holds, _ = hold_plan(steps)
+    if sweep and holds != SWEEP_HOLDS:
+        raise ValueError("Missing sweep")
+    for stage, positions in (holds if sweep else HOLDS).items():
         for index in positions:
             name = f"{stage}-{index}"
             folder = directory / ("eyes-" + name)
@@ -199,6 +229,38 @@ def compare_holds(directory, reference, eye_files):
         if not counts["center"]["scored"] or not counts["lower"]["scored"]:
             raise ValueError("No textured reference patches")
         rows.append(dict(hold=name, angle=pitch, eye=side, **counts))
+    return rows
+
+
+def compare_deep(directory, reference, eye_files):
+    """Compare per-eye textures, including normal differences in visible body area."""
+    # Cross the two holds so even a reference compared to itself measures movement.
+    other = {}
+    for stage in ('deep', 'feet'):
+        pair = SWEEP_HOLDS[stage]
+        for a, b in (pair, pair[::-1]):
+            other[f'{stage}-{a}'] = f'{stage}-{b}'
+    images = {(name, side): frame for name, _, side, frame in held_pairs(reference, eye_files, sweep=True)
+              if name in other}
+    rows = []
+    for name, angle, side, frame in held_pairs(directory, eye_files, sweep=True):
+        if name not in other:
+            continue
+        ref = images.pop((other[name], side), None)
+        if ref is None:
+            raise ValueError('Missing counterpart at ' + name + ' ' + side)
+        dx, dy = displacement(points(ref), points(frame))
+        if not np.isfinite([dx, dy]).all() or max(abs(dx), abs(dy)) >= 30:
+            raise ValueError('Different background at ' + name)
+        row = dict(hold=name, reference=other[name], eye=side, angle=angle,
+                   shift=[round(float(v), 3) for v in (dx, dy)])
+        for key, y in (('center', 960), ('lower', 1728)):
+            row[key] = patch_counts(ref, frame, range(798, 1950, 96), range(y, y + 768, 96))
+            if not row[key]['scored']:
+                raise ValueError('Uninformative texture at ' + name)
+        rows.append(row)
+    if images or len(rows) != 8:
+        raise ValueError('Incomplete deep holds')
     return rows
 
 
@@ -239,12 +301,14 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hide", nargs="+", default=[])
     mode.add_argument("--holds", action="store_true", help="Compare two managed Realm of Lorkhan trials")
+    mode.add_argument("--deep-holds", action="store_true", help="Compare 60 and 75 degree sweep holds")
     options = parser.parse_args()
     cv2.setNumThreads(2)
     cv2.setRNGSeed(29)
-    if options.holds:
+    if options.holds or options.deep_holds:
         from held_eye_pair import eye_files
-        result = compare_holds(options.run, options.reference, eye_files)
+        compare = compare_deep if options.deep_holds else compare_holds
+        result = compare(options.run, options.reference, eye_files)
     else:
         result = review(options.run, options.reference, options.hide)
     print(json.dumps(result, indent=2, allow_nan=False))

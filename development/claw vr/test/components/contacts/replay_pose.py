@@ -1,5 +1,6 @@
 """Replay ordered SKSE contact acknowledgments in MorphBench, without starting Skyrim."""
 import argparse
+from functools import partial
 import json
 from pathlib import Path
 import sys
@@ -91,6 +92,13 @@ def replay(args):
         probes = json.loads(args.probes.read_bytes())
         require(isinstance(probes, list) and probes, 'No NPC probe intervals')
         windows = ContactWindows(max(p['hold'][1] for p in probes))
+    elif args.player_reach:
+        from probe_windows import ContactWindows
+        managed, reference, touch, slot = args.player_reach
+        run = Path(json.loads(Path(managed).read_bytes())['run'])
+        require(args.trace.resolve() == (run / 'evidence/CLAWDistribution.log').resolve(),
+                'Trace from a different player run')
+        windows = ContactWindows(float('inf'))
     marker = 'CLAW posed VR ACK '
     with args.trace.open(encoding='utf-8', errors='replace') as stream:
         for line in stream:
@@ -128,13 +136,21 @@ def replay(args):
             sessions[tag] = (bench, bank, entry['token'], key)
     require(results, 'No VR acknowledgment in trace')
     report = dict(trace=stock.pin(args.trace), model=plan['identity'], results=results)
-    if windows:
+    if args.probes:
         report.update(probes=stock.pin(args.probes), contacts=[windows.check(p) for p in probes],
                       ignoredPostProbeTail=windows.ignored_tail)
+    elif args.player_reach:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'vr-body'))
+        from player_run import verify
+        check = verify(Path(managed), json.loads(Path(reference).read_bytes()),
+                       touch=json.loads(Path(touch).read_bytes()), reach_probe=partial(windows.check_player, int(slot)))
+        require(all(r['scaleSource'] == 'engine' and r['profile'] == 'player-' + check['sex'] for r in results),
+                'Expected a single player and observed scales')
+        report['player'] = dict(run=run.name, sex=check['sex'], **check['touch'])
     stock.write_json(args.out / 'report.json', report)
     print(len(results), 'acknowledgments, maximum support gap', max(row['maxGap'] for row in results))
     require(all(row['maxGap'] <= 0.00005 for row in results), 'Contact coverage outside tolerance')
-    if windows:
+    if args.probes:
         confirmed = sum(c['confirmed'] for c in report['contacts'])
         print(confirmed, 'of', len(probes), 'held contacts confirmed')
         require(confirmed == len(probes), 'Unconfirmed contact or failed control, see report.json')
@@ -144,5 +160,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('core', 'body', 'plan', 'pynifly', 'morphbench', 'trace', 'out'):
         parser.add_argument('--' + name, type=Path, required=True)
-    parser.add_argument('--probes', type=Path, help='Optional measured NPC contact windows (JSON)')
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument('--probes', type=Path, help='Optional measured NPC contact windows (JSON)')
+    controls.add_argument('--player-reach', nargs=4, metavar=('MANAGED', 'REFERENCE', 'PLAN', 'SLOT'),
+                          help='Check a managed player reach test and its measured diagnostic slot')
     replay(parser.parse_args())

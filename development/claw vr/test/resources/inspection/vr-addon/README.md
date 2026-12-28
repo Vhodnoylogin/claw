@@ -1,4 +1,39 @@
-# CLAW VR add-on 0.5.0 inspection scene
+# CLAW VR inspection
+
+## 0.15.0
+
+The [field of view comparison](sightline/torso-fur-015.md) covers both
+eyes and the female torso fix. [Loading and re-entry](contacts-load-015.json)
+records the two failing builds, the original human saves tested in a
+fresh process and the same-session comparisons for both player bodies.
+Check the input hashes before comparing these trials with a new archive.
+
+The [directional sweep](sweep-015.json) compares both eyes at eight
+holds on two bodies. Use [the capture procedure](../../../README.md#timed-directional-sweep)
+to repeat the comparison. Low near-clip settings leave a dark shape in
+front of the female body in this fixture. The data cannot identify which
+triangles produced it.
+
+The [contact results](contacts-reach-015.json) include virtual Vive
+calibration, the two player plans and the separate NPC check. To repeat a
+[player probe](../../../README.md#player-reach), start with
+`protocol.calibration`, then use `female.plan` with slot 15 or `male.plan`
+with slot 13 in the same setup. Each directed run has two near holds and
+three releases. The right controller is the only commanded change.
+
+| Chest events in the final second | Far | Near | Far | Near | Far |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Female, diagnostic and ordinary | 0 | 2 | 0 | 2 | 0 |
+| Male, diagnostic and ordinary | 0 | 3 | 0 | 3 | 0 |
+
+CBPC can report more than one event during one continuous hold. Counts
+are observations. Passing requires presence and absence at the expected
+times. Other receivers, including the forearms, can still fire. Only
+the diagnostic run measures receiver frames and compares both listeners.
+For the NPC, all 112 sampled vertices matched before skinning. Only
+50 had every live bone transform needed for the CPU pose comparison.
+
+## Historical 0.5.0 inspection scene
 
 For the 0.14.0-core camera issue use the [sightline controls](sightline/README.md)
 to distinguish supplemental fur, the body, the separate chest, and the skeleton.

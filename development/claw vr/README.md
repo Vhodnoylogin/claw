@@ -46,6 +46,16 @@ male mesh and third-person bodies are unchanged. Replace the whole
 overlay and use the matching runtime. The DLL from dev.2 recognizes the
 old player mesh, even though its SKSE version is the same.
 
+If fur crosses the view when you look down towards your feet, check
+your VRIK calibration. With the virtual Vive, raising
+`headAboveDistance` from 13 to 23 while keeping `headInFrontDistance`
+at 10 cleared the large obstruction on both bodies. This also changes
+how much of your torso you see. Test it on a copy of your own settings.
+Keep `nearClipDistance` at 13 for this comparison. At 5 we saw a dark
+shape near the female player's paws when looking down by 25 degrees.
+The add-on does not install a VRIK calibration. See the
+[tested views](test/resources/inspection/vr-addon/sweep-015.json).
+
 Build the overlay with `python -B development/tools/build/build.py package-vr`.
 Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory
 containing install-manifest.json and resources), `--seven-zip`, `--runtime`
@@ -138,6 +148,18 @@ The default build and SE do not enable this overlay.
 | NPC | 120 | 128 | Torso, limbs, head, muzzle, ears and tail |
 | Player | 95 | 108 | Visible first-person regions only |
 
+In the [player and NPC trials](test/resources/inspection/vr-addon/contacts-reach-015.json)
+the chest responded on both player bodies when we moved a virtual hand
+to it. The events stopped when we moved the hand away. A male NPC also
+responded at the spine and tail. These observations cover CBPC events
+on the tested bodies. They do not establish feedback in a physical
+controller or the force of a touch.
+
+One [separate view test](test/README.md#when-the-player-has-no-contact-areas)
+failed to register the player areas. A fresh run with the same inputs
+succeeded. Until the cause is known, treat this overlay as experimental.
+The body and paws work independently of it.
+
 The [vertex ranges](resources/contact-support.json) describe the supported
 NIF and TRI revisions. The native adapter reads each geometry's indexed skin
 transforms and the private receiver transforms in one snapshot. The worker
@@ -154,9 +176,13 @@ wolf must qualify again under the same layout. A successful append alone
 does not establish contact. The provider does not enumerate installed
 shapes, report the touching hand or acknowledge a rendering frame.
 
-On load, a nonempty ledger from a previous runtime blocks automatic
-reactivation until cleanup or a verified provider reset. Restarting the
-session alone does not confirm cleanup. Use disposable saves for testing.
+For testing, save in human form on a disposable profile. The ordinary
+player can resume an empty assignment or a complete reservation for the
+same body and private receiver map. The next transformation requests a
+full replacement. Loading does not certify that CBPC discarded anything.
+Saves in Beast Form, partial maps, outstanding NPC reservations and
+explicit provider sessions have no automatic recovery through this path.
+Keep the optional scripts, skeleton and VR DLL from the same archive.
 
 ### Build and check
 
