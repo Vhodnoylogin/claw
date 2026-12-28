@@ -424,7 +424,7 @@ def compose(body: BodySource, skeleton_path, output, pynifly, morphbench):
             before_paths = {value for s in actual.shapes for key, value in resource.bodytri(s) if key == 'BODYTRI'}
             if len(before_paths) != 1: raise ValueError('First-person source has inconsistent BODYTRI')
             namespaced, path_receipt = namespace_bodytri(bounded.read_bytes(), next(iter(before_paths)), bodytri_path(sex))
-            if sex == 'female' and body.version == vr_dispatch.MOTION_CORE:
+            if sex == 'female' and body.version in vr_dispatch.EXTERIOR_FUR_CORES:
                 namespaced, report['exteriorFurShaders'] = exterior_fur(namespaced, actual)
             require_static_nif(namespaced, expected_sex=sex)
             tri_target = out/'resources'/resource_paths(sex); tri_target.parent.mkdir(parents=True, exist_ok=True); tri_target.write_bytes(tri.read_bytes())

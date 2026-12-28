@@ -24,7 +24,9 @@ CORE_VERSION = "0.14.0-rc3"
 PREVIEW_VERSION = "0.15.0-dev.1"
 STATIC_CORE = "0.14.0"
 MOTION_CORE = "0.15.0-dev.1"
-PREVIEWS = {STATIC_CORE: PREVIEW_VERSION, MOTION_CORE: "0.15.0-dev.3"}
+MATCHED_CORES = ("0.15.0-rc1", "0.15.0")
+PREVIEWS = {STATIC_CORE: PREVIEW_VERSION, MOTION_CORE: "0.15.0-dev.3", **{v: v for v in MATCHED_CORES}}
+EXTERIOR_FUR_CORES = frozenset((MOTION_CORE, *MATCHED_CORES))
 SPLIT_CORES = frozenset(("0.14.0-dev", *PREVIEWS))
 NATIVE = "SKSE/Plugins/CLAWDistribution.dll"
 NOTICE = "Docs/CLAW-VR.txt"
@@ -157,7 +159,13 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
             f"Close Skyrim VR first. Use the fixed {sex} player mesh in a disposable MO2 test profile. "
             "Reinstall and restart to switch."
         )
-        if preview:
+        if preview and core_version in MATCHED_CORES:
+            description.text = (
+                f"See your {sex} werewolf body and paws in first person. "
+                f"Use CLAW {core_version} with both motion options off. "
+                "Load VR Body after the core. Close Skyrim VR and reinstall to change player sex."
+            )
+        elif preview:
             description.text = (
                 f"Private test for a {sex} player. Use CLAW {core_version} with both motion options off. "
                 "The VR add-on must win both the player mesh and CLAWDistribution.dll conflicts. "
@@ -187,10 +195,17 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
     ET.SubElement(info, "Name").text = name
     if preview:
         ET.SubElement(info, "Version").text = PREVIEWS[core_version]
-        ET.SubElement(info, "Description").text = (
-            f"Private Skyrim VR preview for the static resources of CLAW {core_version}. "
-            "Includes a VR-only runtime. Leave both SE motion options off. Headset verification pending."
-        )
+        description = ET.SubElement(info, "Description")
+        if core_version in MATCHED_CORES:
+            description.text = (
+                f"First-person werewolf body and paws for Skyrim VR with CLAW {core_version}. "
+                "Pick the player's sex. Leave both SE motion options off. VR Contacts is optional."
+            )
+        else:
+            description.text = (
+                f"Private Skyrim VR preview for the static resources of CLAW {core_version}. "
+                "Includes a VR-only runtime. Leave both SE motion options off. Headset verification pending."
+            )
     elif candidate:
         ET.SubElement(info, "Version").text = VR_VERSION
         ET.SubElement(info, "Description").text = (

@@ -34,10 +34,17 @@ both static weight endpoints through the installer before splitting the
 player body. Only the VR DLL may replace an SE runtime file. All 30
 remaining destinations must match the reviewed static installation.
 
-| Static SE archive | Private VR overlay |
+| Static SE archive | VR overlay |
 | --- | --- |
 | 0.14.0 | 0.15.0-dev.1 |
 | 0.15.0-dev.1 | 0.15.0-dev.3 |
+| 0.15.0-rc1 | 0.15.0-rc1 |
+| 0.15.0 | 0.15.0 |
+
+The two matched packages use the dev.3 exterior fur mesh. The core
+installer removes the local compiler paths and machine details from the
+Papyrus headers. The packager checks the resulting 30 static files with
+a separate digest and rejects an older core under a newer label.
 
 The female first-person mesh now renders the outside of the torso fur
 cards. This clears strands that crossed the bottom of the view when

@@ -17,7 +17,7 @@ VR = DEV / "claw vr"
 sys.path.insert(0, str(PHYSICS))
 import build as host
 import wiring
-from package_vr import check_player_assets, vr
+from package_vr import check_player_assets, pack, vr
 
 QUEST = DEV / "tools/contact-host/CLAWPhysicsHostQuest.yaml"
 CONFIGS = ("SKSE/Plugins/CBPCMasterConfig_CLAWVRContacts.txt", "SKSE/Plugins/CBPConfig_CLAWVRContacts.txt")
@@ -71,6 +71,8 @@ def compile_host(out, layout, caprica, flags, imports, spriggit=None, cached_hos
         *(path.name for path in sources))
     if {path.stem for path in scripts.glob("*.pex")} != {path.stem for path in sources}:
         raise ValueError("Incomplete Papyrus output")
+    for path in scripts.glob("*.pex"):
+        pack.public_script(path)
     recipe = wiring.recipe()
     records = out / "plugin-source"
     wiring.write_sources(records, recipe)
@@ -109,6 +111,8 @@ def package(plan, dll, out, **tools):
             raise ValueError("Changed receiver asset " + name)
     compile_host(out, layout, **tools)
     data = out / "Data"
+    (data / "Docs").mkdir()
+    shutil.copyfile(VR / "resources/CLAW-VR-Contacts.txt", data / "Docs/CLAW-VR-Contacts.txt")
     for name in (*CONFIGS, SKELETON):
         (data / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(plan / "Data" / name, data / name)

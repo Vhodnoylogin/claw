@@ -193,7 +193,7 @@ class NativeCurrentCompositionTests(unittest.TestCase):
     def test_exterior_fur_only_changes_backface_rendering(self):
         report = component.resource.read_json(self.root/'build-report.json')
         source = self.manifest['sourceVersion']
-        if source != component.vr_dispatch.MOTION_CORE:
+        if source not in component.vr_dispatch.EXTERIOR_FUR_CORES:
             self.assertNotIn('exteriorFurShaders', report)
             return
         pack = component.core_archive.open_tools(component.core_archive.PACKAGER.with_name('package_vr.py'))

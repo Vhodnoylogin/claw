@@ -1,26 +1,34 @@
 CLAW - VR Werewolf Body @VR_VERSION@
-Private test build for Skyrim VR 1.4.15. Headset checks are pending.
+See your werewolf body and paws in first person in Skyrim VR 1.4.15.
+The add-on keeps the world's werewolves on their usual CLAW models.
 
-Use a disposable profile. Close Skyrim VR before changing the profile.
+Start with a separate VR profile and a backup of your save in human form.
+Close Skyrim VR before changing the profile.
 Install SKSEVR 2.0.12, VR Address Library, RaceMenu VR, VRIK, the original
 XP32 werewolf skeleton and Elegant Werewolf Player Only FOMOD 2K or 4K.
 Use the common resources of CLAW @SE_VERSION@ with both SE motion options OFF.
 Enable CLAW.esp, RaceMenu.esp and vrik.esp.
 
-Install this add-on last. Select the sex of the player in this profile.
+Install VR Body after the core. Select the sex of the player in this profile.
 Let CLAW - VR Body.esp win the werewolf body override. The player mesh
 1stperson_werewolf_hands.nif and SKSE/Plugins/CLAWDistribution.dll must
-both come from this add-on. Leave the SE FSMP reader and all older CLAW
-contact overlays disabled. This preview uses a static body.
+both come from VR Body for the basic setup. Leave the SE FSMP reader and
+all older CLAW contact overlays disabled. This setup needs no CBPC.
+
+Optional VR Contacts adds touch targets for CBPC. Use only a matching
+version. Install it last with CBPC 1.7.2 VR. Its DLL replaces the VR Body
+DLL and its skeleton replaces the XP32 werewolf skeleton in this profile.
+Enable CLAW - Physics.esp. Follow the bundled VR Contacts instructions.
 
 Use right-handed controls for the XP32 pose adjustment. Check view and
 hands in both eyes on transformation and on return. Stop if the body
 blocks the view. The add-on does not edit VRIK settings. To change sex,
 close the game and reinstall with the matching option before starting.
-Remove the test profile as a unit to keep the SE DLL out of VR.
+The automated tests use virtual controllers. Check your headset fit.
+If disabling VR Body, disable the CLAW core and VR Contacts in VR too.
 
 Mesh adaptation from Elegant Werewolf Replacer by Wolflady500 and KaienHash.
 Install original textures separately from www.nexusmods.com/skyrimspecialedition/mods/93336
 XP32 Maximum Skeleton Special Extended by Groovtama, mod 1988.
-See CLAW 0.14.0 for the common runtime notices and credits.
+See CLAW @SE_VERSION@ for the common runtime notices and credits.
 CLAW sources at https://github.com/Vhodnoylogin/claw
