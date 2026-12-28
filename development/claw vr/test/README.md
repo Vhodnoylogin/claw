@@ -314,6 +314,13 @@ monotonic end times and sequence numbers, and no unattributed events
 or contention losses. Each rollover must retain at least one event
 from the previous observation. Compare every field of the overlap.
 
+For a busy player scene add `"sampleAfterMove": true` to the touch plan.
+This reads the same listener once more after each confirmed controller
+move. Keep both samples in the sequence check and the total. Score only
+the last second of the final sample, requiring at least one full second
+after the transition read. A burst within one frame may still overflow
+the listener. Discard incomplete measurements and repeat the whole run.
+
 Accept a partial player sample only when `dropped` equals
 `sequence - 128` and all displaced events were already observed.
 Use the last sequence number for the total. The status of each

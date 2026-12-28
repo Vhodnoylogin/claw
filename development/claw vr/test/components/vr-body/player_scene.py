@@ -231,6 +231,8 @@ def player_probes(plan):
         yield driver_ok(label + ' ack')
         yield tracked(label + ' first')
         if xyz:
+            if plan.get('sampleAfterMove'):
+                yield listener(label + ' transition', 20)
             sample = call(label + ' bank', 'CLAWContactReadback', 'Read', 0, 1.65)
             sample['args']['timeoutMs'] = 12000
             yield sample

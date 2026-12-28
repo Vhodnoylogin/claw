@@ -52,23 +52,31 @@ def callback_batches(samples):
         previous, end, seen = events, cb['windowEndNs'], serial
 
 
-def held_batches(samples, labels, duration_ns):
+def held_batches(samples, labels, duration_ns, *, transitions=()):
     """Test a fixed suffix after each commanded far / held move, including final release.
 
     A cumulative sample also contains transitions since the previous read.
     Retain those events in the total but never credit them as held contacts.
     """
     rows = list(samples)
-    if len(rows) < 2 or duration_ns <= 0 or [label for label, _, _ in rows[1:]] != list(labels):
+    expected = ([name for pair in zip(transitions, labels, strict=True) for name in pair]
+                if transitions else list(labels))
+    if len(rows) < 2 or duration_ns <= 0 or [label for label, _, _ in rows[1:]] != expected:
         raise ValueError('Missing or reordered controls')
     batches = list(callback_batches(rows))
-    _, subject, first = rows[0]
-    end = first['cbpc']['windowEndNs']
-    for (_, request, data), (label, events) in zip(rows[1:], batches[1:], strict=True):
-        previous, end = end, data['cbpc']['windowEndNs']
+    _, subject, _ = rows[0]
+    # A transition read preserves the overlap but never counts as a hold.
+    # Demand a full observation interval after it, even if the move was slow.
+    stride = 2 if transitions else 1
+    for i in range(stride, len(rows), stride):
+        label, request, data = rows[i]
+        previous = rows[i - 1][2]['cbpc']['windowEndNs']
+        end = data['cbpc']['windowEndNs']
         if request['targetFormId'] != subject['targetFormId'] or end - previous < duration_ns:
             raise ValueError('Changed actor or too little observation time')
-        yield label, len(events), [e for e in events if e['observedNs'] > end - duration_ns]
+        events = batches[i][1]
+        count = len(events) + (len(batches[i - 1][1]) if transitions else 0)
+        yield label, count, [e for e in events if e['observedNs'] > end - duration_ns]
 
 
 def check_holds(samples, targets, duration_ns=1_000_000_000):
@@ -89,13 +97,14 @@ def player_holds(samples, sex, plan):
     """A moving player's hands can touch nearby leaves. Score the declared receiver only."""
     from contact_scene import wand_positions
     labels = [f'touch {i} report' for i in range(len(wand_positions(plan)))]
+    transitions = [f'touch {i} transition' for i in range(len(labels))] if plan.get('sampleAfterMove') else []
     target = plan.get('receiver')
     if (not samples or samples[0][0] != 'arm player' or samples[0][1]['targetFormId'] != 20
             or sex not in ('female', 'male')):
         raise ValueError('Expected an armed player listener')
     kind = 'CBPCPlayerCollisionWith' + sex.title() + 'Event'
     report = []
-    for i, (label, count, held) in enumerate(held_batches(samples, labels, 1_000_000_000)):
+    for i, (label, count, held) in enumerate(held_batches(samples, labels, 1_000_000_000, transitions=transitions)):
         hits = [e['name'] for e in held if e['stringArg'] == target]
         if target and (bool(hits) != bool(i % 2) or any(name != kind for name in hits)):
             raise ValueError('Wrong target response during ' + label)
@@ -244,7 +253,8 @@ class ContactWindows:
     def check_player(self, slot, rows, sex, bank, plan):
         """Compare the measured player wand gaps with two independent listeners."""
         start = rows[0][2]['cbpc']['windowStartNs']
-        ends = [row['cbpc']['windowEndNs'] for _, _, row in rows[1:]]
+        stride = 2 if plan.get('sampleAfterMove') else 1
+        ends = [row['cbpc']['windowEndNs'] for _, _, row in rows[stride::stride]]
         samples = [s for s in self.samples if s.identity[1] == 20 and start <= 1000*s.time <= ends[-1]]
         if len({s.identity for s in samples}) != 1 or any(a.time >= b.time for a, b in zip(samples, samples[1:])):
             raise ValueError('Missing or reordered player poses or changed receiver registration')
