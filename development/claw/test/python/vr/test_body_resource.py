@@ -191,12 +191,21 @@ class DependencyTests(unittest.TestCase):
             stale = current / 'morphbench/nifpatch.py'
             stale.parent.mkdir()
             stale.write_text('raise AssertionError("obsolete flat copy loaded")\n')
-            (repo / 'build.local.json').write_text(json.dumps({'pynifly': str(addon), 'morphbench': '../morphbench/mb.py'}))
+            (repo / 'build.local.json').write_text(json.dumps({'pynifly': '../addon', 'morphbench': '../morphbench/mb.py'}))
+            component = repo / 'development/claw'
+            component.mkdir(parents=True)
+            (repo / '.git').touch()
             foreign = SimpleNamespace(NifPatch=object())
             with patch.object(vr, 'ROOT', repo), patch.object(sys, 'path', sys.path[:]), \
                     patch.dict(sys.modules, {'morphbench.nifpatch': foreign}):
                 sys.modules.pop('pyn.pynifly', None)
                 sys.modules.pop('pyn', None)
+                with patch.object(vr, 'ROOT', component):
+                    self.assertEqual('current', vr.dependencies()[1].source)
+                    (component / '.git').touch()
+                    with self.assertRaisesRegex(ValueError, 'Configure PyNifly'):
+                        vr.dependencies()
+                    self.assertEqual('rc', vr.dependencies(addon, rc)[1].source)
                 for label, source in (('current', None), ('archive', archive), ('archive', archive / 'mb.py'),
                                       ('rc', rc), ('rc', app), ('rc', app / 'mb.py')):
                     with self.subTest(label=label, source=source):

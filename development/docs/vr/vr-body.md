@@ -396,15 +396,16 @@ ABI or controller transform. Existing collider/physics candidates remain separat
 ## Reproduce and verify
 
 Configure the installed PyNifly directory and Morphbench path using the ignored
-`build.local.json`, as for other CLAW tools. PyNifly's Python module/native DLL,
+`build.local.json` at the repository root. Resolve relative paths from
+the folder containing that file. PyNifly's Python module/native DLL,
 its TRI reader and Morphbench's header reader are hashed in the report.
 Explicit `--pynifly` and `--morphbench` arguments can override the local paths.
 
 ```powershell
-python src/python/vr/build_body.py --out-dir '<new-external-directory>/claw-vr-body'
-python -m unittest discover -s test/python/vr -v
+python development/claw/src/python/vr/build_body.py --out-dir '<new-external-directory>/claw-vr-body'
+python -m unittest discover -s development/claw/test/python/vr -v
 $env:CLAW_VR_NATIVE_TESTS='1'
-python -m unittest discover -s test/python/vr -v
+python -m unittest discover -s development/claw/test/python/vr -v
 ```
 
 Optional `--reference-vr-skeleton '<installed-reference>/skeleton.nif'` adds only
