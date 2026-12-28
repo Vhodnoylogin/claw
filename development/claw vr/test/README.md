@@ -389,6 +389,41 @@ active with the same actor generation throughout. The repeated session
 `20261228-100922-ae0096` accepted 108 with the same scenario and pins.
 Both closed normally. Keep the failed sample separate.
 
+#### Timing of the initial scan
+
+The optional VR overlay handles two different failures. CBPC can discover
+the player's race while the old root is still loaded. It can also finish
+discovery several seconds after the new body becomes available.
+
+The matched diagnostic pair used the same 340 steps, vanilla power and
+92 VFS checks. Only `CLAWDistribution.dll` changed. A temporary probe
+in the private test build sampled the scan countdown and creature flag
+using the symbols of the installed CBPC 1.7.2 VR build. The clock did
+not write to the provider or inspect its actor tables.
+
+| Run | Flag before new skeleton | Declined calls | Registered player areas | Chest callbacks in five holds |
+| --- | ---: | ---: | ---: | --- |
+| 20261228-222157-a3dbd7 | 159 ms | 221 | 0 | 0, 0, 0, 0, 0 |
+| 20261228-223114-f53800 | 163 ms | 0 | 108 | 0, 2, 0, 2, 0 |
+
+The first run still delivered 41 unrelated callbacks. A single public
+collision refresh on the player did not recover any of the missing areas.
+In the second run, MorphBench checked all 119 acknowledged poses. Compare
+the player's actual root and receiver parents separately from that clock.
+The original failure had no such clock, so its exact scan timing is unknown.
+
+During the vanilla self-effect `00092C45`, the active overlay prepares
+only the generated player receiver names on one unweighted branch of the
+outgoing third-person graph. The pose adapter requires the real anatomical
+parents. The temporary branch cannot qualify a pose or authorize appends.
+CLAW retires it on root or session loss, or after a ten-second timeout
+for interrupted casts. A pause renews that timeout. The production overlay
+uses the public game event and the normal actor checks. It never reads
+CBPC private data or requests a global reload. A custom transformation
+that skips this effect only has the ordinary registration and retry path.
+
+#### Short provider delays
+
 In a diagnostic repeat (`20261228-125201-8f85b1`) CBPC explicitly
 declined all 27 placements in the first group on a live player. A new
 snapshot in the same world succeeded. The original sample had no per-call
@@ -404,6 +439,8 @@ fills that slot once. Resume with the missing placements. On exhaustion
 roll back the accepted slots and test the last refused slot first on the
 next empty registration. An ambiguous reply retains its cleanup obligation.
 Renewals with reservations, pose deltas and removals keep their own rules.
+
+#### Journal visibility
 
 Use `--journal` on both `vr-player-scene` and `check-vr-player` to
 distinguish a temporary loss of visibility from a rejected contact request.

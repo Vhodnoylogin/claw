@@ -162,11 +162,12 @@ responded at the spine and tail. These observations cover CBPC events
 on the tested bodies. They do not establish feedback in a physical
 controller or the force of a touch.
 
-During a transformation, CBPC can initially decline every contact even
-when the body is ready. CLAW now tries one declined area again after a
-short delay and fills in the gaps when it succeeds. It keeps confirmed
-areas and checks that the actor and body are still current. A persistent
-refusal cancels the attempt. The body and paws still work independently.
+When you use Beast Form, CLAW prepares the contact names while the game
+is still changing your skeleton. This keeps a badly timed CBPC scan from
+leaving you without touch for the whole transformation. The areas appear
+only on the visible werewolf body. If CBPC is still getting ready, CLAW
+retries one area first and then fills in the rest. A persistent refusal
+cancels the attempt. The body and paws still work independently.
 
 Opening the Journal in Beast Form can hide the entire body. CLAW removes
 the contact areas while the body is hidden. After you close the Journal,

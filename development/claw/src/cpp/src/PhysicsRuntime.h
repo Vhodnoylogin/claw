@@ -21,6 +21,7 @@ bool invalidateEquippedPhysics(RE::FormID id, const RE::TESObjectREFR* reference
 
 // The generated model and its feature macros are private to PhysicsRuntime.
 bool watchesEquipment();
+void watchPlayerTransformation(RE::ScriptEventSourceHolder& source);
 std::chrono::milliseconds physicsPosePeriod(); // zero when pose scans are absent
 std::jthread startPhysicsWorker();
 void queuePhysicsPoseScan();

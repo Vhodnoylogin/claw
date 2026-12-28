@@ -1,5 +1,6 @@
 #include "VRContacts.h"
 #include "ContactBatch.h"
+#include "ReceiverTransition.h"
 #include <cassert>
 #include <iomanip>
 #include <iostream>
@@ -98,6 +99,69 @@ static void checkInterruptedGroups(const claw::vr::ContactTransfer::Mask& layout
 
 // The external MorphBench check supplies an independent set of rest frames or
 // a captured game snapshot. Owner matrices are inverted here, just as in game.
+static void checkTransition(const auto& plan) {
+    struct Node : std::enable_shared_from_this<Node> {
+        std::string_view name;
+        Node* parent{};
+        std::vector<std::shared_ptr<Node>> children;
+        void AttachChild(Node* node, bool) {
+            children.push_back(node->shared_from_this());
+            node->parent = this;
+        }
+        void DetachChild(Node* node) {
+            assert(node->parent == this);
+            node->parent = nullptr;
+            std::erase_if(children, [node](const auto& x){ return x.get() == node; });
+        }
+    };
+    using Pin = std::shared_ptr<Node>;
+    using Window = claw::vr::ReceiverTransition<Pin>;
+    const auto make = [](std::string_view name) {
+        auto node = std::make_shared<Node>();
+        node->name = name;
+        return node;
+    };
+    const auto blank = [](std::string_view){ return false; };
+    auto outgoing = make("human"), incoming = make("beast"), sibling = make("foreign");
+    outgoing->AttachChild(sibling.get(), false);
+    Window window;
+    const auto now = std::chrono::steady_clock::time_point{};
+    auto prepare = [&] { return window.prepare(1, now, outgoing, plan.pose, blank, make); };
+    std::string_view collision;
+    for (const auto& slot : plan.layout.slots) if (slot.active) collision = slot.node;
+    assert(!collision.empty());
+    assert(!window.prepare(1, now, outgoing, plan.pose, [&](auto name){return name == collision;}, make));
+    assert(!window.prepare(1, now, outgoing, plan.pose, blank, [&](auto name){return name == collision ? Pin{} : make(name);}));
+    assert(!window.active() && outgoing->children.size() == 1);
+
+    // CBPC may enumerate either graph. Every active slot has exactly one
+    // matching leaf even if the race changes before the root.
+    assert(prepare() && !prepare());
+    assert(outgoing->children.size() == 2 && outgoing->children.back()->name == Window::marker);
+    for (const auto& slot : plan.layout.slots) if (slot.active) {
+        const auto& group = outgoing->children.back();
+        assert(std::ranges::count_if(group->children, [&](const auto& leaf) {
+            return leaf->name == slot.node && leaf->parent == group.get() && leaf->children.empty();
+        }) == 1);
+    }
+    assert(!window.retire(1, now + std::chrono::seconds(4), outgoing.get()));
+    assert(window.retire(1, now + std::chrono::seconds(4), incoming.get()));
+    assert(!window.active() && incoming->children.empty());
+    assert(prepare() && window.retire(2, now, outgoing.get()));
+    assert(prepare() && window.retire(1, now, nullptr));
+    assert(prepare() && window.retire(1, now + std::chrono::seconds(10), outgoing.get()));
+    assert(prepare() && !window.retire(1, now + std::chrono::seconds(12), outgoing.get(), true));
+    assert(!window.retire(1, now + std::chrono::seconds(15), outgoing.get()));
+    assert(window.retire(1, now + std::chrono::seconds(15), incoming.get(), true));
+    assert(prepare() && window.retire(0, now, outgoing.get(), true));
+    assert(outgoing->children.size() == 1 && outgoing->children.front() == sibling);
+    assert(prepare());
+    auto moved = outgoing->children.back();
+    outgoing->DetachChild(moved.get());
+    incoming->AttachChild(moved.get(), false);
+    assert(window.retire(1, now, outgoing.get()) && moved->parent == incoming.get());
+}
+
 int main(int argc, char** argv) {
     const bool scaled = argc == 4 && std::string_view(argv[3]) == "scaled";
     if (argc == 3 || scaled) {
@@ -290,6 +354,7 @@ int main(int argc, char** argv) {
         }
         const auto& layout = p.layout.slots;
         if (player) {
+            checkTransition(p);
             // In a real return to human form, the first two groups detached
             // before the wolf graph disappeared, leaving 48 out of 95.
             const std::string blank;
