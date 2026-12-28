@@ -498,6 +498,41 @@ class ActiveViewTests(unittest.TestCase):
                 check()
             row[field] = old
 
+    def test_active_contacts_during_hit_marks_require_actual_load_and_unchanged_body(self):
+        from player_impacts import SAMPLES, build, score
+        spec = build()
+        self.assertEqual(spec['startMode'], 'new-game')
+        self.assertTrue(spec['requireSaveCustody'])
+        self.assertFalse({'platform', 'console'} & {s['tool'] for s in spec['steps']})
+        self.assertEqual(len({s['name'] for s in spec['steps']}), len(spec['steps']))
+        body = [dict(path=f'0.3.{i}', name=f'Body{i}', vertexCount=20, triangleCount=10) for i in range(21)]
+        marks = [dict(path=f'0.4.{i}', name='SkinnedDecal', vertexCount=22, triangleCount=12) for i in range(44)]
+
+        def frame(rows):
+            return dict(truncated=False, actor=dict(cell=0x0A01A5C6, runtimeHandle=39),
+                        geometry=dict(status='inventory', perspective='third-person', origin='engine_world',
+                                      matchCount=len(rows), matches=rows))
+
+        def mesh(name):
+            return frame(body if name == 'forward-0' else body + marks)
+
+        active = 'sex=1|active=TRUE|ledger=108|generation=6|status=4'
+        data = {'contacts forward': active, 'contacts after sparring': active,
+                'contacts restored': active.replace('status=4', 'status=10'), 'verified combat health': 300}
+        for i in range(SAMPLES):
+            for name, value in [('alive', False), ('health', 270), ('combat', True), ('contacts', active)]:
+                data[f'effects {i} {name}'] = value
+        self.assertEqual(score(mesh, data.__getitem__)['above64'], SAMPLES)
+        for wrong in (active.replace('108', '17'), active.replace('generation=6', 'generation=7')):
+            with self.assertRaises(ValueError):
+                score(mesh, (data | {'effects 11 contacts': wrong}).__getitem__)
+        busy = active.replace('status=4', 'status=8|busyRetries=20')
+        with self.assertRaisesRegex(ValueError, 'peak load'):
+            score(mesh, (data | {'effects 0 contacts': busy}).__getitem__)
+        for altered in [body + marks[:-1], body[:-1] + marks, body + [dict(marks[0], name='Gear')] + marks]:
+            with self.assertRaises(ValueError):
+                score(lambda n: mesh(n) if n == 'forward-0' else frame(altered), data.__getitem__)
+
     def test_contact_controls_are_opt_in_and_reserved_slots_are_not_live(self):
         from player_run import verify_contacts
         from player_scene import DIRECTIONS, scenario
