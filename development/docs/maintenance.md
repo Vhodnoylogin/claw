@@ -1,5 +1,7 @@
 # Maintaining CLAW
 
+See [local builds and tests](tests/local-inputs.md) for the optional offline SDK and the external integration fixtures.
+
 The four sibling modules share a source archive layout. Relative to development/, claw/ is the SE and VR runtime, claw vr/ adds first-person resources, common part/ supplies the shared evaluator and morphbench-plugin/ builds the offline editor. The tools/release-builder/ package owns archive composition. Run [build.py](../tools/build/build.py) from the repository root. Keep Git credentials, machine paths and generated files out of distributions.
 
 * Check the public headers and seven-profile exchange digest against [the editor pins](../morphbench-plugin/src/dependencies.json). The Morphbench application is external. CLAW_SOURCE_DIR accepts a checkout root or its development directory. External consumers using the old relative paths can point to development/ or retain their pinned source revision.
