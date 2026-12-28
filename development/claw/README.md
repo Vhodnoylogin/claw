@@ -15,6 +15,11 @@ options require Skyrim SE 1.7.104 and stock Faster HDT-SMP 4.1.1.
 Replace the previous installation completely when changing options.
 Tail motion, CBPC and VR are outside this package.
 
+The **0.15.0 SE preview** reduces breast and belly bounce after a sudden
+movement while keeping the same resting sag settings. You can still
+choose either effect, both or neither in the installer.
+[See the motion checks](../docs/tests/se-gravity.md#0150-vertical-damping).
+
 Every matrix explicitly reads `$actor.weight`, independently of the already
 effective RaceMenu morph values. The installer selects one male and one female
 family. Native and the matching development Morphbench plugin use the same

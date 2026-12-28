@@ -1,4 +1,4 @@
-"""Assemble one CLAW SE core archive from a pinned 0.13 template and 0.14 outputs."""
+"""Assemble one CLAW SE core archive from the pinned 0.13 template."""
 from argparse import ArgumentParser
 from hashlib import file_digest, sha256
 from itertools import product
@@ -26,6 +26,7 @@ GRAVITY = "Meshes/Actors/WerewolfBeast/CLAW/Gravity"
 NATIVE = "10 Native/SKSE/Plugins/CLAWDistribution.dll"
 READER = "40 Motion/Stock FSMP support/SKSE/Plugins/CLAWStockFsmpMatrixReader.dll"
 MOVEMENT = ("abdomenMotion", "breastMotion")
+CORE_VERSION = re.compile(r"0\.14\.0(?:-dev|-rc[1-9]\d*)?|0\.15\.0(?:-(?:dev\.|rc)[1-9]\d*)?")
 FOMOD = run_path(str(Path(__file__).with_name("build-unified-release.py")))["resolve_selection"]
 NO_RUNTIME_SUFFIXES = {".dds", ".log", ".py", ".cpp", ".h", ".exe", ".obj", ".pdb", ".zip", ".7z"}
 SOURCE_NIFS = {
@@ -254,7 +255,27 @@ def motion_name(switches):
     effects = [flag.removesuffix("Motion") for flag, v in zip(MOVEMENT, switches, strict=True) if v == "on"]
     return "fsmp-" + "-".join(effects) if effects else "none"
 
-def check_reader_routes(routes, members):
+def damp_motion(stage):
+    """Adjust only vertical relative velocity damping on the four surviving SE routes."""
+    baseline = {r["xml"]: r["dampedXml"] for r in read(STOCK / "ROUTE-PINS.json")
+                if "dampedXml" in r and not r["variants"][0].endswith("-zero")}
+    changed = set()
+    for path in (stage / "40 Motion").rglob("*.xml"):
+        before = path.read_bytes()
+        target = baseline.pop(sha256(before).hexdigest(), None)
+        require(target, f"Unexpected or repeated motion profile: {path.name}")
+        rig = ET.fromstring(before)
+        for joint in rig.findall("generic-constraint"):
+            joint.find("linearDamping").set("z", "0.8")
+        after = ET.tostring(rig, encoding="utf-8", xml_declaration=True) + b"\n"
+        require(sha256(after).hexdigest() == target, f"Unreviewed motion settings: {path.name}")
+        path.write_bytes(after)
+        changed.add(path.relative_to(stage).as_posix())
+    require(not baseline and len(changed) == 4, "Incomplete motion profiles")
+    return changed
+
+
+def check_reader_routes(routes, members, *, damped=False):
     """Join the installed XML and both NIF endpoints to the reader's compiled table."""
     table = (STOCK / "RoutePins.inc").read_text(encoding="utf-8")
     source = (STOCK / "Plugin.cpp").read_text(encoding="utf-8")
@@ -275,7 +296,8 @@ def check_reader_routes(routes, members):
             endpoints = [files[f"{GRAVITY}/{sex}bodywerewolf_{i}.nif"] for i in (0, 1)]
             hashes = [members[p]["sha256"] for p in [config, *endpoints]]
             route = variants[sex == "male", variant]
-            require(mask == route["roleMask"] and hashes == [route[k] for k in ("xml", "nif0", "nif1")],
+            key_xml = "dampedXml" if damped else "xml"
+            require(mask == route["roleMask"] and hashes == [route[k] for k in (key_xml, "nif0", "nif1")],
                     f"Unexpected motion data for {key} {sex}")
             entry = "RoutePin{" + ", ".join([str(sex == "male").lower(), str(mask),
                                               *(f'"{h}"' for h in hashes)]) + "}"
@@ -283,7 +305,7 @@ def check_reader_routes(routes, members):
             counts += 1
     require(counts == 5, "Missing stock anatomy routes")
 
-def check_rc_binaries(runtime, reader):
+def check_rc_binaries(runtime, reader, *, damped=False):
     """Read the real SKSE exports without loading either DLL."""
     metadata = run_path(str(Path(__file__).with_name("package-distribution.py")))["pe_metadata"]
     result = {}
@@ -291,8 +313,11 @@ def check_rc_binaries(runtime, reader):
         record = metadata(path)
         require(record and record["pluginName"] == path.stem, f"Unexpected SKSE identity: {path.name}")
         result[path.stem] = record
-    require(result[runtime.stem]["pluginVersionPacked"] == 14 << 16, "Expected CLAW 0.14.0 in SKSE metadata")
-    require(result[reader.stem]["pluginVersionPacked"] == 3 << 4, "Expected provider-gated FSMP reader 0.0.3")
+    core_minor, reader_patch = (15, 4) if damped else (14, 3)
+    require(result[runtime.stem]["pluginVersionPacked"] == core_minor << 16,
+            f"Expected CLAW 0.{core_minor}.0 in SKSE metadata")
+    require(result[reader.stem]["pluginVersionPacked"] == reader_patch << 4,
+            f"Expected provider-gated FSMP reader 0.0.{reader_patch}")
     for record in result.values():
         versions = record["compatibleVersionsPacked"]
         require(0x01070680 in versions and not set(versions) - {
@@ -402,7 +427,7 @@ def stage_matrices(stage, hashes):
 def build(spec, output, expected=None):
     require(spec["schemaVersion"] in (1, 2) and spec["templateVersion"] == "0.13.0", "Unsupported parent release")
     require(("matrixSha256" in spec) == (spec["schemaVersion"] == 2), "Wrong matrix manifest schema")
-    require(bool(re.fullmatch(r"0\.14\.0(?:-dev|-rc\d+)?", spec["version"])), "Supply an explicit 0.14 core version")
+    require(CORE_VERSION.fullmatch(spec["version"]), "Supply an explicit supported SE core version")
     require(bool(re.fullmatch(r"[0-9a-f]{40}", spec["sourceSplitCommit"])), "Record the exact split source commit SHA")
     output = output.resolve()
     require(output.suffix.casefold() == ".7z" and not output.exists(), "Use a fresh output .7z")
@@ -418,7 +443,8 @@ def build(spec, output, expected=None):
     preview = spec["version"] == "0.14.0-dev"
     text_key = "readmePrefix" if preview else "readme"
     instructions = pinned(spec[text_key]).read_bytes()
-    metadata = {} if preview else check_rc_binaries(replacements[NATIVE], replacements[READER])
+    damped = spec["version"].startswith("0.15.")
+    metadata = {} if preview else check_rc_binaries(replacements[NATIVE], replacements[READER], damped=damped)
     with TemporaryDirectory(dir=output.parent) as td:
         stage, checked, reference = (Path(td) / name for name in ("stage", "checked", "reference"))
         names = archive_inventory(tool, template)
@@ -449,6 +475,8 @@ def build(spec, output, expected=None):
             edits.update(matrix_edits)
             additions.update(fragments)
         removed = se_installer(stage)
+        if damped:
+            edits.update(damp_motion(stage))
         edits.add("fomod/ModuleConfig.xml")
         edits -= removed
         expected_tree, stage_names = tree(stage)
@@ -458,7 +486,7 @@ def build(spec, output, expected=None):
                 "Unreviewed path or payload difference")
         route_table = check_installer(stage, expected_tree, changed)
         if not preview:
-            check_reader_routes(route_table, expected_tree)
+            check_reader_routes(route_table, expected_tree, damped=damped)
         if expected is not None:
             known = pinned(expected["image"])
             report = read(pinned(expected["manifest"]))
