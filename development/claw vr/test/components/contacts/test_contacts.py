@@ -275,6 +275,41 @@ class ContactWindowTests(unittest.TestCase):
             self.assertIsNone(expected[f'{slot} far events'])
             self.assertEqual(expected[f'{slot} held events'][1], 'CLAWContact' + name + 'Receiver')
 
+    def test_npc_observations_bracket_the_same_seven_holds(self):
+        from contact_scene import controls, frame, scenario
+
+        actor = '0x0E000901'
+        rows = [
+            dict(name='owned-world-readable'), dict(name='driver ready'), dict(name='Check world observer'),
+            dict(name='tracked devices', tool='input', args=dict(action='observe', device='vrTrackedSet')),
+            {'name': 'Resolve werewolf', 'args': dict(args=[0x901, 'test_CLAW_CreatureMotion.esp']),
+             'assert': [dict(path='returned.formId', equals=actor)]},
+            {'name': 'Verify both witnesses', 'args': dict(refs=['0x0E000900', actor]),
+             'assert': [dict(path='refs.1.loaded3D', equals=True)]},
+            {'name': 'werewolf idle 0', 'args': dict(request=dict(targetFormId=int(actor, 16), selection={})),
+             'assert': []},
+        ]
+        base = dict(cell='RealmLorkhan', startMode='new-game', requireSaveCustody=True, steps=rows)
+        master = '\n'.join(v[1]+'=CLAW_Test' for v in controls().values() if v)
+        ordinary = scenario(base, master, frame())['steps']
+        sampled = scenario(base, master, frame(), observe_holds=True)['steps']
+        self.assertEqual([row['name'] for row in sampled[4:6]], ['Resolve werewolf', 'Place only owned werewolf'])
+        self.assertEqual(sampled[5]['args']['args'][0]['form'], actor)
+        # One load order put the fixture at 0E. Never direct a command to
+        # the probe if the predicted ID and the lookup disagree.
+        lookup = rows[4]['assert'][0]
+        lookup['equals'] = '0x0F000901'
+        with self.assertRaisesRegex(ValueError, 'owned VR werewolf'):
+            scenario(base, master, frame(), observe_holds=True)
+        self.assertEqual(sampled[4]['assert'][0]['equals'], actor)
+        self.assertEqual([s for s in sampled if not s['name'].endswith(' observed')], ordinary)
+        self.assertEqual(len(sampled), len(ordinary) + len(controls()))
+        for event in controls():
+            i = next(i for i, row in enumerate(sampled) if row['name'] == event)
+            label = 'end far' if event == 'final listener' else event.removesuffix(' events')
+            self.assertEqual(sampled[i-1], dict(rows[3], name=label+' observed'))
+            self.assertEqual(sampled[i-2]['name'], 'Clear final contact' if label == 'end far' else label+' ledger')
+
     def test_head_and_muzzle_require_distinct_leaves_under_the_same_parent(self):
         from contact_scene import check_receivers
 

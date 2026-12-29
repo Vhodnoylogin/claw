@@ -214,6 +214,15 @@ See [the comparison and exclusions](resources/inspection/vr-addon/sweep-015.json
    This moves only the disposable werewolf reference 0x901, without
    pushing either actor. The positions in the script are for a virtual Vive
    in this room. Recalibrate using a separate run if the scene changes.
+   Confirm the current load index for `test_CLAW_CreatureMotion.esp`.
+   Keep the `GetFormFromFile` assertion ahead of `PositionWitness`. The
+   local ID is `0x901` and the full ID depends on the load order.
+   For measured poses use the optional keyword argument
+   `observe_holds=True`. It adds a tracked-device sample after each of the
+   seven holds, just before the event read. For each label, check
+   `player_run.tracked_pose` with the frame from the `<label> pose` command
+   and the frame returned by `<label> observed`. Also check the final
+   `end far` control. Omitting the keyword preserves the original plan.
 3. Use the same command sequence twice. The only different pinned Data file
    should be the diagnostic and production builds of `CLAWDistribution.dll`.
    Check the actor, driver publication and acknowledgment for each movement,
