@@ -150,6 +150,34 @@ class FixedProfileCandidate(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Expected"):
                     rc.runtime_metadata(dll, vr.MOTION_CORE)
 
+    def test_vr_body_and_contacts_are_not_interchangeable(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["current_dll"]
+        pins = b"\0".join(pin.encode() for pin in rc.resource_pins(vr.MOTION_CORE).values())
+        common = (fixture(edition=2) + pins + b"\0GetContactNodes\0BeginContactTransfer\0"
+                  b"AdvanceContacts\0ContactRigAbsent\0BeginLoadedPlayerWorld\0")
+        layout = "CLAW.VR." + "a" * 64
+        other = "CLAW.VR." + "b" * 64
+        calls = (b"AttachColliderSphere", b"AttachColliderCapsule", b"DetachCollider")
+        adapter = b"\0".join((*calls, layout.encode()))
+        with TemporaryDirectory() as folder:
+            dll = Path(folder) / "CLAWDistribution.dll"
+            dll.write_bytes(common)
+            self.assertEqual(rc.runtime_metadata(dll, vr.MOTION_CORE)["clawEdition"], "VR")
+            with self.assertRaisesRegex(ValueError, "contact build"):
+                rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout)
+            for part in (layout.encode(), *calls, adapter):
+                dll.write_bytes(common + part)
+                with self.subTest(part=part), self.assertRaisesRegex(ValueError, "VR Body"):
+                    rc.runtime_metadata(dll, vr.MOTION_CORE)
+            dll.write_bytes(common + adapter)
+            self.assertEqual(rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout)["clawEdition"], "VR")
+            with self.assertRaisesRegex(ValueError, "contact build"):
+                rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=other)
+            for bad in (adapter + b"\0" + other.encode(), *(adapter.replace(call, b"") for call in calls)):
+                dll.write_bytes(common + bad)
+                with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "contact build"):
+                    rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout)
+
     def test_player_mesh_pins_agree_across_installation_runtime_and_contacts(self):
         recipe = json.loads((vr.ROOT.parent / "claw vr/resources/contact-support.json").read_bytes())
         values = []

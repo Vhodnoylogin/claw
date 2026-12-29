@@ -31,6 +31,10 @@ The resulting fields are `versionIndependenceEx=3` and
 directly from the PE and rejects the wrong build even when filenames,
 plugin versions and mesh hashes match.
 
+VR Body and VR Contacts share the VR edition tag. The base package
+rejects the contact adapter. The optional package requires the exact
+generated receiver layout and the CBPC attach and detach calls in its DLL.
+
 Query rejects Creation Kit, missing arguments and incompatible editions.
 CommonLib identifies VR by the runtime minor family. The SKSE low nibble
 describes the subtype. SKSEVR's `0x010400F1` and canonical `0x010400F0`
