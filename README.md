@@ -15,6 +15,9 @@ changing options. This release omits tail physics, CBPC and VR.
 
 ## 0.15.0 release candidate
 
+See the [RC3 test results](development/docs/tests/release-0.15.0-rc3.md) for the
+verified combinations, save upgrades and known limits.
+
 Install SKSE and Address Library for your game and use the matching SE or VR
 package. The [native compatibility guide](development/docs/core/universal-runtime.md)
 explains which builds have been tested and what the physics providers require.

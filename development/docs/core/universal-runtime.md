@@ -65,6 +65,10 @@ alone cannot enable these features.
 
 ## Checks
 
+The [combined RC3 tests](../tests/release-0.15.0-rc3.md) cover both installers,
+CBPC event delivery and upgrading human saves from 0.14.0. The separate
+loader runs below established the entry point contract.
+
 From the checkout, build each selector into its own directory with
 `CLAW_BUILD_PLUGIN=ON` and `CLAW_BUILD_TESTS=ON`. For a build made from
 `development/tools/build`, run the following with absolute build paths.
