@@ -43,6 +43,53 @@ struct AliasRouteFixture {
     }
 };
 
+void transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel() {
+    using enum PhysicsAliasAdmission;
+    for (bool female : {false, true}) {
+        AliasRouteFixture fixture{female};
+        PhysicsAliasRecheck check;
+        auto scan = [&](bool previous, PhysicsAliasAdmission expected, bool suspended, bool journal = false) {
+            const auto result = selectContactRoute(stockContactForms, std::nullopt, true, true, "",
+                female, &fixture.observation, playerAliasContactModel);
+            assert(result.aliasAdmission == expected);
+            assert(result.route.has_value() == (expected == admitted));
+            assert(check.suspend(result.aliasAdmission, previous, journal) == suspended);
+        };
+        const auto original = fixture.storage;
+        scan(false, admitted, false);
+        // The opener crosses a transition. No grant from a partial model,
+        // from the fully culled interval, or from a partial reveal.
+        fixture.storage[0].visible = false;
+        scan(true, shapeMismatch, true);
+        // Opening can span many scans without a fully culled sample. None may
+        // admit a partial clone or count as a second post-menu observation.
+        for (int i = 0; i < 12; ++i) scan(true, shapeMismatch, true, true);
+        scan(true, shapeMismatch, true);
+        fixture.storage = original;
+        scan(true, admitted, false);
+        for (auto& s : fixture.storage) s.visible = false;
+        scan(true, hidden, true);
+        scan(true, hidden, true);
+        fixture.storage[0].visible = true;
+        scan(true, shapeMismatch, true);
+        fixture.storage = original;
+        scan(true, admitted, false);
+        // A fresh or consistently malformed clone remains a hard failure.
+        fixture.storage[1].extent.vertices++;
+        scan(false, shapeMismatch, false);
+        scan(false, shapeMismatch, false, true);
+        scan(true, shapeMismatch, true, true);
+        scan(true, shapeMismatch, true);
+        scan(true, shapeMismatch, false);
+        for (auto result : {actorOrRouteMismatch, assetMismatch, evaluatorUnavailable, evaluatorMismatch, unobserved}) {
+            PhysicsAliasRecheck fresh;
+            assert(fresh.suspend(shapeMismatch, true, false));
+            assert(!fresh.suspend(result, true, true));
+            assert(!fresh.suspend(result, true, false));
+        }
+    }
+}
+
 void fixedProfileAliasRequiresExactOwnRouteAndEvaluator() {
     for (bool female : {false, true}) {
         AliasRouteFixture fixture{female};
@@ -62,6 +109,29 @@ void fixedProfileAliasRequiresExactOwnRouteAndEvaluator() {
         const auto ready = selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
                                                female, &fixture.observation, playerAliasContactModel);
         assert(ready.route == PhysicsContactRoute::playerAlias && ready.aliasAdmission == PhysicsAliasAdmission::admitted);
+        // Journal/Menu can hide the entire active clone without replacing
+        // any geometry. A hidden model has no route. Only exact reappearance
+        // can produce a new grant.
+        const auto visible = fixture.storage;
+        const auto decide = [&] {
+            return selectContactRoute(stockContactForms, std::nullopt, true, true, stockWorldPath,
+                                      female, &fixture.observation, playerAliasContactModel);
+        };
+        for (auto& shape : fixture.storage) shape.visible = false;
+        const auto hidden = decide();
+        assert(!hidden.route && hidden.aliasAdmission == PhysicsAliasAdmission::hidden);
+        fixture.storage[0].visible = true;
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage[0].visible.reset();
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage[0].visible = false;
+        ++fixture.storage[0].extent.vertices;
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage[0].extent = visible[0].extent;
+        fixture.storage[0].bodyTri = "other.tri";
+        assert(decide().aliasAdmission == PhysicsAliasAdmission::shapeMismatch);
+        fixture.storage = visible;
+        assert(decide().route == PhysicsContactRoute::playerAlias);
         assert(!selectContactRoute(stockContactForms, std::nullopt, false, true, stockWorldPath,
                                    female, &fixture.observation, playerAliasContactModel).route);
         assert(!selectContactRoute(stockContactForms, std::nullopt, true, false, stockWorldPath,
@@ -326,6 +396,7 @@ int main() {
     assert(!claw::indexedPhysicsTriangles(sections));
     sections[1] = {};
     assert(!claw::indexedPhysicsTriangles(sections));
+    transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel();
     fixedProfileAliasRequiresExactOwnRouteAndEvaluator();
     fixedProfileAliasRejectsPartialOrForeignEvidence();
     rejectionSurvivesDroppedReceiptsAndLifecycle(); cleanupRevocationIsIndependentOfFirstTerminalReason();

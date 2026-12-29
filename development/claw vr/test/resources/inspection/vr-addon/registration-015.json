@@ -1,0 +1,2082 @@
+{
+  "schema": "claw-vr-registration-015/1",
+  "version": "0.15.0",
+  "verifiedAt": "ae9bfa6991bd501d6b53bbc726bd4ceda662939e",
+  "archiveSha256": {
+    "CLAW-0.15.0-SE.7z": "38833002b021ba63b7a84b2ad65ab7a328862fe30e2c6a355a4e91d75acef8c8",
+    "CLAW-VR-0.15.0.7z": "d7a7242d18d989a810d18bd572e8f86a86e6bcb5a2262597b5b5fea9813a2b1b",
+    "CLAW-VR-Contacts.zip": "4d69a2b0a491cd2bf2cc8924164893b6e5685e85670f49ea3b5c096861b02f83"
+  },
+  "runtime": {
+    "edition": "Skyrim VR 1.4.15",
+    "skse": "2.0.12",
+    "cbpc": "1.7.2",
+    "profile": "Realm of Lorkhan, virtual Vive, 3BA or HIMBO",
+    "autotest": "0.5.1",
+    "geometry": "1.1.1",
+    "devbench": "1.43.0",
+    "dllSha256": {
+      "addon": "984b802ff06050847b32211380649aba592e8f65c8ecc8e83d92c858307172db",
+      "contacts": "eb23594cec4b4149cd8c6b1edfc042d63e4b9c4bf376b7a8b2a657217db018de"
+    },
+    "contactFixtureSha256": {
+      "cbp.dll": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729",
+      "AutotestCBPC.dll": "7eaddb7cae8fd867cfb8673875b54765aef3f7f539f8cadcdddac17ed7aa2304",
+      "AutotestGeometry.dll": "6e539191dc035f8bc852e38393fb4493f132b8f103a91a863cf73c0acdb34988",
+      "skyrimvrtools.dll": "996f39f784109854e1ce66bfcfa50a9f3caa6a7ca156f5e334608788c4543b39",
+      "VRIK.dll": "1b7c08a652fc4f91fdb6bf0a7b00b9a06480e229177e060835b99b19bf812e93",
+      "skeevr.dll": "f4cfaab859b856b0f477481056bf9c4dc2d5ada65fd46e7949342d8139ffa6af",
+      "devbench.dll": "c0cf1d78a43b8cf511d16de69bc1abd6e1c931b1925235d38f6987b84fc4a2ba",
+      "skeleton.nif": "8b0b8ee60ffee2b8430dc8e4d15c4ab7057c832f53b84e06ce4b71ddf0982dbf",
+      "CBPCMasterConfig_CLAWVRContacts.txt": "8d240a79ff4f1fbaf73a38f7c7ca7a8f4de07676d57097a737e6338ef9e66f81"
+    },
+    "installations": {
+      "f5.06/0.290.1.0": {
+        "xp32": {
+          "version": "f5.06",
+          "manifestSha256": "fdc3d9b415e212f8f3cf7c7c7f264aabddd2aa128eb80d81b37b3c13f41dfa00",
+          "files": 75
+        },
+        "library": {
+          "version": "0.290.1.0",
+          "manifestSha256": "4987bf5229ed32a6414fcf8adbb6bb0a424a3db452b5a9fa0509eea063ad0d6c",
+          "files": 1
+        }
+      },
+      "f5.07/0.328.0.0": {
+        "xp32": {
+          "version": "f5.07",
+          "manifestSha256": "fdc3d9b415e212f8f3cf7c7c7f264aabddd2aa128eb80d81b37b3c13f41dfa00",
+          "files": 75
+        },
+        "library": {
+          "version": "0.328.0.0",
+          "manifestSha256": "ec5de7be5868149a08f1e001eb88fe53c4388fc7b6183ed01e943124fef24fa4",
+          "files": 1
+        }
+      }
+    }
+  },
+  "procedure": "Separate managed processes in the shared Skyrim Launch Queue. Scenario hashes and counts cover commands. VFS pins include negative checks. Each admitted run ended normally with code 0, original saves unchanged, no restoration errors, queue closed.",
+  "interpretation": {
+    "build": "Two body-only controls reused unchanged core and Body packages. Contacts used the final ordinary DLL, without diagnostic overrides. Earlier diagnostic samples, excluded runs and forced controls do not enter the counts.",
+    "status": "4 active, 8 updating. Each visible bank has the full accepted count. 7 suspended, 10 retired with private indices reserved, 2 inactive. A reservation in human form does not mean an active contact.",
+    "journal": "Each cycle reads the visible model, hidden model and restored model. Banks must be active, suspended, active with a new generation. The Journal menu is opened and closed in the test scene. A hidden cancellation during the menu is reported with its exact timing and its reply counts. No declined or unknown reply is accepted for that case. Individual transient engine ordering is not asserted.",
+    "touch": "Chest receiver events during five holds, alternating away and near, starting away. Event counts can vary. Other receivers may also fire. Sequence numbers record the overlapping observer windows.",
+    "saves": "Human saves only. Before and after refer to the first transformation relative to saving. A declined cleanup does not clear a reservation. For an observed post-load cleanup failure, require full recovery under a new ticket before the first measured bank. CBPC does not enumerate internal contents. Imported pairs are from the specified successful source and load in a new process.",
+    "stereo": "Matched, scored and total background samples in the lower level view and center of the downward view. Calibrated virtual Vive mirror. Steep angle samples compare each eye with a prior sweep of the same body on the previous binary, crossing the two hold times. No claim about physical headsets, haptics or pixel ownership.",
+    "vrik": "headInFrontDistance/headAboveDistance/nearClipDistance in GU",
+    "versionScope": "Installation inventories, when present, were observed at preparation or while the exclusive managed session was active. File identities under contactFixtureSha256 come separately from the VFS pins. Earlier runs without an inventory are not attributed to a specific address library version.",
+    "preOffer": "Token zero uses the removal path. A route refusal before a posed snapshot is a local deferral before CBPC calls. Timings use the CLAW log clock and the first saved full reading, not the time of the first callback.",
+    "higgs": "Module names and virtual paths from the matching live process, VFS paths and physical file SHA-256 values checked separately. Same scenario and 92 shared pins as the listed comparison run. HIGGS 1.10.10 with both VR Havok Exit 0.1.1 alpha modules. PLANCK off. No item held during shutdown."
+  },
+  "summary": {
+    "processes": 18,
+    "bodyOnly": 2,
+    "contacts": 16,
+    "steps": 6153,
+    "contactSteps": 5637,
+    "cycles": 17,
+    "completeSamples": 1418,
+    "returnedHumanSamples": 432,
+    "sameProcessLoads": 4,
+    "crossProcessLoads": 2,
+    "directedHolds": 14,
+    "quietHolds": 21
+  },
+  "runs": [
+    {
+      "id": "20261228-234009-85efa1",
+      "sex": "female",
+      "case": "normal",
+      "steps": 257,
+      "pins": 67,
+      "scenarioSha256": "0b1820a597412b81726f2112a61e96c0cec6ff787d908be7ca3e59a97d2ac36b",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "guardChecks": 5,
+      "stereo": {
+        "comparedTo": "20261228-234511-41a5d8",
+        "images": 12,
+        "levelLower": [
+          1008,
+          1008,
+          1008
+        ],
+        "downCenter": [
+          316,
+          324,
+          324
+        ]
+      },
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 39,
+      "package": "body"
+    },
+    {
+      "id": "20261228-234511-41a5d8",
+      "sex": "male",
+      "case": "normal",
+      "steps": 259,
+      "pins": 67,
+      "scenarioSha256": "02c19967ef570e7256593e17d6912ba0a2e9a391f20b3cd42dbf62966bb9c4c5",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "guardChecks": 5,
+      "stereo": {
+        "comparedTo": "20261228-234511-41a5d8",
+        "images": 12,
+        "levelLower": [
+          1007,
+          1008,
+          1008
+        ],
+        "downCenter": [
+          324,
+          324,
+          324
+        ]
+      },
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 39,
+      "package": "body"
+    },
+    {
+      "id": "20261229-110953-12f777",
+      "sex": "female",
+      "case": "touch",
+      "steps": 334,
+      "pins": 92,
+      "scenarioSha256": "71ef6df6732352f8e53d86cf7b8462fc015285224c7815c3e75ad6104d6f4c66",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "guardChecks": 10,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 7,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 11,
+      "chestHits": [
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        8,
+        48,
+        57,
+        130,
+        141,
+        177,
+        191,
+        264,
+        276,
+        311
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3495,
+            3622,
+            3794
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        }
+      ],
+      "package": "contacts"
+    },
+    {
+      "id": "20261229-111514-fabbaa",
+      "sex": "male",
+      "case": "touch",
+      "steps": 336,
+      "pins": 92,
+      "scenarioSha256": "f87d01c27027d0bdef243073be345948156182a91f25342a30c8cb1f89b5633c",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "guardChecks": 10,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 7,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 12,
+      "chestHits": [
+        0,
+        3,
+        0,
+        3,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        8,
+        84,
+        93,
+        154,
+        165,
+        201,
+        212,
+        270,
+        282,
+        321
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3413,
+            3534,
+            3742
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        }
+      ],
+      "package": "contacts"
+    },
+    {
+      "id": "20261229-113009-ee73c9",
+      "sex": "female",
+      "case": "normal",
+      "steps": 361,
+      "pins": 92,
+      "scenarioSha256": "dd14023e0324f62083da0ad516ea355e180722b04d9c23fefc6f05579b63571f",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "guardChecks": 9,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 12,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 16,
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "refused",
+          "token": 10,
+          "reason": "offer",
+          "generation": 7
+        },
+        {
+          "ms": 41905,
+          "event": "failed",
+          "id": 30,
+          "token": 28,
+          "operation": "attach",
+          "slot": "-1",
+          "reason": "hidden",
+          "confirmed": 22,
+          "declined": 0,
+          "unknown": 0,
+          "live": true,
+          "reserved": 108,
+          "retries": 0
+        },
+        {
+          "ms": 159952,
+          "event": "refused",
+          "token": 118,
+          "reason": "offer",
+          "generation": 12
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3431,
+            3553,
+            3722
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        },
+        {
+          "frames": [
+            3759,
+            3877,
+            4048
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            7,
+            8,
+            8
+          ]
+        },
+        {
+          "frames": [
+            4090,
+            4232,
+            4406
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            8,
+            9,
+            9
+          ]
+        },
+        {
+          "frames": [
+            4444,
+            4561,
+            4731
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            9,
+            10,
+            10
+          ]
+        },
+        {
+          "frames": [
+            4811,
+            4935,
+            5110
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            10,
+            11,
+            11
+          ]
+        },
+        {
+          "frames": [
+            5187,
+            5322,
+            5526
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            11,
+            12,
+            12
+          ]
+        }
+      ],
+      "package": "contacts",
+      "installedBeforeRun": "f5.06/0.290.1.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "refused",
+          "fromReleaseMs": -159950,
+          "cycle": 2,
+          "fromOpenRequestMs": 278,
+          "toCloseRequestMs": 3127
+        },
+        {
+          "index": 1,
+          "kind": "failed",
+          "fromReleaseMs": -118045,
+          "cycle": 6,
+          "fromOpenRequestMs": 192,
+          "toCloseRequestMs": 3658
+        },
+        {
+          "index": 2,
+          "kind": "refused",
+          "fromReleaseMs": 2
+        }
+      ]
+    },
+    {
+      "id": "20261229-113808-4e36a0",
+      "sex": "male",
+      "case": "normal",
+      "steps": 363,
+      "pins": 92,
+      "scenarioSha256": "c7a01001e98d1d866e839b82e63f96eb85fc61d6064928da5b50757fbc0df745",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "guardChecks": 9,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 12,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 16,
+      "sameTicketRetries": [
+        {
+          "id": 1,
+          "token": 1,
+          "firstRefusal": 0,
+          "declined": [
+            24,
+            1,
+            1
+          ],
+          "recoveredMs": 1235,
+          "refusalOffsetMs": [
+            0,
+            177,
+            472
+          ]
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3656,
+            3768,
+            3942
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        },
+        {
+          "frames": [
+            3990,
+            4112,
+            4282
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            7,
+            8,
+            8
+          ]
+        },
+        {
+          "frames": [
+            4364,
+            4505,
+            4674
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            8,
+            9,
+            9
+          ]
+        },
+        {
+          "frames": [
+            4713,
+            4838,
+            5032
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            9,
+            10,
+            10
+          ]
+        },
+        {
+          "frames": [
+            5098,
+            5214,
+            5403
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            10,
+            11,
+            11
+          ]
+        },
+        {
+          "frames": [
+            5475,
+            5606,
+            5804
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            11,
+            12,
+            12
+          ]
+        }
+      ],
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-114343-48fbea",
+      "sex": "female",
+      "case": "sweep",
+      "steps": 483,
+      "pins": 92,
+      "scenarioSha256": "b2ffe29b571a230d12a2adac4e6ecd169372778ce3713ee74745c5791673764b",
+      "vrik": "16/23/13",
+      "beastFrames": 181,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 6,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 10,
+      "stereo": {
+        "comparedTo": "20261229-114901-512b3b",
+        "images": 32,
+        "levelLower": [
+          1008,
+          1008,
+          1008
+        ],
+        "downCenter": [
+          316,
+          324,
+          324
+        ],
+        "steepAngles": {
+          "previous": "20261228-231921-9b46f2",
+          "priorContactDll": "ea199b962cc1f0e8f27e86091273b34a7ed2781935d613cb40c3333c61e94ebf",
+          "sameSexComparison": [
+            {
+              "pitch": 60,
+              "maxShiftPx": 0.603,
+              "center": [
+                363,
+                384,
+                384
+              ],
+              "lower": [
+                381,
+                384,
+                384
+              ]
+            },
+            {
+              "pitch": 75,
+              "maxShiftPx": 0.452,
+              "center": [
+                376,
+                384,
+                384
+              ],
+              "lower": [
+                285,
+                361,
+                384
+              ]
+            }
+          ]
+        }
+      },
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-114901-512b3b",
+      "sex": "male",
+      "case": "sweep",
+      "steps": 541,
+      "pins": 92,
+      "scenarioSha256": "ef7d153e7b1a98142d9d992a543a6564c6a2349351af269e29a58ec099c65178",
+      "vrik": "16/23/13",
+      "beastFrames": 181,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "guardChecks": 14,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 6,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 10,
+      "sameTicketRetries": [
+        {
+          "id": 1,
+          "token": 1,
+          "firstRefusal": 0,
+          "declined": [
+            24,
+            1,
+            1
+          ],
+          "recoveredMs": 1267,
+          "refusalOffsetMs": [
+            0,
+            178,
+            472
+          ]
+        }
+      ],
+      "stereo": {
+        "comparedTo": "20261229-114901-512b3b",
+        "images": 32,
+        "levelLower": [
+          1008,
+          1008,
+          1008
+        ],
+        "downCenter": [
+          324,
+          324,
+          324
+        ],
+        "steepAngles": {
+          "previous": "20261228-233450-bb98ec",
+          "priorContactDll": "ea199b962cc1f0e8f27e86091273b34a7ed2781935d613cb40c3333c61e94ebf",
+          "sameSexComparison": [
+            {
+              "pitch": 60,
+              "maxShiftPx": 0.464,
+              "center": [
+                362,
+                384,
+                384
+              ],
+              "lower": [
+                384,
+                384,
+                384
+              ]
+            },
+            {
+              "pitch": 75,
+              "maxShiftPx": 0.798,
+              "center": [
+                383,
+                384,
+                384
+              ],
+              "lower": [
+                290,
+                359,
+                384
+              ]
+            }
+          ]
+        }
+      },
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-115458-96ab96",
+      "sex": "male",
+      "case": "after",
+      "steps": 360,
+      "pins": 92,
+      "scenarioSha256": "fe922bb967b2843f3799f9f2c4a87cff8255b58704063aca456735dfa0240368",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 2,
+      "guardChecks": 17,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 17,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 21,
+      "load": {
+        "world": 2,
+        "loadedHuman": [
+          10,
+          95
+        ],
+        "generation": 14,
+        "priorStatuses": [
+          4,
+          4,
+          4
+        ],
+        "priorIndices": [
+          95,
+          95,
+          95
+        ],
+        "priorGeneration": 6,
+        "toFirstBeastReadingMs": 15843
+      },
+      "handsVerified": true,
+      "sameTicketRetries": [
+        {
+          "id": 1,
+          "token": 2,
+          "firstRefusal": 0,
+          "declined": [
+            24,
+            1,
+            1
+          ],
+          "recoveredMs": 1211,
+          "refusalOffsetMs": [
+            0,
+            176,
+            474
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "waiting",
+          "id": 1,
+          "token": 2,
+          "operation": "attach",
+          "slot": 0,
+          "reason": "declined",
+          "confirmed": 0,
+          "declined": 24,
+          "unknown": 0,
+          "live": true,
+          "reserved": 0,
+          "retries": 1
+        },
+        {
+          "ms": 176,
+          "event": "waiting",
+          "id": 1,
+          "token": 2,
+          "operation": "attach",
+          "slot": 0,
+          "reason": "declined",
+          "confirmed": 0,
+          "declined": 1,
+          "unknown": 0,
+          "live": true,
+          "reserved": 0,
+          "retries": 2
+        },
+        {
+          "ms": 474,
+          "event": "waiting",
+          "id": 1,
+          "token": 2,
+          "operation": "attach",
+          "slot": 0,
+          "reason": "declined",
+          "confirmed": 0,
+          "declined": 1,
+          "unknown": 0,
+          "live": true,
+          "reserved": 0,
+          "retries": 3
+        },
+        {
+          "ms": 1211,
+          "event": "recovered",
+          "id": 1,
+          "token": 2,
+          "retries": 3,
+          "failures": 0
+        },
+        {
+          "ms": 185530,
+          "event": "failed",
+          "id": 123,
+          "token": 0,
+          "operation": "cleanup",
+          "slot": 0,
+          "reason": "declined",
+          "confirmed": 0,
+          "declined": 24,
+          "unknown": 0,
+          "live": true,
+          "reserved": 95,
+          "retries": 0,
+          "followedByFullRecoveryMs": 2325
+        },
+        {
+          "ms": 187855,
+          "event": "recovered",
+          "id": 124,
+          "token": 127,
+          "retries": 0,
+          "failures": 1
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "waiting",
+          "fromReleaseMs": -154017,
+          "fromLoadedHumanMs": -175455
+        },
+        {
+          "index": 1,
+          "kind": "waiting",
+          "fromReleaseMs": -153841,
+          "fromLoadedHumanMs": -175279
+        },
+        {
+          "index": 2,
+          "kind": "waiting",
+          "fromReleaseMs": -153543,
+          "fromLoadedHumanMs": -174981
+        },
+        {
+          "index": 3,
+          "kind": "recovered",
+          "fromReleaseMs": -152806,
+          "fromLoadedHumanMs": -174244
+        },
+        {
+          "index": 4,
+          "kind": "failed",
+          "fromReleaseMs": 31513,
+          "fromLoadedHumanMs": 10075
+        },
+        {
+          "index": 5,
+          "kind": "recovered",
+          "fromReleaseMs": 33838,
+          "fromLoadedHumanMs": 12400
+        }
+      ]
+    },
+    {
+      "id": "20261229-120617-eb46af",
+      "sex": "female",
+      "case": "after",
+      "steps": 358,
+      "pins": 92,
+      "scenarioSha256": "ea0a7a4893eed20fec95c000daaf257cf7847f1b3719dc20447aa75051e302d5",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 2,
+      "guardChecks": 17,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 17,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 21,
+      "load": {
+        "world": 2,
+        "loadedHuman": [
+          10,
+          108
+        ],
+        "generation": 14,
+        "priorStatuses": [
+          4,
+          4,
+          4
+        ],
+        "priorIndices": [
+          108,
+          108,
+          108
+        ],
+        "priorGeneration": 6,
+        "toFirstBeastReadingMs": 14887
+      },
+      "handsVerified": true,
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "refused",
+          "token": 128,
+          "reason": "offer",
+          "generation": 17
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "refused",
+          "fromReleaseMs": 30866,
+          "fromLoadedHumanMs": 9413
+        }
+      ]
+    },
+    {
+      "id": "20261229-121607-3dd786",
+      "sex": "female",
+      "case": "before",
+      "steps": 289,
+      "pins": 92,
+      "scenarioSha256": "d0f79f5f2ef1acdaf1ee27d6d6a49bdb79596a00202cddec4d3ea742f363d864",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "guardChecks": 9,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 9,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 13,
+      "load": {
+        "world": 2,
+        "loadedHuman": [
+          0,
+          0
+        ],
+        "generation": 6,
+        "toFirstBeastReadingMs": 13396
+      },
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "revoked",
+          "id": 122,
+          "token": 122,
+          "authorized": true
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "revoked",
+          "fromReleaseMs": 41,
+          "fromLoadedHumanMs": 162760
+        }
+      ]
+    },
+    {
+      "id": "20261229-122452-a9fd8f",
+      "sex": "male",
+      "case": "before",
+      "steps": 291,
+      "pins": 92,
+      "scenarioSha256": "a7799b08588f300683be819f85deb9cce3a205d25253194cfcc970b4d992aa41",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "guardChecks": 9,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 9,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 13,
+      "load": {
+        "world": 2,
+        "loadedHuman": [
+          0,
+          0
+        ],
+        "generation": 6,
+        "toFirstBeastReadingMs": 15889
+      },
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "revoked",
+          "id": 1,
+          "token": 2,
+          "authorized": true
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "revoked",
+          "fromReleaseMs": -153962,
+          "fromLoadedHumanMs": 9115
+        }
+      ]
+    },
+    {
+      "id": "20261229-123359-4f9ed1",
+      "sex": "female",
+      "case": "normal",
+      "steps": 277,
+      "pins": 92,
+      "scenarioSha256": "44baa1541a110bb663744394c14e54d841e9fb24d280d4a25e7181629bf10149",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "guardChecks": 9,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 6,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 10,
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-123908-312030",
+      "sex": "male",
+      "case": "after",
+      "steps": 321,
+      "pins": 92,
+      "scenarioSha256": "0fbdd1652c21416bd2d751fd16564713d20ee37dfeebd3726c999cc1a654e5ca",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "guardChecks": 10,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 17,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 21,
+      "imported": {
+        "source": "20261229-115458-96ab96",
+        "loadedHuman": [
+          10,
+          95
+        ],
+        "generation": 14,
+        "pairUnchanged": true
+      },
+      "chestHits": [
+        0,
+        3,
+        0,
+        3,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        8,
+        48,
+        58,
+        118,
+        127,
+        167,
+        179,
+        237,
+        248,
+        287
+      ],
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "refused",
+          "token": 0,
+          "reason": "route",
+          "generation": 17
+        },
+        {
+          "ms": 781,
+          "event": "refused",
+          "token": 0,
+          "reason": "route",
+          "generation": 17
+        }
+      ],
+      "preOffer": {
+        "run": "20261229-123908-312030",
+        "preOfferRouteDeclines": 2,
+        "msToFirstSnapshot": [
+          839,
+          58
+        ],
+        "firstFullReadingAfterSnapshotMs": 4897,
+        "ledger": 95
+      },
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "refused",
+          "fromReleaseMs": -155320
+        },
+        {
+          "index": 1,
+          "kind": "refused",
+          "fromReleaseMs": -154539
+        }
+      ]
+    },
+    {
+      "id": "20261229-124330-b66dce",
+      "sex": "female",
+      "case": "after",
+      "steps": 319,
+      "pins": 92,
+      "scenarioSha256": "bcb8544e41982f526c9e91d9a63f04cb9e17d5e7110126957b29d56e70e7ae02",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "guardChecks": 10,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 17,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 21,
+      "imported": {
+        "source": "20261229-120617-eb46af",
+        "loadedHuman": [
+          10,
+          108
+        ],
+        "generation": 14,
+        "pairUnchanged": true
+      },
+      "chestHits": [
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        8,
+        43,
+        52,
+        121,
+        133,
+        172,
+        183,
+        255,
+        267,
+        305
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-124834-a01007",
+      "sex": "female",
+      "case": "touch",
+      "steps": 334,
+      "pins": 100,
+      "scenarioSha256": "71ef6df6732352f8e53d86cf7b8462fc015285224c7815c3e75ad6104d6f4c66",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "higgsWithExit": true,
+      "loadedModules": {
+        "run": "20261229-124834-a01007",
+        "present": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "virtualPaths": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "absent": [
+          "activeragdoll.dll"
+        ]
+      },
+      "comparisonRun": "20261229-110953-12f777",
+      "higgsFixtureSha256": {
+        "higgs": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527",
+        "exit": "08d5baffd573a8a901916d238a854359bca82a7c6542c65a8fb4bf3f4f65d0b1",
+        "finalizer": "5a071b33666a9ad1e439b8ffcc3d5358759cacc689b7407dade73c0ed011309a"
+      },
+      "guardChecks": 10,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 7,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 12,
+      "chestHits": [
+        0,
+        2,
+        0,
+        3,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        7,
+        46,
+        55,
+        129,
+        142,
+        181,
+        191,
+        261,
+        274,
+        314
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3428,
+            3545,
+            3713
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        }
+      ],
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-125351-bc8c43",
+      "sex": "male",
+      "case": "touch",
+      "steps": 336,
+      "pins": 100,
+      "scenarioSha256": "f87d01c27027d0bdef243073be345948156182a91f25342a30c8cb1f89b5633c",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 22,
+      "rigLeases": 1,
+      "higgsWithExit": true,
+      "loadedModules": {
+        "run": "20261229-125351-bc8c43",
+        "present": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "virtualPaths": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "absent": [
+          "activeragdoll.dll"
+        ]
+      },
+      "comparisonRun": "20261229-111514-fabbaa",
+      "higgsFixtureSha256": {
+        "higgs": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527",
+        "exit": "08d5baffd573a8a901916d238a854359bca82a7c6542c65a8fb4bf3f4f65d0b1",
+        "finalizer": "5a071b33666a9ad1e439b8ffcc3d5358759cacc689b7407dade73c0ed011309a"
+      },
+      "guardChecks": 10,
+      "beastIndices": 95,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 7,
+      "human": [
+        10,
+        95
+      ],
+      "humanGeneration": 11,
+      "chestHits": [
+        0,
+        3,
+        0,
+        3,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        8,
+        47,
+        58,
+        115,
+        128,
+        167,
+        176,
+        234,
+        247,
+        285
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3432,
+            3553,
+            3724
+          ],
+          "ledger": [
+            95,
+            0,
+            95
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        }
+      ],
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-140006-f8d6c8",
+      "sex": "female",
+      "case": "touch",
+      "steps": 334,
+      "pins": 116,
+      "scenarioSha256": "71ef6df6732352f8e53d86cf7b8462fc015285224c7815c3e75ad6104d6f4c66",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "higgsWithExit": true,
+      "textureControl": {
+        "verifiedSources": 16,
+        "referenceRun": "20261229-124834-a01007",
+        "files": {
+          "textures/actors/character/female/femalehead.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "c064834e91f7395fc5670b12869751d0124c8747ae0cd9d1f3cffc7323ad3207",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehead_msn.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "79582540958966ebfaf4e7d4c8cfe6c2c71b6dbc4366b0f515ad5a4014c31daa",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehead_s.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "1414accd96904957fda70c90381d6af98a95e647a69ccb11be64f62e0350b4a5",
+            "size": 2048,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehead_sk.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "b0578ccd86556ff3f58c2f0320e785daa4ebd2e2152578a49e461d173666d95e",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "50fc1f80b3fdcc6ede46a10ca4f29f1e63e0c9b0844bf00584511ab0ec35c11f",
+            "size": 4096,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1_msn.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "0fcaef10db9bc9b8d9b3e642c16b6bdc144fc2a48795bf5d8165e777ce7ba808",
+            "size": 4096,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1_s.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "9bbcd1645db85e2f4d15079fdfa10f0df3947977727add6d4950bc8bd3321733",
+            "size": 2048,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1_sk.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "146377df93491ac2645cfe197e83d468f6bcbda9272f5720c7c10ce8a2d73dda",
+            "size": 2048,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "580a4d46805c6c7b194493754c441d0b5344c1c54e4388c939b63630fc18f8d5",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1_msn.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "b43fb4404399e91cdd27887e8f521b79ca8c4a415144a64dcf19508de6b44348",
+            "size": 4096,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1_s.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "0851c6040955c46cb3e3b95f5fefa2235538af40a5b79b3b2986defcac29e2ba",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1_sk.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "e5cb6b2ee65bf0409c15c9283f327b88dd523e0543070fca1d838721489e655b",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "9343e25f8874cca77013008772f0b10ec010e0e7c029abab7990ec953409a007",
+            "size": 2048,
+            "sameAsSE": false
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1_msn.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "9925f8c7d0445dd408a8e8b6b05e1a3f315b102b7fe204fa5ee5921e35c3c711",
+            "size": 2048,
+            "sameAsSE": false
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1_s.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "62b195079b6e9892905c613445d9a6d9135b4456f766f5fd30feb346f9115f1e",
+            "size": 2048,
+            "sameAsSE": false
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1_sk.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "d9a9f1189f471fef7c4d5222cc5000dcc15ca8e8d23d7097f28dda68ccf21018",
+            "size": 2048,
+            "sameAsSE": false
+          }
+        }
+      },
+      "loadedModules": {
+        "run": "20261229-140006-f8d6c8",
+        "present": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "virtualPaths": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "absent": [
+          "activeragdoll.dll"
+        ]
+      },
+      "comparisonRun": "20261229-110953-12f777",
+      "higgsFixtureSha256": {
+        "higgs": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527",
+        "exit": "08d5baffd573a8a901916d238a854359bca82a7c6542c65a8fb4bf3f4f65d0b1",
+        "finalizer": "5a071b33666a9ad1e439b8ffcc3d5358759cacc689b7407dade73c0ed011309a"
+      },
+      "guardChecks": 10,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 7,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 11,
+      "chestHits": [
+        0,
+        3,
+        0,
+        3,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        12,
+        59,
+        73,
+        142,
+        160,
+        193,
+        207,
+        279,
+        296,
+        331
+      ],
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "refused",
+          "token": 127,
+          "reason": "offer",
+          "generation": 7
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3492,
+            3608,
+            3791
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        }
+      ],
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "refused",
+          "fromReleaseMs": 90
+        }
+      ]
+    }
+  ],
+  "mirrorView": {
+    "run": "20261229-123359-4f9ed1",
+    "model": "female",
+    "images": [
+      {
+        "hold": "forward-17",
+        "eye": "left",
+        "angle": 0,
+        "sha256": "284a1707ca9cec87fd50952832b9544d7131f19b2a9395cd77ac4deaae55cf75"
+      },
+      {
+        "hold": "down-16",
+        "eye": "left",
+        "angle": 25,
+        "sha256": "399c163a001ec6eb2880699f134bdc5f925aaa81914869e5c3ba6d8f7a33ea2c"
+      }
+    ],
+    "scope": "Virtual Vive left eye during the same transformation. Paws outside the forward frame, both visible at 25 degrees down. Observed visually. The physical headset was not sampled."
+  },
+  "reloadUnit": {
+    "revision": "ac01ee06f08bf80ed29d3ace0d45f599a5b305df",
+    "test": "claw-vr-contacts/checkReloadedReservations",
+    "result": "passed",
+    "assertionsEnabled": true,
+    "emptyProvider": 2,
+    "singleSurvivor": 203,
+    "rejectedVerificationDetach": 2,
+    "scope": "Independent in-memory provider map. Every active index as sole survivor on each player layout. This does not inspect CBPC memory."
+  },
+  "excluded": [],
+  "diagnostics": {
+    "timing": {
+      "unit": "ms. Positive means the CBPC creature flag preceded the new skeleton. Timings use a test probe in earlier diagnostic builds only. Receiver poses and events were checked independently.",
+      "cbpc": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729",
+      "scope": "Same 340 commands and 91 of 92 inputs for the last earlier success, the failure and the first corrected run. Only CLAWDistribution.dll changed in the latter. The same test calls the public collision refresh only on continued refusal. No global reload. The last female replay again used that exact scenario and the same 91 inputs. The flag preceded the new root by 206 ms, all 108 active slots returned after the menu, and there were no refusals.",
+      "revisions": "The first two corrected diagnostic runs precede the menu timing refinement. The final three include it. One male run had 24 initial rejections and recovered in the same world. Early scan ordering was observed on both female repeats. This is not a guarantee of every engine schedule.",
+      "samples": [
+        {
+          "run": "20261228-222157-a3dbd7",
+          "sex": "female",
+          "traceDll": "70933cc887769ff9850f175bdc67a2dfdac8d1f08a046dfc4551105f2059c702",
+          "scenario": "95f457ed086169006ad337fcd95bc4d846f453c3b68bde3090cc1cac88d90f13",
+          "flagBeforeNewRootMs": 159,
+          "declines": 221,
+          "observedLedger": [
+            0,
+            0,
+            0
+          ],
+          "poses": 0,
+          "chest": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "otherCallbacks": 41
+        },
+        {
+          "run": "20261228-223114-f53800",
+          "sex": "female",
+          "traceDll": "a21110f0ccdc348c3fd6e5449be4c4f36ee1f45c25cf8fccaa0f7781bf061daf",
+          "scenario": "95f457ed086169006ad337fcd95bc4d846f453c3b68bde3090cc1cac88d90f13",
+          "flagBeforeNewRootMs": 163,
+          "declines": 0,
+          "observedLedger": [
+            108,
+            108,
+            108
+          ],
+          "poses": 119,
+          "chest": [
+            0,
+            2,
+            0,
+            2,
+            0
+          ],
+          "poseRegions": 12852,
+          "maxProjectionGapGU": 1.430511474609375e-05
+        },
+        {
+          "run": "20261228-223638-489e02",
+          "sex": "male",
+          "traceDll": "a21110f0ccdc348c3fd6e5449be4c4f36ee1f45c25cf8fccaa0f7781bf061daf",
+          "scenario": "c59555702ee033df388ec97cbc9f1475d3204bd69e3561b57a6435aabca0e02d",
+          "flagBeforeNewRootMs": -5340,
+          "declines": 0,
+          "observedLedger": [
+            95,
+            95,
+            95
+          ],
+          "poses": 118,
+          "chest": [
+            0,
+            3,
+            0,
+            3,
+            0
+          ],
+          "poseRegions": 11210,
+          "maxProjectionGapGU": 1.621246337890625e-05
+        },
+        {
+          "run": "20261228-224221-442691",
+          "sex": "male",
+          "traceDll": "0c86cf64b989d2b7a198b0c42fd064ca4368c7bbe67f3a71685ae21338964d8e",
+          "scenario": "1979cb48c0a0210145c9fc5b39b754d42f7c25f10542b4821e552655a23bf2b6",
+          "flagBeforeNewRootMs": -5246,
+          "declines": 24,
+          "observedLedger": [
+            95,
+            95,
+            95
+          ],
+          "poses": 117,
+          "chest": [
+            0,
+            3,
+            0,
+            3,
+            0
+          ],
+          "poseRegions": 11115,
+          "maxProjectionGapGU": 1.33514404296875e-05
+        },
+        {
+          "run": "20261228-224746-7c9419",
+          "sex": "male",
+          "traceDll": "0c86cf64b989d2b7a198b0c42fd064ca4368c7bbe67f3a71685ae21338964d8e",
+          "scenario": "1979cb48c0a0210145c9fc5b39b754d42f7c25f10542b4821e552655a23bf2b6",
+          "flagBeforeNewRootMs": -49,
+          "declines": 0,
+          "observedLedger": [
+            95,
+            95,
+            95
+          ],
+          "poses": 118,
+          "chest": [
+            0,
+            3,
+            0,
+            3,
+            0
+          ],
+          "poseRegions": 11210,
+          "maxProjectionGapGU": 2.002716064453125e-05
+        },
+        {
+          "run": "20261228-225304-553005",
+          "sex": "female",
+          "traceDll": "0c86cf64b989d2b7a198b0c42fd064ca4368c7bbe67f3a71685ae21338964d8e",
+          "scenario": "95f457ed086169006ad337fcd95bc4d846f453c3b68bde3090cc1cac88d90f13",
+          "flagBeforeNewRootMs": 206,
+          "declines": 0,
+          "observedLedger": [
+            108,
+            108,
+            108
+          ],
+          "poses": 119,
+          "chest": [
+            0,
+            3,
+            0,
+            2,
+            0
+          ],
+          "poseRegions": 12852,
+          "maxProjectionGapGU": 1.6450881958007812e-05
+        }
+      ]
+    },
+    "refusal": {
+      "unapprovedProfileRuns": [
+        "20261228-225906-e52a99",
+        "20261228-230558-c62c4b"
+      ],
+      "forcedDeclineRun": "20261228-231318-dd2f21",
+      "rollback": {
+        "diagnostic": true,
+        "accepted": 26,
+        "removed": 26,
+        "peak": 26,
+        "declinedBatches": 170,
+        "acks": 0,
+        "replyBatches": 206,
+        "slot": 120,
+        "unknownReplies": 0
+      }
+    },
+    "interruptedMenu": {
+      "id": "20261229-001211-3540a5",
+      "status": "excluded",
+      "observed": [
+        108,
+        0,
+        0
+      ],
+      "limit": "Known body rejected after two inconsistent scans during Journal. A later process identity failure stopped the scenario. Individual shape mismatches were not logged by this build.",
+      "repeat": "20261229-110953-12f777",
+      "changedPin": "SKSE/Plugins/CLAWDistribution.dll",
+      "compileTimeOnly": "All six CLAWPhysics PEX files also differ only within bytes 8 through 15 of the header."
+    },
+    "interruptedSystem": {
+      "id": "20261229-001621-30496e",
+      "status": "excluded",
+      "steps": 291,
+      "reason": "Interrupted before observing the human form. The process exit is unknown. Previous-boot recovery was required.",
+      "recovery": {
+        "toolSha256": "bfc48b560226f9b98e07a21cf5489730b4ce7dc24d60cbe3c5e702a8331f5711",
+        "method": "recovery-previous-windows-boot-v1",
+        "identities": 20,
+        "snapshots": 103,
+        "restored": true,
+        "unchangedSaves": true,
+        "queueConfirmed": "closed",
+        "exitCode": null
+      }
+    },
+    "otherExclusions": [
+      {
+        "id": "20261228-235010-ae3b93",
+        "sex": "female",
+        "case": "before",
+        "stepsCompleted": 275,
+        "reason": "Guard stopped scene on combat",
+        "status": [
+          4,
+          4,
+          4
+        ],
+        "accepted": [
+          108,
+          108,
+          108
+        ],
+        "isDead": false,
+        "isInCombat": true,
+        "health": [
+          100.0,
+          150.0,
+          150.0,
+          150.0,
+          150.0,
+          150.0,
+          150.0,
+          100.0
+        ],
+        "blocked": [
+          "WSEnemyMeters"
+        ]
+      },
+      {
+        "id": "20261229-000100-6fedfb",
+        "sex": "male",
+        "case": "after",
+        "stepsCompleted": 289,
+        "reason": "Two menus appeared during the fixed pose without a scripted open. Frames 10320 to 10336 went from 10/22 to 0/22 unculled shapes. CLAW suspended contacts on a roster mismatch. Return to Nord timed out. No conclusion about who opened the menus.",
+        "status": [
+          4,
+          4,
+          0
+        ],
+        "accepted": [
+          95,
+          95,
+          0
+        ],
+        "blocked": [
+          "Console Native UI Menu",
+          "Journal Menu"
+        ]
+      },
+      {
+        "id": "20261229-001009-77a2af",
+        "reason": "SteamVR Room Setup did not reconnect before the startup deadline. No SKSE dispatch."
+      }
+    ]
+  },
+  "textureAudit": {
+    "cases": {
+      "femaleOriginal": {
+        "nifs": 34,
+        "directTextureNames": 137,
+        "unresolved": [
+          "textures/actors/character/female/femalebody_etc_v2_1.dds",
+          "textures/actors/character/female/femalebody_etc_v2_1_msn.dds",
+          "textures/actors/character/female/femalebody_etc_v2_1_s.dds",
+          "textures/actors/character/female/femalebody_etc_v2_1_sk.dds"
+        ],
+        "stockArchive": 12
+      },
+      "male": {
+        "nifs": 34,
+        "directTextureNames": 130,
+        "unresolved": [],
+        "stockArchive": 9
+      },
+      "femaleTextured": {
+        "nifs": 34,
+        "directTextureNames": 137,
+        "unresolved": [],
+        "stockArchive": 4
+      },
+      "both": {
+        "nifs": 51,
+        "directTextureNames": 153,
+        "unresolved": [],
+        "stockArchive": 20
+      }
+    },
+    "control": "20261229-140006-f8d6c8",
+    "scope": "Static counts of distinct DDS references in selected werewolf and human body, hand and foot NIFs, including first-person and hidden shapes, with enabled loose files and game archive listings from BSArch. Female 3BA initially lacked four auxiliary human skin maps. The additional VR test kept all 100 earlier checks and verified 16 loose texture winners. File availability is separate from shader sampling, FaceGen and visual quality."
+  }
+}

@@ -152,10 +152,16 @@ TargetModelSample sampleTargetModel(RE::Actor* actor) {
     // the final comparison, including replacement beneath an unchanged root.
     TargetModelSample sample;
     sample.root.reset(actor->Is3DLoaded() ? actor->Get3D(false) : nullptr);
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+    std::size_t decals{};
+#endif
     std::array<RE::BSFixedString, claw::targetModelRoles.size()> names;
     for (std::size_t i = 0; i < names.size(); ++i) names[i] = RE::BSFixedString{claw::targetModelRoles[i].data()};
     sample.observation = claw::collectTargetModel(sample.root.get(), [&](RE::NiAVObject* object) {
-        auto* geometry = object->AsGeometry();
+        auto* geometry = claw::actorModelGeometry(object);
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        if (!geometry && object->AsGeometry()) ++decals;
+#endif
         claw::TargetModelObject actual{geometry != nullptr};
         for (std::size_t i = 0; i < names.size(); ++i) if (object->name == names[i]) {
             actual.role = i;
@@ -164,6 +170,11 @@ TargetModelSample sampleTargetModel(RE::Actor* actor) {
         }
         return actual;
     }, claw::visitModelChildren);
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+    if (decals) SKSE::log::info("CLAW model actor={:08X} shapes={} decals={} ready={}",
+        actor->GetFormID(), sample.observation.geometries, decals,
+        claw::targetModelAvailability(sample.observation) == claw::TargetModelAvailability::ready);
+#endif
     return sample;
 }
 

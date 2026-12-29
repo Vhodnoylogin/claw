@@ -10,6 +10,7 @@
 #include CLAW_PHYSICS_MODEL_HEADER
 #if defined(CLAW_VR_CONTACTS)
 #include "VRContactAdapter.h"
+#include "ReceiverTransition.h"
 #if defined(CLAW_TRACE_VR_POSE_ACK)
 #include "LiveTrace.h"
 #endif
@@ -114,6 +115,9 @@ struct PhysicsBinding {
     std::optional<claw::PhysicsContactRoute> poseRoute;
 #if defined(CLAW_VR_CONTACTS)
     std::shared_ptr<claw::vr::ContactTransfer> transfer;
+    claw::PhysicsAliasRecheck aliasRecheck;
+    std::uint32_t contactFailures{};
+    std::int32_t refusedSlot{-1};
 #endif
     claw::physics::VRPoseOffer poseOffer;
     std::vector<claw::physics::Capsule> offeredCapsules;
@@ -194,6 +198,72 @@ std::string physicsSessionToken() {
 bool physicsSessionMatches(std::string_view expected) { return !expected.empty() && expected == physicsSessionToken(); }
 claw::PhysicsOwner physicsOwner(const State& state) { return {currentWorld().epoch.load(), state.runtimeSerial}; }
 
+#if defined(CLAW_VR_CONTACTS)
+// Vanilla WerewolfChange (00092C48) applies this effect before changing
+// race. Events publish only the world. The next main task verifies the
+// optional contact session and the outgoing human skeleton independently.
+class PlayerChange final : public RE::BSTEventSink<RE::TESMagicEffectApplyEvent> {
+public:
+    RE::BSEventNotifyControl ProcessEvent(const RE::TESMagicEffectApplyEvent* event,
+            RE::BSTEventSource<RE::TESMagicEffectApplyEvent>*) override {
+        if (event && event->magicEffect == 0x92C45 && event->target && event->target->formID == 0x14 &&
+            event->caster == event->target && currentWorld().enabled)
+            requested = currentWorld().epoch.load();
+        return RE::BSEventNotifyControl::kContinue;
+    }
+
+    void tick() {
+        if (!transition.active() && !requested.load(std::memory_order_relaxed)) return;
+        const auto request = requested.exchange(0);
+        const auto world = currentWorld().epoch.load();
+        const bool enabled = currentWorld().enabled && physicsSessionAuthorized && physicsSessionWorld == world;
+        auto* player = enabled ? RE::PlayerCharacter::GetSingleton() : nullptr;
+        auto* body = player && player->Is3DLoaded() ? player->Get3D(false) : nullptr;
+        const auto now = Clock::now();
+        auto* ui = RE::UI::GetSingleton();
+        const bool retired = transition.retire(world, now, body, ui && ui->GameIsPaused());
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        if (retired) SKSE::log::info("CLAW transition retired");
+#endif
+        if (retired || !request || request != world || transition.active() || !body || !body->AsNode() ||
+            !player->loadedData || player->loadedData->data3D.get() != body ||
+            !player->GetRace() || player->GetRace() == actors().beastRace() ||
+            !player->GetRace()->HasKeywordString("ActorTypeNPC") || !claw::vr::providerAvailable()) return;
+        const auto* base = player->GetActorBase();
+        if (!base || (base->GetSex() != RE::SEX::kFemale && base->GetSex() != RE::SEX::kMale)) return;
+        const auto& pose = compiledPhysicsPose(base->GetSex() == RE::SEX::kFemale, claw::PhysicsContactRoute::playerAlias);
+        auto* hands = player->Get3D(true);
+        const auto present = [&](std::string_view name) {
+            const RE::BSFixedString key{name.data()};
+            return body->GetObjectByName(key) || (hands && hands->GetObjectByName(key));
+        };
+        const auto create = [&](std::string_view name) {
+            Pin node{RE::NiNode::Create()};
+            if (node) {
+                node->name = RE::BSFixedString{name.data()};
+                node->local = RE::NiTransform{};
+                node->world = body->world;
+            }
+            return node;
+        };
+        if (!transition.prepare(world, now, Pin{body->AsNode()}, pose, present, create)) {
+            SKSE::log::warn("CLAW contact receiver names unavailable during player transformation");
+        }
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        else SKSE::log::info("CLAW transition prepared");
+#endif
+    }
+
+private:
+    using Pin = RE::NiPointer<RE::NiNode>;
+    using Clock = std::chrono::steady_clock;
+    std::atomic_uint64_t requested{};
+    claw::vr::ReceiverTransition<Pin> transition;
+};
+// As with the pose leases, never release a live graph from DLL teardown.
+auto& playerChange = *new PlayerChange();
+#endif
+
 void physicsEvent(RE::Actor* actor, std::string_view kind, std::uint32_t sequence = 0) {
 #if defined(CLAW_TRACE_VR_POSE_ACK)
     SKSE::log::info("CLAW observation {:08X} {} {}", actor->GetFormID(), kind, sequence);
@@ -259,12 +329,12 @@ std::optional<claw::PhysicsAliasShapeExtent> physicsAliasShapeExtent(RE::BSGeome
     return claw::PhysicsAliasShapeExtent{extent->first, extent->second, data->GetBoneCount()};
 }
 
-std::optional<bool> physicsAliasVisible(const RE::NiAVObject& shape, const RE::NiAVObject& root) {
+std::optional<bool> physicsAliasVisible(const RE::NiAVObject& shape, const RE::NiAVObject& root, bool includeRoot) {
     const auto* object = &shape;
     bool visible = true;
     for (unsigned depth = 0; object && depth < 48; ++depth, object = object->parent) {
+        if (object == &root) return visible && (!includeRoot || !object->GetAppCulled());
         visible = visible && !object->GetAppCulled();
-        if (object == &root) return visible;
     }
     return std::nullopt;
 }
@@ -302,6 +372,12 @@ std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor
     const auto handle = actor.GetHandle();
     const auto slot = RE::BIPED_OBJECTS::kBody;
     std::array<claw::PhysicsAliasShapeObservation, claw::playerAliasContactShapes.size()> shapes{};
+    // Journal culls the shared branch. Sample it as a unit so one transition
+    // cannot split a single roster into individually hidden and visible parts.
+    const auto branchVisible = [&] {
+        return clone && target.root ? physicsAliasVisible(*clone, *target.root, true) : std::nullopt;
+    };
+    const auto before = branchVisible();
     std::size_t used{};
     const auto walk = claw::collectTargetModel<claw::targetModelMaxObjects, shapes.size()>(clone.get(),
         [&](RE::NiAVObject* object) {
@@ -312,7 +388,7 @@ std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor
                 const bool linked = reciprocalPoseRoute(geometry, clone.get());
                 row = {boundedPhysicsAliasText(geometry->name.c_str()), physicsAliasBodyTri(geometry),
                     physicsAliasShapeExtent(*geometry).value_or(claw::PhysicsAliasShapeExtent{}),
-                    linked && target.root ? physicsAliasVisible(*geometry, *target.root) : std::nullopt};
+                    linked && clone ? physicsAliasVisible(*geometry, *clone, false) : std::nullopt};
 #if defined(CLAW_TRACE_VR_POSE_ACK)
                 static RE::NiAVObject* lastClone{};
                 if (clone.get() != lastClone) {
@@ -333,6 +409,11 @@ std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor
             }
             return claw::TargetModelObject{true};
         }, claw::visitModelChildren);
+    const auto after = branchVisible();
+    if (!before || !after) return claw::PhysicsAliasAdmission::actorOrRouteMismatch;
+    if (!*before || !*after)
+        for (auto& row : std::span(shapes).first(used))
+            if (row.visible.has_value()) row.visible = false;
     const bool attached = handle && base && (base->GetSex() == (female ? RE::SEX::kFemale : RE::SEX::kMale)) &&
         target.root && actor.Is3DLoaded() && actor.Get3D(false) == target.root.get() &&
         actor.loadedData && actor.loadedData->data3D == target.root && actor.GetHandle() == handle &&
@@ -366,6 +447,14 @@ std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor
         &evidence, evaluator).aliasAdmission;
 #if defined(CLAW_TRACE_VR_POSE_ACK)
     if (admission != claw::PhysicsAliasAdmission::admitted) {
+        // The same clone can change between two external geometry samples.
+        // Report the actual failed observation, not the last accepted pose.
+        if (admission == claw::PhysicsAliasAdmission::shapeMismatch) {
+            for (const auto& row : evidence.shapes)
+                SKSE::log::info("CLAW Body32 mismatch shape={} extent={}/{}/{} visible={} tri={}",
+                    row.name, row.extent.vertices, row.extent.triangles, row.extent.bones,
+                    row.visible ? static_cast<int>(*row.visible) : -1, row.bodyTri);
+        }
         SKSE::log::info("CLAW Body32 observation admission={} base={:08X} race={:08X} female={} complete={} count={} "
             "attached={} separate={} alternateEmpty={} bufferEmpty={} body={} first={} firstBuffer={} path={}",
             static_cast<int>(admission), evidence.base, evidence.race, female, complete, used,
@@ -390,20 +479,82 @@ std::string_view physicsAliasDiagnostic(claw::PhysicsAliasAdmission admission) {
     case claw::PhysicsAliasAdmission::shapeMismatch: return "active shape roster, visibility, extent or BODYTRI did not match";
     case claw::PhysicsAliasAdmission::evaluatorUnavailable: return "exact alias candidate; alias evaluator and host unavailable";
     case claw::PhysicsAliasAdmission::evaluatorMismatch: return "alias evaluator identity did not match";
+    case claw::PhysicsAliasAdmission::hidden: return "complete player model hidden";
     case claw::PhysicsAliasAdmission::admitted: return "alias evaluator admitted";
     }
     return "unavailable";
 }
 
-bool requirePhysicsTargetModel(RE::Actor* actor, PhysicsBinding& binding) {
-    const auto actual = sampleTargetModel(actor);
-    if (const auto alias = observeVRPlayerAlias(*actor, actual, binding.female)) {
-        if (*alias == claw::PhysicsAliasAdmission::admitted) return true;
-        SKSE::log::warn("CLAW VR player alias contact {:08X}: {}", actor->GetFormID(), physicsAliasDiagnostic(*alias));
-        // Reuse the existing terminal model rejection and scoped host cleanup.
-        rejectPhysics(actor, binding, claw::PhysicsRejection::model);
+#if defined(CLAW_VR_CONTACTS)
+// The absence of receivers on the current graphs does not establish a provider
+// reset. Keep the complete reservation until a verified full replacement.
+bool humanPlayerWithoutReceivers(RE::Actor* actor, bool female) {
+    if (!currentWorld().vr || !currentWorld().enabled || !actor || actor != RE::PlayerCharacter::GetSingleton() ||
+        !actor->GetRace() || !actors().beastRace() || actor->GetRace() == actors().beastRace() ||
+        !actor->Is3DLoaded()) return false;
+    const auto& layout = compiledPhysicsModel(female, claw::PhysicsContactRoute::playerAlias);
+    return claw::vr::receiversAbsent(layout.slots, actor->Get3D(false), actor->Get3D(true),
+        [](auto* root, const auto& node) { return root->GetObjectByName(RE::BSFixedString{node.c_str()}); });
+}
+#endif
+
+void suspendPhysicsTarget(RE::Actor* actor, PhysicsBinding& binding, std::string_view condition) {
+    binding.ready = false;
+    binding.observation.deferModel();
+    if (binding.delivered && binding.condition == condition) return;
+#if defined(CLAW_VR_CONTACTS)
+    // A human event on the outgoing wolf graph starts a multi-group detach.
+    // The graph can disappear halfway through it, stranding a partial map
+    // that is unsafe to load. Stop publishing now, retry on the next actor
+    // observation and let the host verify the new graph independently.
+    if (condition == "human" && binding.poseRoute == claw::PhysicsContactRoute::playerAlias &&
+        actor == RE::PlayerCharacter::GetSingleton() &&
+        (binding.transfer || !humanPlayerWithoutReceivers(actor, binding.female))) {
+#if defined(CLAW_TRACE_VR_POSE_ACK)
+        if (binding.condition != "returning")
+            SKSE::log::info("CLAW player returning: waiting for contact transfer and wolf graphs to retire");
+#endif
+        binding.condition = "returning";
+        binding.delivered = false;
+        return;
+    }
+#endif
+    binding.delivered = false;
+    binding.condition = condition;
+    physicsEvent(actor, condition);
+}
+
+bool requirePlayerAlias(RE::Actor* actor, PhysicsBinding& binding, claw::PhysicsAliasAdmission alias) {
+#if defined(CLAW_VR_CONTACTS)
+    auto* ui = alias == claw::PhysicsAliasAdmission::shapeMismatch ? RE::UI::GetSingleton() : nullptr;
+    const bool suspend = binding.aliasRecheck.suspend(alias,
+        binding.poseRoute == claw::PhysicsContactRoute::playerAlias, ui && ui->IsMenuOpen("Journal Menu"));
+#else
+    const bool suspend = alias == claw::PhysicsAliasAdmission::hidden;
+#endif
+    if (alias == claw::PhysicsAliasAdmission::admitted) return true;
+    if (suspend) {
+#if defined(CLAW_VR_CONTACTS)
+        // Settle an in-flight reply against its original claim before cleanup.
+        if (binding.transfer && binding.transfer->token && binding.transfer->pending) {
+            binding.condition = "hiding";
+            return false;
+        }
+#endif
+        if (binding.condition != "unloaded")
+            SKSE::log::info("CLAW VR player contact suspended: {}", physicsAliasDiagnostic(alias));
+        suspendPhysicsTarget(actor, binding, "unloaded");
         return false;
     }
+    SKSE::log::warn("CLAW VR player alias contact {:08X}: {}", actor->GetFormID(), physicsAliasDiagnostic(alias));
+    rejectPhysics(actor, binding, claw::PhysicsRejection::model);
+    return false;
+}
+
+bool requirePhysicsTargetModel(RE::Actor* actor, PhysicsBinding& binding) {
+    const auto actual = sampleTargetModel(actor);
+    if (const auto alias = observeVRPlayerAlias(*actor, actual, binding.female))
+        return requirePlayerAlias(actor, binding, *alias);
     const auto availability = claw::targetModelAvailability(actual.observation);
     if (availability == claw::TargetModelAvailability::ready) return true;
     if (availability == claw::TargetModelAvailability::missing || availability == claw::TargetModelAvailability::ambiguous)
@@ -414,6 +565,9 @@ bool requirePhysicsTargetModel(RE::Actor* actor, PhysicsBinding& binding) {
 } // namespace
 
 void collectPhysicsRoots() {
+#if defined(CLAW_VR_CONTACTS)
+    playerChange.tick();
+#endif
     for (auto it = physicsRoots.begin(); it != physicsRoots.end();) {
         const auto binding = physicsBindings.find(it->first);
         auto* state = actors().find(it->first);
@@ -598,6 +752,7 @@ RE::NiAVObject* physicsActorRoot(RE::Actor* actor) {
 #if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
 struct PhysicsPoseGraphRejection {
     std::string_view boundary, subject;
+    std::optional<claw::PhysicsAliasAdmission> alias{};
 };
 
 constexpr std::string_view splitPoseChest = "body_CLAWChest";
@@ -666,7 +821,10 @@ std::optional<PhysicsPoseGraph> samplePhysicsPoseGraph(RE::Actor* actor, bool fe
     }
 #if defined(CLAW_VR_CONTACTS)
     if (const auto alias = observeVRPlayerAlias(*actor, target, female)) {
-        if (*alias != claw::PhysicsAliasAdmission::admitted) return reject(physicsAliasDiagnostic(*alias));
+        if (*alias != claw::PhysicsAliasAdmission::admitted) {
+            if (reason) reason->alias = *alias;
+            return std::nullopt;
+        }
         result.route = claw::PhysicsContactRoute::playerAlias;
     }
 #endif
@@ -916,7 +1074,12 @@ std::jthread startPhysicsWorker() {
                 if (!requirePhysicsTargetModel(actor, binding)) return;
 #if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
                 if (job.pose) {
-                    const auto geometry = samplePhysicsPoseGraph(actor, job.female);
+                    PhysicsPoseGraphRejection refusal;
+                    const auto geometry = samplePhysicsPoseGraph(actor, job.female, &refusal);
+                    if (refusal.alias) {
+                        requirePlayerAlias(actor, binding, *refusal.alias);
+                        return;
+                    }
                     if (binding.poseRoute != job.route || !geometry || geometry->route != job.route ||
                         *geometry != physicsRoots.at(job.id).poseGraph) {
                         rejectPhysics(actor, binding, claw::PhysicsRejection::model); return;
@@ -1005,6 +1168,13 @@ void queuePhysicsFit(RE::Actor* actor, PhysicsBinding& binding, std::uint32_t po
         PhysicsPoseGraphRejection refusal;
         graph = samplePhysicsPoseGraph(actor, binding.female, &refusal);
         if (!graph || (binding.poseRoute && *binding.poseRoute != graph->route)) {
+            // Preserve the actual failed scan. Reading again can cross a menu
+            // transition and turn a recoverable suspension into a rejection.
+            if (refusal.alias) {
+                requirePlayerAlias(actor, binding, *refusal.alias);
+                return;
+            }
+            if (!graph && actor == RE::PlayerCharacter::GetSingleton() && !requirePhysicsTargetModel(actor, binding)) return;
             if (graph) refusal = {"active pose route changed", {}};
             SKSE::log::warn("CLAW posed VR model does not match the admitted skin and provider attachment route for {:08X}: {} {}",
                 id, refusal.boundary, refusal.subject);
@@ -1090,13 +1260,15 @@ void observePhysics(RE::Actor* actor, bool retryPose) {
              (authority.stamp() && !authority.stamp()->loaded)) condition = "unloaded";
     const auto root = reinterpret_cast<std::uintptr_t>(physicsActorRoot(actor));
     if (!condition.empty()) {
-        binding.ready = false; binding.observation.invalidate();
-        binding.observation.root = 0;
-        if (binding.condition != condition) binding.delivered = false;
-        binding.condition = condition;
-        if (!binding.delivered) physicsEvent(actor, condition);
+        suspendPhysicsTarget(actor, binding, condition);
         return;
     }
+#if defined(CLAW_VR_CONTACTS)
+    if (binding.condition == "hiding") {
+        if (!binding.transfer) suspendPhysicsTarget(actor, binding, "unloaded");
+        return;
+    }
+#endif
     // Missing roles can be an in-place graph edit with identical skeleton and
     // biped pointers. Never reapply or refit merely because invalidation cleared
     // the old candidate while a required model is unavailable.
@@ -1150,6 +1322,14 @@ void observePhysics(RE::Actor* actor, bool retryPose) {
 #endif
 }
 
+void watchPlayerTransformation(RE::ScriptEventSourceHolder& source) {
+#if defined(CLAW_VR_CONTACTS)
+    source.AddEventSink<RE::TESMagicEffectApplyEvent>(&playerChange);
+#else
+    (void)source;
+#endif
+}
+
 std::chrono::milliseconds physicsPosePeriod() {
 #if defined(CLAW_PHYSICS_POSED_VR_SUPPORT)
     return claw::physics::vrPosePeriod;
@@ -1167,6 +1347,9 @@ void queuePhysicsPoseScan() {
         pending = false;
         std::lock_guard lock(actors().mutex);
         if (!currentWorld().enabled || token != currentWorld().epoch) return;
+#if defined(CLAW_VR_CONTACTS)
+        playerChange.tick();
+#endif
 #if defined(CLAW_VR_CONTACTS) && defined(CLAW_TRACE_VR_POSE_ACK)
         if (currentWorld().vr && !physicsBindings.empty()) {
             claw::vr::testing::observe();
@@ -1189,9 +1372,19 @@ void queuePhysicsPoseScan() {
             for (std::size_t left = physicsBindings.size(); left; --left) {
                 if (next == physicsBindings.end()) next = physicsBindings.begin();
                 auto& [id, binding] = *next++;
-                if (!binding.active || !binding.ready || binding.fitPending || binding.needsFit ||
-                    binding.observation.dirty || binding.world != token || !binding.condition.empty()) continue;
-                if (retry ? binding.delivered || binding.poseOffer.claimed : !binding.delivered) continue;
+                if (!binding.active || binding.fitPending || binding.world != token) continue;
+                if (binding.ready) {
+                    if (binding.needsFit || binding.observation.dirty || !binding.condition.empty()) continue;
+                    if (retry ? binding.delivered || binding.poseOffer.claimed : !binding.delivered) continue;
+                } else {
+                    // The player can reveal the same model between actor scans.
+                    // Recheck only after cleanup or for the second stable sample.
+                    // Never offer a pose directly from a suspended binding.
+                    if (!retry || binding.poseRoute != claw::PhysicsContactRoute::playerAlias) continue;
+                    const bool suspended = binding.condition == "hiding" || binding.condition == "unloaded";
+                    const bool settling = binding.condition.empty() && binding.observation.stablePasses == 1;
+                    if (!suspended && !settling) continue;
+                }
                 auto* state = actors().find(id);
                 const auto actor = std::as_const(binding.actor).get();
                 if (!state || !actor || actor.get() != binding.pointer || !currentOwner(actor.get()) ||
@@ -1305,6 +1498,10 @@ bool registerPhysics(RE::Actor* actor, std::int32_t generation,
         if (ticket.admission == claw::PhysicsAdmission::renewal && previous != physicsBindings.end()) {
             auto& binding = previous->second;
             binding.registration = ticket.request; binding.generation = generation;
+#if defined(CLAW_VR_CONTACTS)
+            binding.refusedSlot = -1;
+            binding.contactFailures = 0;
+#endif
             binding.authorityRevision = state.physicsAuthority.revision();
             binding.ready = false; binding.delivered = false;
 #if defined(CLAW_PHYSICS_MODEL_HEADER)
@@ -1718,30 +1915,35 @@ std::int32_t beginContactTransfer(RE::StaticFunctionTag*, RE::Actor* actor, std:
         std::int32_t token, std::int32_t previous, std::vector<RE::BSFixedString> nodes, std::vector<bool> ledger) {
 #if defined(CLAW_VR_CONTACTS)
     using Transfer = claw::vr::ContactTransfer;
+    const auto refused = [&](std::string_view reason) {
+        SKSE::log::warn("CLAW contacts refused actor={:08X} generation={} token={} reason={}",
+            actor ? actor->GetFormID() : 0, generation, token, reason);
+        return 0;
+    };
     if (!currentWorld().vr || !actor || generation < 0 || token < 0 || previous < 0 ||
-        nodes.size() != Transfer::slots || ledger.size() != nodes.size()) return 0;
+        nodes.size() != Transfer::slots || ledger.size() != nodes.size()) return refused("arguments");
     std::lock_guard lock(actors().mutex);
     auto current = boundPhysics(*actor);
-    if (!current || !currentWorld().enabled || !current->authority.cleanupAllowed(current->owner)) return 0;
+    if (!current || !currentWorld().enabled || !current->authority.cleanupAllowed(current->owner)) return refused("owner");
     auto& binding = current->binding;
-    if (!binding.poseRoute || binding.transfer) return 0;
+    if (!binding.poseRoute || binding.transfer) return refused(binding.transfer ? "ticket-busy" : "route");
     if (token && (physicsSnapshot(actor, generation, token) != &binding || !binding.poseOffer.claimed ||
-        binding.offeredCapsules.size() != nodes.size())) return 0;
+        binding.offeredCapsules.size() != nodes.size())) return refused("offer");
     const auto& layout = compiledPhysicsModel(binding.female, *binding.poseRoute).slots;
     const auto map = Transfer::readMap(layout, nodes, ledger);
-    if (!map) return 0;
+    if (!map) return refused("receiver-map");
     const auto& saved = map->accepted;
     auto selected = saved;
     if (token)
         for (std::size_t i = 0; i < layout.size(); ++i) selected[i] = layout[i].active;
     auto mode = token ? Transfer::Mode::full : Transfer::Mode::remove;
     if (token && map->complete && previous && binding.poseBaseSnapshot == static_cast<std::uint32_t>(previous)) {
-        if (!Transfer::selectChanges(binding.poseChangedSlots, saved, selected)) return 0;
+        if (!Transfer::selectChanges(binding.poseChangedSlots, saved, selected)) return refused("delta");
         mode = Transfer::Mode::delta;
     }
     static std::int32_t next = 1;
-    if (next == std::numeric_limits<std::int32_t>::max()) return 0;
-    binding.transfer = std::make_shared<Transfer>(next++, generation, token, mode, saved, selected);
+    if (next == std::numeric_limits<std::int32_t>::max()) return refused("ticket-limit");
+    binding.transfer = std::make_shared<Transfer>(next++, generation, token, mode, saved, selected, binding.refusedSlot);
     return binding.transfer->id;
 #else
     return 0;
@@ -1763,7 +1965,10 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
     {
         std::lock_guard lock(actors().mutex);
         auto current = boundPhysics(*actor);
-        if (!current || !current->binding.transfer || current->binding.transfer->id != ticket) return {-1};
+        if (!current || !current->binding.transfer || current->binding.transfer->id != ticket) {
+            SKSE::log::warn("CLAW contacts lost ticket actor={:08X} id={}", actor->GetFormID(), ticket);
+            return {-1};
+        }
         auto& binding = current->binding;
         auto& work = *binding.transfer;
         const auto token = work.token;
@@ -1776,6 +1981,7 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
                 base->GetSex() == (binding.female ? RE::SEX::kFemale : RE::SEX::kMale) &&
                 physicsSnapshot(actor, work.generation, token) == &binding && binding.poseOffer.claimed &&
                 binding.offeredCapsules.size() == claw::vr::ContactTransfer::slots &&
+                actor->loadedData && actor->loadedData->data3D.get() == root &&
                 reinterpret_cast<std::uintptr_t>(root) == binding.observation.root;
         }
         if (work.pending) {
@@ -1784,26 +1990,56 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 #if defined(CLAW_TRACE_VR_POSE_ACK)
             SKSE::log::info("CLAW contacts replies actor={:08X} id={} token={} append={} confirmed={} declined={} unknown={}",
                 actor->GetFormID(), ticket, token, work.append(), std::count(replies.begin(), replies.end(), 1),
-                std::count(replies.begin(), replies.end(), 0), std::count(replies.begin(), replies.end(), -1));
+                std::count(replies.begin(), replies.end(), 0), std::count_if(replies.begin(), replies.end(), [](auto v) { return v < 0; }));
 #endif
-            work.accept(replies, live);
+            const auto retries = work.retryCount();
+            using Permission = claw::vr::ContactTransfer::Permission;
+            const bool hiding = token && binding.condition == "hiding";
+            work.accept(replies, !live ? Permission::revoked : hiding ? Permission::settle : Permission::advance);
+            if (hiding) binding.ready = false; // The next main-task pass starts cleanup.
+            if ((work.failed || work.retryCount() != retries) &&
+                (binding.contactFailures < 3 || binding.contactFailures % 32 == 0)) {
+                const auto accepted = std::count(replies.begin(), replies.end(), 1);
+                const auto declined = std::count(replies.begin(), replies.end(), 0);
+                const auto slot = work.failed ? work.failedSlot : work.group().front();
+                SKSE::log::info("CLAW contacts {} actor={:08X} id={} token={} operation={} slot={} reason={} confirmed={} declined={} unknown={} live={} reserved={} retries={}",
+                    work.failed ? "failed" : "waiting", actor->GetFormID(), ticket, token, work.operation(), slot,
+                    work.failed ? work.failure : "declined", accepted, declined, replies.size() - accepted - declined,
+                    live, std::count(work.ledger.begin(), work.ledger.end(), true), work.retryCount());
+            }
             work.pending.reset();
         }
-        if (!live) work.failed = true;
+        if (!live && !work.failed) {
+            SKSE::log::warn("CLAW contacts revoked actor={:08X} id={} token={} authorized={}", actor->GetFormID(), ticket, token, authorized);
+            work.fail("revoked");
+        }
+        if (work.waiting(claw::vr::ContactTransfer::Clock::now())) return {};
         if (!work.done()) {
             const auto& layout = compiledPhysicsModel(binding.female, *binding.poseRoute).slots;
             append = work.append();
             for (auto slot : work.group()) {
                 const RE::BSFixedString node{layout[slot].node.c_str()};
                 const auto value = append ? binding.offeredCapsules[slot] : claw::physics::Capsule{};
-                if (!root->GetObjectByName(node) || (append && !(value.radius > 0.0))) {
-                    work.failed = true;
+                const bool found = root->GetObjectByName(node) != nullptr;
+                if (!found || (append && !(value.radius > 0.0))) {
+                    work.fail(found ? "radius" : "node", slot);
+                    SKSE::log::warn("CLAW contacts invalid actor={:08X} id={} slot={} reason={}",
+                        actor->GetFormID(), ticket, slot, work.failure);
                     break;
                 }
                 calls.push_back({node, slot, value});
             }
         }
         if (work.done()) {
+            if (work.failed) {
+                if (work.append() && work.failure == "declined") binding.refusedSlot = work.failedSlot;
+                ++binding.contactFailures;
+            } else if (token && (binding.contactFailures || work.retryCount())) {
+                SKSE::log::info("CLAW contacts recovered actor={:08X} id={} token={} failures={} retries={}",
+                    actor->GetFormID(), ticket, token, binding.contactFailures, work.retryCount());
+                binding.contactFailures = 0;
+                binding.refusedSlot = -1;
+            }
             auto results = work.output();
             binding.transfer.reset();
             return results;
@@ -1817,22 +2053,7 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 #endif
 }
 
-// A human cannot use private wolf nodes. This proves only absence on the
-// current player graphs. Keep the ledger until CBPC confirms scoped removals.
 #if defined(CLAW_VR_CONTACTS)
-bool humanPlayerWithoutReceivers(RE::Actor* actor, bool female) {
-    if (!currentWorld().vr || !currentWorld().enabled || !actor || actor != RE::PlayerCharacter::GetSingleton() ||
-        !actor->GetRace() || !actors().beastRace() || actor->GetRace() == actors().beastRace() ||
-        !actor->Is3DLoaded() || !actor->Get3D(false)) return false;
-    const auto& layout = compiledPhysicsModel(female, claw::PhysicsContactRoute::playerAlias);
-    for (auto* root : {actor->Get3D(false), actor->Get3D(true)}) {
-        if (!root) continue;
-        for (const auto& slot : layout.slots)
-            if (slot.active && root->GetObjectByName(RE::BSFixedString{slot.node.c_str()})) return false;
-    }
-    return true;
-}
-
 // Only native observer ownership ends at a world boundary. The provider
 // can retain its own containers. Keep every saved slot for full replacement.
 RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* actor, RE::BSFixedString expected,

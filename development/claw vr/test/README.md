@@ -3,6 +3,9 @@
 The [scene catalogue](resources/inspection/vr-addon/README.md) lists the existing fixtures.
 Keep live profiles, saves, captures and measurement output outside this repository.
 
+For images of human characters, follow the
+[SE and VR screenshot guidance](../../docs/core/release-workflow.md#page-and-file-publication).
+
 ## Offline inputs
 
 Run `python -B development/tools/build/build.py test-vr` from the checkout.
@@ -251,6 +254,20 @@ Keep the world guards between contact reads. A menu can emit pairs of
 In the launch control, 354 new events exceeded the 256-entry buffer in
 9.7 seconds. Reject any gap before drawing conclusions about a load.
 For `--reload after`, let the first transformation expire before saving.
+On long virtual Vive trials, add `--move-hands` to the scene and
+the checker. A controller that stays motionless for the whole first
+cycle can enter SteamVR standby during the second. Once the saved
+human has been verified, both hands move 15 cm outwards and back,
+without pressing buttons. Check the two driver receipts and the actual
+tracked positions against the starting pose before transforming again.
+The option leaves all scored holds intact. It does not apply to fixtures.
+
+The return of the Nord race can precede removal of the private wolf
+receivers on either graph. In that interval the native observer suspends
+publication immediately and defers the human event. The host checks both
+graphs again before retaining the dormant reservation. Status 10 means
+the old indices are reserved, not that contacts are still live. Require
+all 95 or 108 at status 10. Never accept a partial ledger on a load.
 For both cases, clear the test morph after saving, observe zero, then load
 the owned ESS and SKSE pair. Verify that the same process restores the
 input in a new world. Check the provider and the evidence envelope against
@@ -275,7 +292,7 @@ after the managed restoration.
 ### Player reach
 
 Use a fresh, right-handed VR contacts profile. Pin both Autotest Geometry
-1.1.1 and Autotest CBPC 1.0.0. Use a separate session for save tests.
+1.1.1 and Autotest CBPC 1.0.0. Keep each hand test in a single world.
 Run the following commands from the checkout, with one managed playthrough
 between them. Supply the same plan to both commands.
 
@@ -283,6 +300,14 @@ between them. Supply the same plan to both commands.
 python -B development/tools/build/build.py vr-player-scene female $scenario --contacts --touch-plan $plan
 python -B development/tools/build/build.py check-vr-player $managed $reference --touch-plan $plan
 ```
+
+To test the same reaches after restarting the game, add `--fixture PIN.json`
+and the corresponding `--reload before` or `--reload after` to both commands.
+Use the matching profile and save pair described above. Require the saved
+human inputs and receiver state before the cast. Reuse the five holds and
+check actual events on the newly transformed body. A complete reservation
+in the save cannot establish that these contacts still work. Do not load a
+second world during the hand test.
 
 For calibration, the JSON plan contains only `positions`, a list of
 right controller XYZ triples in virtual Vive metres. Compare the tracked
@@ -313,6 +338,13 @@ with the empty armed sample. Require the same actor and start time,
 monotonic end times and sequence numbers, and no unattributed events
 or contention losses. Each rollover must retain at least one event
 from the previous observation. Compare every field of the overlap.
+
+For a busy player scene add `"sampleAfterMove": true` to the touch plan.
+This reads the same listener once more after each confirmed controller
+move. Keep both samples in the sequence check and the total. Score only
+the last second of the final sample, requiring at least one full second
+after the transition read. A burst within one frame may still overflow
+the listener. Discard incomplete measurements and repeat the whole run.
 
 Accept a partial player sample only when `dropped` equals
 `sequence - 128` and all displaced events were already observed.
@@ -360,6 +392,158 @@ active with the same actor generation throughout. The repeated session
 `20261228-100922-ae0096` accepted 108 with the same scenario and pins.
 Both closed normally. Keep the failed sample separate.
 
+#### Timing of the initial scan
+
+The optional VR overlay handles two different failures. CBPC can discover
+the player's race while the old root is still loaded. It can also finish
+discovery several seconds after the new body becomes available.
+
+The matched diagnostic pair used the same 340 steps, vanilla power and
+92 VFS checks. Only `CLAWDistribution.dll` changed. A temporary probe
+in the private test build sampled the scan countdown and creature flag
+using the symbols of the installed CBPC 1.7.2 VR build. The clock did
+not write to the provider or inspect its actor tables.
+
+| Run | Flag before new skeleton | Declined calls | Registered player areas | Chest callbacks in five holds |
+| --- | ---: | ---: | ---: | --- |
+| 20261228-222157-a3dbd7 | 159 ms | 221 | 0 | 0, 0, 0, 0, 0 |
+| 20261228-223114-f53800 | 163 ms | 0 | 108 | 0, 2, 0, 2, 0 |
+
+The first run still delivered 41 unrelated callbacks. A single public
+collision refresh on the player did not recover any of the missing areas.
+In the second run, MorphBench checked all 119 acknowledged poses. Compare
+the player's actual root and receiver parents separately from that clock.
+The original failure had no such clock, so its exact scan timing is unknown.
+
+During the vanilla self-effect `00092C45`, the active overlay prepares
+only the generated player receiver names on one unweighted branch of the
+outgoing third-person graph. The pose adapter requires the real anatomical
+parents. The temporary branch cannot qualify a pose or authorize appends.
+CLAW retires it on root or session loss, or after a ten-second timeout
+for interrupted casts. A pause renews that timeout. The production overlay
+uses the public game event and the normal actor checks. It never reads
+CBPC private data or requests a global reload. A custom transformation
+that skips this effect only has the ordinary registration and retry path.
+
+#### Short provider delays
+
+In a diagnostic repeat (`20261228-125201-8f85b1`) CBPC explicitly
+declined all 27 placements in the first group on a live player. A new
+snapshot in the same world succeeded. The original sample had no per-call
+trace. Status 5 with an empty ledger also follows a successful rollback
+after a partial refusal. It cannot identify which of these occurred.
+
+On a fresh full registration with no reservations, only a boolean false
+on placement permits retry. Keep the ticket and every confirmed slot.
+Try a single declined slot after 125, 250, 500 and 1000 ms, within a
+budget of 80 deferred polls across the whole ticket. Recheck the owner,
+generation, claim and current third-person root at every poll. A success
+fills that slot once. Resume with the missing placements. On exhaustion
+roll back the accepted slots and test the last refused slot first on the
+next empty registration. An ambiguous reply retains its cleanup obligation.
+Renewals with reservations, pose deltas and removals keep their own rules.
+
+#### Journal visibility
+
+Use `--journal` on both `vr-player-scene` and `check-vr-player` to
+distinguish a temporary loss of visibility from a rejected contact request.
+Start a new contacts scene with `--guard-player` and a fixed camera.
+For the male fixture also pass `--himbo-armor`. With a diagnostic DLL
+and a hand test add `--journal` to `replay-vr-contacts --player-reach`.
+The scenario opens and closes the Journal once through DevBench. It
+checks UI state and the actual menu list separately. It never sends a
+keyboard shortcut or dismisses a message box.
+
+| Sample | Shapes visible | CBPC result |
+| --- | --- | --- |
+| Before opening | 10 | All 95 male or 108 female calls accepted |
+| Journal only | 0 | Matching removals reported, zero recorded slots |
+| After closing | 10 | Full count restored under a new model generation |
+
+Require the same actor, world, branch and shape inventory throughout.
+The joined pose and hand test must still pass after closing the Journal.
+An engine command marked queued and a successful Autotest exit cannot
+establish this. The diagnostic log distinguishes the time of the first
+confirmation from the later Papyrus observation.
+
+The active player clone shares an ancestor with the visible parts. The
+runtime checks that branch before and after reading the parts so a single
+change cannot divide the roster between two visibility states. A failed
+pose scan carries its original result to both the fit and publication
+checks. Do not substitute a later read of the same graph.
+
+In `20261229-001211-3540a5` the female body became visible again, but
+the contact count went from 108 to 0 and stayed at 0 after closing.
+Two consecutive model mismatches had blocked the binding while the
+Journal was open. The observer stopped later on a SteamVR process
+identity check. That run cannot establish which individual shape changed.
+
+For a previously verified player, an inconsistent shape scan suspends
+contacts. Scans during the Journal cannot confirm a permanent mismatch.
+Once the Journal closes, two consecutive mismatches reject the binding.
+Only a complete match can restore contacts. A fresh malformed clone,
+wrong owner, wrong assets and a missing or different evaluator still
+fail immediately. The native `claw-physics-authority` tests exercise
+repeated inconsistent scans on both bodies, including a bad extent that
+persists after the Journal closes. The game test checks real visibility,
+registration and events separately. A successful run need not encounter
+the same intermediate visibility pattern.
+
+For the interrupted update control, use `--journal-stress` instead of
+`--journal` in both commands, separately from hand holds. It repeats
+the 14 steps six times in the same transformation with pre-open read
+delays of 0.30, 0.11, 0.47, 0.22, 0.66 and 0.91 seconds. The checker
+links each restored bank to the next initial bank on the same actor.
+This varies the phase of the menu relative to the provider callbacks.
+Only a trace with a pending group at the boundary demonstrates that race.
+The native contact tests also force the boundary deterministically at
+each transfer group, with a current owner and with revoked authority.
+
+While hiding, a claimed group may finish reporting the operations it
+already performed. A confirmed removal clears exactly that reservation
+if the same actor, root, generation and claim are still current. The
+interrupted pose cannot advance or publish. Lost authority or an unknown
+removal keeps the reservation. A later false reply alone cannot clear it.
+
+Both models completed six consecutive cycles. In the sixth female cycle
+(`20261229-113009-ee73c9`) hiding interrupted an update 192 ms after
+the open request. All 22 replies were known. The three readings were
+108, 0 and 108. The interrupted offer never qualified a hidden body.
+In the male run (`20261229-113808-4e36a0`) the first group of 24
+placements and two individual probes were declined before the first
+cycle. The same ticket succeeded after 1,235 ms. All six cycles then
+returned 95, 0 and 95.
+
+To exercise a persistent refusal on the female player, use a separate
+test copy of the contact overlay. Add ` AND IsMale()` only to the
+`CLAWContactLBreastP1Receiver` condition in
+`SKSE/Plugins/CBPCMasterConfig_CLAWVRContacts.txt`. Pin that exact file
+and leave the provider DLL untouched. Slot 120 must fail. Check that the
+26 other accepted areas of the first group are removed, that subsequent
+attempts start with 120 alone, and that no partial set gets acknowledged.
+Restore the original config before the positive controls.
+
+The native `claw-vr-contacts` test also refuses each active slot in turn.
+For each of 451 slots across four layouts, reject the first one to five
+placements, with and without a priority hint. A separate provider mask
+checks that confirmed placements are never appended twice. The fifth
+refusal requires a failed transfer and complete removal of its partial set.
+These 4,510 cases exercise registration logic independently of game timing.
+
+After loading a human save, a provider can also decline a removal.
+In `20261229-115458-96ab96` the first cleanup after the second
+transformation got 24 negative replies. The 95 indices stayed reserved.
+The next full transfer succeeded 2,325 ms later, before the first
+measured pose. This is a different path from retrying a fresh placement.
+The public API cannot enumerate the provider's private state.
+
+The native `checkReloadedReservations` test keeps a separate provider
+map for an empty provider and for every possible single surviving
+index on both bodies. It rejects a duplicate append, requires exact
+replacement and removes the full set again. In the empty case a
+control also declines the verification detach. The transfer must fail
+and preserve that slot for cleanup.
+
 If this recurs, check the helper reason and outstanding ledger first.
 For a diagnostic repeat, keep the profile and scene fixed. Change only
 the pinned CLAW runtime to the build with `CLAW_TRACE_VR_POSE_ACK`.
@@ -367,6 +551,26 @@ Match each token to the claim, detach and append reply groups, any pose
 invalidation and the final acknowledgment. A published snapshot alone
 does not identify a missing reply, a refusal or a stale pose. Reject
 the run for contact coverage even if the transformation itself worked.
+
+### Controls for the player scene
+
+Pass the same optional flags to `vr-player-scene`, `check-vr-player`
+and, for a diagnostic reach, `replay-vr-contacts --player-reach`.
+Omitting them preserves the original scenario for a direct repeat.
+
+* `--guard-player` checks the active cell, health, death and combat
+  between holds, including before the cast and after the return.
+  A failed check disqualifies the session. This samples the player
+  at checkpoints, so it cannot exclude all activity between them.
+* Use `--himbo-armor` for the male Nord fixture at 75% weight when
+  the runtime body takes the name of armor add-on 00000D67 and armor
+  00000D64. The test checks both pinned HIMBO weight files. In MorphBench
+  0.11.0, blend the two `HIMBO - Body HP` vertex arrays with weights
+  0.25 and 0.75. Check that ArmsSide has no offsets at 0, 734 or 14596.
+  The test compares these three CPU positions and the full triangle
+  fingerprint before and after transformation, and still requires the
+  complete inventory to return. It pairs each probe with the adjacent
+  inventory because child paths can change when the human body reloads.
 
 ## Looking down from the werewolf torso
 

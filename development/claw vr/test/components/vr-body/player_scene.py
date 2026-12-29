@@ -11,6 +11,11 @@ from contact_scene import frame as wand_frame, listener, wand_positions
 
 PLAYER = {'form': '0x00000014'}
 PLAYER_BASE = {'form': '0x00000007'}
+HIMBO_ARMOR = ' (00000D67)[0]/ (00000D64) [75%]'
+# MorphBench 0.11.0 at 75% weight. ArmsSide has no deltas on these vertices.
+HIMBO_POINTS = {0: (23.82426834, .79820287, 79.80885315),
+                734: (-11.16654015, -.08947992, 70.92584991),
+                14596: (-7.55763578, 4.92191696, 66.67437744)}
 NORD, WOLF = '0x00013746', '0x000CDD84'
 INITIALIZER, TIMER = {'form': '0x0004B2D9'}, {'form': '0x0002BA16'}
 GEAR = {'form': '0x000CDD86'}
@@ -80,7 +85,7 @@ def tracked(name):
                 {f'frame.{device}.valid': True for device in ('hmd', 'left', 'right')})
 
 
-def gaze(angle, seq, turn=None):
+def gaze(angle, seq, turn=None, *, label=None, spread=.3):
     def device(x, y, z, pitch=0, yaw=0):
         c, s = cos(radians(pitch)), sin(radians(pitch))
         a, b = cos(radians(yaw)), sin(radians(yaw))
@@ -89,10 +94,10 @@ def gaze(angle, seq, turn=None):
         return dict(controller=dict(axes=[[0, 0]] * 5, pressed=0, touched=0),
                     matrix=[*first, x, 0, c, s, y, *last, z])
 
-    label = turn or angle
+    label = label or turn or angle
     yaw = LOOKS[turn][1] if turn else 0
-    frame = dict(hmd=device(0, 1.65, 0, angle, yaw), left=device(-0.3, 1.2, -0.35),
-                 right=device(0.3, 1.2, -0.35), originCode=1, seq=seq, tMs=0)
+    frame = dict(hmd=device(0, 1.65, 0, angle, yaw), left=device(-spread, 1.2, -0.35),
+                 right=device(spread, 1.2, -0.35), originCode=1, seq=seq, tMs=0)
     yield step(f'gaze {label}', 'driver', dict(action='publish', frame=frame, holdSeconds=22),
                {'published': True}, timeout=24)
     yield driver_ok(f'ack {label}')
@@ -164,7 +169,8 @@ def loaded_human(sex):
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
-def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None):
+def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
+          move_hands=False):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -190,11 +196,18 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
     yield from settings('before ', view)
     if reload and not pinned:
         yield from before_reload(sex, reload)
+    if move_hands:
+        # SteamVR can put a stationary virtual controller into standby during
+        # the second transformation. Move only while human, outside all holds.
+        for seq, (label, span) in enumerate((('hands out', .45), ('hands back', .3)), 1):
+            yield from gaze(0, seq, label=label, spread=span)
+            yield call(label + ' Nord', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+            yield tracked(label + ' observed')
     yield geometry('human meshes')
     yield from activate(sex)
     if view:
         yield from settings('active ', view)
-    yield from observe(sex, contacts, touch, sweep, view)
+    yield from observe(sex, contacts, touch, sweep, view, journal, seq_offset=2 if move_hands else 0)
 
 
 def activate(sex):
@@ -226,6 +239,8 @@ def player_probes(plan):
         yield driver_ok(label + ' ack')
         yield tracked(label + ' first')
         if xyz:
+            if plan.get('sampleAfterMove'):
+                yield listener(label + ' transition', 20)
             sample = call(label + ' bank', 'CLAWContactReadback', 'Read', 0, 1.65)
             sample['args']['timeoutMs'] = 12000
             yield sample
@@ -233,15 +248,56 @@ def player_probes(plan):
             yield tracked(label + ' last')
 
 
-def observe(sex, contacts, touch=None, sweep=False, view=None):
+def journal_intervals(journal):
+    return (0.3, 0.11, 0.47, 0.22, 0.66, 0.91) if journal == 'stress' else (0.3,)
+
+
+def journal_cycle(delay=0.3):
+    """Exercise the engine's menu culling. Never dismiss an existing dialog."""
+    def menus(label, opened=False):
+        row = step('journal ' + label, 'menu', {'action': 'list'}, {'messageBoxOpen': False}, timeout=10)
+        if opened:
+            row['assert'].append({'path': 'openMenus', 'contains': 'Journal Menu'})
+        return row
+
+    def change(action):
+        return step('journal ' + action, 'menu', {'action': action, 'name': 'Journal Menu'},
+                    {}, observe=True, timeout=10)
+
+    def bank(label, delay):
+        return call('journal bank ' + label, 'CLAWContactReadback', 'Read', 0, delay)
+
+    yield bank('before', delay)
+    yield geometry('journal mesh before')
+    yield call('journal absent', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
+    yield menus('before')
+    yield change('open')
+    yield bank('during', 2.0)
+    yield menus('during', True)
+    yield geometry('journal mesh during')
+    yield menus('pre-close', True)
+    yield change('close')
+    yield bank('after', 3.8)
+    yield menus('after')
+    yield call('journal closed', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
+    yield geometry('journal mesh after')
+
+
+def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
     for index, (direction, angle, count) in enumerate(directions(sweep)):
         if index:
-            yield from gaze(angle, index, direction if direction in LOOKS else None)
+            yield from gaze(angle, index + seq_offset, direction if direction in LOOKS else None)
         for i in range(count):
             yield geometry(f'{direction}-{i}')
             yield tracked(f'{direction}-devices-{i}')
+        if journal and index == 0:
+            for cycle, delay in enumerate(journal_intervals(journal), 1):
+                for row in journal_cycle(delay):
+                    if cycle > 1:
+                        row['name'] = f"{cycle} {row['name']}"
+                    yield row
         if contacts and direction not in LOOKS:
             yield call(f'contacts {direction}', 'CLAWContactReadback', 'Read', 0, 0.2)
         if index == 0:
@@ -278,7 +334,33 @@ def observe(sex, contacts, touch=None, sweep=False, view=None):
     yield from settings('after ', view)
 
 
-def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None):
+def with_player_checks(rows):
+    """Sample the player between holds without moving the hands or altering combat."""
+    for row in rows:
+        name = row['name']
+        if (name.endswith('ordinary-beast-form') or name.startswith(('contacts ', 'first bank ', 'gaze '))
+                or name in ('arm player', 'timer confirmed', 'first timer', 'final race')):
+            prefix = 'guard ' + name + ' '
+            yield step(prefix + 'world', 'inspect', {'kind': 'scene'},
+                       {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+                       timeout=8, poll=True, guardWorld=True)
+            health = call(prefix + 'health', 'Actor', 'GetActorValue', 'Health', target=PLAYER)
+            health['assert'].append({'path': 'returned', 'min': 0.001})
+            yield health
+            for check in ('IsDead', 'IsInCombat'):
+                yield call(prefix + check, 'Actor', check, target=PLAYER, expected=False)
+        yield row
+
+
+def probe_armor(rows):
+    for row in rows:
+        yield row
+        if row['name'] in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
+            yield geometry('armor ' + row['name'], dict(name=HIMBO_ARMOR, topology=True, indices=list(HIMBO_POINTS)))
+
+
+def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None,
+             guard_player=False, himbo_armor=False, journal=False, move_hands=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
     if fixture is not None:
@@ -291,9 +373,11 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         start = {'fixture': fixture}
         name += ' from ' + reload + ' the first transformation'
     if touch is not None:
-        if not contacts or reload or fixture is not None:
-            raise ValueError('A player reach needs a fresh contacts scene')
-        name = 'CLAW VR player | held right wand | contacts'
+        # A pinned save starts its own process. A mid-run load would mix
+        # observations from two worlds in the controller test.
+        if not contacts or (reload and fixture is None):
+            raise ValueError('A player reach needs one contacts world')
+        name = (name if fixture else 'CLAW VR player') + ' | held right wand | contacts'
         if isinstance(touch, dict) and 'receiver' in touch:
             name += ' | ' + str(touch['receiver'])
     if sweep:
@@ -304,9 +388,26 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
             raise ValueError('Expected two finite VRIK distances on a sweep')
         name += f' | VRIK {view[0]:g}/{view[1]:g}'
+    if journal and (not contacts or reload or fixture is not None or sweep):
+        raise ValueError('The Journal test requires a fresh, stationary contacts scene')
+    if journal == 'stress' and touch is not None:
+        raise ValueError('Run timed hand holds separately from repeated menu cycles')
+    if move_hands:
+        if reload != 'after' or fixture is not None:
+            raise ValueError('Hand movement requires a same-process load after the first transformation')
+        name += ' | hand movement after load'
+    rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view,
+                 journal=journal, move_hands=move_hands)
+    if guard_player:
+        name += ' | player checks'
+        rows = with_player_checks(rows)
+    if himbo_armor:
+        if sex != 'male':
+            raise ValueError('The HIMBO armor fixture requires a male player')
+        name += ' | HIMBO armor'
+        rows = probe_armor(rows)
     return dict(name=name, schemaVersion=1, **start, cell='RealmLorkhan', requireSaveCustody=True,
-                steps=list(steps(sex, contacts, reload, pinned=fixture is not None, touch=touch,
-                                 sweep=sweep, view=view)))
+                steps=list(rows))
 
 
 def reload_option(parser):
@@ -320,9 +421,20 @@ def reload_option(parser):
                         help='Save and load the human before the first transformation or after it expires')
     parser.add_argument('--fixture', type=load_pin,
                         help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
+    parser.add_argument('--move-hands', action='store_true',
+                        help='Move and return both virtual hands once as a human with --reload after')
     parser.add_argument('--touch-plan', type=load_pin,
-                        help='JSON for a stationary right hand test in a new contacts scene')
+                        help='Stationary right hand plan for a new game or a pinned human save in a new process')
     parser.add_argument('--sweep', action='store_true', help='Check additional pitch and yaw angles')
+    parser.add_argument('--guard-player', action='store_true',
+                        help='Check the cell, health and combat state between holds')
+    menu = parser.add_mutually_exclusive_group()
+    menu.add_argument('--journal', action='store_true',
+                      help='Check contact recovery after closing the Journal in Beast Form')
+    menu.add_argument('--journal-stress', dest='journal', action='store_const', const='stress',
+                      help='Repeat the Journal check at six offsets within one transformation')
+    parser.add_argument('--himbo-armor', action='store_true',
+                        help='Probe the pinned male Nord body by its generated armor name and topology')
     parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
                         help='Verify the isolated VRIK profile before, during and after transformation')
 
@@ -335,7 +447,8 @@ if __name__ == '__main__':
     reload_option(parser)
     args = parser.parse_args()
     spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
-                    sweep=args.sweep, view=args.expect_view)
+                    sweep=args.sweep, view=args.expect_view, guard_player=args.guard_player,
+                    himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')

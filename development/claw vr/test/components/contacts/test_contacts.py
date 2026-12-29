@@ -177,6 +177,30 @@ class ContactWindowTests(unittest.TestCase):
                 player_holds(invalid, 'female', plan)
         self.assertIsNone(player_holds(listen(), 'female', dict(positions=plan['positions']))[0]['targetHits'])
 
+        # Preserve every sequence across additional reads. Never count a
+        # transition as evidence of contact during the final second.
+        sampled = plan | dict(sampleAfterMove=True)
+        reports = listen()
+        intervals = [reports[0]]
+        for i, report in enumerate(reports[1:]):
+            previous = reports[i][2]['cbpc']
+            mid = previous | dict(windowEndNs=previous['windowEndNs'] + 500_000_000,
+                                  status='observed' if previous['events'] else 'no_matching_events')
+            intervals.extend([(f'touch {i} transition', report[1], dict(cbpc=mid)), report])
+        self.assertEqual(player_holds(intervals, 'female', sampled), result)
+        for invalid in (intervals[:3] + intervals[4:], intervals[:3] + intervals[1:]):
+            with self.assertRaises(ValueError):
+                player_holds(invalid, 'female', sampled)
+        moved = intervals[2][2]['cbpc']['events'][0]
+        moved.update(stringArg=target, observedNs=300_000_000)
+        intervals[1][2]['cbpc'].update(events=[moved], sequence=1, count=1, status='observed')
+        first = player_holds(intervals, 'female', sampled)[0]
+        self.assertEqual(first, dict(total=1, targetHits=0, held=[]))
+        mid = intervals[3][2]['cbpc']
+        mid.update(windowEndNs=3_500_000_000)
+        with self.assertRaisesRegex(ValueError, 'too little observation'):
+            player_holds(intervals, 'female', sampled)
+
     def test_calibration_predicts_the_point_without_fitting_the_control(self):
         from probe_windows import calibrate_right
         commands = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [.2, .4, .6]]

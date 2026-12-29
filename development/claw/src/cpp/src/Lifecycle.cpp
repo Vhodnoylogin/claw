@@ -327,6 +327,7 @@ void message(SKSE::MessagingInterface::Message* event) {
             source->AddEventSink<RE::TESObjectLoadedEvent>(&events);
             source->AddEventSink<RE::TESSwitchRaceCompleteEvent>(&events);
             if (session.vr && watchesEquipment()) source->AddEventSink<RE::TESEquipEvent>(&events);
+            if (session.vr) watchPlayerTransformation(*source);
         }
         if (auto* source = SKSE::GetNiNodeUpdateEventSource()) source->AddEventSink(&events);
         if (auto* source = SKSE::GetModCallbackEventSource()) source->AddEventSink(&events);

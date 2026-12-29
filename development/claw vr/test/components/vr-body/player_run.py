@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter
 import json
-from math import dist
+from math import dist, isfinite
 from pathlib import Path
 import re
 
@@ -10,8 +10,8 @@ from active_view import compare, player_observation
 from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
-from player_scene import (DIRECTIONS, GEOMETRY_VERSION, INPUTS, LOOKS, PROBES,
-                          RETURN_SAMPLES, directions, reload_option, scenario)
+from player_scene import (DIRECTIONS, GEOMETRY_VERSION, HIMBO_ARMOR, HIMBO_POINTS, INPUTS, LOOKS, PROBES,
+                          RETURN_SAMPLES, directions, journal_intervals, reload_option, scenario)
 
 
 def inventory(data):
@@ -22,10 +22,43 @@ def inventory(data):
     return Counter((r['name'].casefold(), r['vertexCount'], r['triangleCount']) for r in g['matches'])
 
 
-def restoration(original, snapshots, sex):
+def armor_topology(sample, pins):
+    # The single-shape HIMBO fixture can inherit the armor's runtime name.
+    # Match both installed weight endpoints and both geometry observations.
+    root = 'meshes/actors/character/character assets/malebody_'
+    files = {p['path'].replace('\\', '/').lower(): p.get('sha256') for p in pins}
+    require(files.get(root + '0.nif') == '4f72e36d456ff60fccc5bd99612dd28dd4bfc017d49276952caf6b458bc8f5bb'
+            and files.get(root + '1.nif') == '12cbb4624f74f1d7182545d4bb7d9dc3dc1c2e4218df02e5254925b410fd060d',
+            'Different HIMBO endpoints')
+    digest = 'eab7df6f56b4d3ce'
+    for label in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
+        observed = sample('armor ' + label)
+        g = observed['geometry']
+        require(not observed['truncated'] and g['status'] == 'available' and g['topologyStatus'] == 'available'
+                and g['matchCount'] == len(g['matches']) == 1, 'Incomplete armor observation')
+        mesh, topology = g['matches'][0], g['topology']
+        require(mesh['name'] == HIMBO_ARMOR and mesh['skinned'] and not mesh['dynamic']
+                and mesh['vertexCount'] == 14597 and mesh['triangleCount'] == topology['triangleCount'] == 28346
+                and digest in (topology['directFNV64'], topology['mappedFNV64']), 'Different HIMBO armor topology')
+        require(g['origin'] == 'engine_world' and g['perspective'] == 'third-person'
+                and g['vertexStatus'] == 'available' and g['vertexSamples'] == len(HIMBO_POINTS)
+                and [v['index'] for v in g['vertices']] == list(HIMBO_POINTS)
+                and all(dist(v['cpuPosition'], HIMBO_POINTS[v['index']]) < .00005 for v in g['vertices']),
+                'Unexpected HIMBO vertex samples')
+        source = sample(label)
+        require(observed['producerFrame'] >= source['producerFrame']
+                and [m['path'] for m in source['geometry']['matches'] if m['name'] == HIMBO_ARMOR] == [mesh['path']],
+                'Ambiguous armor path')
+    return digest
+
+
+def restoration(original, snapshots, sex, *, armor=False):
     before = inventory(original)
     body = '3ba' if sex == 'female' else 'himbo - body hp'
-    require(any(name == body and v > 0 and t > 0 for name, v, t in before), 'Unknown human model')
+    if armor:
+        require(sex == 'male' and before[HIMBO_ARMOR.casefold(), 14597, 28346] == 1, 'Unknown armor model')
+    else:
+        require(any(name == body and v > 0 and t > 0 for name, v, t in before), 'Unknown human model')
     identical = []
     previous = 0
     for row in snapshots:
@@ -71,6 +104,58 @@ def verify_contacts(sex, expected, replies):
     require((back['status'], back['ledger']) in ((10, expected), (7, 0), (2, 0)),
             'Player contacts still live or cleanup unconfirmed')
     return dict(beast=active, human=back, reserved=back['status'] == 10)
+
+
+def verify_journal(sex, expected, step, sample, generation, journal=True):
+    name, _, count = DIRECTIONS[0]
+    previous = sample(f'{name}-{count - 1}')
+    checks = []
+    for index, _ in enumerate(journal_intervals(journal), 1):
+        prefix = f'{index} ' if index > 1 else ''
+        current = journal_readback(sex, expected, previous, step, sample, prefix)
+        if checks:
+            require(checks[-1]['banks'][-1]['generation'] == current['banks'][0]['generation'],
+                    'Contact bank changed between cycles')
+        previous = sample(prefix + 'journal mesh after')
+        checks.append(current)
+    require(checks[-1]['banks'][-1]['generation'] == generation, 'Journal recovery did not persist')
+    return checks[0] if len(checks) == 1 else dict(cycles=checks)
+
+
+def journal_readback(sex, expected, baseline, read, sample, prefix):
+    """Require one real hide/reveal and a new full bank on the same actor."""
+    def step(key):
+        return read(prefix + key)
+
+    for phase in ('before', 'during', 'pre-close', 'after'):
+        reply = step('journal ' + phase)
+        menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+        require(reply['messageBoxOpen'] is False and reply['openMenus'] == [menu], 'Unexpected menu stack')
+    for action in ('open', 'close'):
+        reply = step('journal ' + action)
+        require(reply['queued'] is True and reply['name'] == 'Journal Menu' and reply['action'] == action,
+                'Wrong menu request')
+    for check in ('absent', 'closed'):
+        require(step('journal ' + check)['returned'] is False, 'Journal still present')
+    shapes = baseline['geometry']['matches']
+    frames, banks = [], []
+    previous = baseline
+    for phase in ('before', 'during', 'after'):
+        mesh = sample(prefix + 'journal mesh ' + phase)
+        require(mesh['actor'] == baseline['actor'] and mesh['lifecycleEpoch'] == baseline['lifecycleEpoch']
+                and mesh['producerFrame'] > previous['producerFrame']
+                and mesh['sample']['sequence'] > previous['sample']['sequence'], 'Stale journal geometry')
+        require(inventory(mesh) == inventory(baseline) and mesh['geometry']['matches'] ==
+                ([dict(row, appCulled=True) for row in shapes] if phase == 'during' else shapes),
+                'Expected the same player shapes hidden only during the Journal')
+        frames.append(mesh['producerFrame'])
+        banks.append(contact_sample(sex, step('journal bank ' + phase)['returned']))
+        previous = mesh
+    before, during, after = banks
+    require([(b['status'], b['ledger']) for b in banks] == [(4, expected), (7, 0), (4, expected)]
+            and before['generation'] < during['generation'] <= after['generation'],
+            'Journal did not suspend and renew the contact bank')
+    return dict(frames=frames, banks=banks)
 
 
 def verify_load_events(transition, game):
@@ -211,7 +296,25 @@ def check_reach(managed, manifest, state, step, commands, sex, actor, bank, touc
     return dict(receiver=touch.get('receiver'), holds=holds), samples
 
 
-def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None):
+def check_player_state(index, step):
+    readings = []
+    for name in index:
+        if not name.startswith('guard ') or not name.endswith(' health'):
+            continue
+        prefix = name.removesuffix('health')
+        world = step(prefix + 'world')
+        require(world['playerLoaded'] is True and world['cell']['editorId'] == 'RealmLorkhan', 'Player left scene')
+        health = step(name)['returned']
+        require(type(health) in (int, float) and isfinite(health) and health >= .001, 'Invalid player health')
+        require(step(prefix + 'IsDead')['returned'] is False and step(prefix + 'IsInCombat')['returned'] is False,
+                'Dead player or combat during observation')
+        readings.append(health)
+    require(readings, 'Missing player checks')
+    return dict(samples=len(readings), minHealth=min(readings))
+
+
+def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
+           guard_player=False, himbo_armor=False, journal=False, move_hands=False):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -224,7 +327,8 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
     contact_count = report['installedProfile'].get('playerContactCount')
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
-                        fixture=fixture, touch=touch, sweep=sweep, view=view)
+                        fixture=fixture, touch=touch, sweep=sweep, view=view, guard_player=guard_player,
+                        himbo_armor=himbo_armor, journal=journal, move_hands=move_hands)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -239,6 +343,17 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
 
     holds = [f'{prefix}-{i}' for prefix, _, n in directions(sweep) for i in range(n)]
     result = compare(report, state, (records[name] for name in holds))
+    if guard_player:
+        result['playerChecks'] = check_player_state(index, step)
+    if move_hands:
+        for label in ('hands out', 'hands back'):
+            move = 'gaze ' + label
+            check_driver(step, move, 'ack ' + label, state['hardwareOwner'])
+            command = expected['steps'][index[move]]['args']['frame']
+            tracked_pose(command, step(label + ' observed')['frame'])
+            if label == 'hands back':
+                tracked_pose(command, step('tracked devices')['frame'])
+        result['handMovementVerified'] = True
     if view:
         for phase in ('before', 'active', 'after'):
             values = [step(phase + ' ' + key)['returned'] for key in ('headInFrontDistance', 'headAboveDistance')]
@@ -255,14 +370,19 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
                 tracked_pose(pose, step(f'{label}-devices-{i}')['frame'])
         result['sweep'] = list(LOOKS)
     require(result['sizesComplete'], 'Unobserved player mesh sizes')
+    if himbo_armor:
+        result['humanTopology'] = armor_topology(sample, report['installedProfile']['vfs_pins'])
     result['return'] = restoration(sample('human meshes'),
-        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex)
+        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex, armor=himbo_armor)
     verify_timer([step(f'return timer-{i}')['returned'] for i in range(RETURN_SAMPLES)])
     result['rig'] = verify_rig_log((run / 'evidence/CLAWDistribution.log').read_text(encoding='utf8').splitlines())
     if contact_count is not None:
         names = [name for name, _, _ in DIRECTIONS] + ['restored']
         result['contacts'] = verify_contacts(sex, contact_count,
             [step('contacts ' + name)['returned'] for name in names])
+        if journal:
+            result['journal'] = verify_journal(sex, contact_count, step, sample,
+                                               result['contacts']['beast'][0]['generation'], journal)
     if touch is not None:
         cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
         bank = result['contacts']['beast'][-1]
@@ -309,4 +429,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
-                            view=args.expect_view), indent=2, allow_nan=False))
+                            view=args.expect_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
+                            journal=args.journal, move_hands=args.move_hands),
+                     indent=2, allow_nan=False))

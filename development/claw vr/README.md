@@ -7,6 +7,12 @@ profile. The main mod owns the common werewolf anatomy, matrices, coat routing
 and native runtime. The add-on reuses those resources and the installed
 Elegant texture dependency.
 
+The desktop mirror shows the view from the player's eyes. After transforming,
+look down toward your hands to check the paws. Looking straight ahead can
+leave both paws below the frame. In the [VR test scene](test/resources/inspection/vr-addon/README.md)
+both paws came into view at a downward pitch of 25°. Your hand position
+and VRIK calibration affect this angle.
+
 | Task | Source |
 | --- | --- |
 | Build the add-on | [VR body builder and packaging](src/components/vr-body/README.md) |
@@ -162,10 +168,19 @@ responded at the spine and tail. These observations cover CBPC events
 on the tested bodies. They do not establish feedback in a physical
 controller or the force of a touch.
 
-One [separate view test](test/README.md#when-the-player-has-no-contact-areas)
-failed to register the player areas. A fresh run with the same inputs
-succeeded. Until the cause is known, treat this overlay as experimental.
-The body and paws work independently of it.
+When you use Beast Form, CLAW prepares the contact names while the game
+is still changing your skeleton. This keeps a badly timed CBPC scan from
+leaving you without touch for the whole transformation. The areas appear
+only on the visible werewolf body. If CBPC is still getting ready, CLAW
+retries one area first and then fills in the rest. A persistent refusal
+cancels the attempt. The body and paws still work independently.
+
+Opening the Journal in Beast Form can hide the entire body. CLAW removes
+the contact areas while the body is hidden. After you close the Journal,
+give the game a few seconds to restore the contacts. You can stay in Beast
+Form. A different mesh or a partially hidden body still fails validation.
+See the [registration checks](test/README.md#when-the-player-has-no-contact-areas)
+for the limits of this recovery.
 
 The [vertex ranges](resources/contact-support.json) describe the supported
 NIF and TRI revisions. The native adapter reads each geometry's indexed skin

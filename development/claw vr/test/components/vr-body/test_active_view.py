@@ -35,6 +35,136 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_journal_requires_a_real_hide_and_new_contact_bank(self):
+        from player_scene import scenario
+        from player_run import verify_journal
+        for kwargs in ({}, dict(contacts=True, reload='after'), dict(contacts=True, sweep=True)):
+            with self.assertRaises(ValueError):
+                scenario('male', journal=True, **kwargs)
+        rows = scenario('male', True, journal=True, guard_player=True)['steps']
+        self.assertEqual([r['args']['action'] for r in rows if r['tool'] == 'menu'],
+                         ['list', 'open', 'list', 'list', 'close', 'list'])
+        self.assertEqual([r for r in rows if not r['name'].startswith('journal ')],
+                         scenario('male', True, guard_player=True)['steps'])
+        replies = {}
+        for phase in ('before', 'during', 'pre-close', 'after'):
+            menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+            replies['journal ' + phase] = dict(openMenus=[menu], messageBoxOpen=False)
+        for action in ('open', 'close'):
+            replies['journal ' + action] = dict(queued=True, action=action, name='Journal Menu')
+        for name in ('absent', 'closed'):
+            replies['journal ' + name] = dict(returned=False)
+        for phase, gen, status, ledger in [('before', 6, 4, 95), ('during', 7, 7, 0), ('after', 8, 4, 95)]:
+            replies['journal bank ' + phase] = dict(
+                returned=f'sex=0|active=TRUE|generation={gen}|status={status}|ledger={ledger}')
+        for frame, label in enumerate(['forward-22', 'journal mesh before', 'journal mesh during', 'journal mesh after']):
+            shape = dict(name='BODY', vertexCount=2, triangleCount=1, appCulled=frame == 2)
+            replies[label] = dict(actor=20, lifecycleEpoch=1, producerFrame=frame + 1, truncated=False,
+                sample=dict(sequence=frame), geometry=dict(status='inventory', perspective='third-person',
+                    origin='engine_world', matchCount=1, matches=[shape]))
+
+        def check(data):
+            return verify_journal('male', 95, data.get, data.get, 8)
+
+        self.assertEqual(check(replies)['frames'], [2, 3, 4])
+        stress = scenario('male', True, journal='stress', guard_player=True)['steps']
+        self.assertEqual(len(stress), len(rows) + 5 * 14)
+        self.assertEqual(len(stress), len({r['name'] for r in stress}))
+        self.assertEqual([r['args']['args'][-1] for r in stress if r['name'].endswith('journal bank before')],
+                         [0.3, 0.11, 0.47, 0.22, 0.66, 0.91])
+        repeated = deepcopy(replies)
+        for i in range(1, 6):
+            for key, reply in replies.items():
+                if not key.startswith('journal '):
+                    continue
+                item = deepcopy(reply)
+                if 'producerFrame' in item:
+                    item['producerFrame'] += i * 3
+                    item['sample']['sequence'] += i * 3
+                if 'bank' in key:
+                    for gen in (8, 7, 6):
+                        item['returned'] = item['returned'].replace(f'generation={gen}|', f'generation={gen+2*i}|')
+                repeated[f'{i+1} {key}'] = item
+
+        def run_series():
+            return verify_journal('male', 95, repeated.get, repeated.get, 18, 'stress')
+
+        self.assertEqual(run_series()['cycles'][-1]['frames'], [17, 18, 19])
+        repeated['2 journal bank before'] = replies['journal bank before']
+        with self.assertRaisesRegex(ValueError, 'between cycles'):
+            run_series()
+        for label, change in [('during', dict(openMenus=['HUD Menu'])), ('after', dict(messageBoxOpen=True)),
+                              ('bank after', replies['journal bank during']), ('bank during', replies['journal bank before']),
+                              ('mesh during', dict(geometry=replies['forward-22']['geometry'])),
+                              ('mesh after', dict(actor=22)), ('mesh after', dict(producerFrame=3))]:
+            bad = deepcopy(replies)
+            bad['journal ' + label].update(change)
+            with self.assertRaises(ValueError):
+                check(bad)
+
+    def test_optional_player_checks_leave_historical_holds_intact(self):
+        from player_scene import scenario
+        from player_run import check_player_state
+        for options in [dict(sweep=True), dict(reload='after'), dict(contacts=False)]:
+            cfg = dict(contacts=True) | options
+            trial = scenario('female', guard_player=True, **cfg)
+            rows = trial['steps']
+            self.assertEqual(len(rows), len({s['name'] for s in rows}))
+            self.assertEqual([s for s in rows if not s['name'].startswith('guard ')],
+                             scenario('female', **cfg)['steps'])
+            names = [s['name'] for s in rows]
+            self.assertIn('guard timer confirmed health', names)
+            for name in names:
+                if name.startswith('guard ') and name.endswith(' world'):
+                    self.assertTrue(rows[names.index(name)]['guardWorld'])
+        fixture = {'world': dict(playerLoaded=True, cell={'editorId': 'RealmLorkhan'}),
+                   'health': dict(returned=95.), 'IsInCombat': dict(returned=False), 'IsDead': dict(returned=False)}
+        def verify(sample):
+            return check_player_state(['guard hold health'], lambda k: sample[k.split()[-1]])
+        self.assertEqual(verify(fixture), {'samples': 1, 'minHealth': 95.})
+        for key, value in [('IsInCombat', True), ('IsDead', True), ('health', float('nan')),
+                           ('health', True), ('health', 0), ('health', -7)]:
+            with self.assertRaises(ValueError):
+                verify(fixture | {key: dict(returned=value)})
+        with self.assertRaises(ValueError):
+            verify(fixture | {'world': dict(playerLoaded=True, cell={'editorId': 'VRPlayroom01'})})
+
+    def test_himbo_armor_requires_both_files_and_the_same_mesh_after_return(self):
+        from player_scene import HIMBO_ARMOR, HIMBO_POINTS, RETURN_SAMPLES, scenario
+        from player_run import armor_topology
+        with self.assertRaises(ValueError):
+            scenario('female', himbo_armor=True)
+        labels = [s['name'] for s in scenario('male', himbo_armor=True)['steps']]
+        pins = [dict(path=f'meshes/actors/character/character assets/malebody_{i}.nif', sha256=h)
+                for i, h in enumerate(['4f72e36d456ff60fccc5bd99612dd28dd4bfc017d49276952caf6b458bc8f5bb',
+                                       '12cbb4624f74f1d7182545d4bb7d9dc3dc1c2e4218df02e5254925b410fd060d'])]
+        data = {}
+        for i, key in enumerate(('human meshes', f'return-{RETURN_SAMPLES - 1}')):
+            self.assertEqual(labels[labels.index(key) + 1], 'armor ' + key)
+            mesh = dict(name=HIMBO_ARMOR, path=f'0.{4-i}', vertexCount=14597, triangleCount=28346,
+                        skinned=True, dynamic=False)
+            data[key] = dict(producerFrame=10*i, geometry=dict(matches=[mesh.copy()]))
+            topology = dict(triangleCount=28346, directFNV64=None, mappedFNV64='eab7df6f56b4d3ce')
+            g = dict(status='available', topologyStatus='available', matchCount=1, matches=[mesh], topology=topology,
+                     origin='engine_world', perspective='third-person', vertexStatus='available', vertexSamples=3,
+                     vertices=[dict(index=k, cpuPosition=v) for k, v in HIMBO_POINTS.items()])
+            data['armor ' + key] = dict(producerFrame=10*i+1, truncated=False, geometry=g)
+        self.assertEqual(armor_topology(data.get, pins), 'eab7df6f56b4d3ce')
+        with self.assertRaises(ValueError):
+            armor_topology(data.get, pins[:1])
+        for key in ('armor human meshes', f'armor return-{RETURN_SAMPLES - 1}'):
+            for field in ('name', 'path', 'vertexCount', 'triangleCount', 'topology', 'vertex'):
+                bad = deepcopy(data)
+                g = bad[key]['geometry']
+                if field == 'topology':
+                    g['topology']['mappedFNV64'] = 'changed'
+                elif field == 'vertex':
+                    g['vertices'][0]['cpuPosition'] = [0., 0., 0.]
+                else:
+                    g['matches'][0][field] = 'other'
+                with self.assertRaises(ValueError):
+                    armor_topology(bad.get, pins)
+
     def test_timed_directional_sweep_keeps_both_hands_and_the_return_check(self):
         from gaze_sweep import pose
         from player_scene import scenario
@@ -118,7 +248,7 @@ class ActiveViewTests(unittest.TestCase):
         from player_run import tracked_pose
         far, near = [.6, 1.4, -.3], [.1, 1.2, -.2]
         touch = dict(positions=[far, near, far, near, far], receiver='CLAWContactChestReceiver')
-        for bad in (dict(positions=[far]), dict(positions=[near] * 5),
+        for bad in (dict(positions=[far]), dict(positions=[near] * 5), dict(sampleAfterMove=1),
                     dict(receiver='hand'), dict(positions=[[0, 0, float('inf')]])):
             with self.assertRaises(ValueError):
                 scenario('female', True, touch=touch | bad)
@@ -127,6 +257,10 @@ class ActiveViewTests(unittest.TestCase):
                 scenario('female', contacts, reload, touch=touch)
         scene = scenario('female', True, touch=touch)
         self.assertIn(touch['receiver'], scene['name'])
+        extra = scenario('female', True, touch=touch | dict(sampleAfterMove=True))
+        self.assertEqual([s for s in extra['steps'] if not s['name'].endswith(' transition')], scene['steps'])
+        self.assertEqual([s['name'] for s in extra['steps'] if s['name'].endswith(' transition')],
+                         [f'touch {i} transition' for i in range(5)])
         self.assertNotEqual(scene, scenario('female', True, touch=dict(touch, receiver='CLAWContactSpineReceiver')))
         rows = {s['name']: s['args'] for s in scene['steps']}
         self.assertEqual(len(rows), len(scene['steps']))
@@ -149,6 +283,29 @@ class ActiveViewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tracked_pose(pose, observed)
 
+    def test_reach_in_a_fresh_process_uses_the_saved_human_without_reseeding(self):
+        from player_scene import scenario
+        pin = dict(saveStem='Autotest_claw_nord', essSha256='a'*64, skseSha256='b'*64)
+        far, near = [.6, 1.4, -.3], [.1, 1.2, -.2]
+        plan = dict(positions=[far, near, far, near, far], receiver='CLAWContactChestReceiver',
+                    sampleAfterMove=True)
+        for sex in ('female', 'male'):
+            fresh = scenario(sex, True, touch=plan)['steps']
+            start = next(i for i, s in enumerate(fresh) if s['name'] == 'arm player')
+            for timing in ('before', 'after'):
+                loaded = scenario(sex, True, timing, pin, touch=plan)
+                self.assertEqual(loaded['fixture'], pin)
+                self.assertNotIn('startMode', loaded)
+                steps = loaded['steps']
+                names = [s['name'] for s in steps]
+                self.assertLess(names.index('reloaded human bank'), names.index('contacts forward'))
+                self.assertEqual(steps[names.index('arm player'):], fresh[start:])
+                self.assertFalse({'save_game', 'load_game', 'input', 'refresh', 'bind'} & set(names))
+                with self.assertRaises(ValueError):
+                    scenario(sex, True, timing, touch=plan)
+                with self.assertRaises(ValueError):
+                    scenario(sex, False, timing, pin, touch=plan)
+
     def test_reject_consistent_geometry_from_the_world_before_load(self):
         report, state, step = sample()
         state['ownedWorldGeneration'] = 2
@@ -169,6 +326,36 @@ class ActiveViewTests(unittest.TestCase):
                     player_records(state, [(name, {}, previous)])
                 with self.assertRaisesRegex(ValueError, 'Duplicate'):
                     player_records(state, records * 2)
+
+    def test_long_reload_exercises_both_wands_only_after_the_human_check(self):
+        from player_scene import scenario
+        from player_run import tracked_pose
+        for options in ({}, dict(reload='before'), dict(reload='after', fixture=dict(
+                saveStem='Save', essSha256='a' * 64, skseSha256='b' * 64))):
+            with self.assertRaisesRegex(ValueError, 'Hand movement'):
+                scenario('female', contacts=True, move_hands=True, **options)
+        rows = scenario('male', contacts=True, reload='after', guard_player=True, move_hands=True)['steps']
+        names = [row['name'] for row in rows]
+        order = ['reloaded human bank', 'gaze hands out', 'hands out observed', 'gaze hands back',
+                 'hands back observed', 'human meshes', 'ordinary-beast-form']
+        indices = [names.index(n) for n in order]
+        self.assertEqual(indices, sorted(indices))
+        poses = [row['args']['frame'] for row in rows if row['name'].startswith('gaze ')]
+        self.assertEqual([p['seq'] for p in poses], [1, 2, 3, 4])
+        outside, neutral, _, level = poses
+        self.assertEqual(outside['hmd'], neutral['hmd'])
+        for k, sign in (('left', -1), ('right', 1)):
+            self.assertAlmostEqual(outside[k]['matrix'][3] - neutral[k]['matrix'][3], sign * .15)
+            self.assertEqual(neutral[k], level[k])
+        observed = deepcopy(outside)
+        for k in ('left', 'right', 'hmd'):
+            observed[k].update(available=True, valid=True, connected=True)
+        tracked_pose(outside, observed)
+        with self.assertRaises(ValueError):
+            tracked_pose(neutral, observed)
+        observed['left']['valid'] = False
+        with self.assertRaises(ValueError):
+            tracked_pose(outside, observed)
 
     def test_checkpoint_is_explicit_and_never_reuses_a_world_sample(self):
         from player_scene import scenario
@@ -310,6 +497,41 @@ class ActiveViewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check()
             row[field] = old
+
+    def test_active_contacts_during_hit_marks_require_actual_load_and_unchanged_body(self):
+        from player_impacts import SAMPLES, build, score
+        spec = build()
+        self.assertEqual(spec['startMode'], 'new-game')
+        self.assertTrue(spec['requireSaveCustody'])
+        self.assertFalse({'platform', 'console'} & {s['tool'] for s in spec['steps']})
+        self.assertEqual(len({s['name'] for s in spec['steps']}), len(spec['steps']))
+        body = [dict(path=f'0.3.{i}', name=f'Body{i}', vertexCount=20, triangleCount=10) for i in range(21)]
+        marks = [dict(path=f'0.4.{i}', name='SkinnedDecal', vertexCount=22, triangleCount=12) for i in range(44)]
+
+        def frame(rows):
+            return dict(truncated=False, actor=dict(cell=0x0A01A5C6, runtimeHandle=39),
+                        geometry=dict(status='inventory', perspective='third-person', origin='engine_world',
+                                      matchCount=len(rows), matches=rows))
+
+        def mesh(name):
+            return frame(body if name == 'forward-0' else body + marks)
+
+        active = 'sex=1|active=TRUE|ledger=108|generation=6|status=4'
+        data = {'contacts forward': active, 'contacts after sparring': active,
+                'contacts restored': active.replace('status=4', 'status=10'), 'verified combat health': 300}
+        for i in range(SAMPLES):
+            for name, value in [('alive', False), ('health', 270), ('combat', True), ('contacts', active)]:
+                data[f'effects {i} {name}'] = value
+        self.assertEqual(score(mesh, data.__getitem__)['above64'], SAMPLES)
+        for wrong in (active.replace('108', '17'), active.replace('generation=6', 'generation=7')):
+            with self.assertRaises(ValueError):
+                score(mesh, (data | {'effects 11 contacts': wrong}).__getitem__)
+        busy = active.replace('status=4', 'status=8|busyRetries=20')
+        with self.assertRaisesRegex(ValueError, 'peak load'):
+            score(mesh, (data | {'effects 0 contacts': busy}).__getitem__)
+        for altered in [body + marks[:-1], body[:-1] + marks, body + [dict(marks[0], name='Gear')] + marks]:
+            with self.assertRaises(ValueError):
+                score(lambda n: mesh(n) if n == 'forward-0' else frame(altered), data.__getitem__)
 
     def test_contact_controls_are_opt_in_and_reserved_slots_are_not_live(self):
         from player_run import verify_contacts
