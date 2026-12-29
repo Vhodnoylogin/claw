@@ -84,7 +84,7 @@ def wand_positions(plan):
     return poses
 
 
-def scenario(creatures, master, neutral):
+def scenario(creatures, master, neutral, *, observe_holds=False):
     """Use only the isolated NPC, never move the ordinary wolf or a real follower."""
     scene = deepcopy(creatures)
     rows = {row['name']: row for row in scene['steps']}
@@ -114,6 +114,14 @@ def scenario(creatures, master, neutral):
                    **{'assert': [dict(path='published', equals=True)]})
         yield dict(rows['driver ready'], name=label+' ack')
 
+    def hold(label, pose, reading, events):
+        yield from move(label, pose)
+        yield reading
+        if observe_holds:
+            # Sample the actual devices after the dwell, before reading the receiver.
+            yield dict(deepcopy(rows['tracked devices']), name=label+' observed')
+        yield listen(events)
+
     verify['name'] = 'Check owned witness'
     verify['args']['refs'] = [ref]
     verify['assert'] = [dict(v, path=v['path'].replace('refs.1.', 'refs.0.'))
@@ -128,11 +136,9 @@ def scenario(creatures, master, neutral):
     steps = [rows[k] for k in ('owned-world-readable', 'driver ready', 'tracked devices', 'Check world observer')]
     steps += [resolve, read('Place only owned werewolf'), read('Settle CBPC', 5.8), verify, listen('initial listener'), mesh]
     for slot, (_, hand, xyz) in TARGETS.items():
-        for phase, pose, hold in [('far', frame(), 1.6), ('held', frame(hand, xyz), 2.0)]:
+        for phase, pose, dwell in [('far', frame(), 1.6), ('held', frame(hand, xyz), 2.0)]:
             label = f'{slot} {phase}'
-            steps.extend(move(label, pose))
-            steps.extend([read(label+' ledger', hold), listen(label+' events')])
-    steps.extend(move('end far', frame()))
-    steps.extend([read('Clear final contact', 1.5), listen('final listener')])
+            steps.extend(hold(label, pose, read(label+' ledger', dwell), label+' events'))
+    steps.extend(hold('end far', frame(), read('Clear final contact', 1.5), 'final listener'))
     steps.extend(move('restore', neutral))
     return dict(scene, name='CLAW | stock CBPC VR | isolated controllers', steps=steps)
