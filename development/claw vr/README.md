@@ -7,6 +7,12 @@ profile. The main mod owns the common werewolf anatomy, matrices, coat routing
 and native runtime. The add-on reuses those resources and the installed
 Elegant texture dependency.
 
+The desktop mirror shows the view from the player's eyes. After transforming,
+look down toward your hands to check the paws. Looking straight ahead can
+leave both paws below the frame. In the [VR test scene](test/resources/inspection/vr-addon/README.md)
+both paws came into view at a downward pitch of 25°. Your hand position
+and VRIK calibration affect this angle.
+
 | Task | Source |
 | --- | --- |
 | Build the add-on | [VR body builder and packaging](src/components/vr-body/README.md) |

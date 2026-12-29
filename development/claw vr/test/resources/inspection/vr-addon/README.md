@@ -2,6 +2,17 @@
 
 ## 0.15.0
 
+The [release candidate measurements](registration-015.json) identify the
+archives, provider, input hashes, runs and controls. Use the
+[registration checks](../../../README.md) to interpret a reserved slot
+after returning to human form. Validate callback delivery separately.
+
+In `20261229-123359-4f9ed1`, the female player was already in
+`WerewolfBeastRace` when the forward mirror view showed no paws.
+At 25° down both paws appeared. The three sampled banks (forward,
+down, level) each held 108 regions. A clear forward view alone cannot
+distinguish human from werewolf or establish that contacts are active.
+
 The [field of view comparison](sightline/torso-fur-015.md) covers both
 eyes and the female torso fix. [Loading and re-entry](contacts-load-015.json)
 records the two failing builds, the original human saves tested in a
