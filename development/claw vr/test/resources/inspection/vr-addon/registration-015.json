@@ -71,18 +71,18 @@
     "higgs": "Module names and virtual paths from the matching live process, VFS paths and physical file SHA-256 values checked separately. Same scenario and 92 shared pins as the listed comparison run. HIGGS 1.10.10 with both VR Havok Exit 0.1.1 alpha modules. PLANCK off. No item held during shutdown."
   },
   "summary": {
-    "processes": 17,
+    "processes": 18,
     "bodyOnly": 2,
-    "contacts": 15,
-    "steps": 5819,
-    "contactSteps": 5303,
-    "cycles": 16,
-    "completeSamples": 1352,
-    "returnedHumanSamples": 408,
+    "contacts": 16,
+    "steps": 6153,
+    "contactSteps": 5637,
+    "cycles": 17,
+    "completeSamples": 1418,
+    "returnedHumanSamples": 432,
     "sameProcessLoads": 4,
     "crossProcessLoads": 2,
-    "directedHolds": 12,
-    "quietHolds": 18
+    "directedHolds": 14,
+    "quietHolds": 21
   },
   "runs": [
     {
@@ -1543,6 +1543,222 @@
       ],
       "package": "contacts",
       "installedBeforeRun": "f5.07/0.328.0.0"
+    },
+    {
+      "id": "20261229-140006-f8d6c8",
+      "sex": "female",
+      "case": "touch",
+      "steps": 334,
+      "pins": 116,
+      "scenarioSha256": "71ef6df6732352f8e53d86cf7b8462fc015285224c7815c3e75ad6104d6f4c66",
+      "vrik": "10/13/13",
+      "beastFrames": 66,
+      "humanFrames": 24,
+      "model": 21,
+      "rigLeases": 1,
+      "higgsWithExit": true,
+      "textureControl": {
+        "verifiedSources": 16,
+        "referenceRun": "20261229-124834-a01007",
+        "files": {
+          "textures/actors/character/female/femalehead.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "c064834e91f7395fc5670b12869751d0124c8747ae0cd9d1f3cffc7323ad3207",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehead_msn.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "79582540958966ebfaf4e7d4c8cfe6c2c71b6dbc4366b0f515ad5a4014c31daa",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehead_s.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "1414accd96904957fda70c90381d6af98a95e647a69ccb11be64f62e0350b4a5",
+            "size": 2048,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehead_sk.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "b0578ccd86556ff3f58c2f0320e785daa4ebd2e2152578a49e461d173666d95e",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "50fc1f80b3fdcc6ede46a10ca4f29f1e63e0c9b0844bf00584511ab0ec35c11f",
+            "size": 4096,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1_msn.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "0fcaef10db9bc9b8d9b3e642c16b6bdc144fc2a48795bf5d8165e777ce7ba808",
+            "size": 4096,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1_s.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "9bbcd1645db85e2f4d15079fdfa10f0df3947977727add6d4950bc8bd3321733",
+            "size": 2048,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_1_sk.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "146377df93491ac2645cfe197e83d468f6bcbda9272f5720c7c10ce8a2d73dda",
+            "size": 2048,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "580a4d46805c6c7b194493754c441d0b5344c1c54e4388c939b63630fc18f8d5",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1_msn.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "b43fb4404399e91cdd27887e8f521b79ca8c4a415144a64dcf19508de6b44348",
+            "size": 4096,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1_s.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "0851c6040955c46cb3e3b95f5fefa2235538af40a5b79b3b2986defcac29e2ba",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalehands_1_sk.dds": {
+            "source": "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "sha256": "e5cb6b2ee65bf0409c15c9283f327b88dd523e0543070fca1d838721489e655b",
+            "size": 1024,
+            "sameAsSE": true
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "9343e25f8874cca77013008772f0b10ec010e0e7c029abab7990ec953409a007",
+            "size": 2048,
+            "sameAsSE": false
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1_msn.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "9925f8c7d0445dd408a8e8b6b05e1a3f315b102b7fe204fa5ee5921e35c3c711",
+            "size": 2048,
+            "sameAsSE": false
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1_s.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "62b195079b6e9892905c613445d9a6d9135b4456f766f5fd30feb346f9115f1e",
+            "size": 2048,
+            "sameAsSE": false
+          },
+          "textures/actors/character/female/femalebody_etc_v2_1_sk.dds": {
+            "source": "CBBE 3BA",
+            "sha256": "d9a9f1189f471fef7c4d5222cc5000dcc15ca8e8d23d7097f28dda68ccf21018",
+            "size": 2048,
+            "sameAsSE": false
+          }
+        }
+      },
+      "loadedModules": {
+        "run": "20261229-140006-f8d6c8",
+        "present": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "virtualPaths": [
+          "cbp.dll",
+          "clawdistribution.dll",
+          "higgs_vr.dll",
+          "vrhavokexit.dll",
+          "vrhavokexitfinalizer.dll",
+          "vrik.dll"
+        ],
+        "absent": [
+          "activeragdoll.dll"
+        ]
+      },
+      "comparisonRun": "20261229-110953-12f777",
+      "higgsFixtureSha256": {
+        "higgs": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527",
+        "exit": "08d5baffd573a8a901916d238a854359bca82a7c6542c65a8fb4bf3f4f65d0b1",
+        "finalizer": "5a071b33666a9ad1e439b8ffcc3d5358759cacc689b7407dade73c0ed011309a"
+      },
+      "guardChecks": 10,
+      "beastIndices": 108,
+      "beastStatus": [
+        4,
+        4,
+        4
+      ],
+      "generation": 7,
+      "human": [
+        10,
+        108
+      ],
+      "humanGeneration": 11,
+      "chestHits": [
+        0,
+        3,
+        0,
+        3,
+        0
+      ],
+      "callbackSequence": [
+        0,
+        12,
+        59,
+        73,
+        142,
+        160,
+        193,
+        207,
+        279,
+        296,
+        331
+      ],
+      "transitions": [
+        {
+          "ms": 0,
+          "event": "refused",
+          "token": 127,
+          "reason": "offer",
+          "generation": 7
+        }
+      ],
+      "bridgeVersion": "2.6.5",
+      "installedFiles": 50,
+      "journalCycles": [
+        {
+          "frames": [
+            3492,
+            3608,
+            3791
+          ],
+          "ledger": [
+            108,
+            0,
+            108
+          ],
+          "generation": [
+            6,
+            7,
+            7
+          ]
+        }
+      ],
+      "package": "contacts",
+      "installedBeforeRun": "f5.07/0.328.0.0",
+      "timing": [
+        {
+          "index": 0,
+          "kind": "refused",
+          "fromReleaseMs": 90
+        }
+      ]
     }
   ],
   "mirrorView": {
@@ -1827,5 +2043,40 @@
         "reason": "SteamVR Room Setup did not reconnect before the startup deadline. No SKSE dispatch."
       }
     ]
+  },
+  "textureAudit": {
+    "cases": {
+      "femaleOriginal": {
+        "nifs": 34,
+        "directTextureNames": 137,
+        "unresolved": [
+          "textures/actors/character/female/femalebody_etc_v2_1.dds",
+          "textures/actors/character/female/femalebody_etc_v2_1_msn.dds",
+          "textures/actors/character/female/femalebody_etc_v2_1_s.dds",
+          "textures/actors/character/female/femalebody_etc_v2_1_sk.dds"
+        ],
+        "stockArchive": 12
+      },
+      "male": {
+        "nifs": 34,
+        "directTextureNames": 130,
+        "unresolved": [],
+        "stockArchive": 9
+      },
+      "femaleTextured": {
+        "nifs": 34,
+        "directTextureNames": 137,
+        "unresolved": [],
+        "stockArchive": 4
+      },
+      "both": {
+        "nifs": 51,
+        "directTextureNames": 153,
+        "unresolved": [],
+        "stockArchive": 20
+      }
+    },
+    "control": "20261229-140006-f8d6c8",
+    "scope": "Static counts of distinct DDS references in selected werewolf and human body, hand and foot NIFs, including first-person and hidden shapes, with enabled loose files and game archive listings from BSArch. Female 3BA initially lacked four auxiliary human skin maps. The additional VR test kept all 100 earlier checks and verified 16 loose texture winners. File availability is separate from shader sampling, FaceGen and visual quality."
   }
 }

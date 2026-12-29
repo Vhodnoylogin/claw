@@ -3,6 +3,9 @@
 The [scene catalogue](resources/inspection/vr-addon/README.md) lists the existing fixtures.
 Keep live profiles, saves, captures and measurement output outside this repository.
 
+For images of human characters, follow the
+[SE and VR screenshot guidance](../../docs/core/release-workflow.md#page-and-file-publication).
+
 ## Offline inputs
 
 Run `python -B development/tools/build/build.py test-vr` from the checkout.

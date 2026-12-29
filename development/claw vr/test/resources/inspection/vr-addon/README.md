@@ -13,6 +13,22 @@ At 25° down both paws appeared. The three sampled banks (forward,
 down, level) each held 108 regions. A clear forward view alone cannot
 distinguish human from werewolf or establish that contacts are active.
 
+The `textureAudit` section covers the named texture paths of the meshes
+in the test profiles. The female human 3BA fixture initially lacked four
+auxiliary body maps. The repeat used 12 CBBE and four 3BA files in the
+private profile. Compare `textureControl` with its reference run. The script
+and previous file checks were unchanged. A verified texture path establishes
+file availability only. FaceGen, lighting and rendered detail need visual
+inspection. The human textures are not part of the CLAW archives.
+
+In that repeat (`20261229-140006-f8d6c8`), the chest counts for the five
+holds were 0, 3, 0, 3 and 0. Across 11 overlapping observations, all 331
+callback sequence numbers were accounted for. The contact bank returned
+to 108 after closing the Journal. A later `refused` entry with reason
+`offer` occurred 90 ms after the player rig was released. The offer check
+in `beginContactTransfer` stopped that update before dispatch to CBPC.
+All 24 return samples matched the human body.
+
 The [field of view comparison](sightline/torso-fur-015.md) covers both
 eyes and the female torso fix. [Loading and re-entry](contacts-load-015.json)
 records the two failing builds, the original human saves tested in a
