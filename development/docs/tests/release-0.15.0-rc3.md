@@ -15,7 +15,28 @@ all three archives byte for byte.
 | `CLAW-VR-0.15.0.7z` | `e7825715bcd0de7131c9f511558cdcf5b382fe83e262e2e29e744fe70c042ecb` |
 | `CLAW-VR-Contacts.zip` | `cd7d054cf97f0115f55146a4f1082320623582ccabb8f55be86ee4bf796d49a2` |
 
-## Coverage
+## Physical headset check · 2026-12-29 23:22 UTC
+
+**VR Body failed the first-person view check.** After transforming, the player
+reported feeling too short and seeing the view from inside the werewolf's body.
+The cause and the size of any camera displacement remain unknown. The virtual
+Vive observations below cannot establish fit in a physical headset.
+
+- The player launched Skyrim VR in MO2 with the two separate RC3 archives above.
+  The base used Vanilla for both sexes, with OBody and both SE motion options off.
+  VR Body used the male mesh and supplied the winning `CLAWDistribution.dll`.
+  VR Contacts and CBPC were absent. VRIK 0.8.8, RaceMenu AE 0.4.20.0 resources
+  and RacemenuVR 0.5 were active.
+- In Realm of Lorkhan, DevBench 1.43.0 observed a male Nord using
+  `CLAW.VanillaMale.Weight1`. A single Beast Form cast changed the race to
+  `WerewolfBeastRace` (`0x000CDD84`). CLAW returned status 2 and an empty
+  error string. The player confirmed the transformation.
+- Before accepting VR Body, compare eye height in the same standing pose before
+  and after transformation. Check both eyes looking forward, turning, looking
+  down and returning from the Journal. Confirm the body no longer obstructs
+  the view in the physical headset.
+
+## Automated coverage
 
 Skyrim Autotest 0.6.2 used Launch Queue 0.5.1 and MO2 Bridge 2.6.5.
 The private test profiles used the installed core or the same files from
