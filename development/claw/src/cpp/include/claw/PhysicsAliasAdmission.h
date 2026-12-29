@@ -116,12 +116,14 @@ enum class PhysicsAliasAdmission {
 
 // Lifetime of a single player binding. An inconsistent scan never grants a
 // route. Withdraw the previous one and confirm on an independent scan before
-// permanently blocking a known player. A second mismatch is terminal.
+// permanently blocking a known player. Scans while Journal hides the body
+// cannot confirm a persistent mismatch. Resume only on a full new match.
 class PhysicsAliasRecheck {
 public:
-    constexpr bool suspend(PhysicsAliasAdmission result, bool hadAlias) {
-        pending = hadAlias && result == PhysicsAliasAdmission::shapeMismatch && !pending;
-        return pending || result == PhysicsAliasAdmission::hidden;
+    constexpr bool suspend(PhysicsAliasAdmission result, bool hadAlias, bool journalOpen) {
+        const bool mismatch = hadAlias && result == PhysicsAliasAdmission::shapeMismatch;
+        pending = mismatch && !journalOpen && !pending;
+        return pending || (mismatch && journalOpen) || result == PhysicsAliasAdmission::hidden;
     }
 private:
     bool pending{};

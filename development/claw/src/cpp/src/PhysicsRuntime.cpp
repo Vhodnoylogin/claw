@@ -526,7 +526,9 @@ void suspendPhysicsTarget(RE::Actor* actor, PhysicsBinding& binding, std::string
 
 bool requirePlayerAlias(RE::Actor* actor, PhysicsBinding& binding, claw::PhysicsAliasAdmission alias) {
 #if defined(CLAW_VR_CONTACTS)
-    const bool suspend = binding.aliasRecheck.suspend(alias, binding.poseRoute == claw::PhysicsContactRoute::playerAlias);
+    auto* ui = alias == claw::PhysicsAliasAdmission::shapeMismatch ? RE::UI::GetSingleton() : nullptr;
+    const bool suspend = binding.aliasRecheck.suspend(alias,
+        binding.poseRoute == claw::PhysicsContactRoute::playerAlias, ui && ui->IsMenuOpen("Journal Menu"));
 #else
     const bool suspend = alias == claw::PhysicsAliasAdmission::hidden;
 #endif
