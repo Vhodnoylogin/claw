@@ -168,6 +168,10 @@ public:
         const bool current = permission != Permission::revoked;
         if (!current) fail("revoked");
         else if (permission == Permission::settle) fail("hidden");
+        // A saved reservation is not an acknowledgment in the new world.
+        // Retry an explicit false only on initial placement. A normal
+        // replacement, proof of removal or pose delta still fails closed.
+        const bool retryPlacement = phase == Phase::place && (fresh || needsProof);
         std::int32_t refused = -1;
         for (std::size_t i = 0; i < count; ++i) {
             const auto slot = indices[i];
@@ -175,7 +179,8 @@ public:
             if (append()) {
                 // Unknown appends are cleanup obligations even on revocation.
                 if (reply != ContactBatch::declined) ledger[slot] = true;
-                if (fresh && reply == ContactBatch::declined) {
+                if (retryPlacement) declinedPlacements[slot] = reply == ContactBatch::declined;
+                if (retryPlacement && reply == ContactBatch::declined) {
                     if (refused < 0) refused = slot;
                 } else if (reply != ContactBatch::confirmed) fail(ContactBatch::failure(reply), slot);
             } else if (current && reply == ContactBatch::confirmed) {
@@ -188,9 +193,8 @@ public:
             } else fail(ContactBatch::failure(reply), slot);
         }
         if (failed) return;
-        if (fresh && phase == Phase::place) {
-            // Only an explicit false on a new registration proves that this
-            // append is safe to repeat. Probe one real slot, never a dummy.
+        if (retryPlacement) {
+            // Probe one real slot before retrying the other refusals.
             if (refused >= 0) {
                 if (retries == 4) { fail("declined", refused); return; }
                 retryAt = now + std::chrono::milliseconds(125 << retries);
@@ -207,10 +211,13 @@ public:
                 return;
             }
             if (retries) {
-                count = 0;
-                for (auto i = lane; i < slots; i += lanes)
-                    if (selected[i] && !ledger[i]) indices[count++] = static_cast<std::int32_t>(i);
+                // The ledger includes old, unresolved indices. Keep it
+                // intact, and retry only this lane's explicit refusals.
+                collectLane(declinedPlacements);
                 if (count) return;
+                // Verify and replace the entire lane, including the slots
+                // accepted before the retry narrowed the dispatch.
+                if (needsProof) collectLane(selected);
             }
         }
         if (mode != Mode::remove) {
@@ -238,17 +245,23 @@ public:
     std::string_view failure;
     std::int32_t failedSlot{-1};
 private:
+    void collectLane(const Mask& mask) {
+        count = 0;
+        for (auto i = lane; i < slots; i += lanes)
+            if (mask[i]) indices[count++] = static_cast<std::int32_t>(i);
+    }
+
     void selectGroup() {
         phase = Phase::detach;
         needsProof = false;
         count = 0;
         for (; lane < lanes; ++lane) {
-            for (auto i = lane; i < slots; i += lanes)
-                if (selected[i]) indices[count++] = static_cast<std::int32_t>(i);
+            collectLane(selected);
             if (count) break;
         }
     }
     Mask selected;
+    Mask declinedPlacements{};
     const bool fresh;
     bool probing{};
     std::optional<Clock::time_point> retryAt;
