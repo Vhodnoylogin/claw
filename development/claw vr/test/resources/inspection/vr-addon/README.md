@@ -67,7 +67,7 @@ reproduces the 64-geometry boundary. Generate the scenario outside MO2
 with `--realm` pointing at the pinned female Realm fixture and `--output`
 pointing at a new JSON file. Run it only with the private new-game VR
 test profile, save custody, VRIK 16/23/13, Contacts, the contact readback
-and Geometry 1.1.1. Verify the Realm plugin SHA-256 and full slot 0A in
+and Geometry VR 1.1.2 with Autotest 0.6.2. Verify the Realm plugin SHA-256 and full slot 0A in
 the actual test profile. This changes two NPCs, their positions and the
 player's health in the disposable world. Discard the world on exit.
 
