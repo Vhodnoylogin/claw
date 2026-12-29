@@ -469,12 +469,22 @@ change cannot divide the roster between two visibility states. A failed
 pose scan carries its original result to both the fit and publication
 checks. Do not substitute a later read of the same graph.
 
-For an existing player route, one shape mismatch suspends contacts and
-requires another observation before a permanent rejection. A second
-consecutive mismatch rejects the binding. A hidden or inconsistent model
-never qualifies. Fresh malformed clones, wrong owner, wrong assets and a
-missing or different evaluator still fail immediately. The native
-`claw-physics-authority` tests cover both sexes and the negative cases.
+In `20261229-001211-3540a5` the female body became visible again, but
+the contact count went from 108 to 0 and stayed at 0 after closing.
+Two consecutive model mismatches had blocked the binding while the
+Journal was open. The observer stopped later on a SteamVR process
+identity check. That run cannot establish which individual shape changed.
+
+For a previously verified player, an inconsistent shape scan suspends
+contacts. Scans during the Journal cannot confirm a permanent mismatch.
+Once the Journal closes, two consecutive mismatches reject the binding.
+Only a complete match can restore contacts. A fresh malformed clone,
+wrong owner, wrong assets and a missing or different evaluator still
+fail immediately. The native `claw-physics-authority` tests exercise
+repeated inconsistent scans on both bodies, including a bad extent that
+persists after the Journal closes. The game test checks real visibility,
+registration and events separately. A successful run need not encounter
+the same intermediate visibility pattern.
 
 For the interrupted update control, use `--journal-stress` instead of
 `--journal` in both commands, separately from hand holds. It repeats
@@ -492,6 +502,15 @@ if the same actor, root, generation and claim are still current. The
 interrupted pose cannot advance or publish. Lost authority or an unknown
 removal keeps the reservation. A later false reply alone cannot clear it.
 
+Both models completed six consecutive cycles. In the sixth female cycle
+(`20261229-113009-ee73c9`) hiding interrupted an update 192 ms after
+the open request. All 22 replies were known. The three readings were
+108, 0 and 108. The interrupted offer never qualified a hidden body.
+In the male run (`20261229-113808-4e36a0`) the first group of 24
+placements and two individual probes were declined before the first
+cycle. The same ticket succeeded after 1,235 ms. All six cycles then
+returned 95, 0 and 95.
+
 To exercise a persistent refusal on the female player, use a separate
 test copy of the contact overlay. Add ` AND IsMale()` only to the
 `CLAWContactLBreastP1Receiver` condition in
@@ -507,6 +526,20 @@ placements, with and without a priority hint. A separate provider mask
 checks that confirmed placements are never appended twice. The fifth
 refusal requires a failed transfer and complete removal of its partial set.
 These 4,510 cases exercise registration logic independently of game timing.
+
+After loading a human save, a provider can also decline a removal.
+In `20261229-115458-96ab96` the first cleanup after the second
+transformation got 24 negative replies. The 95 indices stayed reserved.
+The next full transfer succeeded 2,325 ms later, before the first
+measured pose. This is a different path from retrying a fresh placement.
+The public API cannot enumerate the provider's private state.
+
+The native `checkReloadedReservations` test keeps a separate provider
+map for an empty provider and for every possible single surviving
+index on both bodies. It rejects a duplicate append, requires exact
+replacement and removes the full set again. In the empty case a
+control also declines the verification detach. The transfer must fail
+and preserve that slot for cleanup.
 
 If this recurs, check the helper reason and outstanding ledger first.
 For a diagnostic repeat, keep the profile and scene fixed. Change only
