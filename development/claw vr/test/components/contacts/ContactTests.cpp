@@ -57,6 +57,56 @@ static void checkRefusals(const claw::vr::ContactTransfer::Mask& layout) {
     }
 }
 
+// A loaded human save owns the old indices, even if the provider has
+// forgotten them. Exercise an empty provider and each possible survivor.
+static void checkReloadedReservations(const claw::vr::ContactTransfer::Mask& saved, bool female) {
+    using Transfer = claw::vr::ContactTransfer;
+    using Mode = Transfer::Mode;
+    for (int survivor = -1; survivor < static_cast<int>(saved.size()); ++survivor) {
+        if (survivor >= 0 && !saved[survivor]) continue;
+        Transfer::Mask installed{};
+        if (survivor >= 0) installed[survivor] = true;
+        std::size_t groups = 0;
+        const auto step = [&](Transfer& transfer) {
+            ++groups;
+            assert(!transfer.group().empty() && groups <= 1 + 5 * Transfer::lanes);
+            std::vector<std::int32_t> replies;
+            for (const int index : transfer.group()) {
+                assert(saved.at(index));
+                if (transfer.append()) assert(!installed[index]);
+                replies.push_back(transfer.append() || installed[index]);
+                installed[index] = transfer.append();
+            }
+            transfer.accept(replies, Permission::advance);
+        };
+
+        Transfer cleanup(1, 14, 0, Mode::remove, saved, saved);
+        assert(cleanup.group().size() == (female ? 27 : 24));
+        step(cleanup);
+        assert(cleanup.failed && cleanup.failure == "declined" && cleanup.output().size() == saved.size());
+        if (survivor == -1) assert(cleanup.ledger == saved);
+
+        Transfer fresh(2, 17, 1, Mode::full, cleanup.ledger, saved);
+        if (survivor == -1) {
+            step(fresh); // No prior slot found.
+            step(fresh); // The provider accepted the first group.
+            assert(!fresh.append() && !fresh.done());
+            // Without a confirmed removal this group cannot be replaced.
+            auto denied = fresh;
+            std::vector<std::int32_t> replies(denied.group().size(), 1);
+            replies.front() = 0;
+            denied.accept(replies, Permission::advance);
+            assert(denied.done() && denied.failed && denied.ledger[denied.group().front()]);
+        }
+        while (!fresh.done()) step(fresh);
+        assert(fresh.output() == std::vector<std::int32_t>{1});
+        assert(installed == saved && fresh.ledger == saved);
+        Transfer end(3, 18, 0, Mode::remove, fresh.ledger, fresh.ledger);
+        while (!end.done()) step(end);
+        assert(!end.failed && installed == Transfer::Mask{} && end.ledger == installed);
+    }
+}
+
 // Interrupt each lane immediately before the VM returns. A stale owner
 // retains reservations. A live owner must never detach the same index twice.
 static void checkInterruptedGroups(const claw::vr::ContactTransfer::Mask& layout) {
@@ -373,6 +423,7 @@ int main(int argc, char** argv) {
         assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));
         checkRefusals(map->accepted);
         checkInterruptedGroups(map->accepted);
+        if (player) checkReloadedReservations(map->accepted, female);
         // A real player transformation declined every initial append (27
         // slots). Exercise each layout and split a cold start from a reset.
         Transfer early(14, 6, 1, Mode::full, {}, map->accepted);
