@@ -1,0 +1,957 @@
+{
+  "schema": "claw-se-gravity-015/1",
+  "version": "0.15.0",
+  "archiveSha256": "38833002b021ba63b7a84b2ad65ab7a328862fe30e2c6a355a4e91d75acef8c8",
+  "fixture": {
+    "cell": "QASmoke",
+    "edition": "Skyrim Special Edition 1.7.104",
+    "solver": "FSMP 4.1.1 No AVX",
+    "modules": {
+      "CLAWDistribution": "72905667ddfd6e2a7ab8ddecfab19ae88df5e72e62deee3350fbc8809a7ddcca",
+      "CLAWStockFsmpMatrixReader": "6b26b59f63bb202295d99d80d2dfb5271fa481e571c53cbe53ba5f65973a7b0c",
+      "hdtsmp64": "5290e2a8c3ddc4c13fecfd08234ff455f50c6a9ca42dcd381cde158631446672"
+    },
+    "autotest": "0.5.1",
+    "morphbench": "0.11.0",
+    "skeletonNifSha256": "b64b614d06eb854512ef4a9d6b08777fe0f9580f47d495d20db16dabb9fc2dd0",
+    "hkxSha256": "bfaadcd002baf5ceddb08fc7cc0f7c5a3f5414cc23c683633fe916fb376cc6b4",
+    "maxReferenceErrorGU": 7.62939453125e-06
+  },
+  "scope": "Player, same body weight and morph inputs per pair. Node and CPU surface offsets relative to current parents. Position counts list resolved vertices and total per sample, including unresolved slots only in the total. No shader or pixel claim. Solver tests require complete world positions. Static controls use the complete pre-skin probe, the ordinary mesh and zero solver activity. Unresolved bone slots were not filled in.",
+  "admission": "Separate managed processes, verified VFS winners, normal close 0, original saves unchanged, profiles restored, no restore errors, Launch Queue closed. All controls are external test inputs.",
+  "runs": [
+    {
+      "id": "20261229-130820-dd8b26",
+      "sex": "female",
+      "selection": "both",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion",
+        "CLAW Belly Lower Motion",
+        "NPC L Breast P1",
+        "NPC R Breast P1"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 282,
+      "phaseSteps": 115,
+      "scenarioSha256": "228d35d4a2ce4337067d56310fca10a37cbaa49e9702842959d0038cbe5f7d1b",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "2861b4584e2889348aff625c59eb0a88be84b36c90ee01b2d33f9ed0c5629a40"
+    },
+    {
+      "id": "20261229-131156-57c6aa",
+      "sex": "male",
+      "selection": "both",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 224,
+      "phaseSteps": 113,
+      "scenarioSha256": "d35010fd425b407c190916f3be366a18ef09e2f586d5c0b7057890cc80bed62b",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          19,
+          19
+        ],
+        "fur_belly": [
+          19,
+          19
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          7,
+          7
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "7ebc28b4992d2876e977a4a286e0b84cede4ead7d572f29d6e7b8cda760d1998"
+    },
+    {
+      "id": "20261229-131359-308ca3",
+      "sex": "female",
+      "selection": "zero",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion",
+        "CLAW Belly Lower Motion",
+        "NPC L Breast P1",
+        "NPC R Breast P1"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 277,
+      "phaseSteps": 115,
+      "scenarioSha256": "b95b63760c6d2c811dd2e842af060a068c67cebfce923c55bfd47c0f90d6eaca",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "280fc14f73ea6085378e061f2343eeba7e252126325eec1b6f16a5159afda696"
+    },
+    {
+      "id": "20261229-131713-4a8ab2",
+      "sex": "male",
+      "selection": "zero",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 230,
+      "phaseSteps": 113,
+      "scenarioSha256": "e30a7aed36df1a62463f22973e5225d31985b96c2005f924856fd6331cd1b9ef",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          19,
+          19
+        ],
+        "fur_belly": [
+          19,
+          19
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          7,
+          7
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "c0096897b28939f6a42422122f14964bda614e43878af62cc20769be16dba08c"
+    },
+    {
+      "id": "20261229-131912-366acc",
+      "sex": "female",
+      "selection": "baseline",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion",
+        "CLAW Belly Lower Motion",
+        "NPC L Breast P1",
+        "NPC R Breast P1"
+      ],
+      "dampingZ": 0.65,
+      "solverSteps": 11,
+      "writes": 227,
+      "phaseSteps": 115,
+      "scenarioSha256": "eea04369f9b126a1e522a043154d941c0a56a85a69defc636f2487ffb23feba3",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "c215cc06d4e623e247ae7fab4b27f79998e13dcad6746f63c6a2f5fb7dc26b82"
+    },
+    {
+      "id": "20261229-132116-8e7158",
+      "sex": "male",
+      "selection": "baseline",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion"
+      ],
+      "dampingZ": 0.65,
+      "solverSteps": 11,
+      "writes": 222,
+      "phaseSteps": 113,
+      "scenarioSha256": "2540514f7c1e3666ccf4aa2fc3a998deaf039c950272e954603d6ab2abff393e",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          19,
+          19
+        ],
+        "fur_belly": [
+          19,
+          19
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          7,
+          7
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "8c99444b86ca94315df465c0b290b71fecd5ceefd95c677268c824bf2887acad"
+    },
+    {
+      "id": "20261229-132317-29ccfb",
+      "sex": "female",
+      "selection": "abdomen",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion",
+        "CLAW Belly Lower Motion"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 281,
+      "phaseSteps": 115,
+      "scenarioSha256": "c79282107a63dd6cf4791a351430fc2457864b3382584ced9e6b88c017c10207",
+      "pins": 49,
+      "inactiveMaxGU": 0.00024509,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "96823738cdfc799d6d3bb6c70a21337f5c645a568b021f8b0ef1f22ba451f428"
+    },
+    {
+      "id": "20261229-132525-0cf960",
+      "sex": "male",
+      "selection": "abdomen",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 222,
+      "phaseSteps": 113,
+      "scenarioSha256": "1411059a889e8fa1813f6a8d51ba1255c4e1d9120cdd43c9ff30dfb92dc809cd",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          19,
+          19
+        ],
+        "fur_belly": [
+          19,
+          19
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          7,
+          7
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "7ebc28b4992d2876e977a4a286e0b84cede4ead7d572f29d6e7b8cda760d1998"
+    },
+    {
+      "id": "20261229-132722-bb29c1",
+      "sex": "female",
+      "selection": "abdomenzero",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion",
+        "CLAW Belly Lower Motion"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 238,
+      "phaseSteps": 115,
+      "scenarioSha256": "765d3aefe833952ac3c0915d22dc175337eb7acc5660687462ee5cf6fd5fe48d",
+      "pins": 49,
+      "inactiveMaxGU": 0.00022037,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "5ef5ed1ed295ec4c489deb103bd88220c2a7097a143dbda257fb7bbee257013b"
+    },
+    {
+      "id": "20261229-132921-7d0fd7",
+      "sex": "male",
+      "selection": "abdomenzero",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "CLAW Belly Motion"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 239,
+      "phaseSteps": 113,
+      "scenarioSha256": "ef635b13f26269ee9110cf5d62200397e78f4ba07883d4ed109a757f18c20521",
+      "pins": 49,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          19,
+          19
+        ],
+        "fur_belly": [
+          19,
+          19
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          7,
+          7
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "c0096897b28939f6a42422122f14964bda614e43878af62cc20769be16dba08c"
+    },
+    {
+      "id": "20261229-133203-46b046",
+      "sex": "female",
+      "selection": "breast",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "NPC L Breast P1",
+        "NPC R Breast P1"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 219,
+      "phaseSteps": 115,
+      "scenarioSha256": "2734cc1f85d6225818730a295a27cc24112bef2c4244920576dc70e828ae4130",
+      "pins": 47,
+      "inactiveMaxGU": 0.00024297,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "6401918c1f63b57aa35ecebb13993136f365b8656473f243f7d6afd04284c3f7"
+    },
+    {
+      "id": "20261229-133509-45d428",
+      "sex": "male",
+      "selection": "breast",
+      "bridge": "2.6.5",
+      "route": "static",
+      "drivers": [],
+      "dampingZ": null,
+      "solverSteps": 0,
+      "writes": 0,
+      "phaseSteps": 101,
+      "scenarioSha256": "81f368c97e8b4fe9230dd7cab779b555659ef7df0468b77c76c4aa808b53236a",
+      "pins": 47,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          7,
+          7
+        ],
+        "fur_belly": [
+          7,
+          7
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          7,
+          7
+        ]
+      },
+      "completePalette": true
+    },
+    {
+      "id": "20261229-133803-08105c",
+      "sex": "female",
+      "selection": "breastzero",
+      "bridge": "2.6.5",
+      "route": "solver",
+      "drivers": [
+        "NPC L Breast P1",
+        "NPC R Breast P1"
+      ],
+      "dampingZ": 0.8,
+      "solverSteps": 11,
+      "writes": 283,
+      "phaseSteps": 115,
+      "scenarioSha256": "3ed821676fd65ade1e9362cdccd33711ef12c714d9e2d09b851dc4fd7a88abd0",
+      "pins": 47,
+      "inactiveMaxGU": 0.0002319,
+      "positionCount": {
+        "body": [
+          31,
+          31
+        ],
+        "fur_belly": [
+          59,
+          59
+        ],
+        "body_CLAWChest": [
+          35,
+          35
+        ],
+        "fur_chest": [
+          35,
+          35
+        ]
+      },
+      "completePalette": true,
+      "xmlSha256": "31baf4a8b3f6dcc8596a9fa4bcbe0e22d6788daf3af3b76654025cba92075028"
+    },
+    {
+      "id": "20261229-134126-221335",
+      "sex": "female",
+      "selection": "static",
+      "bridge": "2.6.5",
+      "route": "static",
+      "drivers": [],
+      "dampingZ": null,
+      "solverSteps": 0,
+      "writes": 0,
+      "phaseSteps": 103,
+      "scenarioSha256": "bb9b29146b3d157b3c9523e52687f85cf226b00cfd4cb7732c60288cd948cb3e",
+      "pins": 44,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          10,
+          11
+        ],
+        "fur_belly": [
+          7,
+          34
+        ],
+        "body_CLAWChest": [
+          6,
+          31
+        ],
+        "fur_chest": [
+          4,
+          35
+        ]
+      },
+      "completePalette": false
+    },
+    {
+      "id": "20261229-134319-ccbed2",
+      "sex": "male",
+      "selection": "static",
+      "bridge": "2.6.5",
+      "route": "static",
+      "drivers": [],
+      "dampingZ": null,
+      "solverSteps": 0,
+      "writes": 0,
+      "phaseSteps": 101,
+      "scenarioSha256": "d5aea96d4b585c9500abf86a90adc0a8b0b14ada87d759c59a73191ca434ff5d",
+      "pins": 44,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          6,
+          7
+        ],
+        "fur_belly": [
+          7,
+          7
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          4,
+          7
+        ]
+      },
+      "completePalette": false
+    },
+    {
+      "id": "20261229-134832-d0be84",
+      "sex": "female",
+      "selection": "offline",
+      "bridge": "2.6.5",
+      "route": "missing-provider",
+      "drivers": [],
+      "dampingZ": 0.8,
+      "solverSteps": 0,
+      "writes": 0,
+      "phaseSteps": 103,
+      "scenarioSha256": "5603109b3beeb85284ebfd9911c2816c8eb00d69918611549d9578b1c0039572",
+      "pins": 48,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          10,
+          11
+        ],
+        "fur_belly": [
+          7,
+          34
+        ],
+        "body_CLAWChest": [
+          6,
+          31
+        ],
+        "fur_chest": [
+          4,
+          35
+        ]
+      },
+      "completePalette": false,
+      "xmlSha256": "2861b4584e2889348aff625c59eb0a88be84b36c90ee01b2d33f9ed0c5629a40"
+    },
+    {
+      "id": "20261229-135408-8033cf",
+      "sex": "male",
+      "selection": "offline",
+      "bridge": "2.6.5",
+      "route": "missing-provider",
+      "drivers": [],
+      "dampingZ": 0.8,
+      "solverSteps": 0,
+      "writes": 0,
+      "phaseSteps": 101,
+      "scenarioSha256": "633a445e9d1f71b82c2b81931bcc3753a9666d917b0ea5216b6b4b47d63eda85",
+      "pins": 48,
+      "inactiveMaxGU": null,
+      "positionCount": {
+        "body": [
+          6,
+          7
+        ],
+        "fur_belly": [
+          7,
+          7
+        ],
+        "body_CLAWChest": [
+          7,
+          7
+        ],
+        "fur_chest": [
+          4,
+          7
+        ]
+      },
+      "completePalette": false,
+      "xmlSha256": "7ebc28b4992d2876e977a4a286e0b84cede4ead7d572f29d6e7b8cda760d1998"
+    }
+  ],
+  "gravity": [
+    {
+      "active": "20261229-130820-dd8b26",
+      "zero": "20261229-131359-308ca3",
+      "differenceGU": {
+        "CLAW Belly Motion": {
+          "body": {
+            "nodeZ": -4.58483607,
+            "surfaceZ": -3.49309134
+          },
+          "fur_belly": {
+            "nodeZ": -4.56467731,
+            "surfaceZ": -3.37233318
+          }
+        },
+        "CLAW Belly Lower Motion": {
+          "body": {
+            "nodeZ": -4.4876935,
+            "surfaceZ": -3.36265347
+          },
+          "fur_belly": {
+            "nodeZ": -4.47360932,
+            "surfaceZ": -3.3828112
+          }
+        },
+        "NPC L Breast P1": {
+          "body_CLAWChest": {
+            "nodeZ": -8.22714243,
+            "surfaceZ": -4.35715254
+          },
+          "fur_chest": {
+            "nodeZ": -8.29818561,
+            "surfaceZ": -4.39417603
+          },
+          "fur_belly": {
+            "nodeZ": -8.35698893,
+            "surfaceZ": -4.42633557
+          }
+        },
+        "NPC R Breast P1": {
+          "body_CLAWChest": {
+            "nodeZ": -8.2251893,
+            "surfaceZ": -4.35610282
+          },
+          "fur_chest": {
+            "nodeZ": -8.29598808,
+            "surfaceZ": -4.39324298
+          },
+          "fur_belly": {
+            "nodeZ": -8.36382505,
+            "surfaceZ": -4.43000868
+          }
+        }
+      }
+    },
+    {
+      "active": "20261229-132317-29ccfb",
+      "zero": "20261229-132722-bb29c1",
+      "differenceGU": {
+        "CLAW Belly Motion": {
+          "body": {
+            "nodeZ": -4.61219903,
+            "surfaceZ": -3.48413594
+          },
+          "fur_belly": {
+            "nodeZ": -4.53445307,
+            "surfaceZ": -3.3624475
+          }
+        },
+        "CLAW Belly Lower Motion": {
+          "body": {
+            "nodeZ": -4.4985844,
+            "surfaceZ": -3.35911426
+          },
+          "fur_belly": {
+            "nodeZ": -4.50029144,
+            "surfaceZ": -3.40669391
+          }
+        }
+      }
+    },
+    {
+      "active": "20261229-133203-46b046",
+      "zero": "20261229-133803-08105c",
+      "differenceGU": {
+        "NPC L Breast P1": {
+          "body_CLAWChest": {
+            "nodeZ": -8.28811198,
+            "surfaceZ": -4.38945515
+          },
+          "fur_chest": {
+            "nodeZ": -8.38185675,
+            "surfaceZ": -4.43851639
+          },
+          "fur_belly": {
+            "nodeZ": -8.2915734,
+            "surfaceZ": -4.39247515
+          }
+        },
+        "NPC R Breast P1": {
+          "body_CLAWChest": {
+            "nodeZ": -8.28420576,
+            "surfaceZ": -4.38732323
+          },
+          "fur_chest": {
+            "nodeZ": -8.38283327,
+            "surfaceZ": -4.4389692
+          },
+          "fur_belly": {
+            "nodeZ": -8.29230601,
+            "surfaceZ": -4.3929508
+          }
+        }
+      }
+    },
+    {
+      "active": "20261229-131156-57c6aa",
+      "zero": "20261229-131713-4a8ab2",
+      "differenceGU": {
+        "CLAW Belly Motion": {
+          "body": {
+            "nodeZ": -8.20302161,
+            "surfaceZ": -2.07221439
+          },
+          "fur_belly": {
+            "nodeZ": -7.53227806,
+            "surfaceZ": -1.89781946
+          }
+        }
+      }
+    },
+    {
+      "active": "20261229-132525-0cf960",
+      "zero": "20261229-132921-7d0fd7",
+      "differenceGU": {
+        "CLAW Belly Motion": {
+          "body": {
+            "nodeZ": -8.30361217,
+            "surfaceZ": -2.09499543
+          },
+          "fur_belly": {
+            "nodeZ": -8.46925288,
+            "surfaceZ": -2.15549272
+          }
+        }
+      }
+    }
+  ],
+  "damping": [
+    {
+      "active": "20261229-130820-dd8b26",
+      "baseline": "20261229-131912-366acc",
+      "differenceGU": {
+        "CLAW Belly Motion": {
+          "body": {
+            "nodeZ": 0.02094645,
+            "surfaceZ": 0.01698919
+          },
+          "fur_belly": {
+            "nodeZ": 0.01196648,
+            "surfaceZ": 0.01280263
+          }
+        },
+        "CLAW Belly Lower Motion": {
+          "body": {
+            "nodeZ": 0.01971857,
+            "surfaceZ": 0.01893081
+          },
+          "fur_belly": {
+            "nodeZ": 0.00829748,
+            "surfaceZ": 0.00984654
+          }
+        },
+        "NPC L Breast P1": {
+          "body_CLAWChest": {
+            "nodeZ": 0.00236512,
+            "surfaceZ": 0.00130677
+          },
+          "fur_chest": {
+            "nodeZ": 0.09605634,
+            "surfaceZ": 0.05055014
+          },
+          "fur_belly": {
+            "nodeZ": 0.03902082,
+            "surfaceZ": 0.02067363
+          }
+        },
+        "NPC R Breast P1": {
+          "body_CLAWChest": {
+            "nodeZ": 0.00041205,
+            "surfaceZ": 0.00027658
+          },
+          "fur_chest": {
+            "nodeZ": 0.10167137,
+            "surfaceZ": 0.05341377
+          },
+          "fur_belly": {
+            "nodeZ": 0.03389385,
+            "surfaceZ": 0.01792895
+          }
+        }
+      },
+      "isolatedStep": {
+        "trials": 12,
+        "speedDropPct": [
+          9.5657,
+          11.4895
+        ],
+        "maxDriftGU": 2.1e-07
+      }
+    },
+    {
+      "active": "20261229-131156-57c6aa",
+      "baseline": "20261229-132116-8e7158",
+      "differenceGU": {
+        "CLAW Belly Motion": {
+          "body": {
+            "nodeZ": 0.00063644,
+            "surfaceZ": -0.00050413
+          },
+          "fur_belly": {
+            "nodeZ": 0.00020616,
+            "surfaceZ": 0.00022615
+          }
+        }
+      },
+      "isolatedStep": {
+        "trials": 3,
+        "speedDropPct": [
+          7.9596,
+          8.0012
+        ],
+        "maxDriftGU": 6.771e-05
+      }
+    }
+  ],
+  "static": [
+    {
+      "sample": "20261229-134832-d0be84",
+      "baseline": "20261229-134126-221335",
+      "matchingCpuVertices": 111
+    },
+    {
+      "sample": "20261229-135408-8033cf",
+      "baseline": "20261229-134319-ccbed2",
+      "matchingCpuVertices": 28
+    },
+    {
+      "sample": "20261229-133509-45d428",
+      "baseline": "20261229-134319-ccbed2",
+      "matchingCpuVertices": 28
+    }
+  ],
+  "bench": {
+    "publishedTests": {
+      "trials": 15,
+      "speedDropPct": [
+        7.9596,
+        11.4895
+      ],
+      "maxDriftGU": 6.771e-05
+    },
+    "female": {
+      "trials": 12,
+      "speedDropPct": [
+        9.5657,
+        11.4895
+      ],
+      "maxDriftGU": 2.08e-07
+    },
+    "male": {
+      "trials": 3,
+      "speedDropPct": [
+        9.8338,
+        9.8885
+      ],
+      "maxDriftGU": 5.96e-06
+    }
+  },
+  "units": "GU. Each difference is the active median minus the matched control median. Speed reductions describe only a vertical Bullet step at 60, 90 and 120 Hz. No in-game peak-speed measurement.",
+  "maleSelections": {
+    "runs": [
+      "20261229-131156-57c6aa",
+      "20261229-132525-0cf960"
+    ],
+    "identicalAssetHashes": true,
+    "identicalEnabledNodes": true,
+    "identicalVerticalDamping": true
+  },
+  "excluded": [
+    {
+      "id": "20261229-130118-98df1f",
+      "result": "failed",
+      "gameLaunched": false,
+      "steps": 0,
+      "restored": true,
+      "savesUnchanged": true,
+      "closed": true,
+      "reason": "Copied profile changed an original modlist row after MO2 startup",
+      "correction": "Removed two disabled rows for absent temporary mods from the private test profiles. Kept the active files and priority order. Rechecked copied profiles without changing the runner."
+    }
+  ],
+  "buildRevision": "ae9bfa6991bd501d6b53bbc726bd4ceda662939e",
+  "stagedChecks": "Alongside each profile and each edition-specific asset, verified the four injected test modules including DevBench 1.39.0 by source SHA-256 and effective VFS path. None is part of the mod."
+}
