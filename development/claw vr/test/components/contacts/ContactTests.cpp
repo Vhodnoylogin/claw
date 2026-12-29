@@ -1,6 +1,7 @@
 #include "VRContacts.h"
 #include "ContactBatch.h"
 #include "ReceiverTransition.h"
+#include <algorithm>
 #include <cassert>
 #include <iomanip>
 #include <iostream>
@@ -134,6 +135,97 @@ static void checkReloadedReservations(const claw::vr::ContactTransfer::Mask& sav
             mixed[i] = saved[i] && ((i / Transfer::lanes) % 2 == parity);
         exercise(mixed);
     }
+}
+
+// A previous world reserved the indices but the provider has no live
+// regions yet. Do not use the reservation bits to pick retry candidates.
+static void checkReloadedRefusals(const claw::vr::ContactTransfer::Mask& saved) {
+    using Transfer = claw::vr::ContactTransfer;
+    using Mode = Transfer::Mode;
+    using Mask = Transfer::Mask;
+    for (std::size_t slot = 0; slot < saved.size(); ++slot) {
+        if (!saved[slot]) continue;
+        for (int refusals = 1; refusals <= 5; ++refusals) {
+            Transfer work(1, 17, 4, Mode::full, saved, saved);
+            Mask installed{}, verified{};
+            auto now = Transfer::Clock::time_point{};
+            int remaining = refusals;
+            unsigned groups = 0;
+            while (!work.done()) {
+                now += std::chrono::seconds(2);
+                ++groups;
+                assert(groups <= 4 * Transfer::lanes + 5 && !work.waiting(now) && !work.group().empty());
+                std::vector<std::int32_t> replies;
+                for (int i : work.group()) {
+                    assert(saved[i]);
+                    if (work.operation() == "verify-removal") {
+                        assert(installed[i] && !verified[i]);
+                        verified[i] = true;
+                    }
+                    if (work.append()) {
+                        assert(!installed[i]);
+                        const bool decline = i == static_cast<int>(slot) && remaining;
+                        if (decline) --remaining;
+                        installed[i] = !decline;
+                        replies.push_back(installed[i]);
+                    } else {
+                        replies.push_back(installed[i]);
+                        installed[i] = false;
+                    }
+                }
+                work.accept(replies, Permission::advance, now);
+                if (work.waiting(now)) {
+                    assert(work.group().size() == 1 && work.group().front() == static_cast<int>(slot));
+                    assert(work.ledger == saved && work.output().empty());
+                }
+            }
+            assert(!remaining && work.failed == (refusals == 5));
+            assert(work.ledger == saved);
+            if (work.failed) {
+                assert(work.failure == "declined" && !installed[slot] && work.retryCount() == 4);
+            } else {
+                assert(installed == saved && verified == saved && work.output() == std::vector<std::int32_t>{1});
+            }
+        }
+    }
+
+    // First reload in VR: all 27 (female) or 24 (male) appends declined.
+    // After the probe succeeds, only the remaining slots get an append.
+    Transfer early(1, 17, 4, Mode::full, saved, saved);
+    const auto answer = [](Transfer& tx, int value) {
+        tx.accept(std::vector<std::int32_t>(tx.group().size(), value), Permission::advance);
+    };
+    const std::vector<int> lane(early.group().begin(), early.group().end());
+    answer(early, 0);
+    answer(early, 0);
+    assert(!early.failed && early.retryCount() == 1 && early.ledger == saved);
+    assert(early.group().size() == 1 && early.group().front() == lane.front());
+    assert(!early.waiting(Transfer::Clock::now() + std::chrono::seconds(1)));
+    for (const auto permission : {Permission::settle, Permission::revoked}) {
+        auto interrupted = early;
+        interrupted.accept(std::array{0}, permission);
+        assert(interrupted.failed && interrupted.ledger == saved && interrupted.retryCount() == 1);
+    }
+    answer(early, 1);
+    assert(std::equal(early.group().begin(), early.group().end(), lane.begin() + 1, lane.end()));
+    auto lost = early;
+    answer(lost, claw::vr::ContactBatch::unknown);
+    assert(lost.failed && lost.failure == "missing" && lost.ledger == saved);
+    answer(early, 1);
+    assert(early.operation() == "verify-removal");
+    assert(std::equal(early.group().begin(), early.group().end(), lane.begin(), lane.end()));
+    auto refused = early;
+    answer(refused, 0);
+    assert(refused.failed && refused.failure == "declined" && refused.ledger == saved);
+    answer(early, 1);
+    assert(early.operation() == "replace");
+    assert(std::equal(early.group().begin(), early.group().end(), lane.begin(), lane.end()));
+    auto finalFailure = early;
+    answer(finalFailure, 0);
+    assert(finalFailure.failed && finalFailure.retryCount() == 1 && !finalFailure.ledger[lane.front()]);
+    answer(early, 1);
+    while (!early.done()) answer(early, early.operation() != "detach");
+    assert(!early.failed && early.ledger == saved);
 }
 
 // Interrupt each lane immediately before the VM returns. A stale owner
@@ -452,7 +544,10 @@ int main(int argc, char** argv) {
         assert(std::equal(reservations.begin(), reservations.end(), map->accepted.begin()));
         checkRefusals(map->accepted);
         checkInterruptedGroups(map->accepted);
-        if (player) checkReloadedReservations(map->accepted, female);
+        if (player) {
+            checkReloadedReservations(map->accepted, female);
+            checkReloadedRefusals(map->accepted);
+        }
         // A real player transformation declined every initial append (27
         // slots). Exercise each layout and split a cold start from a reset.
         Transfer early(14, 6, 1, Mode::full, {}, map->accepted);
