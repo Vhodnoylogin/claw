@@ -31,6 +31,7 @@ development/claw/test/resources/inspection/data/** -text -whitespace
 
 # Unified diff context keeps the required prefix on otherwise blank lines.
 "development/tools/contact-host/ordinary-contact-host.patch" text eol=lf whitespace=-blank-at-eol
+"development/claw vr/test/components/vr-body/mirror-wait.patch" text eol=lf whitespace=-blank-at-eol
 
 # Archived inputs retain the exact bytes of their historical Git objects.
 architecture/graph/functional/** -text whitespace=cr-at-eol
