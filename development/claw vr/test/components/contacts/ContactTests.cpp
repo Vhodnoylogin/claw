@@ -58,18 +58,17 @@ static void checkRefusals(const claw::vr::ContactTransfer::Mask& layout) {
 }
 
 // A loaded human save owns the old indices, even if the provider has
-// forgotten them. Exercise an empty provider and each possible survivor.
+// forgotten some of them. Model the provider separately from the save.
 static void checkReloadedReservations(const claw::vr::ContactTransfer::Mask& saved, bool female) {
     using Transfer = claw::vr::ContactTransfer;
     using Mode = Transfer::Mode;
-    for (int survivor = -1; survivor < static_cast<int>(saved.size()); ++survivor) {
-        if (survivor >= 0 && !saved[survivor]) continue;
-        Transfer::Mask installed{};
-        if (survivor >= 0) installed[survivor] = true;
+    const auto exercise = [&](Transfer::Mask installed) {
+        const bool empty = installed == Transfer::Mask{};
+        const bool complete = installed == saved;
         std::size_t groups = 0;
         const auto step = [&](Transfer& transfer) {
             ++groups;
-            assert(!transfer.group().empty() && groups <= 1 + 5 * Transfer::lanes);
+            assert(!transfer.group().empty() && groups <= 6 * Transfer::lanes);
             std::vector<std::int32_t> replies;
             for (const int index : transfer.group()) {
                 assert(saved.at(index));
@@ -82,12 +81,20 @@ static void checkReloadedReservations(const claw::vr::ContactTransfer::Mask& sav
 
         Transfer cleanup(1, 14, 0, Mode::remove, saved, saved);
         assert(cleanup.group().size() == (female ? 27 : 24));
-        step(cleanup);
-        assert(cleanup.failed && cleanup.failure == "declined" && cleanup.output().size() == saved.size());
-        if (survivor == -1) assert(cleanup.ledger == saved);
+        auto expected = saved;
+        while (!cleanup.done()) {
+            for (int i : cleanup.group()) if (installed[i]) expected[i] = false;
+            step(cleanup);
+        }
+        assert(cleanup.ledger == expected);
+        if (complete) {
+            assert(!cleanup.failed && cleanup.output() == std::vector<std::int32_t>{3});
+        } else {
+            assert(cleanup.failed && cleanup.failure == "declined" && cleanup.output().size() == saved.size());
+        }
 
         Transfer fresh(2, 17, 1, Mode::full, cleanup.ledger, saved);
-        if (survivor == -1) {
+        if (empty) {
             step(fresh); // No prior slot found.
             step(fresh); // The provider accepted the first group.
             assert(!fresh.append() && !fresh.done());
@@ -104,6 +111,28 @@ static void checkReloadedReservations(const claw::vr::ContactTransfer::Mask& sav
         Transfer end(3, 18, 0, Mode::remove, fresh.ledger, fresh.ledger);
         while (!end.done()) step(end);
         assert(!end.failed && installed == Transfer::Mask{} && end.ledger == installed);
+    };
+
+    for (std::size_t i = 0; i < saved.size(); ++i) {
+        if (!saved[i]) continue;
+        Transfer::Mask single{};
+        single[i] = true;
+        exercise(single);
+    }
+    // Include empty, complete, and each combination of surviving groups.
+    // An absent first group alone declines 27 female or 24 male removals.
+    for (unsigned mask = 0; mask < (1U << Transfer::lanes); ++mask) {
+        Transfer::Mask installed{};
+        for (std::size_t i = 0; i < saved.size(); ++i)
+            installed[i] = saved[i] && (mask & (1U << (i % Transfer::lanes)));
+        exercise(installed);
+    }
+    // Mix accepted and declined removals inside every group.
+    for (unsigned parity : {0U, 1U}) {
+        Transfer::Mask mixed{};
+        for (std::size_t i = 0; i < saved.size(); ++i)
+            mixed[i] = saved[i] && ((i / Transfer::lanes) % 2 == parity);
+        exercise(mixed);
     }
 }
 
