@@ -291,8 +291,12 @@ after the managed restoration.
 
 ### Player reach
 
-Use a fresh, right-handed VR contacts profile. Pin both Autotest Geometry
-1.1.1 and Autotest CBPC 1.0.0. Keep each hand test in a single world.
+Use a fresh, right-handed VR contacts profile. For Skyrim Autotest 0.6.2,
+pin Autotest Geometry VR 1.1.2 and Autotest CBPC VR 1.0.0. Geometry
+1.1.1 expects the retired `Autotest.cmd` and can fail to register its
+provider even when SKSE loads the DLL. Reconnect the profile after
+updating Geometry so the manifest and DLL hashes match the new provider.
+Keep each hand test in a single world.
 Run the following commands from the checkout, with one managed playthrough
 between them. Supply the same plan to both commands.
 

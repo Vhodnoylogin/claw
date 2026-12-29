@@ -32,7 +32,7 @@ DIRECTIONS = (('forward', 0, 23), ('down', 25, 23), ('level', 0, 20))
 LOOKS = {'up': (-35, 0), 'left': (0, 55), 'right': (0, -55), 'deep': (60, 0), 'feet': (75, 0)}
 RETURN_SAMPLES = 24
 PROBES = {'body': [0, 700, 951, 9980, 12681], 'fur_arms': [0, 23, 524, 1055]}
-GEOMETRY_VERSION = '1.1.1'
+GEOMETRY_VERSION = '1.1.2'
 
 
 def directions(sweep):
