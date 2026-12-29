@@ -48,12 +48,12 @@ void transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel() {
     for (bool female : {false, true}) {
         AliasRouteFixture fixture{female};
         PhysicsAliasRecheck check;
-        auto scan = [&](bool previous, PhysicsAliasAdmission expected, bool suspended) {
+        auto scan = [&](bool previous, PhysicsAliasAdmission expected, bool suspended, bool journal = false) {
             const auto result = selectContactRoute(stockContactForms, std::nullopt, true, true, "",
                 female, &fixture.observation, playerAliasContactModel);
             assert(result.aliasAdmission == expected);
             assert(result.route.has_value() == (expected == admitted));
-            assert(check.suspend(result.aliasAdmission, previous) == suspended);
+            assert(check.suspend(result.aliasAdmission, previous, journal) == suspended);
         };
         const auto original = fixture.storage;
         scan(false, admitted, false);
@@ -61,6 +61,12 @@ void transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel() {
         // from the fully culled interval, or from a partial reveal.
         fixture.storage[0].visible = false;
         scan(true, shapeMismatch, true);
+        // Opening can span many scans without a fully culled sample. None may
+        // admit a partial clone or count as a second post-menu observation.
+        for (int i = 0; i < 12; ++i) scan(true, shapeMismatch, true, true);
+        scan(true, shapeMismatch, true);
+        fixture.storage = original;
+        scan(true, admitted, false);
         for (auto& s : fixture.storage) s.visible = false;
         scan(true, hidden, true);
         scan(true, hidden, true);
@@ -71,12 +77,15 @@ void transientPlayerScanCannotGrantContactsOrPermanentlyDisableAValidModel() {
         // A fresh or consistently malformed clone remains a hard failure.
         fixture.storage[1].extent.vertices++;
         scan(false, shapeMismatch, false);
+        scan(false, shapeMismatch, false, true);
+        scan(true, shapeMismatch, true, true);
         scan(true, shapeMismatch, true);
         scan(true, shapeMismatch, false);
         for (auto result : {actorOrRouteMismatch, assetMismatch, evaluatorUnavailable, evaluatorMismatch, unobserved}) {
             PhysicsAliasRecheck fresh;
-            assert(fresh.suspend(shapeMismatch, true));
-            assert(!fresh.suspend(result, true));
+            assert(fresh.suspend(shapeMismatch, true, false));
+            assert(!fresh.suspend(result, true, true));
+            assert(!fresh.suspend(result, true, false));
         }
     }
 }
