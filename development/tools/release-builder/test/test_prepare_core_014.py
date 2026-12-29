@@ -237,6 +237,7 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(xml.read_bytes(), b"<config><moduleName>CLAW 0.14.0-rc1</moduleName><groups /></config>")
         text = (folder / "README.md").read_text(encoding="utf-8")
         self.assertIn("Version 0.14.0-rc1", text)
+        self.assertIn("Skyrim SE 1.7.104", text)
         self.assertNotIn("superseded", text)
         self.assertNotIn("@VERSION@", text)
         self.assertEqual(len(files), 3)
@@ -244,6 +245,18 @@ class PreviewTests(unittest.TestCase):
         for name in files:
             self.assertEqual(sha256((folder / name).read_bytes()).hexdigest(),
                              upstream["upstream/" + Path(name).name])
+
+    def test_current_instructions_require_matching_dependencies_without_an_executable_pin(self):
+        folder = self.args.out.parent
+        (folder / "fomod").mkdir()
+        (folder / "NOTICES").mkdir()
+        (folder / "fomod/ModuleConfig.xml").write_bytes(b"<config><moduleName>CLAW 0.13.0</moduleName></config>")
+        core.release_text(folder, "0.15.0", core.RC_README.read_bytes())
+        text = (folder / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("1.7.104", text)
+        self.assertIn("SKSE and Address Library for your game version", text)
+        self.assertIn("Faster HDT-SMP 4.1.1", text)
+        self.assertIn("For Skyrim VR, leave both options off", text)
 
     def test_rc_checks_exported_version_and_reader_identity_without_loading_either_dll(self):
         fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["pe_fixture"]
@@ -278,19 +291,23 @@ class PreviewTests(unittest.TestCase):
             core.check_rc_binaries(runtime, reader)
 
     def test_damped_release_requires_matching_native_pair(self):
-        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["pe_fixture"]
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["current_dll"]
         runtime, reader = self.args.runtime, self.args.reader
         for minor, patch_level in ((14, 4), (15, 3), (15, 4)):
             for target, version in ((runtime, minor << 16), (reader, patch_level << 4)):
-                image = bytearray(fixture())
-                image[0x608:0x608 + len(target.stem)] = target.stem.encode()
-                struct.pack_into("<I", image, 0x604, version)
-                target.write_bytes(image)
+                target.write_bytes(fixture(name=target.stem, plugin=version))
             if (minor, patch_level) == (15, 4):
                 self.assertEqual(len(core.check_rc_binaries(runtime, reader, damped=True)), 2)
             else:
                 with self.assertRaisesRegex(ValueError, "Expected"):
                     core.check_rc_binaries(runtime, reader, damped=True)
+        for target, version in ((runtime, 15 << 16), (reader, 4 << 4)):
+            for changes in (dict(edition=None), dict(edition=2), dict(edition=3), dict(edition=7),
+                            dict(extended=2), dict(flags=0), dict(minimum=1), dict(version=0x01070680)):
+                target.write_bytes(fixture(name=target.stem, plugin=version, **changes))
+                with self.subTest(target=target.stem, changes=changes), self.assertRaisesRegex(ValueError, "SE DLL"):
+                    core.check_rc_binaries(runtime, reader, damped=True)
+            target.write_bytes(fixture(name=target.stem, plugin=version))
 
     def test_zero_gravity_and_wrong_weight_cannot_replace_installer_routes(self):
         catalog = {(row["male"], variant): row for row in core.read(core.STOCK / "ROUTE-PINS.json")

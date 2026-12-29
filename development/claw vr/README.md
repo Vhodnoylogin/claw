@@ -7,6 +7,11 @@ profile. The main mod owns the common werewolf anatomy, matrices, coat routing
 and native runtime. The add-on reuses those resources and the installed
 Elegant texture dependency.
 
+Use SKSEVR and the VR Address Library for your installed executable.
+Both VR packages check the [runtime family](../docs/core/universal-runtime.md)
+and required interfaces. The optional contact layer also verifies the
+CBPC build and its assets.
+
 The desktop mirror shows the view from the player's eyes. After transforming,
 look down toward your hands to check the paws. Looking straight ahead can
 leave both paws below the frame. In the [VR test scene](test/resources/inspection/vr-addon/README.md)
@@ -149,8 +154,8 @@ unobstructed vision in a physical headset.
 
 ## Optional VR contacts
 
-The separate development overlay targets Skyrim VR 1.4.15 and stock CBPC
-1.7.2 VR. It requires the matching CLAW core, VR Body, VRIK and XP32 assets.
+The separate development overlay was tested on Skyrim VR 1.4.15 and requires
+stock CBPC 1.7.2 VR, the matching CLAW core, VR Body, VRIK and XP32 assets.
 It supplies private contact targets for CBPC's existing colliders. It does
 not install CBPC, change the user's VRIK settings, drive the skinned bones,
 or provide grabbing, haptics or tail movement. FSMP motion is independent.

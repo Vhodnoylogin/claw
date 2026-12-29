@@ -15,6 +15,10 @@ changing options. This release omits tail physics, CBPC and VR.
 
 ## 0.15.0 release candidate
 
+Install SKSE and Address Library for your game and use the matching SE or VR
+package. The [native compatibility guide](development/docs/core/universal-runtime.md)
+explains which builds have been tested and what the physics providers require.
+
 In Skyrim SE, the breasts and abdomen bounce less after a sudden movement.
 The [two installer options](development/claw/README.md) stay independent.
 The resting shape and travel limits are unchanged.

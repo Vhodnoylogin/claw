@@ -8,39 +8,33 @@ import struct
 import pefile
 
 
-def packed(version):
-    a, b, c, d = version
-    return (a << 24) | (b << 16) | (c << 4) | d
-
-
 def inspect(dll):
     dll = Path(dll).resolve()
     pe = pefile.PE(str(dll), fast_load=False)
     exports = {entry.name.decode("ascii"): entry.address for entry in pe.DIRECTORY_ENTRY_EXPORT.symbols if entry.name}
-    for name in ("SKSEPlugin_Query", "SKSEPlugin_Load", "SKSEPlugin_Version"):
+    for name in ("SKSEPlugin_Query", "SKSEPlugin_Load", "SKSEPlugin_Version", "CLAWPlugin_Edition"):
         if name not in exports:
             raise ValueError(f"Missing export: {name}")
     metadata = pe.get_data(exports["SKSEPlugin_Version"], 0x350)
     if len(metadata) != 0x350 or struct.unpack_from("<I", metadata)[0] != 1:
         raise ValueError("Invalid SKSE metadata layout/version")
+    if (metadata[8:0x108].split(b"\0")[0] != b"CLAWDistribution"
+            or pe.get_data(exports["CLAWPlugin_Edition"], 4) != struct.pack("<I", 3)):
+        raise ValueError("Expected universal CLAWDistribution")
     flags_ex, flags = struct.unpack_from("<II", metadata, 0x304)
     runtimes = list(struct.unpack_from("<16I", metadata, 0x30C))
     minimum = struct.unpack_from("<I", metadata, 0x34C)[0]
-    expected = [(1, 5, 97, 0), (1, 6, 640, 0), (1, 6, 659, 0), (1, 6, 1170, 0),
-                (1, 6, 1179, 0), (1, 7, 104, 0), (1, 4, 15, 0)]
-    if runtimes != [packed(version) for version in expected] + [0] * 9:
-        raise ValueError("Actual DLL metadata does not list exactly the seven candidate versions")
-    if flags_ex != 3 or flags != 0 or minimum != 0:
-        raise ValueError("Unexpected layout/Address Library/minimum-SKSE metadata")
+    if any(runtimes) or flags_ex != 3 or flags != 1 or minimum != 0:
+        raise ValueError("Unexpected runtime, layout or Address Library metadata")
     imports = sorted(entry.dll.decode("ascii") for entry in pe.DIRECTORY_ENTRY_IMPORT)
     if any(name.lower() in {"openvr_api.dll", "skee64.dll", "skeevr.dll"} for name in imports):
         raise ValueError("DLL has an unconditional engine-specific provider/OpenVR import")
     return {"dll": str(dll), "bytes": dll.stat().st_size,
             "sha256": hashlib.sha256(dll.read_bytes()).hexdigest(),
             "machine": hex(pe.FILE_HEADER.Machine), "exports": sorted(exports), "imports": imports,
-            "metadata": {"candidateVersions": [".".join(map(str, version)) for version in expected],
+            "metadata": {"clawEdition": "UNIVERSAL", "compatibleVersionsPacked": runtimes,
                          "versionIndependenceEx": flags_ex, "versionIndependence": flags,
-                         "sharedSKSEMinimum": minimum, "perRuntimeMinimaEnforcedByQueryAndLoad": True},
+                         "minimumSKSEVersionPacked": minimum},
             "dllLoaded": False, "gameStarted": False}
 
 

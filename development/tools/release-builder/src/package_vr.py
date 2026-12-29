@@ -98,11 +98,11 @@ def runtime_metadata(path, core):
     """Check the physical DLL and SKSE exports without loading the plugin."""
     pack.x64_dll(path)
     check_player_assets(path.read_bytes(), core)
-    metadata = open_tools(Path(__file__).with_name("package-distribution.py")).pe_metadata(path)
-    require(metadata == dict(dataVersion=1, pluginName="CLAWDistribution", pluginVersionPacked=15 << 16,
-                             versionIndependenceEx=3, versionIndependence=0,
-                             compatibleVersionsPacked=[0x010400F0] + [0] * 15, minimumSKSEVersionPacked=0),
-            "Expected only the 0.15.0 Skyrim VR 1.4.15 runtime")
+    tools = open_tools(Path(__file__).with_name("package-distribution.py"))
+    metadata = tools.pe_metadata(path)
+    tools.check_edition(metadata, "VR")
+    require(metadata["pluginName"] == "CLAWDistribution" and metadata["pluginVersionPacked"] == 15 << 16,
+            "Expected CLAW 0.15.0 VR")
     return metadata
 
 

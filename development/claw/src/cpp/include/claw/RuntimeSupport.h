@@ -1,40 +1,50 @@
 #pragma once
 #include <SKSE/SKSE.h>
-#include <array>
 #include <cstdint>
+#include <string_view>
+
+#if !defined(ENABLE_SKYRIM_SE) || !defined(ENABLE_SKYRIM_AE) || !defined(ENABLE_SKYRIM_VR) || !defined(HAS_SKYRIM_MULTI_TARGETING)
+#error All CLAW builds use the multi-target CommonLib SDK layout.
+#endif
 
 namespace claw {
-enum class RuntimeFamily { se, ae, vr };
-struct RuntimeTarget {
-    REL::Version game, minimumSKSE;
-    RuntimeFamily family;
-};
-// Candidate load boundaries, independently of the runtime acceptance status.
-inline constexpr std::array runtimeTargets{
-#ifndef CLAW_RUNTIME_VR
-    RuntimeTarget{SKSE::RUNTIME_SSE_1_5_97, {2, 0, 20, 0}, RuntimeFamily::se},
-    RuntimeTarget{SKSE::RUNTIME_SSE_1_6_640, {2, 2, 3, 0}, RuntimeFamily::ae},
-    RuntimeTarget{SKSE::RUNTIME_SSE_1_6_659, {2, 2, 3, 0}, RuntimeFamily::ae},
-    RuntimeTarget{SKSE::RUNTIME_SSE_1_6_1170, {2, 2, 6, 0}, RuntimeFamily::ae},
-    RuntimeTarget{SKSE::RUNTIME_SSE_1_6_1179, {2, 2, 6, 0}, RuntimeFamily::ae},
-    RuntimeTarget{SKSE::RUNTIME_SSE_1_7_104, {2, 3, 1, 0}, RuntimeFamily::ae},
-#endif
-#ifndef CLAW_RUNTIME_SE
-    RuntimeTarget{SKSE::RUNTIME_VR_1_4_15, {2, 0, 12, 0}, RuntimeFamily::vr}
-#endif
-};
-inline constexpr const RuntimeTarget* runtimeTarget(REL::Version game, std::uint32_t skse, bool editor = false) {
-    if (!editor) for (const auto& target : runtimeTargets)
-        if (game == target.game && skse >= target.minimumSKSE.pack()) return &target;
-    return nullptr;
+// Exported as CLAWPlugin_Edition for the packer. SE includes AE and GOG.
+enum class Edition : std::uint32_t { se = 1, vr = 2, universal = 3 };
+
+constexpr SKSE::PluginVersionData pluginVersion(std::string_view name, REL::Version number) {
+    SKSE::PluginVersionData version{};
+    version.PluginVersion(number);
+    version.PluginName(name);
+    version.AuthorName("CLAW contributors");
+    version.UsesAddressLibrary();
+    version.UsesNoStructs();  // CommonLib selects both sides of the 1.6.629 layout change.
+    return version;
 }
-inline constexpr const RuntimeTarget* runtimeTargetFromQuery(REL::Version game, std::uint32_t skse, bool editor = false) {
-    // SKSEVR 2.0.12 MAKE_EXE_VR_VERSION encodes 1.4.15 as 0x010400F1:
-    // its final nibble is the VR subtype, not the executable's file build.
-    // CommonLib preserves that nibble in QueryInterface::RuntimeVersion(),
-    // while its canonical RUNTIME_VR_1_4_15 and Module file version use build0.
-    // Normalize only this exact ABI encoding; unknown versions/subtypes refuse.
-    if (game == REL::Version{1, 4, 15, 1}) game = SKSE::RUNTIME_VR_1_4_15;
-    return runtimeTarget(game, skse, editor);
+
+// Query runs before CommonLib initializes. Mirror Module::load_version's VR
+// family split. The low nibble is a subtype, shared by SKSEVR and flat GOG.
+constexpr bool isVR(REL::Version game) {
+    return game.minor() == SKSE::RUNTIME_LATEST_VR.minor();
 }
+
+inline bool acceptsQuery(const SKSE::QueryInterface* host, Edition target) {
+    if (!host || host->IsEditor()) return false;
+    const auto game = host->RuntimeVersion();
+    if (!game.major()) return false;
+    // VR accepts the canonical file version and MAKE_EXE_VR_VERSION.
+    if (isVR(game)) return game.build() <= 1 && target != Edition::se;
+    // Early SKSEVR also used subtype 1 before CommonLib's VR family.
+    // Its relocations cannot be served by the SDK's flat path.
+    if (game.build() == 1 && game.minor() < SKSE::RUNTIME_LATEST_VR.minor()) return false;
+    // Flat SKSE encodes Bethesda, GOG and Epic as 0, 1 and 2.
+    return game.build() <= 2 && target != Edition::vr;
 }
+
+inline bool acceptsLoad(const SKSE::LoadInterface* host, Edition target) {
+    if (!acceptsQuery(host, target)) return false;
+    // CommonLib calls these unconditionally in SKSE::Init.
+    const auto* api = reinterpret_cast<const SKSE::Impl::SKSEInterface*>(host);
+    if (!api->QueryInterface || !api->GetPluginHandle || !api->GetReleaseIndex) return false;
+    return isVR(host->RuntimeVersion()) ? REL::Module::IsVR() : REL::Module::IsSE() || REL::Module::IsAE();
+}
+} // namespace claw

@@ -156,38 +156,53 @@ def pe_metadata(path):
         _, _, _, _, _, _, functions, names, function_table, name_table, ordinal_table = fields
         if not 0 < functions <= 4096 or names > functions:
             raise ValueError("Malformed native PE exports")
-        export_names = []
+        exports = {}
         for index in range(names):
             name_rva, = unpack("<I", offset(name_table) + index * 4)
             name_start = offset(name_rva)
             name_end = data.find(b"\0", name_start, name_start + 256)
             if name_end < 0:
                 raise ValueError("Malformed native PE export name")
-            export_names.append(data[name_start:name_end])
-        if not {b"SKSEPlugin_Query", b"SKSEPlugin_Load"}.issubset(export_names):
-            raise ValueError("Native DLL lacks SKSE Query/Load exports")
-        for index, name in enumerate(export_names):
-            if name != b"SKSEPlugin_Version":
+            name = data[name_start:name_end]
+            if name not in {b"SKSEPlugin_Query", b"SKSEPlugin_Load", b"SKSEPlugin_Version", b"CLAWPlugin_Edition"}:
                 continue
+            if name in exports:
+                raise ValueError("Duplicate native plugin export")
             ordinal, = unpack("<H", offset(ordinal_table) + index * 2)
             if ordinal >= functions:
                 raise ValueError("Malformed native PE export ordinal")
             target, = unpack("<I", offset(function_table) + ordinal * 4)
-            if export_rva <= target < export_rva + export_size:
-                raise ValueError("SKSE metadata cannot be a forwarded export")
-            start = offset(target)
-            raw = data[start:start + 0x350]
-            if len(raw) != 0x350:
-                raise ValueError("Truncated SKSE metadata")
-            return {"dataVersion": unpack("<I", start)[0], "pluginVersionPacked": unpack("<I", start + 4)[0],
-                    "pluginName": raw[8:0x108].split(b"\0")[0].decode("utf-8"),
-                    "versionIndependenceEx": unpack("<I", start + 0x304)[0],
-                    "versionIndependence": unpack("<I", start + 0x308)[0],
-                    "compatibleVersionsPacked": list(unpack("<16I", start + 0x30c)),
-                    "minimumSKSEVersionPacked": unpack("<I", start + 0x34c)[0]}
-        return None
+            if not target or export_rva <= target < export_rva + export_size:
+                raise ValueError("Missing or forwarded native plugin export")
+            exports[name] = offset(target)
+        if not {b"SKSEPlugin_Query", b"SKSEPlugin_Load"}.issubset(exports):
+            raise ValueError("Native DLL lacks SKSE Query/Load exports")
+        if b"SKSEPlugin_Version" not in exports:
+            return None  # Legacy Query-only receipt.
+        start = exports[b"SKSEPlugin_Version"]
+        raw = data[start:start + 0x350]
+        if len(raw) != 0x350:
+            raise ValueError("Truncated SKSE metadata")
+        result = {"dataVersion": unpack("<I", start)[0], "pluginVersionPacked": unpack("<I", start + 4)[0],
+                  "pluginName": raw[8:0x108].split(b"\0")[0].decode("utf-8"),
+                  "versionIndependenceEx": unpack("<I", start + 0x304)[0],
+                  "versionIndependence": unpack("<I", start + 0x308)[0],
+                  "compatibleVersionsPacked": list(unpack("<16I", start + 0x30c)),
+                  "minimumSKSEVersionPacked": unpack("<I", start + 0x34c)[0]}
+        if b"CLAWPlugin_Edition" in exports:
+            code, = unpack("<I", exports[b"CLAWPlugin_Edition"])
+            result["clawEdition"] = {1: "SE", 2: "VR", 3: "UNIVERSAL"}.get(code)
+        return result
     except (struct.error, UnicodeError, IndexError) as error:
         raise ValueError("Malformed native PE metadata") from error
+
+
+def check_edition(record, edition):
+    """The SKSE version table is empty in every current build, including UNIVERSAL."""
+    if (not record or record.get("clawEdition") != edition or record["dataVersion"] != 1
+            or record["versionIndependenceEx"] != 3 or record["versionIndependence"] != 1
+            or record["compatibleVersionsPacked"] != [0] * 16 or record["minimumSKSEVersionPacked"] != 0):
+        raise ValueError(f"Expected {edition} DLL with Address Library and no game/SKSE version pins")
 
 
 def linked_document(link, sha):

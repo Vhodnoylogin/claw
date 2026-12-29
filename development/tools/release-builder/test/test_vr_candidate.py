@@ -1,6 +1,7 @@
 """Check the actual release XML generator and both fixed-profile projections."""
 import json
 from pathlib import Path
+from runpy import run_path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -135,6 +136,19 @@ class FixedProfileCandidate(unittest.TestCase):
         config.find(".//plugin/typeDescriptor/type").set("name", "Recommended")
         with self.assertRaisesRegex(ValueError, "player choice"):
             rc.project(config, info, members, runtime_sha=runtime)
+
+    def test_only_vr_dll_matches_the_overlay_even_with_identical_player_pins(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["current_dll"]
+        pins = b"\0".join(pin.encode() for pin in rc.resource_pins(vr.MOTION_CORE).values())
+        with TemporaryDirectory() as folder:
+            dll = Path(folder) / "CLAWDistribution.dll"
+            dll.write_bytes(fixture(edition=2) + pins)
+            self.assertEqual(rc.runtime_metadata(dll, vr.MOTION_CORE)["clawEdition"], "VR")
+            for change in (dict(edition=1), dict(edition=3), dict(edition=None), dict(flags=0),
+                           dict(version=0x010400F0), dict(plugin=14 << 16), dict(name="Other")):
+                dll.write_bytes(fixture(**({"edition": 2} | change)) + pins)
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Expected"):
+                    rc.runtime_metadata(dll, vr.MOTION_CORE)
 
     def test_player_mesh_pins_agree_across_installation_runtime_and_contacts(self):
         recipe = json.loads((vr.ROOT.parent / "claw vr/resources/contact-support.json").read_bytes())

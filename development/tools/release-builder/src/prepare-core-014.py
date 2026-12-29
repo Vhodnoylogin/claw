@@ -168,7 +168,7 @@ def check_reader_sources(folder):
     source = Path(inputs["Source"]).parent.parent
     for name in ("stock-fsmp/Plugin.cpp", "stock-fsmp/FsmpOwnership.h", "stock-fsmp/RoutePins.inc",
                  "stock-fsmp/upstream/PluginAPI.h", "src/StockFsmpWriteAdmission.cpp",
-                 "include/claw/StockFsmpWriteAdmission.h"):
+                 "include/claw/StockFsmpWriteAdmission.h", "include/claw/RuntimeSupport.h"):
         core.require(core.content(source / name) == core.content(CPP / name),
                      f"Reader source differs from this checkout: {name}")
 

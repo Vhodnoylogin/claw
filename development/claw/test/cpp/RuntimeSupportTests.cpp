@@ -1,64 +1,130 @@
 #include <RE/Skyrim.h>
 #include <SKSE/SKSE.h>
+#include <REX/W32/KERNEL32.h>
 #include "claw/RuntimeSupport.h"
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 
-int main() {
-    try {
-        auto require = [](bool value, const char* message) { if (!value) throw std::runtime_error(message); };
-        std::uint32_t families{};
-        for (const auto& target : claw::runtimeTargets) {
-            require(claw::runtimeTarget(target.game, target.minimumSKSE.pack()) == &target, "supported runtime/minimum refused");
-            require(!claw::runtimeTarget(target.game, target.minimumSKSE.pack() - 1), "older SKSE accepted");
-            require(!claw::runtimeTarget(target.game, target.minimumSKSE.pack(), true), "editor accepted");
-            families |= 1U << static_cast<unsigned>(target.family);
+namespace {
+void require(bool value, const char* message) {
+    if (!value) throw std::runtime_error(message);
+}
+
+using Query = bool (*)(const SKSE::QueryInterface*, SKSE::PluginInfo*);
+using Load = bool (*)(const SKSE::LoadInterface*);
+
+// Exercise the SDK's versioned and VR-specific accessor paths on test data.
+// No game objects or external function addresses are fabricated.
+void checkLayouts() {
+    struct Fields { unsigned first = 11, second = 22; } fields;
+    constexpr auto first = offsetof(Fields, first), second = offsetof(Fields, second);
+    const auto simulate = [&](REL::Version game, unsigned id, unsigned member) {
+        require(REL::Module::mock(game), "cannot prepare SDK test runtime");
+        require(REL::RelocationID(1, 2, 3).id() == id, "relocation family");
+        require(REL::RelocateMemberIfNewer<unsigned>(SKSE::RUNTIME_SSE_1_6_629, &fields, first, second)
+                == member, "pre/post-629 layout");
+        require(REL::RelocateMember<unsigned>(&fields, first, second) == (id == 3 ? 22 : 11), "VR layout");
+        SKSE::Impl::SKSEInterface api{};
+        api.QueryInterface = [](std::uint32_t) -> void* { return nullptr; };
+        api.GetPluginHandle = [] { return 1U; };
+        api.GetReleaseIndex = [] { return 0U; };
+        const auto* host = reinterpret_cast<const SKSE::LoadInterface*>(&api);
+        for (auto packed : {0x010400F1U, 0x010649B1U}) {
+            api.runtimeVersion = packed;
+            const bool vr = packed == 0x010400F1U;
+            require(claw::acceptsLoad(host, claw::Edition::universal) == (vr == (id == 3)), "host/module mismatch");
+            require(!claw::acceptsLoad(host, vr ? claw::Edition::se : claw::Edition::vr), "wrong DLL family");
         }
-#ifdef CLAW_RUNTIME_SE
-        require(families == 3 && claw::runtimeTargets.size() == 6, "wrong SE runtime policy");
-        require(!claw::runtimeTarget(SKSE::RUNTIME_VR_1_4_15, 0xffffffff), "SE admitted VR");
+        api.runtimeVersion = id == 3 ? 0x010400F1U : game.pack();
+        const auto missing = [&](auto member) {
+            auto incomplete = api;
+            incomplete.*member = nullptr;
+            require(!claw::acceptsLoad(reinterpret_cast<const SKSE::LoadInterface*>(&incomplete),
+                                       claw::Edition::universal), "missing CommonLib callback");
+        };
+        missing(&SKSE::Impl::SKSEInterface::QueryInterface);
+        missing(&SKSE::Impl::SKSEInterface::GetPluginHandle);
+        missing(&SKSE::Impl::SKSEInterface::GetReleaseIndex);
+    };
+    simulate({1, 5, 97, 0}, 1, 11);
+    simulate({1, 6, 353, 0}, 2, 11);
+    simulate({1, 6, 629, 0}, 2, 22);
+    simulate({1, 6, 1130, 0}, 2, 22);
+    simulate({1, 7, 104, 0}, 2, 22);
+    simulate({1, 4, 15, 0}, 3, 11);
+    REL::Module::reset();
+}
+
+void check(REX::W32::HMODULE dll, bool reader) {
+    const auto symbol = [dll](const char* name) {
+        auto* address = REX::W32::GetProcAddress(dll, name);
+        require(address != nullptr, name);
+        return address;
+    };
+    const auto query = reinterpret_cast<Query>(symbol("SKSEPlugin_Query"));
+    const auto load = reinterpret_cast<Load>(symbol("SKSEPlugin_Load"));
+    const auto& version = *static_cast<const SKSE::PluginVersionData*>(symbol("SKSEPlugin_Version"));
+    const auto edition = *static_cast<const std::uint32_t*>(symbol("CLAWPlugin_Edition"));
+#if defined(CLAW_RUNTIME_SE)
+    constexpr unsigned expected = 1;
 #elif defined(CLAW_RUNTIME_VR)
-        require(families == 4 && claw::runtimeTargets.size() == 1, "wrong VR runtime policy");
-        for (const auto se : {SKSE::RUNTIME_SSE_1_5_97, SKSE::RUNTIME_SSE_1_6_640, SKSE::RUNTIME_SSE_1_6_659,
-                              SKSE::RUNTIME_SSE_1_6_1170, SKSE::RUNTIME_SSE_1_6_1179, SKSE::RUNTIME_SSE_1_7_104})
-            require(!claw::runtimeTargetFromQuery(se, 0xffffffff), "VR admitted a flat-screen runtime");
+    constexpr unsigned expected = 2;
 #else
-        require(families == 7 && claw::runtimeTargets.size() == 7, "not all three runtime families covered");
+    constexpr unsigned expected = 3;
 #endif
-        require(!claw::runtimeTarget(REL::Version{1, 7, 105, 0}, 0xffffffff), "unknown future runtime accepted");
-        require(!claw::runtimeTarget(REL::Version{1, 4, 16, 0}, 0xffffffff), "unknown VR accepted");
-        // Actual SKSEVR 2.0.12 ABI prefix from PluginManager's SKSEInterface,
-        // decoded through the pinned CommonLib QueryInterface getters.
-        SKSE::Impl::SKSEInterface vrProbe{};
-        vrProbe.skseVersion = 0x020000C0;  // MAKE_EXE_VERSION(2, 0, 12)
-        vrProbe.runtimeVersion = 0x010400F1;  // MAKE_EXE_VR_VERSION(1, 4, 15)
-        const auto* query = reinterpret_cast<const SKSE::QueryInterface*>(&vrProbe);
-        auto fromQuery = [&] { return claw::runtimeTargetFromQuery(query->RuntimeVersion(), query->SKSEVersion(), query->IsEditor()); };
-        require(query->RuntimeVersion() == REL::Version{1, 4, 15, 1}, "actual VR query subtype not reproduced");
-        require(query->SKSEVersion() == REL::Version{2, 0, 12, 0}.pack(), "actual VR SKSE minimum encoding differs");
-        require(!claw::runtimeTarget(query->RuntimeVersion(), query->SKSEVersion()), "canonical policy unexpectedly accepts query subtype");
-        const auto* vrTarget = fromQuery();
-#ifdef CLAW_RUNTIME_SE
-        require(!vrTarget, "SE admitted SKSEVR query subtype");
-#else
-        require(vrTarget && vrTarget->family == claw::RuntimeFamily::vr && vrTarget->game == SKSE::RUNTIME_VR_1_4_15,
-            "actual SKSEVR query ABI refused or canonical module boundary changed");
-#endif
-        vrProbe.skseVersion = 0x020000B0;
-        require(!fromQuery(), "VR query alias bypassed SKSE minimum");
-        vrProbe.skseVersion = 0x020000C0; vrProbe.isEditor = 1;
-        require(!fromQuery(), "VR query alias admitted editor");
-        vrProbe.isEditor = 0;
-        for (const auto unknown : {0x010400F2U, 0x01040101U, 0x01050611U, 0x01070681U}) {
-            vrProbe.runtimeVersion = unknown;
-            require(!fromQuery(), "unknown subtype/future query runtime accepted");
+    require(edition == (reader ? 1 : expected), "wrong edition marker");
+    require(version.dataVersion == 1 && version.GetPluginName() ==
+        (reader ? "CLAWStockFsmpMatrixReader" : "CLAWDistribution"), "plugin identity changed");
+    require(version.pluginVersion == (reader ? 4U << 4 : REL::Version{
+        CLAW_VERSION_MAJOR, CLAW_VERSION_MINOR, CLAW_VERSION_PATCH, 0}.pack()), "plugin version");
+    require(version.versionIndependenceEx == 3 && version.versionIndependence == 1, "Address Library/layout metadata");
+    require(version.xseMinimum == 0 && std::ranges::all_of(version.compatibleVersions,
+        [](auto v) { return v == 0; }), "unexpected runtime or SKSE pin");
+
+    SKSE::PluginInfo info{};
+    SKSE::Impl::SKSEInterface api{};
+    const auto* host = reinterpret_cast<const SKSE::LoadInterface*>(&api);
+    require(!query(nullptr, &info) && !load(nullptr), "null host");
+    const auto probe = [&](std::uint32_t game, bool accepted) {
+        api.runtimeVersion = game;
+        for (auto skse : {0x020000B0U, 0x020000C0U, 0x02030010U}) {
+            api.skseVersion = skse;
+            info = {};
+            require(!query(host, nullptr), "null output");
+            require(query(host, &info) == accepted, "edition/subtype or SKSE gate");
+            if (accepted) {
+                require(info.infoVersion == 1 && info.name && info.name == version.GetPluginName(), "Query identity");
+                require(info.version == (reader ? 4 : edition == 2 ? version.pluginVersion : 1), "legacy Query version");
+            }
+            // Never try to initialize the game in this process.
+            require(!load(host), "missing host functions");
+            api.isEditor = 1;
+            require(!query(host, &info) && !load(host), "Creation Kit");
+            api.isEditor = 0;
         }
-        // Both exported metadata and Query/Load use the same source policy.
-        SKSE::PluginVersionData metadata;
-        for (std::size_t index = 0; index < claw::runtimeTargets.size(); ++index)
-            metadata.compatibleVersions[index] = claw::runtimeTargets[index].game.pack();
-        require(metadata.compatibleVersions[claw::runtimeTargets.size()] == 0, "metadata list unterminated");
-        std::cout << "Runtime policy passed for " << claw::runtimeTargets.size() << " versions\n";
+    };
+    for (auto game : {0x01050610U, 0x01061610U, 0x01062800U, 0x01062931U, 0x01062A62U,
+                      0x010646A0U, 0x01064920U, 0x010649B1U, 0x01070680U, 0x01070690U})
+        probe(game, edition != 2); // Includes 1.6.353, 1.6.1130, GOG, Epic and an unlisted patch.
+    for (auto game : {0x010400F0U, 0x010400F1U, 0x01040101U})
+        probe(game, edition != 1); // Canonical VR, actual SKSEVR subtype and another patch.
+    // SKSEVR 1.3.59/64 use subtype 1 but predate the SDK's VR family.
+    for (auto game : {0U, 0x010303B1U, 0x01030401U, 0x010400F2U, 0x0106492FU}) probe(game, false);
+}
+} // namespace
+
+int wmain(int argc, wchar_t** argv) {
+    try {
+        const bool reader = argc == 3 && std::wstring_view(argv[2]) == L"--reader";
+        require(argc == 2 || reader, "usage: claw-runtime-tests <DLL> [--reader]");
+        checkLayouts();
+        const auto dll = REX::W32::LoadLibraryW(argv[1]);
+        require(dll != nullptr, "cannot load plugin DLL");
+        check(dll, reader);
+        require(REX::W32::FreeLibrary(dll), "cannot unload plugin DLL");
+        std::cout << "Real DLL metadata, synthetic Query and negative Load passed\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

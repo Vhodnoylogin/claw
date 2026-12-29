@@ -1,5 +1,10 @@
 # CLAW stock FSMP anatomy reader
 
+For 0.15.0 the reader shares the [SE loader checks](../../../../docs/core/universal-runtime.md)
+with the main DLL. Use SKSE and Address Library for the installed game.
+The offsets in `FsmpOwnership.h` refer to the verified FSMP images.
+Changing the Skyrim patch does not authorize a different solver layout.
+
 The companion uses the public FSMP PostStep callback with the exact Windows images listed in `FSMP-4.1.1-ABI.json` (stable) and `FSMP-4.2.0-beta.2-ABI.json` (public preview). It verifies each solver body's current Skyrim node and skeleton identity before carrying the solution to the playable werewolf's skinned model. The [0.14.0 SE package](../../../../docs/tests/se-gravity.md) offers breast and abdomen gravity separately. Older tail routes remain in the reader for historical configurations. The stock provider remains a separate download.
 
 Build in the x64 Visual Studio 18 native tools environment with Python 3.12 and the SDK inputs pinned in `BUILD-RECIPE.json`, `BULLET-HEADERS.json` and `UPSTREAM.json`. Run `python build.py --recipe BUILD-RECIPE.json --bullet-closure BULLET-HEADERS.json --msvc-bin PATH --commonlib-tree PATH --commonlib-lib FILE --dependency-prefix PATH --bullet-headers PATH --out NEW_FOLDER` with the pinned inputs. The build leaves the input tree intact and writes logs, the DLL and its digest to the new output folder. `RoutePins.inc` describes the tested companion data routes in the CLAW archive.

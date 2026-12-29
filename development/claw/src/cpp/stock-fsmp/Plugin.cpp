@@ -2,6 +2,7 @@
 #include <SKSE/SKSE.h>
 #include <PluginAPI.h>
 #include "FsmpOwnership.h"
+#include "RuntimeSupport.h"
 #include "StockFsmpWriteAdmission.h"
 #include <BulletDynamics/Dynamics/btRigidBody.h>
 #include <BulletDynamics/ConstraintSolver/btTypedConstraint.h>
@@ -1079,36 +1080,23 @@ void skseMessage(SKSE::MessagingInterface::Message* msg)
     }
 }
 
-bool supported(const SKSE::QueryInterface* s)
-{
-    return s && !s->IsEditor() && s->RuntimeVersion() == SKSE::RUNTIME_SSE_1_7_104 &&
-           s->SKSEVersion() >= REL::Version{2, 3, 1, 0}.pack();
-}
 }  // namespace
 
-extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Version = [] {
-    SKSE::PluginVersionData v;
-    v.PluginVersion({0, 0, 4, 0});
-    v.PluginName(name);
-    v.AuthorName("CLAW contributors");
-    v.versionIndependenceEx = SKSE::PluginVersionData::kVersionIndependentEx_AddressLibraryV5;
-    v.compatibleVersions[0] = SKSE::RUNTIME_SSE_1_7_104.pack();
-    v.MinimumRequiredXSEVersion({2, 3, 1, 0});
-    return v;
-}();
+SKSE_EXPORT constexpr auto CLAWPlugin_Edition = claw::Edition::se;
+SKSE_PLUGIN_VERSION = claw::pluginVersion(name, {0, 0, 4, 0});
 
-extern "C" __declspec(dllexport) bool SKSEPlugin_Query(const SKSE::QueryInterface* s, SKSE::PluginInfo* info)
+SKSE_PLUGIN_QUERY(const SKSE::QueryInterface* s, SKSE::PluginInfo* info)
 {
-    if (!info) return false;
+    if (!info || !claw::acceptsQuery(s, CLAWPlugin_Edition)) return false;
     info->infoVersion = SKSE::PluginInfo::kVersion;
     info->name = name.data();
     info->version = 4;
-    return supported(s);
+    return true;
 }
 
-extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface* s)
+SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* s)
 {
-    if (!supported(s)) return false;
+    if (!claw::acceptsLoad(s, CLAWPlugin_Edition)) return false;
     try {
         SKSE::Init(s, {.log = false});
         const auto logs = SKSE::log::log_directory();
@@ -1116,7 +1104,8 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
         if (!logs || !tasks || !SKSE::GetMessagingInterface()) return false;
         state.log.open(*logs / "CLAWStockFsmpMatrixReader.log", std::ios::trunc);
         if (!state.log) return false;
-        state.log << "SE 1.7.104 local carry via pinned FSMP public PostStep" << std::endl;
+        state.log << "SE " << REL::Module::get().version().string()
+                  << " local carry via pinned FSMP public PostStep" << std::endl;
         return SKSE::GetMessagingInterface()->RegisterListener(skseMessage);
     } catch (...) {
         return false;

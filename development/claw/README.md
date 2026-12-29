@@ -18,6 +18,9 @@ Tail motion, CBPC and VR are outside this package.
 The **0.15.0 SE preview** reduces breast and belly bounce after a sudden
 movement while keeping the same resting sag settings. You can still
 choose either effect, both or neither in the installer.
+Use SKSE and Address Library for your installed game. The new DLL checks
+the edition and available interfaces. The optional effects still need a
+supported Faster HDT-SMP build. See [compatibility](../docs/core/universal-runtime.md).
 [See the motion checks](../docs/tests/se-gravity.md#0150-vertical-damping).
 
 Every matrix explicitly reads `$actor.weight`, independently of the already
