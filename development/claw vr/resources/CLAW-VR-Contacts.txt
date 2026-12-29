@@ -1,0 +1,48 @@
+CLAW VR Contacts for 0.15.0
+
+This optional add-on lets CBPC register hand contact on a werewolf's body.
+It supports your first-person body and nearby werewolves. Your other mods
+decide how to use contact events. It adds no vibration, grabbing or bounce.
+
+Use a separate Skyrim VR 1.4.15 profile. Back up your save in human form.
+Start with a working CLAW VR Body setup. Close the game and install stock
+CBPC 1.7.2 VR. Keep the matching CLAW core with both SE motion options off.
+Install VR Contacts after VR Body, CBPC and XP32. Enable CLAW - Physics.esp.
+Let this package win CLAWDistribution.dll and the werewolf skeleton.
+Never combine its scripts, settings, skeleton or DLL with an older version.
+Changes to the provider, settings or body files can disable contact.
+
+Only human-form saves with a complete player reservation or no reservation
+were tested for resuming. Use a fresh profile or return to a save made
+before installing this optional add-on if you remove it. Keep VR Body enabled
+so its VR-only DLL becomes active again. Do not use the SE DLL in Skyrim VR.
+
+Uses the XP32 Maximum Skeleton Special Extended werewolf skeleton by
+Groovtama with added CLAW contact nodes. CBPC and XP32 are separate mods.
+https://github.com/Vhodnoylogin/claw
+
+XP32 Maximum Skeleton Special Extended 5.06
+https://www.nexusmods.com/skyrimspecialedition/mods/1988
+License supplied with the original werewolf skeleton
+
+MIT License
+
+Copyright (c) 2018 Groovman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

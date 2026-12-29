@@ -1,0 +1,341 @@
+"""Build a disposable VR player scenario for Autotest. Never starts MO2 or the game."""
+import argparse
+import json
+import re
+import sys
+from math import cos, isfinite, radians, sin
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'contacts'))
+from contact_scene import frame as wand_frame, listener, wand_positions
+
+PLAYER = {'form': '0x00000014'}
+PLAYER_BASE = {'form': '0x00000007'}
+NORD, WOLF = '0x00013746', '0x000CDD84'
+INITIALIZER, TIMER = {'form': '0x0004B2D9'}, {'form': '0x0002BA16'}
+GEAR = {'form': '0x000CDD86'}
+NODES = ['NPC Root [Root]', 'NPC Head [Head]', 'NPC Neck [Neck]', 'NPC Spine2 [Spn2]',
+         'NPC L Hand [LHnd]', 'NPC R Hand [RHnd]', 'NPC L Hand [XHnd]', 'NPC L Clavicle [XClv]', 'SHIELD']
+# One deliberate input key. The distribution plugin owns the output key.
+INPUTS = {
+    'female': ('CLAW.3BA.2.48.Geometry1', 'Breasts', 0.25, 'CLAWTorsoBreastSize'),
+    'male': ('CLAW.HIMBO.5.8.Geometry1', 'ArmsSide', 0.5, 'CLAWArmGirth'),
+}
+KEY = 'CLAW.AdapterTest'
+OWNER = 'CLAW.Distribution'
+DIRECTIONS = (('forward', 0, 23), ('down', 25, 23), ('level', 0, 20))
+LOOKS = {'up': (-35, 0), 'left': (0, 55), 'right': (0, -55), 'deep': (60, 0), 'feet': (75, 0)}
+RETURN_SAMPLES = 24
+PROBES = {'body': [0, 700, 951, 9980, 12681], 'fur_arms': [0, 23, 524, 1055]}
+GEOMETRY_VERSION = '1.1.1'
+
+
+def directions(sweep):
+    if not sweep:
+        return DIRECTIONS
+    turns = tuple((name, pitch, 23) for name, (pitch, _) in LOOKS.items())
+    return DIRECTIONS[:2] + turns + DIRECTIONS[2:]
+
+
+def step(name, tool, args, checks, **options):
+    return {'name': name, 'tool': tool, 'args': args, 'assert': [
+        {'path': field, 'equals': value} for field, value in checks.items()], **options}
+
+
+def call(name, script, function, *args, target=None, expected=None, wait=0):
+    command = dict(action='call', script=script, function=function, args=list(args), timeoutMs=6000)
+    if target:
+        command['self'] = target
+    checks = {'called': True}
+    if expected is not None:
+        checks['returned.formId' if function == 'GetRace' else 'returned'] = expected
+    return step(name, 'papyrus', command, checks, timeout=wait or 20,
+                **({'poll': True, 'guardWorld': True} if wait else {}))
+
+
+def claw(name, function, *args, **checks):
+    return call(name, 'CLAWDistributionNative', function, PLAYER, *args, **checks)
+
+
+def geometry(name, selection=None):
+    checks = {'result.actor.form': 20, 'result.truncated': False}
+    if selection is None:
+        selection = {'nodes': NODES}
+        checks['result.geometry.status'] = 'inventory'
+    request = dict(targetFormId=20, selection=selection)
+    args = dict(extension='autotest.geometry', version=GEOMETRY_VERSION, operation='sample', request=request)
+    row = step(name, 'test-extension', args, checks, timeout=20)
+    row['assert'].append({'path': 'result.actor.runtimeHandle', 'min': 1})
+    return row
+
+
+def driver_ok(name):
+    return step(name, 'driver', {'action': 'status'}, {
+        'acknowledgedByDriver': True, 'protocolVersion': 2, 'rolesUpdated': 7, 'errorRoles': 0, 'expired': False,
+    }, poll=True, timeout=8)
+
+
+def tracked(name):
+    return step(name, 'input', {'action': 'observe', 'device': 'vrTrackedSet'},
+                {f'frame.{device}.valid': True for device in ('hmd', 'left', 'right')})
+
+
+def gaze(angle, seq, turn=None):
+    def device(x, y, z, pitch=0, yaw=0):
+        c, s = cos(radians(pitch)), sin(radians(pitch))
+        a, b = cos(radians(yaw)), sin(radians(yaw))
+        first = [a, -b*s, b*c] if yaw else [1, 0, 0]
+        last = [-b, -a*s, a*c] if yaw else [0, -s, c]
+        return dict(controller=dict(axes=[[0, 0]] * 5, pressed=0, touched=0),
+                    matrix=[*first, x, 0, c, s, y, *last, z])
+
+    label = turn or angle
+    yaw = LOOKS[turn][1] if turn else 0
+    frame = dict(hmd=device(0, 1.65, 0, angle, yaw), left=device(-0.3, 1.2, -0.35),
+                 right=device(0.3, 1.2, -0.35), originCode=1, seq=seq, tMs=0)
+    yield step(f'gaze {label}', 'driver', dict(action='publish', frame=frame, holdSeconds=22),
+               {'published': True}, timeout=24)
+    yield driver_ok(f'ack {label}')
+
+
+def settings(prefix, view):
+    for key, value in zip(('headInFrontDistance', 'headAboveDistance'), view or (10., 13.), strict=True):
+        yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
+
+
+def checkpoint(action, checks, timeout):
+    request = dict(action=action, scope='owned-disposable-profile', saveTag='claw-nord')
+    return step(action, 'platform', dict(operation='input.perform', request=request), checks, timeout=timeout)
+
+
+def settled(name, minimum):
+    row = step(name, 'inspect', {'kind': 'scene'}, {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+               poll=True, guardWorld=True, timeout=100)
+    row['assert'].append({'path': 'daysPassed', 'min': minimum})
+    return row
+
+
+def first_cycle(sex):
+    channel = INPUTS[sex][3]
+    for row in activate(sex):
+        yield dict(row, name='first ' + row['name'])
+    yield claw('first morph', 'GetOwnMorph', channel)
+    yield call('first applied', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER)
+    # The initial rig is still settling. Keep reading the native lifecycle
+    # while waiting for the same observation window as a normal first hold.
+    yield settled('first contact window', .354)
+    for i in range(len(DIRECTIONS)):
+        yield claw(f'first active {i}', 'GetStatus', expected=2, wait=8)
+        yield call(f'first bank {i}', 'CLAWContactReadback', 'Read', 0, 0.2)
+    yield call('first timer', 'Quest', 'IsRunning', target=TIMER, expected=True)
+    yield call('first Nord', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=180)
+    yield claw('first back', 'GetStatus', expected=5, wait=30)
+    yield call('first cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
+    # The normal timer can still be running when the Nord race first returns.
+    yield call('first bank restored', 'CLAWContactReadback', 'Read', 0, 3.0)
+    yield call('first expiry', 'Quest', 'IsRunning', target=TIMER, expected=False)
+
+
+def before_reload(sex, timing):
+    """Save a human. No live handle or geometry crosses the load."""
+    key = (PLAYER, INPUTS[sex][1], KEY)
+    if timing == 'before':
+        yield settled('fresh world settled', .3503)
+        yield call('fresh human bank', 'CLAWContactReadback', 'Read', 0, 0.2)
+    else:
+        yield from first_cycle(sex)
+    yield checkpoint('save_game', {'save.completed': True, 'save.ownedByAttempt': True,
+                                   'save.cell.editorId': 'RealmLorkhan'}, 60)
+    yield call('clear checkpoint input', 'NiOverride', 'ClearBodyMorph', *key)
+    yield call('checkpoint input absent', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
+    yield checkpoint('load_game', {'lifecycle.worldReady': True, 'lifecycle.pidChanged': False,
+                                   'lifecycle.generationChanged': True, 'lifecycle.oldReferenceTagsInvalidated': True,
+                                   'lifecycle.destinationCell.editorId': 'RealmLorkhan'}, 120)
+    yield from loaded_human(sex)
+
+
+def loaded_human(sex):
+    family, source, value, channel = INPUTS[sex]
+    yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
+    yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
+    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY, expected=value)
+    yield claw('reloaded family', 'GetMorphFamily', expected=family)
+    yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
+    yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
+
+
+def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None):
+    if reload and not contacts:
+        raise ValueError('The checkpoint scenario requires contacts')
+    family, source, value, _ = INPUTS[sex]
+    key = (PLAYER, source, KEY)
+    yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
+               {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, timeout=8)
+    yield driver_ok('driver ready')
+    yield tracked('tracked devices')
+    yield call('race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+    if pinned:
+        # Inspect the previous build's save before any script can seed it again.
+        yield from loaded_human(sex)
+    else:
+        yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
+        yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
+        yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
+        yield claw('bound', 'GetStatus', expected=5, wait=30)
+        yield claw('refresh', 'Refresh', expected=True)
+        yield claw('human', 'GetStatus', expected=5, wait=30)
+        yield claw('family', 'GetMorphFamily', expected=family)
+    yield claw('human-error', 'GetLastError', expected='')
+    yield from settings('before ', view)
+    if reload and not pinned:
+        yield from before_reload(sex, reload)
+    yield geometry('human meshes')
+    yield from activate(sex)
+    if view:
+        yield from settings('active ', view)
+    yield from observe(sex, contacts, touch, sweep, view)
+
+
+def activate(sex):
+    # A new-game quest can still be starting when the world first becomes readable.
+    yield settled('initial world settled', .3503)
+    yield call('initializer-stage', 'Quest', 'GetCurrentStageID', target=INITIALIZER, expected=1)
+    yield call('initializer-active', 'Quest', 'IsRunning', target=INITIALIZER, expected=True)
+    for control in ('IsDead', 'IsInCombat', 'IsOnMount'):
+        yield call(control, 'Actor', control, target=PLAYER, expected=False)
+    yield call('ordinary-beast-form', 'Spell', 'Cast', PLAYER, None, target={'form': '0x00092C48'})
+    yield call('wolf-race', 'Actor', 'GetRace', target=PLAYER, expected=WOLF, wait=66)
+    # Default race skin need not appear in inventory as equipped. Inspect the attached 3D separately.
+    yield call('wolf-garment', 'Actor', 'IsEquipped', GEAR, target=PLAYER)
+    yield call('wolf sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+    yield claw('body', 'GetStatus', expected=2, wait=30)
+    yield claw('GetLastError', 'GetLastError', expected='')
+    for command in ('GetAppliedCoatPattern', 'GetCoatPatternStatus', 'GetHumanWeight', 'GetBeastWeight'):
+        yield claw(command, command)
+
+
+def player_probes(plan):
+    yield listener('arm player', 20)
+    for i, xyz in enumerate([*wand_positions(plan), None]):
+        label = f'touch {i}' if xyz else 'release hands'
+        frame = wand_frame('right', xyz) if xyz else next(gaze(0, i + 4))['args']['frame']
+        frame['seq'] = i + 4
+        yield step(label + ' move', 'driver', dict(action='publish', frame=frame, holdSeconds=20),
+                   {'published': True}, timeout=16)
+        yield driver_ok(label + ' ack')
+        yield tracked(label + ' first')
+        if xyz:
+            sample = call(label + ' bank', 'CLAWContactReadback', 'Read', 0, 1.65)
+            sample['args']['timeoutMs'] = 12000
+            yield sample
+            yield listener(label + ' report', 20)
+            yield tracked(label + ' last')
+
+
+def observe(sex, contacts, touch=None, sweep=False, view=None):
+    _, source, _, channel = INPUTS[sex]
+    key = (PLAYER, source, KEY)
+    for index, (direction, angle, count) in enumerate(directions(sweep)):
+        if index:
+            yield from gaze(angle, index, direction if direction in LOOKS else None)
+        for i in range(count):
+            yield geometry(f'{direction}-{i}')
+            yield tracked(f'{direction}-devices-{i}')
+        if contacts and direction not in LOOKS:
+            yield call(f'contacts {direction}', 'CLAWContactReadback', 'Read', 0, 0.2)
+        if index == 0:
+            yield call('timer-running', 'Quest', 'IsRunning', target=TIMER, expected=True)
+            for name, output in [('morph', channel), ('torso', 'CLAWTorsoGirth')]:
+                yield claw(name, 'GetOwnMorph', output)
+                yield call(name + ' applied', 'NiOverride', 'GetBodyMorph', PLAYER, output, OWNER)
+    # The engine interns the body name in upper case on this fixture.
+    for name, indices in PROBES.items():
+        engine_name = 'BODY' if name == 'body' else name
+        yield geometry('mesh ' + name, dict(name=engine_name, topology=True, indices=indices))
+
+    if touch is not None:
+        yield from player_probes(touch)
+    yield call('timer confirmed', 'Quest', 'IsRunning', target=TIMER, expected=True)
+    yield call('Nord restored', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=180)
+    yield call('wolf-garment-off', 'Actor', 'IsEquipped', GEAR, target=PLAYER, expected=False)
+    yield claw('back', 'GetStatus', expected=5, wait=30)
+    for name, output in [('morph', channel), ('torso', 'CLAWTorsoGirth')]:
+        yield call('post ' + name, 'NiOverride', 'GetBodyMorph', PLAYER, output, OWNER, expected=0.0)
+    # The race and morph keys may already be human while the wolf mesh is still attached.
+    # Keep the transition observable, including any late reappearance of the wolf.
+    for i in range(RETURN_SAMPLES):
+        yield geometry(f'return-{i}')
+        yield call(f'return timer-{i}', 'Quest', 'IsRunning', target=TIMER)
+    yield call('final race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    if contacts:
+        yield call('contacts restored', 'CLAWContactReadback', 'Read', 0, 0.2)
+    yield claw('final status', 'GetStatus', expected=5)
+    yield call('final morph', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
+    yield claw('after-return-error', 'GetLastError', expected='')
+    yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
+    yield call('input cleared', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
+    yield from settings('after ', view)
+
+
+def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None):
+    name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
+    start = {'startMode': 'new-game'}
+    if fixture is not None:
+        if (reload not in ('before', 'after') or not isinstance(fixture, dict)
+                or set(fixture) != {'saveStem', 'essSha256', 'skseSha256'}
+                or not all(isinstance(v, str) for v in fixture.values())
+                or not re.fullmatch('[a-zA-Z0-9_-]+', fixture['saveStem'])
+                or not all(re.fullmatch('[a-f0-9]{64}', fixture[k+'Sha256']) for k in ('ess', 'skse'))):
+            raise ValueError('Expected a pinned human save and its original transformation stage')
+        start = {'fixture': fixture}
+        name += ' from ' + reload + ' the first transformation'
+    if touch is not None:
+        if not contacts or reload or fixture is not None:
+            raise ValueError('A player reach needs a fresh contacts scene')
+        name = 'CLAW VR player | held right wand | contacts'
+        if isinstance(touch, dict) and 'receiver' in touch:
+            name += ' | ' + str(touch['receiver'])
+    if sweep:
+        if reload or fixture is not None or touch is not None:
+            raise ValueError('A directional sweep needs its own timed transformation')
+        name += ' | directional sweep'
+    if view is not None:
+        if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
+            raise ValueError('Expected two finite VRIK distances on a sweep')
+        name += f' | VRIK {view[0]:g}/{view[1]:g}'
+    return dict(name=name, schemaVersion=1, **start, cell='RealmLorkhan', requireSaveCustody=True,
+                steps=list(steps(sex, contacts, reload, pinned=fixture is not None, touch=touch,
+                                 sweep=sweep, view=view)))
+
+
+def reload_option(parser):
+    def load_pin(path):
+        pin = json.loads(Path(path).read_bytes())
+        if not isinstance(pin, dict):
+            raise argparse.ArgumentTypeError('Expected a JSON object')
+        return pin
+
+    parser.add_argument('--reload', nargs='?', choices=('before', 'after'), const='after',
+                        help='Save and load the human before the first transformation or after it expires')
+    parser.add_argument('--fixture', type=load_pin,
+                        help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
+    parser.add_argument('--touch-plan', type=load_pin,
+                        help='JSON for a stationary right hand test in a new contacts scene')
+    parser.add_argument('--sweep', action='store_true', help='Check additional pitch and yaw angles')
+    parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
+                        help='Verify the isolated VRIK profile before, during and after transformation')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('sex', choices=INPUTS)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
+    reload_option(parser)
+    args = parser.parse_args()
+    spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
+                    sweep=args.sweep, view=args.expect_view)
+    with args.output.open('x', encoding='utf8', newline='\n') as dest:
+        json.dump(spec, dest, indent=2)
+        dest.write('\n')

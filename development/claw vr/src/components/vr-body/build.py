@@ -10,6 +10,8 @@ from pathlib import Path
 import shutil
 import struct
 import sys
+from tempfile import TemporaryDirectory
+from typing import NamedTuple
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[4] / "claw"
@@ -56,6 +58,33 @@ def namespace_bodytri(data, old, new):
         raise ValueError('BODYTRI path edit changed an unrelated string')
     return result, {'stringIndex': index, 'before': old, 'after': new,
                     'allBlocksAndIdsExact': True, 'allOtherStringsExact': True}
+
+
+VIEW_FUR = ('ChestBlend', 'fur_chest', 'fur_belly', 'fur_back')
+DOUBLE_SIDED = 1 << 4
+
+
+def exterior_fur(data, model):
+    """Keep the outer face of the near-camera cards on the female player mesh."""
+    nif = head_split.Nif(data)
+    edits = {}
+    for name in VIEW_FUR:
+        shape = model.shape_dict[name]
+        owner = shape.shader.id
+        if (shape.flags & resource.HIDDEN or nif.kind(owner) != 'BSLightingShaderProperty'
+                or [s.name for s in model.shapes if s.shader.id == owner] != [name]):
+            raise ValueError('Expected one visible fur shader owner for ' + name)
+        # SSE default lighting property with no extra data. Cross-check the offset
+        # against the native reader before changing a single bit in Flags 2.
+        block = bytearray(nif.blocks[owner])
+        if (len(block) != 100 or struct.unpack_from('<IiIi', block) != (0, -1, 0, -1)
+                or struct.unpack_from('<I', block, 20)[0] != shape.shader.properties.Shader_Flags_2
+                or not block[20] & DOUBLE_SIDED):
+            raise ValueError('Unrecognized fur material for ' + name)
+        block[20] &= ~DOUBLE_SIDED
+        nif.blocks[owner] = bytes(block)
+        edits[name] = owner
+    return nif.bytes(), edits
 
 
 def affine_box_bound(matrices, vertices, fields):
@@ -175,11 +204,10 @@ def desired_error(study, fields, actual=None):
             'runtimeOrCameraAcceptance': False}
 
 
-def expand_new_neck(api, Patch, nif_path, tri, output):
+def expand_new_neck(api, Patch, nif_path, tri, output, public):
     """Reuse only the reviewed new-Neck sphere operation, with current fields."""
     before = api.NifFile(str(nif_path)); container = head_split.Nif(nif_path.read_bytes()); table = Patch(nif_path)
     shapes = {s.name: s for s in before.shapes}
-    public = api_trip(tri)
     fields, decoder = morph_quality.decode_fields(tri.read_bytes(), public, {n: len(s.verts) for n, s in shapes.items()})
     ledger = []
     for name, shape in shapes.items():
@@ -210,12 +238,6 @@ def expand_new_neck(api, Patch, nif_path, tri, output):
                 raise ValueError('Serialized current-TRI box escapes new-Neck sphere')
     return actual, {'byteProof': proof, 'spheres': ledger, 'completeTriDecoder': decoder, 'allEightCornersContained': True,
                     'oldBoneBoundsUnchangedNotRequalified': True}
-
-
-TRIP = None
-def api_trip(path):
-    if TRIP is None: raise RuntimeError('Native TRI reader was not configured')
-    return TRIP.from_filepath(str(path)).shapes
 
 
 def reference_proof(root, expected):
@@ -259,9 +281,40 @@ def verify_first_person(nif, Trip, tri, sex, profile, head_descendants, *, male_
             'visibleBreastMorphPairs': breast, 'publicMorphCount': profile['publicMorphCount'][sex]}
 
 
+class BodySource(NamedTuple):
+    """Reviewed geometry and durable provenance. An extracted core directory is temporary."""
+    root: Path
+    profile: dict
+    version: str
+    hide_male: bool
+    digests: dict
+    inputs: dict
+    tools: tuple
+    reference: dict | None = None
+    static_core: dict | None = None
+
+
+def build_release(archive, seven_zip, skeleton, output, pynifly, morphbench):
+    """Derive the six first-person resources from the same static selection used by the packager."""
+    archive, tool, skeleton = (Path(p).resolve(strict=True) for p in (archive, seven_zip, skeleton))
+    recipe = RESOURCES/'current-014-chest.json'
+    profile = resource.read_json(recipe)
+    paths = [archive, archive.with_suffix('.json'), tool, recipe]
+    inputs = {str(p): resource.sha256(p) for p in paths}
+    inputs[str(skeleton)] = profile['skeletonSha256']
+    packager = core_archive.PACKAGER.with_name('package_vr.py')
+    package = core_archive.open_tools(packager)
+    sources = (packager, Path(package.pack.__file__), Path(package.pack.matrix_parts.__file__))
+    with TemporaryDirectory() as temp:
+        body = Path(temp)/'body'
+        base = package.static_core(archive, tool, Path(temp)/'archive', body=body)
+        source = BodySource(body, profile, base['version'], profile['hideMaleAnatomy'],
+                            profile['inputSha256'], inputs, sources, static_core=base)
+        return compose(source, skeleton, output, pynifly, morphbench)
+
+
 def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, runtime_receipt,
           profile_path=RESOURCES/'current-010.json', *, core_archive_path=None):
-    global TRIP
     body_root, skeleton_path = Path(body_root).resolve(strict=True), Path(skeleton_path).resolve(strict=True)
     profile = resource.read_json(profile_path)
     if profile not in [resource.read_json(RESOURCES/name)
@@ -304,24 +357,36 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
         body_digests, male_anatomy_hidden = core_archive.require_reviewed_body(pack, files, plans, profile)
         source_version = core_version(files)
         inputs.update(provenance)
-    inputs.update({str(body_root/name): digest for name, digest in body_digests.items()})
-    if any(resource.sha256(p) != h for p, h in inputs.items()): raise ValueError('Current source body/TRI/skeleton pin differs')
     proof = reference_proof(reference_mod, profile['reference'])
     inputs.update({proof['mesh']: proof['sha256'], proof['metadata']: proof['metadataSha256'], str(profile_path): resource.sha256(profile_path)})
-    out = resource.safe_output(output, inputs)
-    api, Patch, Trip, dependencies = resource.dependencies(pynifly, morphbench); TRIP = Trip
-    if any(resource.sha256(p) != h for p, h in inputs.items()): raise ValueError('Input changed during dependency loading')
-    sources = [Path(__file__), core_archive.ANATOMY_VISIBILITY_SOURCE, *(Path(module.__file__) for module in
+    sources = () if core_archive_path is None else (
+        core_archive.PACKAGER, core_archive.PACKAGER.with_name('build-unified-release.py'), core_archive.CORE_INPUT_SOURCE)
+    source = BodySource(body_root, profile, source_version, male_anatomy_hidden,
+                        body_digests, inputs, sources, reference=proof)
+    return compose(source, skeleton_path, output, pynifly, morphbench)
+
+
+def compose(body: BodySource, skeleton_path, output, pynifly, morphbench):
+    profile, body_root = body.profile, body.root
+    core_chest_split = 'splitCoreBaselineSha256' in profile
+    body_files = {str(body_root/name): digest for name, digest in body.digests.items()}
+    required = {**body.inputs, **body_files}
+    if any(resource.sha256(p) != h for p, h in required.items()):
+        raise ValueError('Current source body/TRI/skeleton pin differs')
+    inputs = body.inputs if body.static_core is not None else required
+    out = resource.safe_output(output, required)
+    api, Patch, Trip, dependencies = resource.dependencies(pynifly, morphbench)
+    if any(resource.sha256(p) != h for p, h in required.items()): raise ValueError('Input changed during dependency loading')
+    sources = [*body.tools, Path(__file__), core_archive.ANATOMY_VISIBILITY_SOURCE, *(Path(module.__file__) for module in
                (resource, core_archive, head_split, isolation, neck_bounds, rig, morph_quality, player_only_materials, vr_dispatch))]
-    if core_archive_path is not None:
-        sources.extend((core_archive.PACKAGER, core_archive.PACKAGER.with_name('build-unified-release.py'),
-                        core_archive.CORE_INPUT_SOURCE))
     pins = {**inputs, **dependencies, **{str(p): resource.sha256(p) for p in sources}}
     out.mkdir(parents=True)
-    report = {'schemaVersion': 1, 'status': 'building', 'sourceVersion': source_version, 'inputSha256': inputs,
-              'maleAnatomy': 'hidden' if male_anatomy_hidden else 'visible-legacy-diagnostic',
+    report = {'schemaVersion': 1, 'status': 'building', 'sourceVersion': body.version, 'inputSha256': inputs,
+              'maleAnatomy': 'hidden' if body.hide_male else 'visible-legacy-diagnostic',
               'executedSourceAndDependencies': pins, 'worldBodiesWritten': False, 'texturesSupplied': False,
-              'nativeDispatchQualified': False, 'installedReferenceProof': proof, 'sexes': {}}
+              'nativeDispatchQualified': False, 'installedReferenceProof': body.reference, 'sexes': {}}
+    if body.static_core is not None:
+        report.update(staticCore=body.static_core, selectedBodySha256=body.digests)
     try:
         skeleton = api.NifFile(str(skeleton_path)); head = resource.head_descendant_names(skeleton, isolation.HEAD)
         for sex in ('female', 'male'):
@@ -331,7 +396,7 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
             source = body_root/f'{sex}bodywerewolf_0.nif'; source_tri = body_root/f'{sex}bodywerewolf.tri'
             source_bytes = source.read_bytes()
             require_static_nif(source_bytes)
-            native = api.NifFile(str(source)); raw = api_trip(source_tri)
+            native = api.NifFile(str(source)); raw = Trip.from_filepath(str(source_tri)).shapes
             original_fields, _ = morph_quality.decode_fields(source_tri.read_bytes(), raw, {s.name: len(s.verts) for s in native.shapes})
             actual_protected = sorted({m for _, m in original_fields if 'breast' in m.casefold()})
             if actual_protected != profile['protectedMorphs'][sex]: raise ValueError('Actual current breast target catalog differs')
@@ -339,7 +404,7 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
                                               core_chest_split=core_chest_split)
             hidden = sorted([n for n, p in plan.items() if p['action'] == 'head'] + [n+head_split.SUFFIX for n, p in plan.items() if p['action'] == 'split'])
             if hidden != sorted(profile['hiddenShapes']): raise ValueError('Actual anatomical head selection differs from reviewed contract: ' + repr(hidden))
-            if sex == 'male' and male_anatomy_hidden:
+            if sex == 'male' and body.hide_male:
                 hidden.append('genitals')
             split = work/'split.nif'; tri = work/'split.tri'
             raw_split, split_receipt = head_split.split_nif(source_bytes, plan, native.nodes)
@@ -349,15 +414,18 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
             for shape in split_native.shapes:
                 if shape.name in hidden: shape.flags |= resource.HIDDEN
             study = isolation.Study(split_native, skeleton)
-            decoded, decoder = morph_quality.decode_fields(tri.read_bytes(), api_trip(tri), {s.name: len(s.verts) for s in split_native.shapes})
+            public = Trip.from_filepath(str(tri)).shapes
+            decoded, decoder = morph_quality.decode_fields(tri.read_bytes(), public, {s.name: len(s.verts) for s in split_native.shapes})
             preflight = desired_error(study, decoded)
             graft = work/'neck.nif'
             actual, graft_receipt = isolation.graft_resource(api, split, study, skeleton, graft, work/'public-scratch.nif', hidden)
             serialized = desired_error(study, decoded, actual)
-            bounded = work/'bounded.nif'; actual, bounds = expand_new_neck(api, Patch, graft, tri, bounded)
+            bounded = work/'bounded.nif'; actual, bounds = expand_new_neck(api, Patch, graft, tri, bounded, public)
             before_paths = {value for s in actual.shapes for key, value in resource.bodytri(s) if key == 'BODYTRI'}
             if len(before_paths) != 1: raise ValueError('First-person source has inconsistent BODYTRI')
             namespaced, path_receipt = namespace_bodytri(bounded.read_bytes(), next(iter(before_paths)), bodytri_path(sex))
+            if sex == 'female' and body.version in vr_dispatch.EXTERIOR_FUR_CORES:
+                namespaced, report['exteriorFurShaders'] = exterior_fur(namespaced, actual)
             require_static_nif(namespaced, expected_sex=sex)
             tri_target = out/'resources'/resource_paths(sex); tri_target.parent.mkdir(parents=True, exist_ok=True); tri_target.write_bytes(tri.read_bytes())
             endpoints = {}
@@ -365,7 +433,7 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
                 target = out/'resources'/resource_paths(sex, endpoint); target.write_bytes(namespaced)
                 reopened = api.NifFile(str(target))
                 final_receipt = verify_first_person(reopened, Trip, tri_target, sex, profile, head,
-                                                    male_anatomy_hidden=male_anatomy_hidden)
+                                                    male_anatomy_hidden=body.hide_male)
                 endpoints[str(endpoint)] = {'path': resource_paths(sex, endpoint), 'sha256': resource.sha256(target), 'verification': final_receipt}
             report['sexes'][sex] = {'sourceEndpointsIdentical': True, 'morphCount': profile['publicMorphCount'][sex],
                 'protectedActualMorphNames': actual_protected, 'retainedHeadSideVisibility': protected,
@@ -375,11 +443,11 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
                 'tri': {'path': resource_paths(sex), 'sha256': resource.sha256(tri_target)}}
             dump(out/'build-report.json', report)
             print('VR_COMPONENT|'+sex+'|current TRI split/Neck/bounds/namespace verified', flush=True)
-        if any(resource.sha256(p) != h for p, h in pins.items()): raise ValueError('Input/source/dependency changed during build')
+        if any(resource.sha256(p) != h for p, h in {**pins, **body_files}.items()): raise ValueError('Input/source/dependency changed during build')
         files = {str(p.relative_to(out/'resources')).replace('\\', '/'): resource.sha256(p) for p in (out/'resources').rglob('*') if p.is_file()}
         if set(files) != {resource_paths(s, e) for s in ('female', 'male') for e in (None, 0, 1)}: raise ValueError('Unexpected component payload')
         manifest = {'schemaVersion': 1, 'component': 'CLAW/vr-body', 'status': 'offline-resource-candidate-dispatch-unqualified',
-            'sourceVersion': source_version, 'maleAnatomy': report['maleAnatomy'], 'files': files,
+            'sourceVersion': body.version, 'maleAnatomy': report['maleAnatomy'], 'files': files,
             'worldOverrides': [], 'skeletonFiles': [], 'textureFiles': [],
             'nativeDispatchQualified': False, 'defaultInstallEnabled': False,
             'selection': 'Namespaced first-person assets only; no native load route is asserted or installed',
@@ -401,13 +469,21 @@ def build(body_root, skeleton_path, output, pynifly, morphbench, reference_mod, 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('body-root', 'skeleton', 'out', 'pynifly', 'morphbench', 'reference-mod', 'runtime-receipt'):
+    for name in ('skeleton', 'out', 'pynifly', 'morphbench'):
         parser.add_argument('--'+name, type=Path, required=True)
-    parser.add_argument('--core-archive', type=Path, help='Verify the core ZIP and its build-receipt.json from --runtime-receipt')
-    parser.add_argument('--profile', type=Path, default=RESOURCES/'current-010.json', help='Select a reviewed core body profile')
+    for name in ('body-root', 'reference-mod', 'runtime-receipt', 'profile'):
+        parser.add_argument('--'+name, type=Path, help='Historical builds only')
+    parser.add_argument('--core-archive', type=Path, help='SE archive and adjacent receipt, or a historical core ZIP')
+    parser.add_argument('--seven-zip', type=Path, help='Use the verified static selection from --core-archive')
     a = parser.parse_args()
+    if a.seven_zip:
+        if not a.core_archive or any((a.body_root, a.runtime_receipt, a.profile, a.reference_mod)):
+            parser.error('Supply --core-archive with --seven-zip and no historical input flags')
+        return build_release(a.core_archive, a.seven_zip, a.skeleton, a.out, a.pynifly, a.morphbench)
+    if not all((a.body_root, a.reference_mod, a.runtime_receipt)):
+        parser.error('Supply --core-archive and --seven-zip, or all three historical inputs')
     build(a.body_root, a.skeleton, a.out, a.pynifly, a.morphbench, a.reference_mod, a.runtime_receipt,
-          profile_path=a.profile, core_archive_path=a.core_archive)
+          profile_path=a.profile or RESOURCES/'current-010.json', core_archive_path=a.core_archive)
 
 
 if __name__ == '__main__': main()

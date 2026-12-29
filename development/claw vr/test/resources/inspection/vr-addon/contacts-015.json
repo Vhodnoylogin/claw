@@ -1,0 +1,530 @@
+{
+  "actor": "test_CLAW_CreatureMotion.esp|0x00000901",
+  "archiveSha256": "46fb8ca344d6abd0318958f76c5f9958cef1262899a9ded5579ff51b72bf8ac7",
+  "controls": {
+    "acceptedCalls": 120,
+    "clearAfterLast": true,
+    "clearSecondsPerWindow": 1,
+    "closed": true,
+    "exitCodes": [
+      0,
+      0
+    ],
+    "farWindows": 3,
+    "restored": true,
+    "targets": [
+      "CLAWContactChestReceiver",
+      "CLAWContactSpine1Receiver",
+      "CLAWContactTailBone03Receiver"
+    ],
+    "unchangedSaves": true
+  },
+  "diagnostic": {
+    "acknowledgments": 18,
+    "eventsInLastSecond": [
+      3,
+      3,
+      3
+    ],
+    "listener": {
+      "callbacks": 44,
+      "maxDeliveryOffsetNs": 12800
+    },
+    "maxSupportGapGU": 2.1696090698242188e-05,
+    "module": "fa2ff14c9f9a2314df2f5c308444586ddb77f526b3c1a31b85b557766d94451d",
+    "pairedPoses": 111,
+    "run": "20261228-031121-2e6ef4",
+    "targets": [
+      {
+        "closestEventUs": 1478,
+        "confirmed": true,
+        "control": true,
+        "events": 9,
+        "eventsHere": {
+          "CLAWContactChestReceiver": 9
+        },
+        "farMinGU": 99.662674,
+        "hand": "left",
+        "isolated": true,
+        "nearMinGU": -13.530523,
+        "negativeEvents": 0,
+        "node": "CLAWContactChestReceiver",
+        "otherMinGU": 156.936337,
+        "overlappingSamples": 13,
+        "samples": 13,
+        "slot": 12,
+        "targetMaxGU": -10.835951,
+        "targetMinGU": -13.530523
+      },
+      {
+        "closestEventUs": 1616,
+        "confirmed": true,
+        "control": true,
+        "events": 9,
+        "eventsHere": {
+          "CLAWContactChestReceiver": 1,
+          "CLAWContactLUpperArmReceiver": 2,
+          "CLAWContactSpine1Receiver": 9,
+          "CLAWContactSpineReceiver": 1
+        },
+        "farMinGU": 97.882064,
+        "hand": "right",
+        "isolated": true,
+        "nearMinGU": -12.161673,
+        "negativeEvents": 0,
+        "node": "CLAWContactSpine1Receiver",
+        "otherMinGU": 99.013232,
+        "overlappingSamples": 14,
+        "samples": 14,
+        "slot": 8,
+        "targetMaxGU": -9.677298,
+        "targetMinGU": -12.161673
+      },
+      {
+        "closestEventUs": 26998,
+        "confirmed": true,
+        "control": true,
+        "events": 11,
+        "eventsHere": {
+          "CLAWContactTailBone02Receiver": 10,
+          "CLAWContactTailBone03Receiver": 11
+        },
+        "farMinGU": 95.998101,
+        "hand": "right",
+        "isolated": true,
+        "nearMinGU": -8.733513,
+        "negativeEvents": 0,
+        "node": "CLAWContactTailBone03Receiver",
+        "otherMinGU": 97.882926,
+        "overlappingSamples": 14,
+        "samples": 14,
+        "slot": 112,
+        "targetMaxGU": -6.474024,
+        "targetMinGU": -8.733513
+      }
+    ]
+  },
+  "explicitPins": 94,
+  "model": "CLAW.VR.feaf7efe1297dceb876c80a7e77a342de14975a49b56053217ed4bf9cebf2330",
+  "offline": {
+    "cases": 36,
+    "checkedBy": "MorphBench 0.11.0",
+    "counts": {
+      "player-female": 108,
+      "player-male": 95,
+      "world-female": 128,
+      "world-male": 120
+    },
+    "maxSupportGapGU": 1.9311904907226562e-05,
+    "regions": 4059,
+    "skeletonSha256": "8b0b8ee60ffee2b8430dc8e4d15c4ab7057c832f53b84e06ce4b71ddf0982dbf"
+  },
+  "pilot": {
+    "attempted": 3,
+    "cleanControls": 3,
+    "contactsConfirmed": 0,
+    "listener": {
+      "callbacks": 50,
+      "maxDeliveryOffsetNs": 16400
+    },
+    "purpose": "Independent calibration. First reach stopped outside the chest. Other reaches hit adjacent slots.",
+    "run": "20261228-030304-c8ddbd",
+    "targetMinGU": [
+      1.000919,
+      1.573633,
+      9.719332
+    ]
+  },
+  "playerBeforeWait": [
+    {
+      "closed": true,
+      "contacts": {
+        "beast": [
+          {
+            "generation": 6,
+            "ledger": 95,
+            "status": 4
+          },
+          {
+            "generation": 6,
+            "ledger": 95,
+            "status": 8
+          },
+          {
+            "generation": 6,
+            "ledger": 95,
+            "status": 4
+          }
+        ],
+        "human": {
+          "generation": 10,
+          "ledger": 95,
+          "status": 10
+        },
+        "reserved": true
+      },
+      "exitCode": 0,
+      "geometry": {
+        "humanReturn": {
+          "firstMatch": 1,
+          "matched": 24,
+          "samples": 24
+        },
+        "inventories": 66,
+        "rig": {
+          "idleEntries": 1,
+          "leases": 1
+        },
+        "shapes": 22,
+        "visible": 10
+      },
+      "mirrors": {
+        "readbackPairs": 8,
+        "settledPairs": 6,
+        "uncredited": [
+          "down-1",
+          "level-1"
+        ]
+      },
+      "playerAliasSha256": "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0",
+      "polls": [
+        6,
+        7
+      ],
+      "restored": true,
+      "scenarioSha256": "210ef36970371665bf11d7e07c33026142460f0b88bd5bb5d914a1c50884bccb",
+      "session": "20261228-034551-f61b0b",
+      "sex": "male",
+      "startupFrames": [
+        0,
+        19
+      ],
+      "steps": 241,
+      "termination": "normal_close",
+      "unchangedSaves": true,
+      "vfsCount": 89
+    },
+    {
+      "closed": true,
+      "exitCode": 0,
+      "ledger": 108,
+      "mirrors": {
+        "readbackPairs": 8,
+        "settledPairs": 6,
+        "uncredited": [
+          "down-1",
+          "level-1"
+        ]
+      },
+      "playerAliasSha256": "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693",
+      "polls": [
+        6,
+        7
+      ],
+      "restored": true,
+      "scenarioSha256": "73dc3c5e0e7aabf5e9f12a53bf46f3c73fb4b32dbd419f7df7e314c4097aeff1",
+      "session": "20261228-035214-59cffa",
+      "sex": "female",
+      "startupFrames": [
+        0,
+        8
+      ],
+      "statuses": [
+        8,
+        8,
+        8,
+        10
+      ],
+      "steps": 241,
+      "termination": "normal_close",
+      "unchangedSaves": true,
+      "verdict": "Inconclusive for player acceptance. All three active readings were busy. The complete ledger alone is insufficient.",
+      "vfsCount": 90
+    }
+  ],
+  "playerTest": {
+    "directions": [
+      "level",
+      "down 25 degrees",
+      "level"
+    ],
+    "mirrors": "The first image after rotating the tracked pose can still show the previous orientation. Two later pairs in each hold counted. Downward central agreement is per eye against the corresponding no-CBPC player, not a geometric or headset clearance test.",
+    "provider": "CBPC 1.7.2 VR",
+    "runs": [
+      {
+        "closed": true,
+        "contacts": {
+          "beast": [
+            {
+              "busyRetries": 2,
+              "generation": 6,
+              "ledger": 108,
+              "status": 4
+            },
+            {
+              "busyRetries": 4,
+              "generation": 6,
+              "ledger": 108,
+              "status": 4
+            },
+            {
+              "busyRetries": 4,
+              "generation": 6,
+              "ledger": 108,
+              "status": 4
+            }
+          ],
+          "human": {
+            "busyRetries": 0,
+            "generation": 10,
+            "ledger": 108,
+            "status": 10
+          },
+          "reserved": true
+        },
+        "exitCode": 0,
+        "geometry": {
+          "humanReturn": {
+            "firstMatch": 1,
+            "matched": 24,
+            "samples": 24
+          },
+          "inventories": 66,
+          "rig": {
+            "idleEntries": 1,
+            "leases": 1
+          },
+          "shapes": 21,
+          "visible": 10
+        },
+        "mirrors": {
+          "downCenter": {
+            "matched": 324,
+            "scored": 324,
+            "total": 324
+          },
+          "excludedAttempts": {
+            "forward-2": "uniform mirror"
+          },
+          "levelCenter": {
+            "matched": 568,
+            "scored": 624,
+            "total": 648
+          },
+          "readbackPairs": 8,
+          "settledPairs": 6,
+          "uncredited": [
+            "down-1",
+            "level-1"
+          ]
+        },
+        "playerAliasSha256": "00f7757f434e9bd5314f3cd39b1435bdb02868caab1bf9031d6fd4f05b452693",
+        "polls": [
+          6,
+          7
+        ],
+        "restored": true,
+        "scenarioSha256": "73dc3c5e0e7aabf5e9f12a53bf46f3c73fb4b32dbd419f7df7e314c4097aeff1",
+        "session": "20261228-040657-d77caf",
+        "sex": "female",
+        "startupFrames": [
+          0,
+          19
+        ],
+        "steps": 241,
+        "termination": "normal_close",
+        "unchangedSaves": true,
+        "vfsCount": 90
+      },
+      {
+        "closed": true,
+        "contacts": {
+          "beast": [
+            {
+              "busyRetries": 1,
+              "generation": 6,
+              "ledger": 95,
+              "status": 4
+            },
+            {
+              "busyRetries": 2,
+              "generation": 6,
+              "ledger": 95,
+              "status": 4
+            },
+            {
+              "busyRetries": 3,
+              "generation": 6,
+              "ledger": 95,
+              "status": 4
+            }
+          ],
+          "human": {
+            "busyRetries": 0,
+            "generation": 11,
+            "ledger": 95,
+            "status": 10
+          },
+          "reserved": true
+        },
+        "exitCode": 0,
+        "geometry": {
+          "humanReturn": {
+            "firstMatch": 1,
+            "matched": 24,
+            "samples": 24
+          },
+          "inventories": 66,
+          "rig": {
+            "idleEntries": 1,
+            "leases": 1
+          },
+          "shapes": 22,
+          "visible": 10
+        },
+        "mirrors": {
+          "downCenter": {
+            "matched": 324,
+            "scored": 324,
+            "total": 324
+          },
+          "excludedAttempts": {
+            "down-1": "mirror staging read failed (-2005270518)",
+            "forward-2": "uniform mirror"
+          },
+          "levelCenter": {
+            "matched": 574,
+            "scored": 624,
+            "total": 648
+          },
+          "readbackPairs": 7,
+          "settledPairs": 6,
+          "uncredited": [
+            "level-1"
+          ]
+        },
+        "playerAliasSha256": "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0",
+        "polls": [
+          6,
+          7
+        ],
+        "restored": true,
+        "scenarioSha256": "210ef36970371665bf11d7e07c33026142460f0b88bd5bb5d914a1c50884bccb",
+        "session": "20261228-041409-26a5ba",
+        "sex": "male",
+        "startupFrames": [
+          0,
+          18
+        ],
+        "steps": 241,
+        "termination": "normal_close",
+        "unchangedSaves": true,
+        "vfsCount": 89
+      }
+    ],
+    "scope": "Ordinary player transformation through natural expiry in Realm of Lorkhan. Calls on the player alias, not player contact delivery. Status 10 retains reserved wolf slot IDs in human form. No save/reload or physical headset acceptance.",
+    "testReader": {
+      "beforeSha256": "68c95c335fb89b223228cb0b2077008e4a992d8ba52ce228f4c1112b77944647",
+      "boundedWaitSha256": "cff2c001d9b703dc6374395d9014280cc28592f5057eb3dc21f3d1160fb1b97c",
+      "maxRetries": 20,
+      "onlyChangedStagedFile": "Scripts/CLAWContactReadback.pex",
+      "stagedFileCount": 119,
+      "waitOnlyForStatus": 8,
+      "waitSeconds": 0.05
+    }
+  },
+  "previousStudy": {
+    "attempts": {
+      "blocked": 1,
+      "failed": 8,
+      "passed": 23
+    },
+    "basis": "9ed12c0d208f3480db5fd5b257233380cca16954",
+    "closedAndRestored": 32,
+    "directed": [
+      {
+        "confirmed": 11,
+        "controls": 11,
+        "trial": "t18",
+        "withHiggs": false
+      },
+      {
+        "confirmed": 25,
+        "controls": 26,
+        "trial": "t20",
+        "withHiggs": false
+      },
+      {
+        "confirmed": 8,
+        "controls": 12,
+        "trial": "t24",
+        "withHiggs": false
+      },
+      {
+        "confirmed": 12,
+        "controls": 12,
+        "trial": "t27",
+        "withHiggs": false
+      },
+      {
+        "confirmed": 9,
+        "controls": 9,
+        "trial": "t31",
+        "withHiggs": true
+      },
+      {
+        "confirmed": 10,
+        "controls": 10,
+        "trial": "t32",
+        "withHiggs": true
+      }
+    ],
+    "originalVersion": "2026-12-25, separate development builds",
+    "replay": {
+      "acknowledgements": 652,
+      "maxGap": 2.7060508728027344e-05,
+      "regions": 79047,
+      "sessions": 9
+    },
+    "workingTree": true
+  },
+  "providerSha256": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729",
+  "schema": "claw-vr-contact-checks/1",
+  "scope": "Skyrim VR 1.4.15, virtual Vive, stock CBPC 1.7.2, CLAW 0.15.0 private candidate. Independent node callbacks. No hand, impulse or slot identity from the provider.",
+  "scriptSha256": "53a8e7f047b21017398e3c12e5110c1aac96ec3758704c0c230966fde33ac7f4",
+  "startupFailure": {
+    "cause": "Unresolved. Last SKSE line checks skyrimvrtools.dll. No SkyrimVRTools log collected. Same female config except runtime directory succeeded on retry.",
+    "closed": true,
+    "exitCode": 125,
+    "freshRuntime": false,
+    "polls": 140,
+    "restored": true,
+    "scenarioSha256": "73dc3c5e0e7aabf5e9f12a53bf46f3c73fb4b32dbd419f7df7e314c4097aeff1",
+    "session": "20261228-033856-9ce9bd",
+    "termination": "forced_stop",
+    "unchangedSaves": true,
+    "vfsCount": 90
+  },
+  "steps": 40,
+  "stock": {
+    "events": 51,
+    "eventsInLastSecond": [
+      3,
+      3,
+      3
+    ],
+    "geometry": {
+      "activeReceiverNames": 26,
+      "mesh": "BODY",
+      "path": "0.3.0",
+      "selected": 112,
+      "topology": "0658068d453348c1",
+      "triangles": 34195,
+      "verifiedNodes": 27,
+      "vertices": 18359
+    },
+    "module": "f3d583119dce1079b72909d5c47b99c291d07ff926e62f815555aeda0e527dc5",
+    "run": "20261228-033018-e5eceb"
+  },
+  "totalVfsChecks": 96
+}

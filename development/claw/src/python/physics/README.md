@@ -1,5 +1,11 @@
 # CLAW.Physics: CBPC ear/tail candidate
 
+For the optional Skyrim VR 1.4.15 contact overlay, follow the
+[VR build and checks](../../../../claw%20vr/README.md#optional-vr-contacts).
+It uses the same host scripts with generated VR data, an ordinary quest
+and a separate native receiver layout. The older finite-host experiments
+below describe different packages and activation paths.
+
 The separate [motion adapters](motion-adapters.md) build Faster HDT-SMP
 motion resources for the working installer and retain a standalone CBPC research
 generator, independent of this finite collider host. The current-TRI P1 rig has
@@ -98,6 +104,8 @@ population opt-in does not qualify its changed provider/root. Automatic reentry
 awaits a verified provider/resource rebind adapter. This reuses Distribution's
 actor registry and adds no independent world search.
 
+### Explicit sessions
+
 Registration authority is transient and separate from the observer snapshot.
 `RegisterActor` renews a retained nonrejected grant; only explicit Host enable uses
 `RegisterQualifiedActor`. Population callbacks use `RegisterInitialActor`, which
@@ -107,6 +115,14 @@ unregister and dropped/busy event delivery. Identity/provider rejection independ
 revokes old-ledger cleanup authority. A fresh grant requires the Host's exact old
 accepted ledger empty, through reported cleanup or the existing separately verified
 reset acknowledgment; it never certifies retirement by clearing rejection bits.
+
+The [ordinary VR player](../../../../claw%20vr/README.md#optional-vr-contacts)
+has a separate load path. The relay captures the ordinary slot before
+revocation. After the native world reset the host can rebind only that
+observer, with no previous registration or pending request, no other
+owner awaiting cleanup and no live player receiver. The saved alias
+keeps the old mask. A returning player must replace the complete map
+under a new grant. The explicit APIs below retain their retirement rules.
 
 `BeginSession` captures a native process/world/session token at its first native
 boundary, before Host lookup/start. Explicit begin and compare-and-revoke suspension
@@ -335,6 +351,7 @@ host/provider lifecycle protocol still require runtime acceptance.
 | 7 | Native reported matching-index removals |
 | 8 | Busy; overlapping call refused |
 | 9 | Host acknowledged previous provider containers discarded |
+| 10 | VR player has lost the wolf receivers. Previous indices are retained until verified replacement. |
 
 `MarkModelGenerationChanged()` increments the generation and expires static-pose
 acceptance without erasing the actor or accepted ledger. The alias calls it on

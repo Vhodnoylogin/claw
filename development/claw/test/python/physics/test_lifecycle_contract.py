@@ -107,7 +107,9 @@ class LifecycleSourceContracts(unittest.TestCase):
         self.assertIn(original, self.actor)
         self.assertIn("True, snapshotToken, True)", body(self.actor, "SynchronizePose"))
         dispatch = body(self.host, "ProcessAutomatic")
-        self.assertRegex(dispatch, r'If kind == "pose"\s+outcome = helper\.SynchronizePose\([^\n]+\)\s+Else\s+outcome = helper\.SynchronizeMorphs')
+        self.assertRegex(dispatch, r'If kind == "pose" \|\| CLAWPhysicsData\.ContactMapRequired\(\)\s+outcome = helper\.SynchronizePose\([^\n]+\)\s+Else\s+outcome = helper\.SynchronizeMorphs')
+        self.assertRegex(dispatch, r'If kind == "pose" && acceptedMode != 0\s+CLAWPhysicsNative\.AcknowledgePoseSnapshot\(target, generation, token, acceptedMode == 2\)')
+        self.assertRegex(dispatch, r'ElseIf kind == "snapshot" && acceptedMode == 1\s+CLAWPhysicsNative\.AcknowledgeSnapshot\(target, generation, token\)')
         self.assertIn('ElseIf outcome == 6 && kind != "pose" && CLAWPhysicsNative.SnapshotCurrent', dispatch)
         sync = body(self.actor, "SynchronizeInternal")
         pose = sync[sync.index("If poseSnapshot\n    If !_morphRefresh"):]
@@ -191,12 +193,78 @@ class LifecycleSourceContracts(unittest.TestCase):
         self.assertIn("_lastResetEvidence = resetEvidence", host_reset)
         self.assertNotIn("DetachCollider", host_reset)
 
+    def test_vr_contact_transfer_keeps_legacy_capsule_path_separate(self):
+        sync = body(self.actor, "SynchronizeInternal")
+        self.assertLess(sync.index("Return SynchronizeVRContacts("), sync.index("CBPCPluginScript.DetachCollider("))
+        vr = body(self.actor, "SynchronizeVRContacts")
+        self.assertIn("GetContactNodes(target, generation, token)", vr)
+        self.assertIn("offered.Length != 128", vr)
+        self.assertIn("_acceptedModel != CLAWPhysicsData.AttachmentIdentity()", vr)
+        self.assertLess(vr.index("RunContactBatch("), vr.index("_acceptedNativeToken = token"))
+        self.assertNotIn("CBPCPluginScript.", vr)
+        batch = body(self.actor, "RunContactBatch")
+        self.assertIn("BeginContactTransfer(target, generation, token, previous, _contactNodes, _accepted)", batch)
+        self.assertIn("AdvanceContacts(Self, target, ticket, authorized)", batch)
+        self.assertIn("replies.Length == 128", batch)
+        self.assertIn("_accepted[i] = replies[i] != 0", batch)
+        self.assertIn("RunContactBatch(cleanupGeneration, 0)", body(self.actor, "CleanupInternal"))
+
+    def test_loaded_player_requires_a_saved_ordinary_observer_and_matching_map(self):
+        relay = body(source("CLAWPhysicsLoadRelay.psc"), "OnPlayerLoadGame", "Event")
+        self.assertLess(relay.index("host.SavedOrdinaryPlayer()"), relay.index("host.NotifySessionChanged()"))
+        self.assertLess(relay.index("host.NotifySessionChanged()"), relay.index("host.ScheduleOrdinaryContacts(ordinary)"))
+        grant = body(self.host, "SavedOrdinaryPlayer")
+        for guard in ("_ordinaryRuntime != _runtimeSession", "_automatic[0]", "!_retirementPending[0]",
+                      "_enabledGeneration == _sessionGeneration", "!_populationSlots[0]"):
+            self.assertIn(guard, grant)
+        start = body(self.host, "BeginSavedPlayer")
+        for guard in ("_retirementActors[0] != player", "ActorInOtherSlot(0, player)", "_retirementPending[slot]",
+                      "_slots[slot].GetAcceptedLedgerCount() > 0", "CLAWPhysicsData.ModelIdentity()"):
+            self.assertLess(start.index(guard), start.index(".BeginLoadedPlayer("))
+        actor = body(self.actor, "BeginLoadedPlayer")
+        for guard in ("_accepted.Length != 128", "_contactNodes.Length != 128", "_tracked != target",
+                      "_qualifiedActor != target", "!_awaitingRig", "_acceptedModel != CLAWPhysicsData.AttachmentIdentity()"):
+            self.assertIn(guard, actor)
+        rebind = body(self.host, "RebindSavedPlayer")
+        self.assertIn("RegisterAutomatic(0, player, runtime, True)", rebind)
+        self.assertIn("_retirementPending[0] = True", rebind)
+        self.assertNotRegex(start + actor + rebind, r"AcknowledgeProviderReset|\.Cleanup\(|_accepted\s*=")
+        native = definition("PhysicsRuntime", "RE::BSFixedString beginLoadedPlayerWorld(")
+        for guard in ("physicsSessionWorld == epoch", "!physicsBindings.empty()", "!physicsRegistrationRequests.empty()",
+                      "humanPlayerWithoutReceivers", "PhysicsContactRoute::playerAlias", "!saved->complete"):
+            self.assertLess(native.index(guard), native.index("rotatePhysicsSession("))
+
+    def test_first_human_load_only_initializes_an_unallocated_empty_ledger(self):
+        resume = body(self.actor, "BeginLoadedPlayer")
+        setup = body(self.actor, "EnsureLedger")
+        self.assertIn("If _accepted.Length == 0", setup)
+        self.assertIn("_accepted = new Bool[128]", setup)
+        self.assertNotIn("EnsureLedger()", body(self.actor, "GetAcceptedLedgerCount"))
+        empty, populated = resume.split("Return CLAWPhysicsNative.BeginLoadedPlayerWorld(target, world, unbound, _accepted)")
+        for guard in ("_accepted.Length != 0 && _accepted.Length != 128", "GetAcceptedLedgerCount() == 0",
+                      "_nativeOwner", "_awaitingRig", "_tracked != None", "_contactNodes.Length != 0",
+                      '_acceptedModel != ""'):
+            self.assertLess(empty.index(guard), empty.index("EnsureLedger()"))
+        self.assertNotIn("EnsureLedger()", populated)
+        self.assertIn("BeginLoadedPlayerWorld(target, world, _contactNodes, _accepted)", populated)
+
     def test_host_is_finite_explicit_and_serialized(self):
         init = body(self.host, "Initialize")
         self.assertIn("ActorSlots.Length > 16", init)
         self.assertIn("GetOwningQuest() != Self", init)
         self.assertIn("ActorSlots[other] == ActorSlots[slot]", init)
-        self.assertNotRegex(self.host, r"RegisterFor.*Update|Event OnUpdate|Find.*Actor|AttachCollider|StopPhysics|StartPhysics|ReloadConfig")
+        self.assertNotRegex(self.host, r"Find.*Actor|AttachCollider|StopPhysics|StartPhysics|ReloadConfig")
+        self.assertIn("Bool Property OrdinaryContactsInstalled = False Auto", self.host)
+        startup = body(self.host, "ScheduleOrdinaryContacts")
+        self.assertRegex(startup, r"If OrdinaryContactsInstalled\s+_ordinaryAttempts = 0\s+RegisterForSingleUpdate\(1\.0\)")
+        retry = body(self.host, "OnUpdate", "Event")
+        self.assertRegex(retry, r"If !OrdinaryContactsInstalled\s+Return\s+EndIf")
+        self.assertIn("!StartOrdinaryContacts() && _ordinaryAttempts < 8", retry)
+        self.assertEqual(2, self.host.count("RegisterForSingleUpdate"))
+        self.assertNotIn("RegisterForUpdate(", self.host)
+        ordinary = body(self.host, "StartOrdinaryContacts")
+        self.assertLess(ordinary.index("OrdinaryContactWorld()"), ordinary.index("BeginOrdinaryContactWorld(world)"))
+        self.assertLess(ordinary.index("HasRememberedCapsules()"), ordinary.index("EnableIntegration("))
         for name in ("Assign", "Release", "Qualify", "Pulse"):
             code = body(self.host, name)
             self.assertRegex(code, r"If _busy\s+Return -8\s+EndIf")

@@ -27,6 +27,15 @@ def gravity_options(sex, abdomen, breast):
     return (abdomen_nodes if abdomen else ()) + (BREAST if breast and sex == "female" else ())
 
 
+def joint_damping(path):
+    """One consistent Z coefficient on all constraints. Bone damping is unrelated."""
+    values = {tuple(j.find("linearDamping").get(axis) for axis in "xyz")
+              for j in ET.parse(path).findall("generic-constraint")}
+    require(len(values) == 1 and next(iter(values)) in
+            {("0.65", "0.65", "0.65"), ("0.65", "0.65", "0.8")}, "Unexpected joint damping")
+    return float(values.pop()[2])
+
+
 def setup_pose(preview, hkx):
     source = preview.get("fsmp_reference", {})
     require(source.get("state") == "ready" and source.get("sha256") == digest(hkx)
@@ -255,7 +264,9 @@ def build(directory, sex, skeleton, morphbench, settings, *, abdomen=False, brea
     for bone in enabled:
         for shape in (("body", "fur_belly") if bone in BELLY else (CHEST, "fur_chest", "fur_belly")):
             require(bone in refs[shape]["groups"], f"No {bone} weights on {shape}")
+    damping = joint_damping(directory / next(p for p in files | support if p.endswith(".xml"))) if installed else None
     return {"sex": sex, "enabled": enabled, "zero": zero, "files": files, "skeleton": digest(skeleton),
+            "jointDampingZ": damping,
             "installed": installed, "supportFiles": support, "fallback": fallback,
             "controls": [0., .5, 1.], "physics": config_data, "drivers": rest,
             "surfaces": refs, "poseError": check_poses(bench, refs, enabled)}

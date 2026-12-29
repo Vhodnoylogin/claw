@@ -25,7 +25,9 @@ restore your previous values if needed. CLAW leaves your VRIK settings alone.
 
 CLAW supplies morphs and coat selection. The player meshes have no FSMP
 attachment. NPC werewolves keep the core model paths and motion choices.
-This package supplies no CBPC contact profile. HIGGS is optional.
+The base VR Body package supplies no CBPC contact profile. The separate
+development overlay requires stock CBPC 1.7.2 VR and the matching CLAW DLL
+and receiver skeleton together. HIGGS is optional.
 
 Credits
 

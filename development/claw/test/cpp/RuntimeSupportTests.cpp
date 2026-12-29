@@ -17,6 +17,11 @@ int main() {
 #ifdef CLAW_RUNTIME_SE
         require(families == 3 && claw::runtimeTargets.size() == 6, "wrong SE runtime policy");
         require(!claw::runtimeTarget(SKSE::RUNTIME_VR_1_4_15, 0xffffffff), "SE admitted VR");
+#elif defined(CLAW_RUNTIME_VR)
+        require(families == 4 && claw::runtimeTargets.size() == 1, "wrong VR runtime policy");
+        for (const auto se : {SKSE::RUNTIME_SSE_1_5_97, SKSE::RUNTIME_SSE_1_6_640, SKSE::RUNTIME_SSE_1_6_659,
+                              SKSE::RUNTIME_SSE_1_6_1170, SKSE::RUNTIME_SSE_1_6_1179, SKSE::RUNTIME_SSE_1_7_104})
+            require(!claw::runtimeTargetFromQuery(se, 0xffffffff), "VR admitted a flat-screen runtime");
 #else
         require(families == 7 && claw::runtimeTargets.size() == 7, "not all three runtime families covered");
 #endif

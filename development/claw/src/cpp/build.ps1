@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SkeeHeader,
     [string]$CMakeExe,
     [string]$Generator = 'Visual Studio 18 2026',
-    [ValidateSet('UNIVERSAL','SE')][string]$Runtime = 'UNIVERSAL',
+    [ValidateSet('UNIVERSAL','SE','VR')][string]$Runtime = 'UNIVERSAL',
     [string]$DependencyPrefix,
     [string]$ToolchainFile,
     [string]$PhysicsModelHeader,
@@ -22,7 +22,7 @@ $clawOutput = [IO.Path]::GetFullPath($BuildDir)
 $clawCache = Join-Path $clawOutput 'CMakeCache.txt'
 if (Test-Path -LiteralPath $clawCache) {
     $clawRuntimeEntry = Get-Content -LiteralPath $clawCache | Where-Object { $_ -match '^CLAW_RUNTIME:.*=' } | Select-Object -First 1
-    $clawPreviousRuntime = if ($clawRuntimeEntry) { ($clawRuntimeEntry -split '=', 2)[1] } else { 'VR' }
+    $clawPreviousRuntime = if ($clawRuntimeEntry) { ($clawRuntimeEntry -split '=', 2)[1] } else { $null }
     if ($clawPreviousRuntime -ne $Runtime) { throw 'Use a fresh BuildDir for each runtime.' }
 }
 $clawAllowedTarget = [IO.Path]::Combine($clawRepo, 'target') + [IO.Path]::DirectorySeparatorChar

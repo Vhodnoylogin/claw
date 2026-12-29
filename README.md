@@ -13,6 +13,24 @@ The effects require Skyrim SE 1.7.104 and a separate Faster HDT-SMP 4.1.1
 installation. Replace the old installation completely when updating or
 changing options. This release omits tail physics, CBPC and VR.
 
+## 0.15.0 in development
+
+In Skyrim SE, the breasts and abdomen bounce less after a sudden movement.
+The [two installer options](development/claw/README.md) stay independent.
+The resting shape and travel limits are unchanged.
+
+The [0.15.0 VR add-on](development/claw%20vr/README.md) gives you a
+first-person werewolf body and paws. The female mesh in dev.3 keeps
+torso fur out of the lower view when looking ahead.
+
+Install VR dev.3 over the 0.15.0-dev.1 core with both SE motion options
+off. Replace the entire previous VR add-on so the VR DLL matches the
+player mesh. An [optional CBPC overlay](development/claw%20vr/README.md#optional-vr-contacts)
+lets CBPC detect touches on the transformed player and other werewolves.
+Use a separate test profile for these builds. The
+[VR test results](development/claw%20vr/test/resources/inspection/vr-addon/README.md)
+cover both eyes, touch events and the return to human form.
+
 ## Development workspace
 
 Inside `development/`, each module keeps code in `src/`, checks and fixtures in `test/` and authored inputs in `resources/`.

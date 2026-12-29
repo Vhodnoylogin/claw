@@ -11,12 +11,14 @@ struct RuntimeTarget {
 };
 // Candidate load boundaries, independently of the runtime acceptance status.
 inline constexpr std::array runtimeTargets{
+#ifndef CLAW_RUNTIME_VR
     RuntimeTarget{SKSE::RUNTIME_SSE_1_5_97, {2, 0, 20, 0}, RuntimeFamily::se},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_6_640, {2, 2, 3, 0}, RuntimeFamily::ae},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_6_659, {2, 2, 3, 0}, RuntimeFamily::ae},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_6_1170, {2, 2, 6, 0}, RuntimeFamily::ae},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_6_1179, {2, 2, 6, 0}, RuntimeFamily::ae},
     RuntimeTarget{SKSE::RUNTIME_SSE_1_7_104, {2, 3, 1, 0}, RuntimeFamily::ae},
+#endif
 #ifndef CLAW_RUNTIME_SE
     RuntimeTarget{SKSE::RUNTIME_VR_1_4_15, {2, 0, 12, 0}, RuntimeFamily::vr}
 #endif

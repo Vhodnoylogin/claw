@@ -21,6 +21,14 @@ ADDON = "CLAW - VR Body.esp"
 VR_NAME = "CLAW - VR Werewolf Body"
 VR_VERSION = "0.5.0-rc3"
 CORE_VERSION = "0.14.0-rc3"
+PREVIEW_VERSION = "0.15.0-dev.1"
+STATIC_CORE = "0.14.0"
+MOTION_CORE = "0.15.0-dev.1"
+MATCHED_CORES = ("0.15.0-rc1", "0.15.0")
+PREVIEWS = {STATIC_CORE: PREVIEW_VERSION, MOTION_CORE: "0.15.0-dev.3", **{v: v for v in MATCHED_CORES}}
+EXTERIOR_FUR_CORES = frozenset((MOTION_CORE, *MATCHED_CORES))
+SPLIT_CORES = frozenset(("0.14.0-dev", *PREVIEWS))
+NATIVE = "SKSE/Plugins/CLAWDistribution.dll"
 NOTICE = "Docs/CLAW-VR.txt"
 ARMATURE = "NakedTorsoWerewolfBeast - 0CDD87_Skyrim.esm.yaml"
 NAMESPACE = "Meshes/Actors/WerewolfBeast/CLAW/FirstPerson"
@@ -92,7 +100,7 @@ def require_static_nif(data, *, expected_sex=None, expected_tri=None):
                 raise ValueError("Static VR body contains an FSMP binding")
             if expected_tri is not None and strings[name] == b"BODYTRI":
                 if strings[value] != expected_tri:
-                    label = "namespaced Body.tri" if expected_sex is not None else "declared world TRI"
+                    label = "namespaced Body.tri" if expected_sex is not None else "declared TRI"
                     raise ValueError("VR BODYTRI must name its own sex's " + label)
                 bodytri_blocks.add(index)
         if expected_tri is not None and kind.endswith(("TriShape", "TriStrips")):
@@ -108,11 +116,17 @@ def require_static_nif(data, *, expected_sex=None, expected_tri=None):
                 raise ValueError("First-person shape must link exactly one same-sex BODYTRI block")
 
 
-def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_preview=False, candidate=False):
+def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_preview=False, candidate=False,
+                      core_version=STATIC_CORE):
     def encode(root):
         ET.indent(root)
         return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
 
+    preview = NATIVE in shared
+    if preview and not candidate:
+        raise ValueError("VR runtime requires the reviewed fixed profile")
+    if preview and core_version not in PREVIEWS:
+        raise ValueError("Unsupported static SE core")
     config = ET.Element("config", {
         "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
         "xsi:noNamespaceSchemaLocation": "http://qconsulting.ca/fo3/ModConfig5.0.xsd",
@@ -145,7 +159,19 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
             f"Close Skyrim VR first. Use the fixed {sex} player mesh in a disposable MO2 test profile. "
             "Reinstall and restart to switch."
         )
-        if candidate:
+        if preview and core_version in MATCHED_CORES:
+            description.text = (
+                f"See your {sex} werewolf body and paws in first person. "
+                f"Use CLAW {core_version} with both motion options off. "
+                "Load VR Body after the core. Close Skyrim VR and reinstall to change player sex."
+            )
+        elif preview:
+            description.text = (
+                f"Private test for a {sex} player. Use CLAW {core_version} with both motion options off. "
+                "The VR add-on must win both the player mesh and CLAWDistribution.dll conflicts. "
+                "Close Skyrim VR and reinstall before switching player sex."
+            )
+        elif candidate:
             description.text = (
                 f"Choose this for a {sex} character. Requires CLAW {CORE_VERSION}, VRIK, RaceMenu VR "
                 "and the XP32 werewolf skeleton. Close Skyrim VR and reinstall to switch player sex. "
@@ -167,7 +193,20 @@ def fixed_profile_xml(shared, alternatives, tail_alternatives=None, *, chest_pre
 
     info = ET.Element("fomod")
     ET.SubElement(info, "Name").text = name
-    if candidate:
+    if preview:
+        ET.SubElement(info, "Version").text = PREVIEWS[core_version]
+        description = ET.SubElement(info, "Description")
+        if core_version in MATCHED_CORES:
+            description.text = (
+                f"First-person werewolf body and paws for Skyrim VR with CLAW {core_version}. "
+                "Pick the player's sex. Leave both SE motion options off. VR Contacts is optional."
+            )
+        else:
+            description.text = (
+                f"Private Skyrim VR preview for the static resources of CLAW {core_version}. "
+                "Includes a VR-only runtime. Leave both SE motion options off. Headset verification pending."
+            )
+    elif candidate:
         ET.SubElement(info, "Version").text = VR_VERSION
         ET.SubElement(info, "Description").text = (
             f"First-person werewolf body for Skyrim VR with CLAW {CORE_VERSION}. "
@@ -240,7 +279,7 @@ def certified_tail_xml(core_archive):
 
 
 def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inherit_tail_from=None,
-             release_candidate=False):
+             release_candidate=False, runtime=None):
     from body_resource import read_json, sha256
 
     if inherit_tail_from is not None and not fixed_profile_fomod:
@@ -250,7 +289,10 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
     manifest_sha = sha256(manifest)
     body_manifest = read_json(manifest)
     files = resource_layout(body_manifest)
-    chest_preview = body_manifest.get("sourceVersion") == "0.14.0-dev"
+    version = body_manifest.get("sourceVersion")
+    if version in PREVIEWS and runtime is None:
+        raise ValueError(f"The {version} SE body requires the matching VR runtime overlay")
+    chest_preview = version in SPLIT_CORES
     if release_candidate:
         if not fixed_profile_fomod or not chest_preview or body_manifest.get("maleAnatomy") != "hidden":
             raise ValueError("Release requires fixed profile, split torso and hidden male anatomy")
@@ -258,6 +300,10 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
     if chest_preview and inherit_tail_from is not None:
         raise ValueError("The 0.14 chest preview has no qualified inherited tail route")
     assets = {esp.name: (esp, sha256(esp))}
+    if runtime is not None:
+        if not release_candidate or runtime.name != Path(NATIVE).name:
+            raise ValueError("Expected the fixed profile and CLAWDistribution.dll")
+        assets[NATIVE] = (runtime, sha256(runtime))
     for relative, digest in sorted(files.items()):
         source = candidate / "resources" / relative
         if source.resolve(strict=True) != source:
@@ -283,10 +329,15 @@ def assemble(esp, resource_candidate, archive, *, fixed_profile_fomod=False, inh
             alternatives = {sex: shared[resource_paths(sex, 1)] for sex in SEXES}
             if release_candidate:
                 shared[NOTICE] = f"shared/{NOTICE}"
-                generated[shared[NOTICE]] = (Path(__file__).resolve().parents[3] / "resources/CLAW-VR.txt").read_text(
-                    encoding="utf-8").encode("utf-8")
+                instructions = "CLAW-VR-015.txt" if runtime is not None else "CLAW-VR.txt"
+                text = (Path(__file__).resolve().parents[3] / "resources" / instructions).read_text(encoding="utf-8")
+                if runtime is not None:
+                    if version not in PREVIEWS:
+                        raise ValueError("Unsupported static SE core")
+                    text = text.replace("@VR_VERSION@", PREVIEWS[version]).replace("@SE_VERSION@", version)
+                generated[shared[NOTICE]] = text.encode("utf-8")
             generated.update(fixed_profile_xml(shared, alternatives, chest_preview=not release_candidate,
-                                               candidate=release_candidate))
+                                               candidate=release_candidate, core_version=version))
         elif inherit_tail_from is None:
             alternatives = {sex: f"profiles/{sex}/{Path(LEGACY_ALIAS).name}" for sex in SEXES}
             members.update({source: assets[resource_paths(sex, 1)] for sex, source in alternatives.items()})
