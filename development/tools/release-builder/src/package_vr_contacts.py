@@ -17,7 +17,7 @@ VR = DEV / "claw vr"
 sys.path.insert(0, str(PHYSICS))
 import build as host
 import wiring
-from package_vr import check_player_assets, pack, vr
+from package_vr import pack, runtime_metadata, vr
 
 QUEST = DEV / "tools/contact-host/CLAWPhysicsHostQuest.yaml"
 CONFIGS = ("SKSE/Plugins/CBPCMasterConfig_CLAWVRContacts.txt", "SKSE/Plugins/CBPConfig_CLAWVRContacts.txt")
@@ -100,12 +100,8 @@ def compile_host(out, layout, caprica, flags, imports, spriggit=None, cached_hos
 def package(plan, dll, out, **tools):
     out = host.destination(out)
     layout = json.loads((plan / "layout.json").read_bytes())
+    runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout["identity"])
     binary = dll.read_bytes()
-    markers = (layout["identity"].encode(), b"GetContactNodes", b"BeginContactTransfer", b"AdvanceContacts",
-               b"ContactRigAbsent", b"BeginLoadedPlayerWorld", b"AttachColliderSphere", b"AttachColliderCapsule", b"DetachCollider")
-    if binary[:2] != b"MZ" or not all(marker in binary for marker in markers):
-        raise ValueError("Expected a VR contact build of CLAWDistribution for this layout")
-    check_player_assets(binary, vr.MOTION_CORE)
     for name in (*CONFIGS, SKELETON):
         if digest(plan / "Data" / name) != layout["files"][name]["sha256"]:
             raise ValueError("Changed receiver asset " + name)
@@ -116,7 +112,7 @@ def package(plan, dll, out, **tools):
     for name in (*CONFIGS, SKELETON):
         (data / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(plan / "Data" / name, data / name)
-    (data / "SKSE/Plugins/CLAWDistribution.dll").write_bytes(binary)
+    (data / vr.NATIVE).write_bytes(binary)
     receipt = dict(identity=layout["identity"], edition="vr", diagnostics=b"CLAW posed VR ACK " in binary, files={})
     with zipfile.ZipFile(out / "CLAW-VR-Contacts.zip", "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(data.rglob("*")):

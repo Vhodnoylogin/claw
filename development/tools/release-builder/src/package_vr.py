@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
@@ -94,15 +95,28 @@ def check_player_assets(binary, core):
             require(pins[path].encode() in binary, f"VR runtime does not recognize {path}")
 
 
-def runtime_metadata(path, core):
-    """Check the physical DLL and SKSE exports without loading the plugin."""
+def runtime_metadata(path, core, *, contact_layout=None):
+    """Check the physical DLL for one VR package without loading the plugin."""
     pack.x64_dll(path)
-    check_player_assets(path.read_bytes(), core)
-    metadata = open_tools(Path(__file__).with_name("package-distribution.py")).pe_metadata(path)
-    require(metadata == dict(dataVersion=1, pluginName="CLAWDistribution", pluginVersionPacked=15 << 16,
-                             versionIndependenceEx=3, versionIndependence=0,
-                             compatibleVersionsPacked=[0x010400F0] + [0] * 15, minimumSKSEVersionPacked=0),
-            "Expected only the 0.15.0 Skyrim VR 1.4.15 runtime")
+    binary = path.read_bytes()
+    check_player_assets(binary, core)
+    # Both variants export the same edition and expose the Papyrus entry
+    # points. Only the optional adapter embeds a layout and calls CBPC.
+    layouts = set(re.findall(rb"CLAW\.VR\.[0-9a-f]{64}", binary))
+    calls = (b"AttachColliderSphere", b"AttachColliderCapsule", b"DetachCollider")
+    if contact_layout is None:
+        require(not layouts and not any(call in binary for call in calls),
+                "Expected VR Body without the optional CBPC adapter")
+    else:
+        markers = (*calls, b"GetContactNodes", b"BeginContactTransfer", b"AdvanceContacts",
+                   b"ContactRigAbsent", b"BeginLoadedPlayerWorld")
+        require(layouts == {contact_layout.encode()} and all(marker in binary for marker in markers),
+                "Expected a VR contact build of CLAWDistribution for this layout")
+    tools = open_tools(Path(__file__).with_name("package-distribution.py"))
+    metadata = tools.pe_metadata(path)
+    tools.check_edition(metadata, "VR")
+    require(metadata["pluginName"] == "CLAWDistribution" and metadata["pluginVersionPacked"] == 15 << 16,
+            "Expected CLAW 0.15.0 VR")
     return metadata
 
 

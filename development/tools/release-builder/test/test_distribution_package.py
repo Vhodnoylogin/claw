@@ -22,7 +22,8 @@ def record(path):
     return {"path": str(path), "sha256": sha(path), "bytes": path.stat().st_size}
 
 
-def pe_fixture(version=0x01070680, flags=4, extended=2, minimum=0x02030010, metadata=True):
+def pe_fixture(version=0x01070680, flags=4, extended=2, minimum=0x02030010, metadata=True,
+               edition=None, plugin=0x00010000, name="CLAWDistribution"):
     """Fixed PE data-layout fixture, never an engine executable or ABI simulation."""
     data = bytearray(0x1200)
     data[:2] = b"MZ"
@@ -30,24 +31,34 @@ def pe_fixture(version=0x01070680, flags=4, extended=2, minimum=0x02030010, meta
     data[0x80:0x84] = b"PE\0\0"
     struct.pack_into("<HH", data, 0x84, 0x8664, 1)
     struct.pack_into("<H", data, 0x94, 0xf0)
+    struct.pack_into("<H", data, 0x96, 0x2000)
     optional = 0x98
     struct.pack_into("<H", data, optional, 0x20b)
     struct.pack_into("<I", data, optional + 60, 0x200)
     struct.pack_into("<II", data, optional + 112, 0x1000, 0x180)
     struct.pack_into("<IIII", data, optional + 0xf0 + 8, 0x1000, 0x1000, 0x1000, 0x200)
-    names = [b"SKSEPlugin_Query", b"SKSEPlugin_Load"] + ([b"SKSEPlugin_Version"] if metadata else [])
+    names = {b"SKSEPlugin_Query": 0x1200, b"SKSEPlugin_Load": 0x1210}
+    if metadata:
+        names[b"SKSEPlugin_Version"] = 0x1400
+    if edition is not None:
+        names[b"CLAWPlugin_Edition"] = 0x1800
+        struct.pack_into("<I", data, 0xa00, edition)
     struct.pack_into("<IIHHIIIIIII", data, 0x200, 0, 0, 0, 0, 0, 1, len(names), len(names), 0x1090, 0x1080, 0x10a0)
-    for index, name in enumerate(names):
+    for index, (symbol, address) in enumerate(names.items()):
         struct.pack_into("<I", data, 0x280 + index * 4, 0x10b0 + index * 0x20)
-        struct.pack_into("<I", data, 0x290 + index * 4, [0x1200, 0x1210, 0x1400][index])
+        struct.pack_into("<I", data, 0x290 + index * 4, address)
         struct.pack_into("<H", data, 0x2a0 + index * 2, index)
-        data[0x2b0 + index * 0x20:0x2b0 + index * 0x20 + len(name) + 1] = name + b"\0"
-    struct.pack_into("<II", data, 0x600, 1, 0x00010000)
-    data[0x608:0x608 + 17] = b"CLAWDistribution\0"
+        struct.pack_into("<32s", data, 0x2b0 + index * 0x20, symbol)
+    struct.pack_into("<II256s", data, 0x600, 1, plugin, name.encode())
     struct.pack_into("<II", data, 0x904, extended, flags)
     struct.pack_into("<I", data, 0x90c, version)
     struct.pack_into("<I", data, 0x94c, minimum)
     return bytes(data)
+
+
+def current_dll(**changes):
+    defaults = dict(version=0, flags=1, extended=3, minimum=0, edition=1, plugin=15 << 16)
+    return pe_fixture(**(defaults | changes))
 
 
 def se_fixture(folder):

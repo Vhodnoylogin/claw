@@ -176,7 +176,7 @@ def se_installer(folder, *, matched=False):
                 "breastMotion": "Your female werewolf's chest moves with gravity and settles after you move.",
             }[flag.get("name")]
             plugin.find("description").text = (
-                effect + " Requires Skyrim SE 1.7.104 and Faster HDT-SMP 4.1.1. "
+                effect + " Requires the SE build and Faster HDT-SMP 4.1.1 for your game. "
                 "Without a supported solver the standard body stays active. Leave this off in VR."
             )
         else:
@@ -337,10 +337,10 @@ def check_reader_routes(routes, members, *, damped=False):
 
 def check_rc_binaries(runtime, reader, *, damped=False):
     """Read the real SKSE exports without loading either DLL."""
-    metadata = run_path(str(Path(__file__).with_name("package-distribution.py")))["pe_metadata"]
+    tools = run_path(str(Path(__file__).with_name("package-distribution.py")))
     result = {}
     for path in (runtime, reader):
-        record = metadata(path)
+        record = tools["pe_metadata"](path)
         require(record and record["pluginName"] == path.stem, f"Unexpected SKSE identity: {path.name}")
         result[path.stem] = record
     core_minor, reader_patch = (15, 4) if damped else (14, 3)
@@ -349,6 +349,10 @@ def check_rc_binaries(runtime, reader, *, damped=False):
     require(result[reader.stem]["pluginVersionPacked"] == reader_patch << 4,
             f"Expected provider-gated FSMP reader 0.0.{reader_patch}")
     for record in result.values():
+        if damped:
+            tools["check_edition"](record, "SE")
+            continue
+        # Only the historical 0.14.0 pair was shipped with an explicit runtime list.
         versions = record["compatibleVersionsPacked"]
         require(0x01070680 in versions and not set(versions) - {
             0, 0x01050610, 0x01062800, 0x01062930, 0x01064920, 0x010649B0, 0x01070680},
@@ -365,6 +369,13 @@ def release_text(stage, version, readme):
     require(ET.parse(module).findtext("moduleName").endswith(" " + version), "Installer name mismatch")
     require(readme == RC_README.read_bytes() and readme.count(b"@VERSION@") == 1, "Expected reviewed RC instructions")
     if matched_version(version):
+        # Preserve the original 0.14.0 instructions when reproducing that release.
+        start = readme.index(b"Both options require")
+        end = readme.index(b"The standard models", start)
+        readme = (readme[:start] +
+                  b"Both options need a compatible build of **Faster HDT-SMP 4.1.1** for Skyrim SE.\n"
+                  b"Choose the one your CPU supports (No AVX, AVX, AVX2 or AVX512).\n"
+                  b"Install SKSE and Address Library for your game version.\n\n" + readme[end:])
         readme = readme.replace(
             b"## Optional motion",
             b"## Optional motion\n\n"

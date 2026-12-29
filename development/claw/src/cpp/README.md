@@ -331,12 +331,10 @@ work: wait for the previous request to complete before submitting the next one.
 
 ## Build without installation
 
-The current source builds one `CLAWDistribution.dll` through CommonLib's SE,
-AE and VR runtime dispatch. The [universal runtime contract](../../../docs/core/universal-runtime.md)
-lists its exact candidate versions and per-runtime SKSE minima. Candidate loading
-is distinct from game qualification: SE and VR need fresh checks of this binary;
-AE currently has structural review and offline build/policy checks only.
-The frozen 30 October exact-SE and historical legacy-VR outputs are unchanged.
+Choose one edition of `CLAWDistribution.dll` per build directory.
+The [native compatibility contract](../../../docs/core/universal-runtime.md)
+describes CommonLib's SE, AE and VR dispatch, the loader requirements and
+how to check the compiled DLLs. Older released binaries retain their own limits.
 
 Use CMake 3.25+, x64 MSVC with C++23 support and an **external** configured
 CommonLibSSE-NG SDK. The current pinned source is 9.1.0 at
@@ -368,31 +366,17 @@ Use a separate build directory per edition. Each emits `CLAWDistribution.dll`
 from the same multi-target CommonLib SDK. The DLLs have the same name.
 Never install two of them together.
 
-| Selector | Native version | Loader boundary |
-| --- | --- | --- |
-| `UNIVERSAL` (default) | 0.14.0 | Combined developer build for the listed SE, AE and VR versions |
-| `SE` | 0.14.0 | Six listed flat-screen versions, no VR player rig or CBPC tables |
-| `VR` | 0.15.0 | Skyrim VR 1.4.15 with SKSEVR 2.0.12 or later |
-
-Both modern `SKSEPlugin_Version` and legacy `SKSEPlugin_Query` exports are
-present. Version metadata and Query/Load share one exact candidate list; Load
-checks the matching SKSE minimum and confirms CommonLib's actual detected
-runtime family. Address Library V5 capability and CommonLib's variable-struct
-compatibility declaration describe mechanisms, not completed game acceptance.
-No unrestricted future-version promise is made.
-
-The legacy SKSEVR 2.0.12 query encodes 1.4.15 as `0x010400F1`, where the final
-nibble is a VR subtype. The query adapter maps only that exact encoding to the
-canonical file version1.4.15.0; subsequent module/family checks stay unchanged.
-The regression exercises the actual SDK query ABI, including subtype, editor,
-minimum-SKSE and unknown-version refusals.
+Use `SE` for flat-screen builds without the VR rig and CBPC tables. Use
+`VR` for Skyrim VR. The default `UNIVERSAL` covers both families for
+development. The release packer checks the edition export on both DLLs.
 
 The helper defaults to the installed VS2026 generator, accepts `-CMakeExe` and
 `-Generator`, rejects source/live/archive output locations, and never installs or
 runs tests or the game. It produces `src/cpp/Release/CLAWDistribution.dll`
 and `src/cpp/Release/claw-preset-tool.exe` beneath the selected build directory.
-`-BuildTests` only compiles the six optional test executables. Run them explicitly
-with `ctest --test-dir target/native -C Release --output-on-failure`.
+`-BuildTests` compiles selected tests. Build the complete suite with
+`cmake --build target/native --config Release` before running
+`ctest --test-dir target/native -C Release --output-on-failure`.
 Core-only builds require pugixml but no SKSE/CommonLib/Windows:
 
 ```
@@ -400,8 +384,8 @@ cmake -S . -B target/native-core -DCLAW_BUILD_PLUGIN=OFF
 cmake --build target/native-core --config Release
 ```
 
-After the coordinator confirms testing readiness, explicitly configure
-`CLAW_BUILD_TESTS=ON`, compile `claw-preset-tests` and run it or CTest. No post-build
+To test the core, configure `CLAW_BUILD_TESTS=ON`, compile
+`claw-preset-tests` and run it or CTest. No post-build
 command executes tests. Offline cases cover endpoints, sparse BodySlide exports,
 typed families, exclusions, duplicate catalogs, bad input, stable selection,
 nested third-party files and direct linked output with neutral unmapped traits

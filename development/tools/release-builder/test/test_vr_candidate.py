@@ -1,6 +1,7 @@
 """Check the actual release XML generator and both fixed-profile projections."""
 import json
 from pathlib import Path
+from runpy import run_path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -135,6 +136,47 @@ class FixedProfileCandidate(unittest.TestCase):
         config.find(".//plugin/typeDescriptor/type").set("name", "Recommended")
         with self.assertRaisesRegex(ValueError, "player choice"):
             rc.project(config, info, members, runtime_sha=runtime)
+
+    def test_only_vr_dll_matches_the_overlay_even_with_identical_player_pins(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["current_dll"]
+        pins = b"\0".join(pin.encode() for pin in rc.resource_pins(vr.MOTION_CORE).values())
+        with TemporaryDirectory() as folder:
+            dll = Path(folder) / "CLAWDistribution.dll"
+            dll.write_bytes(fixture(edition=2) + pins)
+            self.assertEqual(rc.runtime_metadata(dll, vr.MOTION_CORE)["clawEdition"], "VR")
+            for change in (dict(edition=1), dict(edition=3), dict(edition=None), dict(flags=0),
+                           dict(version=0x010400F0), dict(plugin=14 << 16), dict(name="Other")):
+                dll.write_bytes(fixture(**({"edition": 2} | change)) + pins)
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Expected"):
+                    rc.runtime_metadata(dll, vr.MOTION_CORE)
+
+    def test_vr_body_and_contacts_are_not_interchangeable(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["current_dll"]
+        pins = b"\0".join(pin.encode() for pin in rc.resource_pins(vr.MOTION_CORE).values())
+        common = (fixture(edition=2) + pins + b"\0GetContactNodes\0BeginContactTransfer\0"
+                  b"AdvanceContacts\0ContactRigAbsent\0BeginLoadedPlayerWorld\0")
+        layout = "CLAW.VR." + "a" * 64
+        other = "CLAW.VR." + "b" * 64
+        calls = (b"AttachColliderSphere", b"AttachColliderCapsule", b"DetachCollider")
+        adapter = b"\0".join((*calls, layout.encode()))
+        with TemporaryDirectory() as folder:
+            dll = Path(folder) / "CLAWDistribution.dll"
+            dll.write_bytes(common)
+            self.assertEqual(rc.runtime_metadata(dll, vr.MOTION_CORE)["clawEdition"], "VR")
+            with self.assertRaisesRegex(ValueError, "contact build"):
+                rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout)
+            for part in (layout.encode(), *calls, adapter):
+                dll.write_bytes(common + part)
+                with self.subTest(part=part), self.assertRaisesRegex(ValueError, "VR Body"):
+                    rc.runtime_metadata(dll, vr.MOTION_CORE)
+            dll.write_bytes(common + adapter)
+            self.assertEqual(rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout)["clawEdition"], "VR")
+            with self.assertRaisesRegex(ValueError, "contact build"):
+                rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=other)
+            for bad in (adapter + b"\0" + other.encode(), *(adapter.replace(call, b"") for call in calls)):
+                dll.write_bytes(common + bad)
+                with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "contact build"):
+                    rc.runtime_metadata(dll, vr.MOTION_CORE, contact_layout=layout)
 
     def test_player_mesh_pins_agree_across_installation_runtime_and_contacts(self):
         recipe = json.loads((vr.ROOT.parent / "claw vr/resources/contact-support.json").read_bytes())
