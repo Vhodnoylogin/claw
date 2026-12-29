@@ -89,6 +89,12 @@ while the game is released independently.
 
 ## Page and file publication
 
+For SE and VR measurements, use the body and equipment required by the test.
+Before taking a screenshot, make sure every human in the frame is dressed,
+including bystanders. If clothing would change the measurement, finish that
+test without screenshots and stage a separate shot. Check the framing and
+materials before selecting images for publication.
+
 Prepare description, file text, changelog, requirements and approved screenshots
 before uploading. Keep technical details in the final spoiler and linked author
 credits last. Respect the owner's gallery and formatting decisions. On Nexus use
