@@ -42,6 +42,24 @@ Use the MorphBench Python reference above for this SE package.
 
 ## 0.15.0 vertical damping
 
+The [candidate measurements](../../claw/test/resources/physics/gravity-015.json)
+pair in-game observations by player model and installed options. Look up a
+run by ID in `runs` to see the selected XML, effective solver path, detected
+damping and the fraction of vertices with complete skin data. In `gravity`,
+compare the selected effect with its zero-gravity control. In `damping`,
+compare against the earlier settings. Each `isolatedStep` replays the
+player-scaled spring parameters measured in the paired runs. The `female`
+and `male` entries in `bench` use the unscaled XML. For example, the lower
+limit for the male abdomen was −8.362 GU in both runs and −7.4 GU in both
+XMLs. Both measurements of peak speed come from Bullet.
+
+Each solver comparison requires a complete set of world positions for
+the selected vertices. The ordinary body can lack some bone transforms.
+For inactive selections and the missing-provider control, compare every
+selected point before skinning, require the same ordinary mesh and check
+that the solver produced no steps or writes. Keep missing world positions
+in the denominator of `positionCount`.
+
 In the 0.15 SE installer, only the Z component of linear damping on the
 spring constraints changes, from 0.65 to 0.8. Stiffness, travel, mass,
 gravity factors, rigid-body damping and lateral damping stay unchanged.
