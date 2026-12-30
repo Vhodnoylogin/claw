@@ -1,0 +1,707 @@
+{
+  "schema": "claw-vr-lifecycle/1",
+  "build": "dev.1",
+  "setup": "Reach-016 Standard profile and dependencies, male. Added existing VRIK Player Avatar - Config for accepted runs (firstTimeRunning=0). Private trials. Virtual headset only. All disposable saves.",
+  "archive": "4ae501bb750efe956f0732cf79789198bf640db762c14da51af0d1022d571edc",
+  "rig": {
+    "vrik.ini": "06e2935ab3786db34e0c90edc9a1a94db963195182c7d97cef59a7d14fa372fd",
+    "vrikgestures.ini": "53837a3f312473664d207b9ea146f4265da4c6d3ad348b06350480563458a211",
+    "vrikslots.ini": "805b700b27ae36698dacd4d5ab0c1427136955c5589f1305602e81718914315e"
+  },
+  "attempts": [
+    {
+      "run": "20261231-014151-bc55e9",
+      "result": "failed",
+      "termination": "normal_close",
+      "note": "Immediate recast, GetStatus stayed 5 through polling window.",
+      "restored": true,
+      "closed": true
+    },
+    {
+      "run": "20261231-014644-45a621",
+      "result": "failed",
+      "termination": null,
+      "note": "Human checkpoint created. Welcome to VRIK blocked load qualification.",
+      "restored": true,
+      "closed": true
+    },
+    {
+      "run": "20261231-015048-0a9d99",
+      "result": "failed",
+      "termination": "normal_close",
+      "note": "Second beast inventory present but normal timer not running at check.",
+      "restored": true,
+      "closed": true
+    },
+    {
+      "run": "20261231-015317-a6a88f",
+      "result": "failed",
+      "termination": null,
+      "note": "Wolf checkpoint created. Welcome to VRIK blocked load qualification.",
+      "restored": true,
+      "closed": true
+    },
+    {
+      "run": "20261231-020428-c61c5d",
+      "result": "passed",
+      "termination": "normal_close",
+      "note": "",
+      "restored": true,
+      "closed": true
+    },
+    {
+      "run": "20261231-020643-c9c1f0",
+      "result": "passed",
+      "termination": "normal_close",
+      "note": "",
+      "restored": true,
+      "closed": true
+    },
+    {
+      "run": "20261231-021235-7f7792",
+      "result": "passed",
+      "termination": "normal_close",
+      "note": "",
+      "restored": true,
+      "closed": true
+    }
+  ],
+  "measurements": {
+    "human": {
+      "run": "20261231-020428-c61c5d",
+      "mode": "human",
+      "steps": 46,
+      "settings": {
+        "human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "before human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "after human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        }
+      },
+      "coat": {},
+      "poses": {
+        "before humanidle": {
+          "uprightHmd": 123.0,
+          "leftWand": 74.0,
+          "rightWand": 74.0,
+          "head": 118.057,
+          "pelvis": 66.735,
+          "left": 77.506,
+          "right": 77.504,
+          "leftFoot": 6.389,
+          "rightFoot": 5.91
+        },
+        "after humanidle": {
+          "uprightHmd": 123.0,
+          "leftWand": 74.0,
+          "rightWand": 74.0,
+          "head": 118.053,
+          "pelvis": 66.785,
+          "left": 77.506,
+          "right": 77.504,
+          "leftFoot": 6.409,
+          "rightFoot": 5.935
+        }
+      },
+      "checkpoint": {
+        "essSha256": "fcbeefcc90b1d196fd4a654cd19d4828fe15f30ed6d46a75dd4ae6b4d1f5830c",
+        "skseSha256": "d076dfa74a568d00278f0f147e6f6824ccb1e2cf25ce57b6a776409fd10adde3",
+        "worldReady": true,
+        "pidChanged": false,
+        "generationChanged": true
+      },
+      "matchingInventory": true,
+      "inventory": [
+        [
+          " (00000D6C)[0]/ (00000D64) [75%]",
+          850,
+          1404
+        ],
+        [
+          " (00000D6E)[0]/ (00000D64) [75%]",
+          218,
+          316
+        ],
+        [
+          "Body [Ovl0]",
+          1385,
+          2432
+        ],
+        [
+          "Body [Ovl1]",
+          1385,
+          2432
+        ],
+        [
+          "Body [Ovl2]",
+          1385,
+          2432
+        ],
+        [
+          "Body [Ovl3]",
+          1385,
+          2432
+        ],
+        [
+          "Body [Ovl4]",
+          1385,
+          2432
+        ],
+        [
+          "Body [Ovl5]",
+          1385,
+          2432
+        ],
+        [
+          "Body [SOvl0]",
+          1385,
+          2432
+        ],
+        [
+          "BrowsMaleHumanoid01",
+          88,
+          128
+        ],
+        [
+          "Face [Ovl0]",
+          898,
+          1694
+        ],
+        [
+          "Face [Ovl1]",
+          898,
+          1694
+        ],
+        [
+          "Face [Ovl2]",
+          898,
+          1694
+        ],
+        [
+          "Feet [Ovl0]",
+          218,
+          316
+        ],
+        [
+          "Feet [Ovl1]",
+          218,
+          316
+        ],
+        [
+          "Feet [Ovl2]",
+          218,
+          316
+        ],
+        [
+          "Feet [SOvl0]",
+          218,
+          316
+        ],
+        [
+          "HairLineMaleNord01",
+          217,
+          274
+        ],
+        [
+          "HairMaleNord01",
+          1140,
+          1498
+        ],
+        [
+          "Hands [Ovl0]",
+          850,
+          1404
+        ],
+        [
+          "Hands [Ovl1]",
+          850,
+          1404
+        ],
+        [
+          "Hands [Ovl2]",
+          850,
+          1404
+        ],
+        [
+          "Hands [SOvl0]",
+          850,
+          1404
+        ],
+        [
+          "HumanBeard02",
+          250,
+          408
+        ],
+        [
+          "MaleEyesHumanIceBlue",
+          186,
+          214
+        ],
+        [
+          "MaleHeadNord",
+          898,
+          1694
+        ],
+        [
+          "MaleMouthHumanoidDefault",
+          141,
+          188
+        ],
+        [
+          "MaleUnderwearBody:0",
+          1385,
+          2432
+        ],
+        [
+          "MaleUnderwear_1",
+          417,
+          516
+        ]
+      ]
+    },
+    "repeat": {
+      "run": "20261231-020643-c9c1f0",
+      "mode": "repeat",
+      "steps": 124,
+      "settings": {
+        "human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "0 wolf": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.100000023841858,
+          "headInFrontDistance": 16.0,
+          "headAboveDistance": 23.0,
+          "vrScale": 70.0
+        },
+        "0 human return": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "0 human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "1 wolf": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.100000023841858,
+          "headInFrontDistance": 16.0,
+          "headAboveDistance": 23.0,
+          "vrScale": 70.0
+        },
+        "1 human return": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "1 human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        }
+      },
+      "coat": {},
+      "poses": {
+        "0 wolfidle": {
+          "uprightHmd": 131.6,
+          "leftWand": 77.7,
+          "rightWand": 77.7,
+          "head": 128.82,
+          "pelvis": 93.428,
+          "left": 81.203,
+          "right": 81.2,
+          "leftFoot": 26.425,
+          "rightFoot": 26.041,
+          "leftLHnd": 100.898
+        },
+        "0 returned": {
+          "uprightHmd": 122.999,
+          "leftWand": 73.999,
+          "rightWand": 73.999,
+          "head": 118.918,
+          "pelvis": 68.237,
+          "left": 77.504,
+          "right": 77.503,
+          "leftFoot": 6.437,
+          "rightFoot": 5.996
+        },
+        "1 wolfidle": {
+          "uprightHmd": 131.6,
+          "leftWand": 77.7,
+          "rightWand": 77.7,
+          "head": 128.527,
+          "pelvis": 92.94,
+          "left": 81.203,
+          "right": 81.201,
+          "leftFoot": 25.763,
+          "rightFoot": 26.244,
+          "leftLHnd": 98.95
+        },
+        "1 returned": {
+          "uprightHmd": 123.0,
+          "leftWand": 74.0,
+          "rightWand": 74.0,
+          "head": 118.918,
+          "pelvis": 68.233,
+          "left": 77.505,
+          "right": 77.504,
+          "leftFoot": 6.423,
+          "rightFoot": 6.004
+        }
+      },
+      "checkpoint": {},
+      "matchingInventory": true,
+      "inventory": [
+        [
+          "BODY",
+          18359,
+          34195
+        ],
+        [
+          "ChestBlend",
+          698,
+          410
+        ],
+        [
+          "ChestBlend_CLAWHead",
+          724,
+          416
+        ],
+        [
+          "Eyes",
+          322,
+          576
+        ],
+        [
+          "FurfaceBlend",
+          5448,
+          3600
+        ],
+        [
+          "Genitals",
+          886,
+          1760
+        ],
+        [
+          "HEAD",
+          8254,
+          15127
+        ],
+        [
+          "ScalpFurBlend",
+          426,
+          250
+        ],
+        [
+          "body_CLAWChest",
+          1310,
+          2329
+        ],
+        [
+          "claws",
+          3798,
+          6912
+        ],
+        [
+          "fur_arms",
+          1056,
+          704
+        ],
+        [
+          "fur_back",
+          27293,
+          19295
+        ],
+        [
+          "fur_back_CLAWHead",
+          3786,
+          2454
+        ],
+        [
+          "fur_belly",
+          10086,
+          7222
+        ],
+        [
+          "fur_belly_CLAWHead",
+          724,
+          476
+        ],
+        [
+          "fur_chest",
+          360,
+          240
+        ],
+        [
+          "fur_chest_CLAWHead",
+          2212,
+          1464
+        ],
+        [
+          "fur_face",
+          2724,
+          1800
+        ],
+        [
+          "fur_shoulders",
+          4806,
+          3196
+        ],
+        [
+          "fur_shoulders_CLAWHead",
+          204,
+          136
+        ],
+        [
+          "fur_tailtip",
+          1056,
+          704
+        ],
+        [
+          "mouth",
+          5514,
+          9232
+        ]
+      ]
+    },
+    "wolf": {
+      "run": "20261231-021235-7f7792",
+      "mode": "wolf",
+      "steps": 76,
+      "settings": {
+        "human initial": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        },
+        "before wolf": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.100000023841858,
+          "headInFrontDistance": 16.0,
+          "headAboveDistance": 23.0,
+          "vrScale": 70.0
+        },
+        "after wolf": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.100000023841858,
+          "headInFrontDistance": 16.0,
+          "headAboveDistance": 23.0,
+          "vrScale": 70.0
+        },
+        "return human return": {
+          "lockHeightToBody": 0.0,
+          "playerHeight": 3.9999001026153564,
+          "bodySize": 1.0,
+          "headInFrontDistance": 10.0,
+          "headAboveDistance": 13.0,
+          "vrScale": 70.0
+        }
+      },
+      "coat": {
+        "before": {
+          "GetAppliedCoatPattern": "elegant-2k-2.1/timber",
+          "GetCoatPatternStatus": "automatic colour pool medium [original]: applied private coat elegant-2k-2.1/timber",
+          "GetHumanWeight": 0.75,
+          "GetBeastWeight": 0.75
+        },
+        "after": {
+          "GetAppliedCoatPattern": "elegant-2k-2.1/timber",
+          "GetCoatPatternStatus": "automatic colour pool medium [original]: applied private coat elegant-2k-2.1/timber",
+          "GetHumanWeight": 0.75,
+          "GetBeastWeight": 0.75
+        }
+      },
+      "poses": {
+        "before wolfidle": {
+          "uprightHmd": 131.6,
+          "leftWand": 77.7,
+          "rightWand": 77.7,
+          "head": 127.953,
+          "pelvis": 92.39,
+          "left": 81.202,
+          "right": 81.2,
+          "leftFoot": 25.65,
+          "rightFoot": 26.067,
+          "leftLHnd": 103.206
+        },
+        "after wolfidle": {
+          "uprightHmd": 131.6,
+          "leftWand": 77.7,
+          "rightWand": 77.7,
+          "head": 129.502,
+          "pelvis": 94.325,
+          "left": 81.202,
+          "right": 81.201,
+          "leftFoot": 26.53,
+          "rightFoot": 25.954,
+          "leftLHnd": 104.546
+        }
+      },
+      "checkpoint": {
+        "essSha256": "0278d23e91305beeb9a93119fe0ce51ee9fc50a58cbbab14a73c9c653257199f",
+        "skseSha256": "872cef3307dbdfb51622ad3ea5ce635e10922f49959bc57e8e0386b2239de498",
+        "worldReady": true,
+        "pidChanged": false,
+        "generationChanged": true
+      },
+      "matchingInventory": true,
+      "inventory": [
+        [
+          "BODY",
+          18359,
+          34195
+        ],
+        [
+          "ChestBlend",
+          698,
+          410
+        ],
+        [
+          "ChestBlend_CLAWHead",
+          724,
+          416
+        ],
+        [
+          "Eyes",
+          322,
+          576
+        ],
+        [
+          "FurfaceBlend",
+          5448,
+          3600
+        ],
+        [
+          "Genitals",
+          886,
+          1760
+        ],
+        [
+          "HEAD",
+          8254,
+          15127
+        ],
+        [
+          "ScalpFurBlend",
+          426,
+          250
+        ],
+        [
+          "body_CLAWChest",
+          1310,
+          2329
+        ],
+        [
+          "claws",
+          3798,
+          6912
+        ],
+        [
+          "fur_arms",
+          1056,
+          704
+        ],
+        [
+          "fur_back",
+          27293,
+          19295
+        ],
+        [
+          "fur_back_CLAWHead",
+          3786,
+          2454
+        ],
+        [
+          "fur_belly",
+          10086,
+          7222
+        ],
+        [
+          "fur_belly_CLAWHead",
+          724,
+          476
+        ],
+        [
+          "fur_chest",
+          360,
+          240
+        ],
+        [
+          "fur_chest_CLAWHead",
+          2212,
+          1464
+        ],
+        [
+          "fur_face",
+          2724,
+          1800
+        ],
+        [
+          "fur_shoulders",
+          4806,
+          3196
+        ],
+        [
+          "fur_shoulders_CLAWHead",
+          204,
+          136
+        ],
+        [
+          "fur_tailtip",
+          1056,
+          704
+        ],
+        [
+          "mouth",
+          5514,
+          9232
+        ]
+      ]
+    }
+  }
+}
