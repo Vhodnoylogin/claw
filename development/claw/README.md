@@ -15,7 +15,7 @@ options require Skyrim SE 1.7.104 and stock Faster HDT-SMP 4.1.1.
 Replace the previous installation completely when changing options.
 Tail motion, CBPC and VR are outside this package.
 
-The **0.15.0 SE preview** reduces breast and belly bounce after a sudden
+**CLAW 0.15.0 for SE** reduces breast and belly bounce after a sudden
 movement while keeping the same resting sag settings. You can still
 choose either effect, both or neither in the installer.
 Use SKSE and Address Library for your installed game. The new DLL checks

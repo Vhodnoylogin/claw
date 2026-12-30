@@ -1,7 +1,7 @@
-# CLAW Modder Guide — 0.14.0
+# CLAW Modder Guide — 0.15.0
 
 Practical configuration and integration notes for **CLAW — Customizable
-Lycanthrope Appearance and Weight**. This guide accompanies [CLAW 0.14.0](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.14.0).
+Lycanthrope Appearance and Weight**. This guide accompanies [CLAW 0.15.0](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.15.0).
 The release tag identifies its matching source and resource definitions.
 
 ## How the pipeline fits together
@@ -31,7 +31,7 @@ a separate manager mod so their precedence and removal are clear.
 |---|---|
 | `SKSE/Plugins/CLAW/MorphLinks.xml` | Ordered references for body-family profiles and selected defaults |
 | `SKSE/Plugins/CLAW/CoatMatrix.xml` | Ordered references for coat channels |
-| `SKSE/Plugins/CLAW/matrices/*.xml` | [Sparse rule groups](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/matrix-contract.md#indexed-matrices-at-startup) shared by selected profiles or used by the coat index |
+| `SKSE/Plugins/CLAW/matrices/*.xml` | [Sparse rule groups](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.15.0/development/docs/core/matrix-contract.md#indexed-matrices-at-startup) shared by selected profiles or used by the coat index |
 | `SKSE/Plugins/CLAW/CoatMapping.xml` | Output intervals/logical coat IDs to materials |
 | `SKSE/Plugins/CLAW/CoatLibrary.xml` | External DDS paths and metadata for complete materials |
 
@@ -201,9 +201,9 @@ Use `GetCoatPatterns()` for logical IDs, `SetCoatPattern(target,id)` for a manua
 override, and `ClearCoatPattern(target)` to resume automatic selection. Inspect
 `GetAppliedCoatPattern` and `GetCoatPatternStatus`; requested and applied states
 are separate. CLAW also reads regional dye channels from the matrix.
-See [the coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/coat-library.md) for source roles, opacity and material ownership.
+See [the coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.15.0/development/docs/core/coat-library.md) for source roles, opacity and material ownership.
 
-## Player gravity in 0.14.0
+## Player gravity in 0.15.0
 
 The FOMOD has independent **Abdomen motion** and **Breast motion** options.
 Both default to off. Abdomen motion uses two female guides or one male
@@ -220,7 +220,7 @@ when the provider is absent. Restart after changing the provider and use a
 full replacement install when changing FOMOD choices. Do not carry over
 the old tail configuration or let another system write the same nodes.
 
-See [SE verification](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/tests/release-0.14.0-2026-12-27.md)
+See [SE verification](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.15.0/development/docs/tests/se-gravity.md#0150-vertical-damping)
 for tested bodies, the comparison method and limits.
 
 ## Engine ownership, optional sources and tools
@@ -238,11 +238,11 @@ for eligible actors first encountered as wolves. It respects existing assignment
 OBody's rules and readiness. It does not create human face/colour history or pick
 an independent wolf preset. Ordinary human-to-wolf conversion works without it.
 
-The [Morphbench plugin](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.14.0/development/morphbench-plugin)
+The [Morphbench plugin](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.15.0/development/morphbench-plugin)
 is optional authoring tooling maintained in this repository. It is distributed
 separately from the Skyrim installer. Use a build compatible with the selected
 matrix format. Both the editor and runtime use the
-[shared C++ matrix kernel](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.14.0/development/common%20part),
+[shared C++ matrix kernel](https://github.com/Vhodnoylogin/claw/tree/claw%2F0.15.0/development/common%20part),
 compiled for native and WebAssembly use, rather than a second JavaScript equation.
 Pixel metrics describe sampled artwork; they do not automatically build matrix
 ranges or establish rendered colour/geometry quality.
@@ -254,6 +254,6 @@ coats and fallback separately from body morphs. `RequestCoatSurfaceAudit` and
 samples; concatenate every returned chunk before JSON parsing. Diagnostics and
 arithmetic parity still need visual review in the target runtime.
 
-Further reference: [matrix contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/matrix-contract.md),
-[native Papyrus API](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/claw/src/papyrus/claw/CLAWDistributionNative.psc),
-[coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.14.0/development/docs/core/coat-library.md).
+Further reference: [matrix contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.15.0/development/docs/core/matrix-contract.md),
+[native Papyrus API](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.15.0/development/claw/src/papyrus/claw/CLAWDistributionNative.psc),
+[coat contract](https://github.com/Vhodnoylogin/claw/blob/claw%2F0.15.0/development/docs/core/coat-library.md).

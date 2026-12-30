@@ -1,21 +1,22 @@
-CLAW VR Contacts for 0.15.0
+CLAW VR Body 0.15.0 | CBPC touch detection
 
-This optional add-on lets CBPC register hand contact on a werewolf's body.
+This installer option lets CBPC register hand contact on a werewolf's body.
 It supports your first-person body and nearby werewolves. Your other mods
 decide how to use contact events. It adds no vibration, grabbing or bounce.
 
 Use a separate Skyrim VR 1.4.15 profile. Back up your save in human form.
-Start with a working CLAW VR Body setup. Close the game and install stock
+Start with the requirements in CLAW-VR.txt. Close the game and install stock
 CBPC 1.7.2 VR. Keep the matching CLAW core with both SE motion options off.
-Install VR Contacts after VR Body, CBPC and XP32. Enable CLAW - Physics.esp.
-Let this package win CLAWDistribution.dll and the werewolf skeleton.
+Install VR Body after CLAW, CBPC and XP32. Choose CBPC touch detection
+under Physics. Enable CLAW - Physics.esp and CLAW - VR Body.esp.
+Let VR Body win CLAWDistribution.dll and the werewolf skeleton.
 Never combine its scripts, settings, skeleton or DLL with an older version.
 Changes to the provider, settings or body files can disable contact.
 
 Only human-form saves with a complete player reservation or no reservation
 were tested for resuming. Use a fresh profile or return to a save made
-before installing this optional add-on if you remove it. Keep VR Body enabled
-so its VR-only DLL becomes active again. Do not use the SE DLL in Skyrim VR.
+before enabling touch detection if you remove it. Reinstall VR Body using
+Standard body and replace the whole mod. Do not use the SE DLL in Skyrim VR.
 
 Uses the XP32 Maximum Skeleton Special Extended werewolf skeleton by
 Groovtama with added CLAW contact nodes. CBPC and XP32 are separate mods.

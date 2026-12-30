@@ -1,0 +1,20 @@
+{
+  "version": "0.15.0",
+  "coreSha256": "eeafd0fc9f4b24db71db6f1f40b671661f47d4b6590e62bd15c1ba1f89587cb0",
+  "bodyDllSha256": "254d6850d7bdeeaf0040d117aece09d0152dcb4ea88556de89cc7a41d1165e97",
+  "layout": "CLAW.VR.ae138536fdb77a6586c79aea0af246e06e1199ebc70f69ef7850e45c5cb62e29",
+  "contacts": {
+    "CLAW - Physics.esp": "8575f01a7ddc1a4b544b27e0b28cabdd460c6b0585d208df84fffd0a80b335ea",
+    "Meshes/Actors/WerewolfBeast/Character Assets/skeleton.nif": "8b0b8ee60ffee2b8430dc8e4d15c4ab7057c832f53b84e06ce4b71ddf0982dbf",
+    "Scripts/CLAWPhysicsActor.pex": "cab14a21a1f42fac8e6754359649c76b2a130c014b929933005234b3e6ec646e",
+    "Scripts/CLAWPhysicsControl.pex": "a5341e1b027c221713315f056b4ab1e3f33aa4e74b4ffa3423fab865697579db",
+    "Scripts/CLAWPhysicsData.pex": "fa9c34505a5fc3ac4ef57a54775972a4cb0011d68f8c1b4e7f4c882f78198d33",
+    "Scripts/CLAWPhysicsHost.pex": "963b95cdf8fd86fc3ae73dbea1e3536b435c4bccd442cca39bb4509d2583ca04",
+    "Scripts/CLAWPhysicsLoadRelay.pex": "a6774f0b65fd5d8adda1d3138eaddfebdcf349cf56dc91e45ac67d7ab1679328",
+    "Scripts/CLAWPhysicsNative.pex": "2a9d3691b1102fefd707eec88cf601a59a785a281ec2e7f4764781b278ff5aea",
+    "SEQ/CLAW - Physics.seq": "4de3ae3925b47ed6d34293e238d47ae45ff5cea481f51363ab5a64ad02b8ce27",
+    "SKSE/Plugins/CBPCMasterConfig_CLAWVRContacts.txt": "8d240a79ff4f1fbaf73a38f7c7ca7a8f4de07676d57097a737e6338ef9e66f81",
+    "SKSE/Plugins/CBPConfig_CLAWVRContacts.txt": "268d62998b14693707bbb22897982ef64aac9a72f9da903086bf4b468deed07e",
+    "SKSE/Plugins/CLAWDistribution.dll": "b4a4f20f16fd613ed549851e15940899f624e9a815048d7600a5bf82faad9d3b"
+  }
+}

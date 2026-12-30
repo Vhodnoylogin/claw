@@ -29,6 +29,7 @@ SCRIPTS = {
     "package-core": RELEASE / "src/package-core-014.py",
     "check-se-gravity": CORE / "test/python/integration/gravity_reference.py",
     "package-vr": RELEASE / "src/package_vr.py",
+    "package-vr-fomod": RELEASE / "src/package_vr_fomod.py",
     "vr-contacts": VR / "src/components/contacts/profiles.py",
     "check-vr-contacts": VR / "test/components/contacts/check_morphbench.py",
     "replay-vr-contacts": VR / "test/components/contacts/replay_pose.py",
@@ -38,7 +39,7 @@ SCRIPTS = {
 
 class BuildPlan:
     def __init__(self, action, extra):
-        self.cwd = VR if action in ("vr", "package-vr") or action.endswith("vr-contacts") else CORE
+        self.cwd = VR if action in ("vr", "package-vr", "package-vr-fomod") or action.endswith("vr-contacts") else CORE
         if action in SUITES:
             self.cwd, groups = SUITES[action]
             self.commands = [[sys.executable, "-m", "unittest", "discover", "-s", self.cwd / "test" / group]
