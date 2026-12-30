@@ -2,6 +2,12 @@
 
 ## 0.15.0
 
+For the RC4 installation, see the [VR trial matrix](beast-view-rc4.json)
+and [interpretation](../../../../../docs/tests/release-0.15.0-rc4.md).
+The matrix includes unsuccessful attempts and separate RC3 controls.
+Its camera and surface columns use engine units. A near hold uses the
+chest receiver as the target. Other receivers can fire during far holds.
+
 The [release candidate measurements](registration-015.json) identify the
 archives, provider, input hashes, runs and controls. Use the
 [registration checks](../../../README.md) to interpret a reserved slot
