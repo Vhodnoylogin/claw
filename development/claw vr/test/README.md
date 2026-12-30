@@ -195,6 +195,13 @@ distances 16 and 23 and a height lock only on the active wolf. Check
 the underlying INI separately. The reader never writes VRIK settings.
 The stored values alone cannot establish visibility or comfort.
 
+For the two Vanilla installer choices, pass `--vanilla` to both commands.
+Check the default weight-based family without rebinding or refreshing the
+player. Match the two stock shapes from Skyrim VR's `Skyrim - Meshes0.bsa`
+at their original vertex and triangle counts. Require the complete human
+inventory to settle after reversion. Only the save/load test sets a separate
+RaceMenu key as a persistence marker.
+
 With Contacts, also run `--journal stress` and `--reload after` separately.
 Require the human calibration inside each journal and after loading, and
 the temporary fit on each return to the wolf. Check the contact bank

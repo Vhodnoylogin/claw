@@ -52,10 +52,20 @@ def armor_topology(sample, pins):
     return digest
 
 
-def restoration(original, snapshots, sex, *, armor=False):
+# Names and counts of the two stock shapes at both endpoints in Skyrim VR
+# Meshes0.bsa. RaceMenu's Body overlays can have the same vertex counts.
+STOCK_BODY = {
+    'male': (('maleunderwearbody:0', 1385, 2432), ('maleunderwear_1', 417, 516)),
+    'female': (('femaleunderwearbody:0', 1353, 2412), ('femaleunderwear', 676, 688)),
+}
+
+
+def restoration(original, snapshots, sex, *, armor=False, vanilla=False):
     before = inventory(original)
     body = '3ba' if sex == 'female' else 'himbo - body hp'
-    if armor:
+    if vanilla:
+        require(not armor and all(before[key] == 1 for key in STOCK_BODY[sex]), 'Unknown vanilla body')
+    elif armor:
         require(sex == 'male' and before[HIMBO_ARMOR.casefold(), 14597, 28346] == 1, 'Unknown armor model')
     else:
         require(any(name == body and v > 0 and t > 0 for name, v, t in before), 'Unknown human model')
@@ -341,7 +351,7 @@ def verify_beast_view(steps, step):
 
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
            beast_view=False,
-           guard_player=False, himbo_armor=False, journal=False, move_hands=False):
+           guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -355,7 +365,7 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     contact_count = report['installedProfile'].get('playerContactCount')
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
                         fixture=fixture, touch=touch, sweep=sweep, view=view, beast_view=beast_view, guard_player=guard_player,
-                        himbo_armor=himbo_armor, journal=journal, move_hands=move_hands)
+                        himbo_armor=himbo_armor, journal=journal, move_hands=move_hands, vanilla=vanilla)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -402,7 +412,7 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     if himbo_armor:
         result['humanTopology'] = armor_topology(sample, report['installedProfile']['vfs_pins'])
     result['return'] = restoration(sample('human meshes'),
-        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex, armor=himbo_armor)
+        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex, armor=himbo_armor, vanilla=vanilla)
     verify_timer([step(f'return timer-{i}')['returned'] for i in range(RETURN_SAMPLES)])
     result['rig'] = verify_rig_log((run / 'evidence/CLAWDistribution.log').read_text(encoding='utf8').splitlines())
     if contact_count is not None:
@@ -459,5 +469,5 @@ if __name__ == '__main__':
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
                             view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
-                            journal=args.journal, move_hands=args.move_hands),
+                            journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla),
                      indent=2, allow_nan=False))

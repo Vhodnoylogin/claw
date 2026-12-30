@@ -29,6 +29,12 @@ INPUTS = {
 }
 KEY = 'CLAW.AdapterTest'
 OWNER = 'CLAW.Distribution'
+
+
+def human_family(sex, vanilla):
+    return f'CLAW.Vanilla{sex.title()}.Weight1' if vanilla else INPUTS[sex][0]
+
+
 DIRECTIONS = (('forward', 0, 23), ('down', 25, 23), ('level', 0, 20))
 LOOKS = {'up': (-35, 0), 'left': (0, 55), 'right': (0, -55), 'deep': (60, 0), 'feet': (75, 0)}
 RETURN_SAMPLES = 24
@@ -167,7 +173,7 @@ def first_cycle(sex):
     yield call('first expiry', 'Quest', 'IsRunning', target=TIMER, expected=False)
 
 
-def before_reload(sex, timing):
+def before_reload(sex, timing, vanilla=False):
     """Save a human. No live handle or geometry crosses the load."""
     key = (PLAYER, INPUTS[sex][1], KEY)
     if timing == 'before':
@@ -182,21 +188,21 @@ def before_reload(sex, timing):
     yield checkpoint('load_game', {'lifecycle.worldReady': True, 'lifecycle.pidChanged': False,
                                    'lifecycle.generationChanged': True, 'lifecycle.oldReferenceTagsInvalidated': True,
                                    'lifecycle.destinationCell.editorId': 'RealmLorkhan'}, 120)
-    yield from loaded_human(sex)
+    yield from loaded_human(sex, vanilla)
 
 
-def loaded_human(sex):
-    family, source, value, channel = INPUTS[sex]
+def loaded_human(sex, vanilla=False):
+    _, source, value, channel = INPUTS[sex]
     yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
     yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
     yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY, expected=value)
-    yield claw('reloaded family', 'GetMorphFamily', expected=family)
+    yield claw('reloaded family', 'GetMorphFamily', expected=human_family(sex, vanilla))
     yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
 def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
-          move_hands=False, beast_view=False):
+          move_hands=False, beast_view=False, vanilla=False):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -209,20 +215,24 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
     yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
     if pinned:
         # Inspect the previous build's save before any script can seed it again.
-        yield from loaded_human(sex)
+        yield from loaded_human(sex, vanilla)
     else:
-        yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
-        yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
-        yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
-        yield claw('bound', 'GetStatus', expected=5, wait=30)
-        yield claw('refresh', 'Refresh', expected=True)
+        # On a stock installation the family comes solely from the installer.
+        # Only the checkpoint test needs an independent key to prove persistence.
+        if not vanilla or reload:
+            yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
+            yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
+        if not vanilla:
+            yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
+            yield claw('bound', 'GetStatus', expected=5, wait=30)
+            yield claw('refresh', 'Refresh', expected=True)
         yield claw('human', 'GetStatus', expected=5, wait=30)
-        yield claw('family', 'GetMorphFamily', expected=family)
+        yield claw('family', 'GetMorphFamily', expected=human_family(sex, vanilla))
     yield claw('human-error', 'GetLastError', expected='')
     if not beast_view:
         yield from settings('before ', view)
     if reload and not pinned:
-        yield from before_reload(sex, reload)
+        yield from before_reload(sex, reload, vanilla)
     if move_hands:
         # SteamVR can put a stationary virtual controller into standby during
         # the second transformation. Move only while human, outside all holds.
@@ -235,7 +245,7 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
     if view and not beast_view:
         yield from settings('active ', view)
     yield from observe(sex, contacts, touch, sweep, view, journal, seq_offset=2 if move_hands else 0,
-                       beast_view=beast_view)
+                       beast_view=beast_view, clear_input=not vanilla or bool(reload))
 
 
 def activate(sex):
@@ -311,7 +321,8 @@ def journal_cycle(delay=0.3):
     yield geometry('journal mesh after')
 
 
-def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0, beast_view=False):
+def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0, beast_view=False,
+            clear_input=True):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
     for index, (direction, angle, count) in enumerate(directions(sweep)):
@@ -357,7 +368,8 @@ def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *,
     yield claw('final status', 'GetStatus', expected=5)
     yield call('final morph', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield claw('after-return-error', 'GetLastError', expected='')
-    yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
+    if clear_input:
+        yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
     yield call('input cleared', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
     if not beast_view:
         yield from settings('after ', view)
@@ -389,7 +401,7 @@ def probe_armor(rows):
 
 
 def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None, beast_view=False,
-             guard_player=False, himbo_armor=False, journal=False, move_hands=False):
+             guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
     if fixture is not None:
@@ -425,8 +437,12 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if reload != 'after' or fixture is not None:
             raise ValueError('Hand movement requires a same-process load after the first transformation')
         name += ' | hand movement after load'
+    if vanilla:
+        if himbo_armor:
+            raise ValueError('Choose one human body')
+        name += ' | vanilla'
     rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view,
-                 journal=journal, move_hands=move_hands, beast_view=beast_view)
+                 journal=journal, move_hands=move_hands, beast_view=beast_view, vanilla=vanilla)
     if beast_view:
         name += ' | reversible beast view'
         rows = beast_view_checks(rows, view)
@@ -443,6 +459,7 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
 
 
 def reload_option(parser):
+    parser.add_argument('--vanilla', action='store_true', help='Check the default game-weight family without rebinding it')
     def load_pin(path):
         pin = json.loads(Path(path).read_bytes())
         if not isinstance(pin, dict):
@@ -482,7 +499,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
                     sweep=args.sweep, view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player,
-                    himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands)
+                    himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')

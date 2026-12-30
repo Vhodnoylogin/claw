@@ -35,6 +35,41 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_stock_profile_uses_original_family_and_shapes(self):
+        from player_run import restoration
+        from player_scene import RETURN_SAMPLES, scenario
+
+        for sex, names in (
+                ('male', [('MaleUnderwearBody:0', 1385, 2432), ('MaleUnderwear_1', 417, 516)]),
+                ('female', [('FemaleUnderwearBody:0', 1353, 2412), ('FemaleUnderwear', 676, 688)])):
+            body = scenario(sex, beast_view=True, vanilla=True)
+            steps = {s['name']: s for s in body['steps']}
+            self.assertIn({'path': 'returned', 'equals': f'CLAW.Vanilla{sex.title()}.Weight1'},
+                          steps['family']['assert'])
+            self.assertTrue({'view input cleared bodySize', 'view GetBeastWeight bodySize'} <= steps.keys())
+            self.assertFalse({'ConfigureMorphFamily', 'Refresh', 'SetBodyMorph', 'ClearBodyMorph'}
+                             & {s['args'].get('function') for s in steps.values()})
+            reload = scenario(sex, contacts=True, reload='after', vanilla=True)
+            recorded = {s['name']: s for s in reload['steps']}
+            self.assertEqual(steps['family']['assert'], recorded['reloaded family']['assert'])
+            self.assertIn('checkpoint input returned', recorded)
+            self.assertNotIn('bind', recorded)
+            shapes = [dict(name=n, vertexCount=v, triangleCount=t) for n, v, t in names]
+
+            def snapshot(i):
+                return dict(truncated=False, producerFrame=i, geometry=dict(status='inventory',
+                            origin='engine_world', perspective='third-person', matches=deepcopy(shapes), matchCount=2))
+
+            snapshots = [snapshot(i + 2) for i in range(RETURN_SAMPLES)]
+            self.assertEqual(restoration(snapshot(1), snapshots, sex, vanilla=True)['firstMatch'], 1)
+            for key, wrong in (('name', 'Body [Ovl0]'), ('triangleCount', 0)):
+                bad = snapshot(1)
+                bad['geometry']['matches'][0][key] = wrong
+                with self.assertRaisesRegex(ValueError, 'Unknown vanilla body'):
+                    restoration(bad, snapshots, sex, vanilla=True)
+        with self.assertRaises(ValueError):
+            scenario('male', vanilla=True, himbo_armor=True)
+
     def test_beast_view_reads_only_and_reverts_after_each_cycle(self):
         from player_scene import scenario
         from player_run import verify_beast_view
