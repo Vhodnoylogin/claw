@@ -35,6 +35,58 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_view_control_keeps_the_same_operations_and_human_settings(self):
+        from player_scene import scenario
+        from player_run import verify_beast_view
+
+        def sequence(mode):
+            rows = scenario('male', beast_view=mode, camera_samples=True, sweep=True, vanilla=True)['steps']
+            names = [r['name'] for r in rows]
+            before = [s.removeprefix('camera before ') for s in names if s.startswith('camera before ')]
+            self.assertEqual(len(before), 26)
+            for name in before:
+                i = names.index(name)
+                self.assertEqual(names[i-2:i+2], ['heading ' + name, 'camera before ' + name,
+                                                name, 'camera after ' + name])
+            self.assertLess(names.index('camera after level-12'), names.index('timer confirmed'))
+            replies = {s['name']: dict(called=True, returned=s['assert'][-1]['equals'])
+                       for s in rows if s['name'].startswith('view ')}
+            phases = verify_beast_view(rows, replies.get)
+            self.assertEqual(phases['human-error'] == phases['GetBeastWeight'], mode == 'baseline')
+            return [{k: v for k, v in s.items() if k != 'assert'} for s in rows]
+        self.assertEqual(sequence(True), sequence('baseline'))
+
+    def test_registration_distinguishes_initial_delay_from_rollback(self):
+        from player_run import initial_contacts
+        from player_scene import REGISTRATION_SAMPLES, scenario
+
+        with self.assertRaisesRegex(ValueError, 'require Contacts'):
+            scenario('male', registration=True)
+        rows = scenario('male', True, registration=True)['steps']
+        names = [s['name'] for s in rows]
+        self.assertEqual(len(set(names)), len(rows))
+        for i in range(REGISTRATION_SAMPLES):
+            j = names.index(f'registration {i}')
+            self.assertLess(j, names.index('forward-0'))
+            self.assertTrue(rows[j-1]['guardWorld'] and rows[j-1]['poll'])
+            self.assertEqual(rows[j-1]['name'], f'registration world {i}')
+            self.assertNotIn('poll', rows[j])
+
+        def read(name):
+            status, count, gen = values[int(name.split()[-1])]
+            return {'returned': f'sex=0|active=TRUE|generation={gen}|status={status}|ledger={count}'}
+        valid = [(0, 0, 1), (1, 0, 2)] + [(4, 95, 2)] * (REGISTRATION_SAMPLES - 2)
+        values = valid.copy()
+        self.assertEqual(initial_contacts('male', 95, read)['firstComplete'], 3)
+        for index, row in ((0, (5, 0, 1)), (1, (4, 62, 2)), (3, (1, 0, 2)), (-1, (4, 95, 3))):
+            values = valid.copy()
+            values[index] = row
+            with self.assertRaises(ValueError):
+                initial_contacts('male', 95, read)
+        values = [(0, 0, 1)] * (REGISTRATION_SAMPLES - 1) + [(4, 95, 2)]
+        with self.assertRaisesRegex(ValueError, 'settle'):
+            initial_contacts('male', 95, read)
+
     def test_stock_profile_uses_original_family_and_shapes(self):
         from player_run import restoration
         from player_scene import RETURN_SAMPLES, scenario
@@ -44,6 +96,7 @@ class ActiveViewTests(unittest.TestCase):
                 ('female', [('FemaleUnderwearBody:0', 1353, 2412), ('FemaleUnderwear', 676, 688)])):
             body = scenario(sex, beast_view=True, vanilla=True)
             steps = {s['name']: s for s in body['steps']}
+            self.assertEqual('select female Nord' in steps, sex == 'female')
             self.assertIn({'path': 'returned', 'equals': f'CLAW.Vanilla{sex.title()}.Weight1'},
                           steps['family']['assert'])
             self.assertTrue({'view input cleared bodySize', 'view GetBeastWeight bodySize'} <= steps.keys())
@@ -69,6 +122,20 @@ class ActiveViewTests(unittest.TestCase):
                     restoration(bad, snapshots, sex, vanilla=True)
         with self.assertRaises(ValueError):
             scenario('male', vanilla=True, himbo_armor=True)
+
+    def test_position_is_only_changed_once_in_a_guarded_new_world(self):
+        from player_scene import REALM_SPOTS, scenario
+
+        with self.assertRaises(ValueError):
+            scenario('male', realm_spot='remote')
+        scene = scenario('male', contacts=True, vanilla=True, realm_spot='remote', guard_player=True, journal='stress')
+        moves = [s for s in scene['steps'] if s['args'].get('function') == 'SetPosition']
+        self.assertEqual(len(moves), 1)
+        self.assertEqual(moves[0]['args']['args'], list(REALM_SPOTS['remote']))
+        self.assertNotIn('poll', moves[0])
+        names = [s['name'] for s in scene['steps']]
+        self.assertLess(names.index('landing Z'), names.index('ordinary-beast-form'))
+        self.assertIn('guard contacts forward IsInCombat', names)
 
     def test_beast_view_reads_only_and_reverts_after_each_cycle(self):
         from player_scene import scenario

@@ -2,7 +2,7 @@
 from math import radians
 import unittest
 
-from headset_pose import BONES, measurement, summarize
+from headset_pose import BONES, geometry_window, measurement, summarize
 
 
 def sample():
@@ -16,6 +16,28 @@ def sample():
 
 
 class PoseTests(unittest.TestCase):
+    def test_geometry_and_hardware_share_the_same_axes_and_stability_limits(self):
+        row = sample()
+        geo = dict(origin='engine_world', units='skyrim_engine_units', perspective='third-person',
+                   status='inventory', rootWorld={'translation': row['start'][1]},
+                   nodes=[dict(name=name, world=dict(translation=node[2], scale=1.1))
+                          for name, node in row['views']['third'].items()])
+        start = dict(freeCam=False, orbit={'on': False}, stateId=9, camAngles='worldEuler',
+                     showMenus=False, camX=14, camY=23, camZ=130, camYaw=radians(179.9), camPitch=0)
+        end = dict(start, camYaw=radians(-179.9))
+        values = geometry_window(90, start, geo, end)
+        actual = measurement(row)
+        for key in ('chestForward', 'neckForward', 'headUp', 'cameraHeight'):
+            self.assertEqual(values[key], actual[key])
+        self.assertEqual(values['chestScale'], 1.1)
+        self.assertIsNone(geometry_window(0, start, geo, dict(end, camZ=128)))
+        self.assertIsNone(geometry_window(0, start, geo, dict(end, camPitch=radians(3))))
+        for change in ({'freeCam': True}, {'orbit': {'on': True}}, {'stateId': 0}, {'showMenus': True}):
+            with self.assertRaisesRegex(ValueError, 'camera state'):
+                geometry_window(0, start, geo, dict(end, **change))
+        with self.assertRaises(ValueError):
+            geometry_window(0, start, dict(geo, nodes=geo['nodes'] * 2), end)
+
     def test_actor_axis_and_camera_brackets(self):
         row = sample()
         row['views']['third'][BONES['neck']][3][0] += 1
