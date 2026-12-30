@@ -2,7 +2,25 @@
 from math import radians
 import unittest
 
-from headset_pose import BONES, geometry_window, measurement, summarize
+from headset_pose import BONES, floor_reach, geometry_window, measurement, summarize
+
+
+class FloorReach(unittest.TestCase):
+    def test_gap_and_penetration(self):
+        for side in ('left', 'right'):
+            for ground in (-20, 4976):
+                key = ('session', 3, side)
+                result = floor_reach((*key, ground - 1), (*key, ground + 7), (*key, ground))
+                self.assertEqual(result, dict(targetClearance=-1, pawClearance=7, pawAboveTarget=8))
+
+    def test_reject_mixed_samples(self):
+        sample = ('a', 5, 'left', 0)
+        for bad in [('b', 5, 'left', 0), ('a', 6, 'left', 0),
+                    ('a', 5, 'right', 0), ('a', 5, 'left', float('nan'))]:
+            with self.assertRaises(ValueError):
+                floor_reach(sample, bad, sample)
+            with self.assertRaises(ValueError):
+                floor_reach(sample, sample, bad)
 
 
 def sample():

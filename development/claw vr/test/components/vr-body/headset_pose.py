@@ -5,6 +5,25 @@ from statistics import median
 BONES = {'chest': 'NPC Spine2 [Spn2]', 'neck': 'NPC Neck [Neck]', 'head': 'NPC Head [Head]'}
 
 
+def floor_reach(controller, paw, floor):
+    """Compare a calibrated hand target and lowest sampled paw vertex on level ground.
+
+    Each input is (session, frame, side, worldZ) in engine units. Supply a
+    measured floor under the paw, never the actor origin or raw tracking space.
+    Positive clearance means a gap. Preserve penetration as negative clearance.
+    """
+    session, frame, side, target = controller
+    if (not session or type(frame) is not int or frame < 0 or side not in ('left', 'right')
+            or tuple(paw[:-1]) != (session, frame, side)
+            or tuple(floor[:-1]) != (session, frame, side)):
+        raise ValueError('Expected one session, frame and hand')
+    tip, ground = paw[-1], floor[-1]
+    if not all(type(v) in (int, float) and isfinite(v) for v in (target, tip, ground)):
+        raise ValueError('Invalid world height')
+    return dict(targetClearance=target - ground, pawClearance=tip - ground,
+                pawAboveTarget=tip - target)
+
+
 def offset(key, before, xyz, after, angle):
     x, y, z = ((before[i] + after[i]) / 2 - xyz[i] for i in range(3))
     return {key + 'Forward': x * sin(angle) + y * cos(angle), key + 'Up': z}
