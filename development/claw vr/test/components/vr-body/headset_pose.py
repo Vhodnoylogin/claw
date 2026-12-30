@@ -63,7 +63,9 @@ def geometry_window(heading, before, geometry, after):
     if len(origin) != 3 or not all(map(isfinite, origin)) or not isfinite(heading):
         raise ValueError('Invalid actor reference')
     first, last = cameras
-    values = {'cameraHeight': (first[2] + last[2]) / 2 - origin[2]}
+    pitch = first[4] + remainder(last[4] - first[4], tau) / 2
+    values = {'cameraHeight': (first[2] + last[2]) / 2 - origin[2],
+              'worldPitchDegrees': degrees(remainder(pitch, tau))}
     for key, name in BONES.items():
         node, = [n['world'] for n in geometry['nodes'] if n['name'] == name]
         point = node['translation']

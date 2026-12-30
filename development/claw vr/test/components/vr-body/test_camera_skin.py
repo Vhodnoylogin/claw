@@ -46,9 +46,14 @@ class ChestCameraTests(unittest.TestCase):
                                 pose_map=Mock(return_value=None), posed=Mock(return_value=cpu+[0., 0., 3.]))
         eye = np.array([.5, .5, 0.])
         with self.assertRaisesRegex(ValueError, 'Incomplete pose'):
-            distance(shape, cpu, {}, eye)
+            distance(shape, cpu, {}, eye, 0)
         shape.posed.assert_not_called()
         shape.pose_map.return_value = object()
-        self.assertEqual(distance(shape, cpu, {}, eye), {'shape': 'chest', 'distanceGu': 4, 'triangle': 0})
+        self.assertEqual(distance(shape, cpu, {}, eye, 0),
+                         dict(shape='chest', distanceGu=4, triangle=0, forwardGu=0, upGu=-4))
+        side = np.array([3., 0., 4.])
+        for heading, expected in ((0, 0), (90, 1), (270, -1)):
+            result = distance(shape, cpu, {}, side, heading)
+            self.assertEqual((result['distanceGu'], result['forwardGu'], result['upGu']), (1, expected, 0))
         with self.assertRaisesRegex(ValueError, 'CPU positions'):
-            distance(shape, cpu[:2], {}, eye)
+            distance(shape, cpu[:2], {}, eye, 0)

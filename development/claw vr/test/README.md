@@ -202,7 +202,27 @@ at their original vertex and triangle counts. Require the complete human
 inventory to settle after reversion. Only the save/load test sets a separate
 RaceMenu key as a persistence marker.
 
-With Contacts, also run `--journal stress` and `--reload after` separately.
+For the paired VR view tests, use `--vanilla --guard-player --realm-spot remote`
+with the stock human body. Give both scripts `--sweep --camera-samples` for
+eight holds or `--sweep --camera-chest` for five holds plus the CPU geometry.
+Pass `--beast-view` for RC4 and `--baseline-view` for RC3. The chest replay
+also needs `--morphbench-root <root/Morphbench>` on `player_run.py`. Use
+the MorphBench 0.11.0 Python environment and the installed VFS winners.
+
+Each camera pair brackets one actor inventory. Reject unstable pairs,
+require at least one retained sample per hold and compare the camera
+midpoint to the posed triangles. Require identical CPU streams at both
+ends of the sweep and a complete pose for the weighted bones. The forward
+component runs from the nearest point to the camera along the actor's
+heading. The vertical component uses world Z. The unsigned distance
+covers the three selected chest surfaces. It cannot establish visibility
+or clearance at either eye.
+
+With Contacts, also run `--journal-stress` and `--reload after` separately.
+Use `--contacts --registration` on the scene generator and `--registration`
+on the matching Contacts verifier input to read the first twelve samples.
+Watch for a contiguous full bank with a stable generation. A queued menu
+change requires a separate read confirming the new menu before the probe.
 Require the human calibration inside each journal and after loading, and
 the temporary fit on each return to the wolf. Check the contact bank
 independently of the view. With `--sweep` and `--beast-view`, the two

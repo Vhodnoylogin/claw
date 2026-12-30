@@ -3,6 +3,7 @@
 Use the two equal pre-skin streams, one contemporaneous scene-node inventory
 per pose and original NIF binds. This is neither an eye position nor a draw.
 """
+from math import cos, radians, sin
 from pathlib import Path, PureWindowsPath
 from statistics import median
 import sys
@@ -60,13 +61,18 @@ def stream(bench, sex, phase, sample, actor):
     return {k: np.asarray(v) for k, v in positions.items()}, paths, frames
 
 
-def distance(shape, cpu, nodes, camera):
+def distance(shape, cpu, nodes, camera, heading):
     require(cpu.shape == (shape.vertex_count, 3) and np.isfinite(cpu).all(), 'Incomplete chest CPU positions')
     require(shape.pose_map(nodes) is not None, 'Incomplete pose for ' + shape.name)
     posed = shape.posed(cpu, nodes)
     require(posed.shape == cpu.shape and np.isfinite(posed).all(), 'Invalid reconstructed vertices')
-    distances, _, faces = nearest([camera], posed[shape.tris])
-    return {'shape': shape.name, 'distanceGu': round(float(distances[0]), 4), 'triangle': int(faces[0])}
+    distances, closest, faces = nearest([camera], posed[shape.tris])
+    angle = radians(heading)
+    x, y, z = camera - closest[0]
+    # An unsigned nearest distance alone does not say which way the camera
+    # moved. Positive forward follows the actor's heading, independent of pitch.
+    return dict(shape=shape.name, distanceGu=round(float(distances[0]), 4), triangle=int(faces[0]),
+                forwardGu=round(float(x*sin(angle) + y*cos(angle)), 4), upGu=round(float(z), 4))
 
 
 def replay(root, report, step, sample, camera):
@@ -98,7 +104,8 @@ def replay(root, report, step, sample, camera):
                 for name, vertices in begin.items():
                     row, = [m for m in g['matches'] if m['path'] == paths[name]]
                     require(row['name'] == name and row['appCulled'] is False, 'Chest attachment hidden or replaced')
-                    surfaces.append(distance(bench.model.shape(name), vertices, nodes, center))
+                    surfaces.append(distance(bench.model.shape(name), vertices, nodes, center,
+                                             step('heading ' + label)['returned']))
                 best = min(surfaces, key=lambda x: x['distanceGu'])
                 readings.append(dict(frame=frame, bracketDriftGu=round(float(np.linalg.norm(center - points[0])*2), 4),
                                      **best))

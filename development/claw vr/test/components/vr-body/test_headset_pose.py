@@ -30,6 +30,9 @@ class PoseTests(unittest.TestCase):
         for key in ('chestForward', 'neckForward', 'headUp', 'cameraHeight'):
             self.assertEqual(values[key], actual[key])
         self.assertEqual(values['chestScale'], 1.1)
+        tilted = geometry_window(90, dict(start, camPitch=radians(-60)), geo,
+                                 dict(end, camPitch=radians(-59)))
+        self.assertAlmostEqual(tilted['worldPitchDegrees'], -59.5)
         self.assertIsNone(geometry_window(0, start, geo, dict(end, camZ=128)))
         self.assertIsNone(geometry_window(0, start, geo, dict(end, camPitch=radians(3))))
         for change in ({'freeCam': True}, {'orbit': {'on': True}}, {'stateId': 0}, {'showMenus': True}):
