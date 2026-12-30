@@ -69,8 +69,8 @@ old player mesh, even though its SKSE version is the same.
 Calibrate in human form. Both VR DLLs use the public VRIK interface on the
 validated right-handed player rig. The temporary fit multiplies `bodySize`
 by 1.10 up to 2.0, raises the minimum forward and upward distances to 16
-and 23, and enables `lockHeightToBody` to follow the shoulders. A greater
-custom distance stays in effect. CLAW leaves `playerHeight`, `vrScale`,
+and 23, and leaves `lockHeightToBody` off to preserve room-scale tracking.
+A greater custom distance stays in effect. CLAW leaves `playerHeight`, `vrScale`,
 the near plane and controller bindings alone.
 
 CLAW restores the settings it still owns on reversion or loss of the rig.

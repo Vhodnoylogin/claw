@@ -63,9 +63,9 @@ public:
             return Result::unavailable;
         }
         // The 16/23 fit is a floor, not an instruction to bring a deliberately
-        // more distant body closer. VRIK follows the larger body's shoulders.
+        // more distant body closer. Keep tracking height independent of the shoulders.
         // Neither playerHeight nor vrScale may be used as transient settings.
-        applied_ = {std::min(2.0, size * 1.10), std::max(16.0, front), std::max(23.0, above), 1.0};
+        applied_ = {std::min(2.0, size * 1.10), std::max(16.0, front), std::max(23.0, above), heightLock};
         active_ = true;
         for (std::size_t i = 0; i < keys.size(); ++i) {
             if (applied_[i] == original_[i]) continue;
@@ -82,7 +82,7 @@ public:
         if (!active_) return Result::unchanged;
         bool displaced = false;
         bool failed = false;
-        // Release the height lock first. Never overwrite a newer value.
+        // Restore only owned changes in reverse order.
         for (std::size_t i = keys.size(); i-- > 0;) {
             if (!changed_[i]) continue;
             if (api.getSettingDouble(keys[i]) != applied_[i]) {

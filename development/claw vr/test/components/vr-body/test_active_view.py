@@ -156,7 +156,7 @@ class ActiveViewTests(unittest.TestCase):
             human, wolf = phases['human-error'], phases['GetBeastWeight']
             self.assertEqual(human['bodySize'], 1.)
             self.assertAlmostEqual(wolf['bodySize'], 1.1, places=6)
-            self.assertEqual((human['lockHeightToBody'], wolf['lockHeightToBody']), (0., 1.))
+            self.assertEqual((human['lockHeightToBody'], wolf['lockHeightToBody']), (0., 0.))
             self.assertEqual((wolf['headInFrontDistance'], wolf['headAboveDistance']),
                              options.get('view', (16., 23.)))
             self.assertEqual(phases['input cleared'], human)
@@ -178,7 +178,7 @@ class ActiveViewTests(unittest.TestCase):
         rows = scenario('female', contacts=True, beast_view=True, journal=True)['steps']
         replies = {s['name']: {c['path']: c['equals'] for c in s['assert']}
                    for s in rows if s['name'].startswith('view ')}
-        for label, value in [('journal mesh during bodySize', 1.1), ('journal mesh after lockHeightToBody', 0.),
+        for label, value in [('journal mesh during bodySize', 1.1), ('journal mesh after lockHeightToBody', 1.),
                              ('input cleared headAboveDistance', 23.), ('GetBeastWeight playerHeight', 8.),
                              ('human-error bodySize', True)]:
             name = 'view ' + label
