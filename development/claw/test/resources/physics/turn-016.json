@@ -1,0 +1,184 @@
+[
+  {
+    "run": "20261231-010453-5ca9e3",
+    "dampingXY": 0.65,
+    "turns": [
+      {
+        "spanSeconds": 1.89,
+        "upper": {
+          "horizontalPathPerSecond": 0.43272,
+          "medianLocalZ": 6.23561
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.23264,
+          "medianLocalZ": -4.17992
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.67348,
+          "medianLocalZ": -3.18671
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.45828,
+          "medianLocalZ": -3.1071
+        }
+      },
+      {
+        "spanSeconds": 2.109,
+        "upper": {
+          "horizontalPathPerSecond": 0.69599,
+          "medianLocalZ": 6.345
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.42505,
+          "medianLocalZ": -4.08636
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.96103,
+          "medianLocalZ": -3.10148
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.99971,
+          "medianLocalZ": -3.15355
+        }
+      },
+      {
+        "spanSeconds": 2.517,
+        "upper": {
+          "horizontalPathPerSecond": 0.47325,
+          "medianLocalZ": 6.3859
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.29638,
+          "medianLocalZ": -4.07566
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.57265,
+          "medianLocalZ": -3.043
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.55171,
+          "medianLocalZ": -3.01783
+        }
+      },
+      {
+        "spanSeconds": 2.53,
+        "upper": {
+          "horizontalPathPerSecond": 0.3965,
+          "medianLocalZ": 6.37054
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.20996,
+          "medianLocalZ": -4.10717
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.49595,
+          "medianLocalZ": -3.15874
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.57689,
+          "medianLocalZ": -3.16777
+        }
+      }
+    ],
+    "archive": "eeafd0fc9f4b24db71db6f1f40b671661f47d4b6590e62bd15c1ba1f89587cb0",
+    "inputs": {
+      "SKSE/Plugins/AutotestFSMP.dll": "aa90b21b309db06afffb2280ae13ca0b071bc76c944c94aed31945ccfc4f8728",
+      "SKSE/Plugins/CLAWDistribution.dll": "5aae0bdea3fce77769f113dfc82fd4c59f8729aa45bf15b9db17a1f195ce622a",
+      "SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWAnatomyFemale.xml": "2861b4584e2889348aff625c59eb0a88be84b36c90ee01b2d33f9ed0c5629a40",
+      "SKSE/Plugins/CLAWStockFsmpMatrixReader.dll": "e939c8e00e19ec1b133ef40956ccb88817a4d0b20e47a4fab0522cedbf2a8e3c",
+      "SKSE/Plugins/hdtsmp64.dll": "5290e2a8c3ddc4c13fecfd08234ff455f50c6a9ca42dcd381cde158631446672",
+      "SKSE/Plugins/DevBench.dll": "519f1ca476134ab179708095c401da4e1be6498c46b8b327ee1955ac329e0014"
+    }
+  },
+  {
+    "run": "20261231-011050-d4615b",
+    "dampingXY": 0.75,
+    "turns": [
+      {
+        "spanSeconds": 1.857,
+        "upper": {
+          "horizontalPathPerSecond": 0.53275,
+          "medianLocalZ": 6.26743
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.31107,
+          "medianLocalZ": -4.14642
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.57188,
+          "medianLocalZ": -3.08633
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.43674,
+          "medianLocalZ": -3.08856
+        }
+      },
+      {
+        "spanSeconds": 1.999,
+        "upper": {
+          "horizontalPathPerSecond": 0.44394,
+          "medianLocalZ": 6.2575
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.22838,
+          "medianLocalZ": -4.15231
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.6967,
+          "medianLocalZ": -3.14143
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.69997,
+          "medianLocalZ": -3.15877
+        }
+      },
+      {
+        "spanSeconds": 2.278,
+        "upper": {
+          "horizontalPathPerSecond": 0.59991,
+          "medianLocalZ": 6.38967
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.38123,
+          "medianLocalZ": -4.07099
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.62411,
+          "medianLocalZ": -3.03889
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.68958,
+          "medianLocalZ": -3.05539
+        }
+      },
+      {
+        "spanSeconds": 2.442,
+        "upper": {
+          "horizontalPathPerSecond": 0.3715,
+          "medianLocalZ": 6.36469
+        },
+        "lower": {
+          "horizontalPathPerSecond": 0.23417,
+          "medianLocalZ": -4.13097
+        },
+        "left": {
+          "horizontalPathPerSecond": 0.52828,
+          "medianLocalZ": -3.10845
+        },
+        "right": {
+          "horizontalPathPerSecond": 0.50287,
+          "medianLocalZ": -3.16007
+        }
+      }
+    ],
+    "archive": "22a755260d588edaee7c0f1160467a23ef36b8399a64c5459ab8cde42cf27a47",
+    "inputs": {
+      "SKSE/Plugins/AutotestFSMP.dll": "aa90b21b309db06afffb2280ae13ca0b071bc76c944c94aed31945ccfc4f8728",
+      "SKSE/Plugins/CLAWDistribution.dll": "5aae0bdea3fce77769f113dfc82fd4c59f8729aa45bf15b9db17a1f195ce622a",
+      "SKSE/Plugins/hdtSkinnedMeshConfigs/CLAW/CLAWAnatomyFemale.xml": "8d2cb201bd37992219ca1a5affbbb2ca72a303efc15ef9e32981a695ede6b269",
+      "SKSE/Plugins/CLAWStockFsmpMatrixReader.dll": "00ddddac21a2c6ef38d5db2268e3eb126231a3b07114d06985898e9fae63f2a4",
+      "SKSE/Plugins/hdtsmp64.dll": "5290e2a8c3ddc4c13fecfd08234ff455f50c6a9ca42dcd381cde158631446672",
+      "SKSE/Plugins/DevBench.dll": "519f1ca476134ab179708095c401da4e1be6498c46b8b327ee1955ac329e0014"
+    }
+  }
+]
