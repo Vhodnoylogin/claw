@@ -11,6 +11,7 @@ struct PlayerView {
 };
 #ifdef CLAW_RUNTIME_SE
 // A flat-screen player uses the ordinary actor model and never owns a VR lease.
+inline void connectPlayerView() {}
 inline PlayerView observePlayerBody(RE::Actor*, State&, bool) { return {}; }
 inline void refreshPlayerRig(RE::Actor*, const State&, const PlayerView&, bool, bool, claw::Sex) {}
 inline bool currentPlayerBody(RE::Actor*, const State&, const PlayerView& view, const TargetModelSample&) {
@@ -20,6 +21,7 @@ inline void collectPlayerRig() {}
 inline bool playerRigActive() { return false; }
 inline void queueRigTick() {}
 #else
+void connectPlayerView();
 PlayerView observePlayerBody(RE::Actor* actor, State& state, bool beast);
 void refreshPlayerRig(RE::Actor* actor, const State& state, const PlayerView& view,
                       bool beast, bool bindingMismatch, claw::Sex desiredSex);

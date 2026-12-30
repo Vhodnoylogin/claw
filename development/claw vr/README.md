@@ -59,20 +59,32 @@ a separate digest and rejects an older core under a newer label.
 
 The female first-person mesh now renders the outside of the torso fur
 cards. This clears strands that crossed the bottom of the view when
-looking ahead. Looking down still shows both paws. The camera, morphs,
+looking ahead. Looking down still shows both paws in that test. The morphs,
 male mesh and third-person bodies are unchanged. Replace the whole
 overlay and use the matching runtime. The DLL from dev.2 recognizes the
 old player mesh, even though its SKSE version is the same.
 
-If fur crosses the view when you look down towards your feet, check
-your VRIK calibration. With the virtual Vive, raising
-`headAboveDistance` from 13 to 23 while keeping `headInFrontDistance`
-at 10 cleared the large obstruction on both bodies. This also changes
-how much of your torso you see. Test it on a copy of your own settings.
-Keep `nearClipDistance` at 13 for this comparison. At 5 we saw a dark
-shape near the female player's paws when looking down by 25 degrees.
-The add-on does not install a VRIK calibration. See the
-[tested views](test/resources/inspection/vr-addon/sweep-015.json).
+### Beast Form view
+
+Calibrate in human form. Both VR DLLs use the public VRIK interface on the
+validated right-handed player rig. The temporary fit multiplies `bodySize`
+by 1.10 up to 2.0, raises the minimum forward and upward distances to 16
+and 23, and enables `lockHeightToBody` to follow the shoulders. A greater
+custom distance stays in effect. CLAW leaves `playerHeight`, `vrScale`,
+the near plane and controller bindings alone.
+
+CLAW restores the settings it still owns on reversion or loss of the rig.
+The journal hosts MCM. Entering it or a calibration dialog temporarily
+restores the human values because VRIK can save settings on a control change.
+After dismissal, CLAW reads the current calibration again. It does not
+save an INI or reset unrelated VRIK settings. A missing API, an existing
+camera lock or conflicting changes can prevent the fit for that rig.
+Calibrate before transforming and avoid tools that save all VRIK settings
+directly during Beast Form.
+
+The [earlier virtual Vive comparisons](test/resources/inspection/vr-addon/sweep-015.json)
+used fixed settings. The [headset control and RC4 checks](../docs/tests/release-0.15.0-rc4.md)
+distinguish those observations from the new fit.
 
 Build the overlay with `python -B development/tools/build/build.py package-vr`.
 Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory

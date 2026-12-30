@@ -5,6 +5,7 @@
 #include "VRContactAssets.h"
 #endif
 #include "claw/VRPlayerBodyRoute.h"
+#include "claw/VRBeastView.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -14,6 +15,38 @@
 namespace claw::runtime {
 
 namespace {
+// Public IVrikInterface001 prefix. The pointer is borrowed for the lifetime
+// of the SKSE session. No private addresses, file writes or calibration calls.
+struct VrikSettings {
+    virtual unsigned int getBuildNumber() = 0;
+    virtual double getSettingDouble(const char*) = 0;
+    virtual void setSettingDouble(const char*, double) = 0;
+protected:
+    ~VrikSettings() = default;
+};
+VrikSettings* vrik{};
+// These hold only scalar settings. An outstanding restore must survive a
+// change of player 3D without keeping the old graph alive.
+claw::vr::BeastView playerView;
+claw::vr::ViewMenuGuard menuGuard;
+
+void reportView(claw::vr::BeastView::Result result) {
+    using enum claw::vr::BeastView::Result;
+    switch (result) {
+    case unchanged: break;
+    case applied: SKSE::log::info("CLAW player view applied and verified"); break;
+    case restored: SKSE::log::info("CLAW player view restored and verified"); break;
+    case unavailable: SKSE::log::warn("CLAW player view skipped: VRIK unavailable or busy"); break;
+    case relinquished: SKSE::log::warn("CLAW player view released: VRIK settings changed or declined"); break;
+    case restoreFailed: SKSE::log::error("CLAW player view restore failed readback"); break;
+    }
+}
+
+bool suspendPlayerView() {
+    auto* ui = RE::UI::GetSingleton();
+    return !ui || menuGuard.suspended([&](const char* name) { return ui->IsMenuOpen(name); });
+}
+
 // A single VR player can retain scene objects. No State destruction, VM callback
 // or static DLL teardown releases their last references; SKSE tasks own turnover.
 struct VRBodyRetention {
@@ -200,6 +233,7 @@ public:
     void release(bool acquisitionFailure = false) {
         if (!root) return;
         rigActive = false;
+        if (vrik) reportView(playerView.release(*vrik));
         restoreStance();
         restoreAnchor(acquisitionFailure);
         unsigned restored{};
@@ -230,7 +264,7 @@ public:
         return reciprocalPoseRoute(body.get(),root.get());
     }
     // The worker posts at most one pending tick. Read the live actor and mutate nodes only here.
-    void tick() {
+    void tick(bool suspend) {
         auto* p = RE::PlayerCharacter::GetSingleton();
         if (!root || !p || worldEpoch != currentWorld().epoch || p->Get3D(false) != root.get() ||
             p->Get3D(true) != first.get() || !p->GetRace() || p->GetRace()->GetFormID()!=0xCDD84 ||
@@ -249,6 +283,7 @@ public:
             fp->objects[k].partClone || fp->bufferedObjects[k].partClone || !intact(p)) {
             release(); return;
         }
+        if (vrik) reportView(playerView.update(*vrik, suspend || p->IsDead() || p->IsOnMount()));
         stance(p);
     }
     void refresh(RE::PlayerCharacter* p, bool wolf, bool female, const TargetModelSample* target,
@@ -374,7 +409,18 @@ public:
 auto& vrPlayerRig=*new VRPlayerRig();
 } // namespace
 
+void connectPlayerView() {
+    struct Request { void* (*get)(unsigned int){}; } request;
+    const auto* bus = SKSE::GetMessagingInterface();
+    if (bus && bus->Dispatch(0xF2AFAEE6, &request, sizeof(request), "VRIK") && request.get) {
+        vrik = static_cast<VrikSettings*>(request.get(1));
+    }
+    if (vrik) SKSE::log::info("CLAW VRIK settings API v1 build={}", vrik->getBuildNumber());
+    else SKSE::log::warn("CLAW VRIK settings API v1 unavailable, using the current view");
+}
+
 void collectPlayerRig() {
+    if (vrik && !rigActive) reportView(playerView.release(*vrik));
     if (vrBodyRetention.runtime) {
         const auto* state = actors().find(vrBodyRetention.actor);
         const bool owned = currentWorld().enabled && vrBodyRetention.world == currentWorld().epoch && state &&
@@ -432,8 +478,9 @@ void queueRigTick() {
     try {
         currentWorld().tasks->AddTask([token] {
             rigTickPending = false;
+            const bool suspend = suspendPlayerView();
             std::lock_guard lock(actors().mutex);
-            if (currentWorld().enabled && token == currentWorld().epoch && rigActive) vrPlayerRig.tick();
+            if (currentWorld().enabled && token == currentWorld().epoch && rigActive) vrPlayerRig.tick(suspend);
         });
     } catch (...) { rigTickPending = false; }
 }

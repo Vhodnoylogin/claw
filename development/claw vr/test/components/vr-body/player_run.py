@@ -313,7 +313,34 @@ def check_player_state(index, step):
     return dict(samples=len(readings), minHealth=min(readings))
 
 
+def verify_beast_view(steps, step):
+    observed = {}
+    phases = {'human-error', 'GetBeastWeight', 'input cleared'}
+    for request in steps:
+        name = request['name']
+        if name in ('first active 0', 'first bank restored', 'reloaded status') or name.endswith(
+                ('journal mesh during', 'journal mesh after')):
+            phases.add(name)
+        if not name.startswith('view '):
+            continue
+        phase, key = name[5:].rsplit(' ', 1)
+        fields = observed.setdefault(phase, {})
+        require(key not in fields, 'Duplicate VRIK measurement at ' + name)
+        raw = step(name)
+        want, = (check['equals'] for check in request['assert'] if check['path'] == 'returned')
+        require(isinstance(raw, dict) and raw.get('called') is True
+                and type(raw.get('returned')) in (int, float) and raw['returned'] == want,
+                'Unexpected VRIK readback at ' + name)
+        fields[key] = raw['returned']
+    required = {'bodySize', 'headInFrontDistance', 'headAboveDistance', 'lockHeightToBody', 'playerHeight', 'vrScale'}
+    require(phases == observed.keys()
+            and all(fields.keys() == required for fields in observed.values()), 'Incomplete VRIK measurements')
+    require(observed['human-error'] == observed['input cleared'], 'Human calibration did not return')
+    return observed
+
+
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
+           beast_view=False,
            guard_player=False, himbo_armor=False, journal=False, move_hands=False):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
@@ -327,7 +354,7 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
             and ag.read(run / 'original-saves-final.json')['status'] == 'unchanged', 'Incomplete VR restoration')
     contact_count = report['installedProfile'].get('playerContactCount')
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
-                        fixture=fixture, touch=touch, sweep=sweep, view=view, guard_player=guard_player,
+                        fixture=fixture, touch=touch, sweep=sweep, view=view, beast_view=beast_view, guard_player=guard_player,
                         himbo_armor=himbo_armor, journal=journal, move_hands=move_hands)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
@@ -354,7 +381,9 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
             if label == 'hands back':
                 tracked_pose(command, step('tracked devices')['frame'])
         result['handMovementVerified'] = True
-    if view:
+    if beast_view:
+        result['beastView'] = verify_beast_view(expected['steps'], step)
+    elif view:
         for phase in ('before', 'active', 'after'):
             values = [step(phase + ' ' + key)['returned'] for key in ('headInFrontDistance', 'headAboveDistance')]
             require(values == list(view), 'VRIK settings changed at ' + phase)
@@ -429,6 +458,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
-                            view=args.expect_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
+                            view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
                             journal=args.journal, move_hands=args.move_hands),
                      indent=2, allow_nan=False))

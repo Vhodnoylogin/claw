@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import struct
 import sys
 from math import cos, isfinite, radians, sin
 from pathlib import Path
@@ -108,6 +109,31 @@ def settings(prefix, view):
         yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
 
 
+def beast_view_checks(rows, view):
+    """Read back the coupled settings on a stock calibration without driving VRIK."""
+    front, above = view or (10., 13.)
+    human = dict(bodySize=1., lockHeightToBody=0., headInFrontDistance=front,
+                 headAboveDistance=above, playerHeight=4., vrScale=70.)
+    # Papyrus returns a float even though the native VRIK interface uses doubles.
+    wolf = dict(human, bodySize=struct.unpack('<f', struct.pack('<f', 1.1))[0], lockHeightToBody=1.,
+                headInFrontDistance=max(16., front), headAboveDistance=max(23., above))
+    phases = {'human-error': human, 'GetBeastWeight': wolf, 'input cleared': human,
+              'first active 0': wolf, 'first bank restored': human, 'reloaded status': human}
+    for row in rows:
+        name = row['name']
+        yield row
+        expected = phases.get(name)
+        if name.endswith('journal mesh during'):
+            expected = human
+        elif name.endswith('journal mesh after'):
+            expected = wolf
+        if expected:
+            # Take one sample per setting. Polling until the desired value
+            # would hide a calibration leak while the menu is already open.
+            for key, value in expected.items():
+                yield call(f'view {name} {key}', 'VRIK', 'VrikGetSetting', key, expected=value)
+
+
 def checkpoint(action, checks, timeout):
     request = dict(action=action, scope='owned-disposable-profile', saveTag='claw-nord')
     return step(action, 'platform', dict(operation='input.perform', request=request), checks, timeout=timeout)
@@ -170,7 +196,7 @@ def loaded_human(sex):
 
 
 def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
-          move_hands=False):
+          move_hands=False, beast_view=False):
     if reload and not contacts:
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
@@ -193,7 +219,8 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
         yield claw('human', 'GetStatus', expected=5, wait=30)
         yield claw('family', 'GetMorphFamily', expected=family)
     yield claw('human-error', 'GetLastError', expected='')
-    yield from settings('before ', view)
+    if not beast_view:
+        yield from settings('before ', view)
     if reload and not pinned:
         yield from before_reload(sex, reload)
     if move_hands:
@@ -205,9 +232,10 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
             yield tracked(label + ' observed')
     yield geometry('human meshes')
     yield from activate(sex)
-    if view:
+    if view and not beast_view:
         yield from settings('active ', view)
-    yield from observe(sex, contacts, touch, sweep, view, journal, seq_offset=2 if move_hands else 0)
+    yield from observe(sex, contacts, touch, sweep, view, journal, seq_offset=2 if move_hands else 0,
+                       beast_view=beast_view)
 
 
 def activate(sex):
@@ -283,7 +311,7 @@ def journal_cycle(delay=0.3):
     yield geometry('journal mesh after')
 
 
-def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0):
+def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0, beast_view=False):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
     for index, (direction, angle, count) in enumerate(directions(sweep)):
@@ -331,7 +359,8 @@ def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *,
     yield claw('after-return-error', 'GetLastError', expected='')
     yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
     yield call('input cleared', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
-    yield from settings('after ', view)
+    if not beast_view:
+        yield from settings('after ', view)
 
 
 def with_player_checks(rows):
@@ -359,7 +388,7 @@ def probe_armor(rows):
             yield geometry('armor ' + row['name'], dict(name=HIMBO_ARMOR, topology=True, indices=list(HIMBO_POINTS)))
 
 
-def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None,
+def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None, beast_view=False,
              guard_player=False, himbo_armor=False, journal=False, move_hands=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
@@ -397,7 +426,10 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
             raise ValueError('Hand movement requires a same-process load after the first transformation')
         name += ' | hand movement after load'
     rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view,
-                 journal=journal, move_hands=move_hands)
+                 journal=journal, move_hands=move_hands, beast_view=beast_view)
+    if beast_view:
+        name += ' | reversible beast view'
+        rows = beast_view_checks(rows, view)
     if guard_player:
         name += ' | player checks'
         rows = with_player_checks(rows)
@@ -437,6 +469,8 @@ def reload_option(parser):
                         help='Probe the pinned male Nord body by its generated armor name and topology')
     parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
                         help='Verify the isolated VRIK profile before, during and after transformation')
+    parser.add_argument('--beast-view', action='store_true',
+                        help='Check the temporary VRIK fit and restoration. --expect-view specifies the human distances')
 
 
 if __name__ == '__main__':
@@ -447,7 +481,7 @@ if __name__ == '__main__':
     reload_option(parser)
     args = parser.parse_args()
     spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
-                    sweep=args.sweep, view=args.expect_view, guard_player=args.guard_player,
+                    sweep=args.sweep, view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player,
                     himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)

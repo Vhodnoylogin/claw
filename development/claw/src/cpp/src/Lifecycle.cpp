@@ -310,7 +310,10 @@ void message(SKSE::MessagingInterface::Message* event) {
     SKSE::log::info("CLAW lifecycle SKSE message={} length={} value={:X} epoch={} enabled={}",
         event->type, event->dataLen, reinterpret_cast<std::uintptr_t>(event->data), session.epoch.load(), session.enabled.load());
     switch (event->type) {
-    case Type::kPostPostLoad: exchangeProviders(); break;
+    case Type::kPostPostLoad:
+        exchangeProviders();
+        if (session.vr) connectPlayerView();
+        break;
     case Type::kPreLoadGame:
         {
             std::lock_guard lock(actors().mutex);

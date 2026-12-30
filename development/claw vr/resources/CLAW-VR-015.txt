@@ -20,11 +20,15 @@ version. Install it last with CBPC 1.7.2 VR. Its DLL replaces the VR Body
 DLL and its skeleton replaces the XP32 werewolf skeleton in this profile.
 Enable CLAW - Physics.esp. Follow the bundled VR Contacts instructions.
 
-Use right-handed controls for the XP32 pose adjustment. Check view and
-hands in both eyes on transformation and on return. Stop if the body
-blocks the view. The add-on does not edit VRIK settings. To change sex,
-close the game and reinstall with the matching option before starting.
-The automated tests use virtual controllers. Check your headset fit.
+Calibrate VRIK in human form. With right-handed controls, Beast Form uses
+a larger body and moves the viewpoint forward and up relative to the chest.
+The view follows shoulder height. Your human settings return on reversion.
+The journal and calibration dialogs temporarily restore those settings too.
+Finish calibration in human form. CLAW does not write your VRIK INI.
+
+Check both eyes and both hands after your first transformation and return.
+Stop if the body blocks your view or the height change feels uncomfortable.
+To change sex, close the game and reinstall with the matching option.
 If disabling VR Body, disable the CLAW core and VR Contacts in VR too.
 
 Mesh adaptation from Elegant Werewolf Replacer by Wolflady500 and KaienHash.
