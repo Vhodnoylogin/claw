@@ -52,8 +52,10 @@ def frame(hand=None, xyz=None):
     return data
 
 
-def listener(name, actor):
-    args = dict(extension='autotest.cbpc', version='1.0.0', operation='sample', request=dict(targetFormId=actor))
+def listener(name, actor, version='1.0.0'):
+    if version not in ('1.0.0', '1.1.1'):
+        raise ValueError('Unsupported CBPC observer')
+    args = dict(extension='autotest.cbpc', version=version, operation='sample', request=dict(targetFormId=actor))
     checks = {'result.actor.form': actor, 'result.cbpc.sinkReady': True}
     if actor == 20:
         # The player's own forearms can fill the window. Verify every sequence
@@ -68,9 +70,10 @@ def listener(name, actor):
 
 def wand_positions(plan):
     """Either collect a calibration or repeat a predeclared far / near test twice."""
-    if (not isinstance(plan, dict) or set(plan) - {'positions', 'receiver', 'sampleAfterMove'}
+    if (not isinstance(plan, dict) or set(plan) - {'positions', 'receiver', 'sampleAfterMove', 'observerVersion'}
+            or plan.get('observerVersion', '1.0.0') not in ('1.0.0', '1.1.1')
             or type(plan.get('sampleAfterMove', False)) is not bool):
-        raise ValueError('Expected positions, optional target receiver and boolean sampleAfterMove')
+        raise ValueError('Invalid wand plan or CBPC observer version')
     poses = plan.get('positions')
     if (not isinstance(poses, list) or not poses
             or not all(isinstance(p, list) and len(p) == 3

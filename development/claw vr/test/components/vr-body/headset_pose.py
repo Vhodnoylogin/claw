@@ -5,6 +5,24 @@ from statistics import median
 BONES = {'chest': 'NPC Spine2 [Spn2]', 'neck': 'NPC Neck [Neck]', 'head': 'NPC Head [Head]'}
 
 
+def offset(key, before, xyz, after, angle):
+    x, y, z = ((before[i] + after[i]) / 2 - xyz[i] for i in range(3))
+    return {key + 'Forward': x * sin(angle) + y * cos(angle), key + 'Up': z}
+
+
+def stable(cameras):
+    cam = cameras[0]
+    if not all(len(c) == 5 and all(map(isfinite, c)) for c in cameras):
+        return False
+    if any(dist(c[:3], cam[:3]) > 1.25 for c in cameras):
+        return False
+    for axis, limit in ((3, 3.), (4, 2.)):
+        delta = [degrees(remainder(c[axis] - cam[axis], tau)) for c in cameras]
+        if max(delta) - min(delta) > limit:
+            return False
+    return True
+
+
 def measurement(row):
     """DevBench camera and NetImmerse XYZ are sequential. Never treat them as rendered eye positions."""
     first, origin, then, cam = row['start']
@@ -22,20 +40,42 @@ def measurement(row):
             return None
         previous = b
         cameras.extend((before, after))
-        x, y, z = ((before[i] + after[i]) / 2 - xyz[i] for i in range(3))
-        values[key + 'Forward'] = x * sin(angle) + y * cos(angle)
-        values[key + 'Up'] = z
-    if not all(len(c) == 5 and all(map(isfinite, c)) for c in cameras):
+        values.update(offset(key, before, xyz, after, angle))
+    if not stable(cameras):
         return None
-    if any(dist(c[:3], cam[:3]) > 1.25 for c in cameras):
-        return None
-    for axis, limit in ((3, 3.), (4, 2.)):
-        delta = [degrees(remainder(c[axis] - cam[axis], tau)) for c in cameras]
-        if max(delta) - min(delta) > limit:
-            return None
     values.update(pitch=median(degrees(remainder(c[4], tau)) for c in cameras),
                   cameraHeight=median(c[2] for c in cameras) - origin[2], scale=row['scale'])
     return values if all(map(isfinite, values.values())) else None
+
+
+def geometry_window(heading, before, geometry, after):
+    """One Geometry inventory bracketed by camera.get. Returns no values for a moving bracket."""
+    cameras = []
+    for row in (before, after):
+        if (row['freeCam'] is not False or row['orbit']['on'] is not False or row['stateId'] != 9
+                or row['camAngles'] != 'worldEuler' or row['showMenus'] is not False):
+            raise ValueError('Unexpected VR camera state')
+        cameras.append([row['cam' + field] for field in ('X', 'Y', 'Z', 'Yaw', 'Pitch')])
+    if (geometry['origin'] != 'engine_world' or geometry['units'] != 'skyrim_engine_units'
+            or geometry['perspective'] != 'third-person' or geometry['status'] != 'inventory'):
+        raise ValueError('Wrong camera reference frame')
+    origin = geometry['rootWorld']['translation']
+    if len(origin) != 3 or not all(map(isfinite, origin)) or not isfinite(heading):
+        raise ValueError('Invalid actor reference')
+    first, last = cameras
+    pitch = first[4] + remainder(last[4] - first[4], tau) / 2
+    values = {'cameraHeight': (first[2] + last[2]) / 2 - origin[2],
+              'worldPitchDegrees': degrees(remainder(pitch, tau))}
+    for key, name in BONES.items():
+        node, = [n['world'] for n in geometry['nodes'] if n['name'] == name]
+        point = node['translation']
+        if len(point) != 3 or not all(map(isfinite, point)) or not any(point) or not node['scale'] > 0:
+            raise ValueError('Missing or invalid body anchor')
+        values.update(offset(key, first, point, last, radians(heading)))
+        values[key + 'Scale'] = node['scale']
+    if not all(map(isfinite, values.values())):
+        raise ValueError('Invalid camera measurement')
+    return values if stable(cameras) else None
 
 
 def summarize(rows):

@@ -5,12 +5,13 @@ import json
 from math import dist, isfinite
 from pathlib import Path
 import re
+from statistics import median
 
 from active_view import compare, player_observation
 from check_view import require
 import autotest_geometry as ag
 from player_pose_readback import verify_rig_log
-from player_scene import (DIRECTIONS, GEOMETRY_VERSION, HIMBO_ARMOR, HIMBO_POINTS, INPUTS, LOOKS, PROBES,
+from player_scene import (CAMERA_SAMPLES, DIRECTIONS, GEOMETRY_VERSION, HIMBO_ARMOR, HIMBO_POINTS, INPUTS, LOOKS, PROBES, REGISTRATION_SAMPLES,
                           RETURN_SAMPLES, directions, journal_intervals, reload_option, scenario)
 
 
@@ -52,10 +53,20 @@ def armor_topology(sample, pins):
     return digest
 
 
-def restoration(original, snapshots, sex, *, armor=False):
+# Names and counts of the two stock shapes at both endpoints in Skyrim VR
+# Meshes0.bsa. RaceMenu's Body overlays can have the same vertex counts.
+STOCK_BODY = {
+    'male': (('maleunderwearbody:0', 1385, 2432), ('maleunderwear_1', 417, 516)),
+    'female': (('femaleunderwearbody:0', 1353, 2412), ('femaleunderwear', 676, 688)),
+}
+
+
+def restoration(original, snapshots, sex, *, armor=False, vanilla=False):
     before = inventory(original)
     body = '3ba' if sex == 'female' else 'himbo - body hp'
-    if armor:
+    if vanilla:
+        require(not armor and all(before[key] == 1 for key in STOCK_BODY[sex]), 'Unknown vanilla body')
+    elif armor:
         require(sex == 'male' and before[HIMBO_ARMOR.casefold(), 14597, 28346] == 1, 'Unknown armor model')
     else:
         require(any(name == body and v > 0 and t > 0 for name, v, t in before), 'Unknown human model')
@@ -106,6 +117,18 @@ def verify_contacts(sex, expected, replies):
     return dict(beast=active, human=back, reserved=back['status'] == 10)
 
 
+def initial_contacts(sex, count, step):
+    require(type(count) is int and 0 < count <= 128, 'Invalid contact capacity')
+    samples = [contact_sample(sex, step(f'registration {i}')['returned']) for i in range(REGISTRATION_SAMPLES)]
+    full = [i for i, row in enumerate(samples) if (row['status'], row['ledger']) == (4, count)]
+    require(len(full) >= 2 and full == list(range(full[0], len(samples))), 'Registration did not settle')
+    require(all(row['status'] in (0, 1, 8) and row['ledger'] == 0 for row in samples[:full[0]]),
+            'Partial or rejected initial registration')
+    require(all(row['generation'] == samples[-1]['generation'] for row in samples[full[0]:]),
+            'Initial contact generation changed')
+    return dict(samples=samples, firstComplete=full[0] + 1)
+
+
 def verify_journal(sex, expected, step, sample, generation, journal=True):
     name, _, count = DIRECTIONS[0]
     previous = sample(f'{name}-{count - 1}')
@@ -127,9 +150,9 @@ def journal_readback(sex, expected, baseline, read, sample, prefix):
     def step(key):
         return read(prefix + key)
 
-    for phase in ('before', 'during', 'pre-close', 'after'):
+    for phase in ('before', 'entered', 'during', 'pre-close', 'returned', 'after'):
         reply = step('journal ' + phase)
-        menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+        menu = 'Journal Menu' if phase in ('entered', 'during', 'pre-close') else 'HUD Menu'
         require(reply['messageBoxOpen'] is False and reply['openMenus'] == [menu], 'Unexpected menu stack')
     for action in ('open', 'close'):
         reply = step('journal ' + action)
@@ -277,7 +300,7 @@ def check_driver(step, move, ack, owner):
 
 def check_reach(managed, manifest, state, step, commands, sex, actor, bank, touch):
     from probe_windows import player_holds
-    records = ag.extension_records(managed, manifest, 'autotest.cbpc', '1.0.0', edition='vr',
+    records = ag.extension_records(managed, manifest, 'autotest.cbpc', touch.get('observerVersion', '1.0.0'), edition='vr',
                                    runtime_handle=actor['runtimeHandle'])
     samples = [(name, request, player_observation(state, record, provider='cbpc'))
                for name, request, record in records]
@@ -313,6 +336,62 @@ def check_player_state(index, step):
     return dict(samples=len(readings), minHealth=min(readings))
 
 
+def camera_readings(step, sample, sweep, camera_samples=True):
+    from headset_pose import geometry_window
+    poses = {'human': ['human meshes']}
+    for key, _, _ in directions(sweep, camera_samples):
+        poses[key] = [f'{key}-{i}' for i in CAMERA_SAMPLES]
+    poses['restored'] = [f'return-{RETURN_SAMPLES - 1}']
+    observations = {}
+    previous, identity = 0, None
+    for key, names in poses.items():
+        frames, rejected, values = [], [], []
+        for name in names:
+            data = sample(name)
+            current = data['actor'], data['lifecycleEpoch']
+            frame = data['producerFrame']
+            require(frame > previous and (identity is None or current == identity), 'Mixed camera samples')
+            previous, identity = frame, current
+            heading = step('heading ' + name)
+            require(heading['called'] is True, 'Missing player heading')
+            result = geometry_window(heading['returned'], step('camera before ' + name),
+                                     data['geometry'], step('camera after ' + name))
+            if result is None:
+                rejected.append(frame)
+            else:
+                values.append(result)
+                frames.append(frame)
+        require(values, 'No stable camera bracket for ' + key)
+        observations[key] = dict(frames=frames, rejected=rejected,
+                                 medians={k: round(median(v[k] for v in values), 3) for k in values[0]})
+    return observations
+
+
+def journal_ini(run, index):
+    """Autotest copies the original mtime along with each collected file."""
+    path = run / 'evidence/output-000-vrik.ini'
+    before = (run / f'step-{index-1:03}.json').stat().st_mtime_ns
+    after = (run / f'step-{index+1:03}.json').stat().st_mtime_ns
+    require(before < path.stat().st_mtime_ns < after, 'VRIK write outside the open Journal')
+    return path.read_bytes()
+
+
+def saved_calibration(data, human):
+    """Compare the collected INI to the original human, before Autotest recovery."""
+    names = {name.casefold(): name for name in human}
+    fields = {}
+    for line in data.decode('utf-8-sig').splitlines():
+        key, _, value = line.partition('=')
+        name = names.get(key.strip().casefold())
+        if name:
+            require(name not in fields, 'Duplicate VRIK value ' + name)
+            fields[name] = float(value)
+            require(fields[name] == human[name], 'Saved wolf value in ' + name)
+    # Stock 0.8.8 does not include the runtime height lock in vrik.ini.
+    require(set(human) - fields.keys() <= {'lockHeightToBody'}, 'Missing VRIK calibration')
+    return fields
+
+
 def verify_beast_view(steps, step):
     observed = {}
     phases = {'human-error', 'GetBeastWeight', 'input cleared'}
@@ -341,7 +420,8 @@ def verify_beast_view(steps, step):
 
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
            beast_view=False,
-           guard_player=False, himbo_armor=False, journal=False, move_hands=False):
+           guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False,
+           realm_spot=None, camera_samples=False, registration=False, morphbench=None):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -355,7 +435,8 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     contact_count = report['installedProfile'].get('playerContactCount')
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
                         fixture=fixture, touch=touch, sweep=sweep, view=view, beast_view=beast_view, guard_player=guard_player,
-                        himbo_armor=himbo_armor, journal=journal, move_hands=move_hands)
+                        himbo_armor=himbo_armor, journal=journal, move_hands=move_hands, vanilla=vanilla,
+                        realm_spot=realm_spot, camera_samples=camera_samples, registration=registration)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -368,7 +449,7 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     def sample(name):
         return records[name]['result']
 
-    holds = [f'{prefix}-{i}' for prefix, _, n in directions(sweep) for i in range(n)]
+    holds = [f'{prefix}-{i}' for prefix, _, n in directions(sweep, camera_samples) for i in range(n)]
     result = compare(report, state, (records[name] for name in holds))
     if guard_player:
         result['playerChecks'] = check_player_state(index, step)
@@ -390,28 +471,41 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
         result['view'] = list(view)
     if sweep:
         check_stationary(sample(name)['geometry']['rootWorld']['translation'] for name in holds)
-        for label, pitch, count in directions(True)[1:]:
+        for label, pitch, count in directions(True, camera_samples)[1:]:
             key = label if label in LOOKS else pitch
             move = f'gaze {key}'
             check_driver(step, move, f'ack {key}', state['hardwareOwner'])
             pose = expected['steps'][index[move]]['args']['frame']
             for i in range(8, count):
                 tracked_pose(pose, step(f'{label}-devices-{i}')['frame'])
-        result['sweep'] = list(LOOKS)
+        result['sweep'] = [label for label, _, _ in directions(True, camera_samples) if label in LOOKS]
+    if camera_samples:
+        result['camera'] = camera_readings(step, sample, sweep, camera_samples)
+        if camera_samples == 'chest':
+            from camera_skin import replay
+            result['chest'] = replay(morphbench, report, step, sample, result['camera'])
     require(result['sizesComplete'], 'Unobserved player mesh sizes')
     if himbo_armor:
         result['humanTopology'] = armor_topology(sample, report['installedProfile']['vfs_pins'])
     result['return'] = restoration(sample('human meshes'),
-        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex, armor=himbo_armor)
+        (sample(f'return-{i}') for i in range(RETURN_SAMPLES)), sex, armor=himbo_armor, vanilla=vanilla)
     verify_timer([step(f'return timer-{i}')['returned'] for i in range(RETURN_SAMPLES)])
     result['rig'] = verify_rig_log((run / 'evidence/CLAWDistribution.log').read_text(encoding='utf8').splitlines())
     if contact_count is not None:
+        if registration:
+            result['initialContacts'] = initial_contacts(sex, contact_count, step)
         names = [name for name, _, _ in DIRECTIONS] + ['restored']
         result['contacts'] = verify_contacts(sex, contact_count,
             [step('contacts ' + name)['returned'] for name in names])
         if journal:
             result['journal'] = verify_journal(sex, contact_count, step, sample,
                                                result['contacts']['beast'][0]['generation'], journal)
+            if journal == 'save-vrik':
+                reply = step('journal save VRIK')
+                require(reply['called'] is True and reply['returned'] is None
+                        and reply['returnedType'] == 'none', 'VRIK save call failed')
+                ini = journal_ini(run, index['journal save VRIK'])
+                result['savedView'] = saved_calibration(ini, result['beastView']['human-error'])
     if touch is not None:
         cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
         bank = result['contacts']['beast'][-1]
@@ -441,8 +535,9 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
                 and (name != 'morph' or value > 0), 'Incorrect morph lifecycle')
         result[name] = value
     if fixture is not None:
-        require(step('checkpoint input returned')['returned'] == INPUTS[sex][2], 'Lost saved morph input')
-        previous = 0 if reload == 'before' else contact_count
+        marker = 0.0 if reload == 'preinstall' else INPUTS[sex][2]
+        require(step('checkpoint input returned')['returned'] == marker, 'Wrong saved morph input')
+        previous = 0 if reload in ('before', 'preinstall') else contact_count
         result['fixtureHuman'] = verify_fixture(state, fixture, sex, previous, step('reloaded human bank')['returned'], result)
     elif reload:
         world = state['ownedWorldGeneration']
@@ -454,10 +549,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('managed', type=Path)
     parser.add_argument('reference', type=Path)
+    parser.add_argument('--morphbench-root', type=Path, help='Installed MorphBench root for --camera-chest')
     reload_option(parser)
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
                             view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
-                            journal=args.journal, move_hands=args.move_hands),
+                            journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla,
+                            realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration,
+                            morphbench=args.morphbench_root),
                      indent=2, allow_nan=False))

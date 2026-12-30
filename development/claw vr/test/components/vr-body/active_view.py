@@ -36,6 +36,10 @@ def check_vfs(report, proof):
             and required.get(PureWindowsPath(RIG), {}).get('sha256') == report['skeletonSha256']
             and required.get(PureWindowsPath(SE_READER), {}).get('absent') is True,
             'Incomplete profile pins')
+    verify_providers(required, proof)
+
+
+def verify_providers(required, proof):
     groups = [proof['observation']] if 'observation' in proof else [b['recheck'] for b in proof['batches']]
     winners = {}
     for group in groups:

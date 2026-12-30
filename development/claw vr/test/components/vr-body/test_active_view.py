@@ -35,6 +35,108 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_view_control_keeps_the_same_operations_and_human_settings(self):
+        from player_scene import scenario
+        from player_run import verify_beast_view
+
+        def sequence(mode):
+            rows = scenario('male', beast_view=mode, camera_samples=True, sweep=True, vanilla=True)['steps']
+            names = [r['name'] for r in rows]
+            before = [s.removeprefix('camera before ') for s in names if s.startswith('camera before ')]
+            self.assertEqual(len(before), 26)
+            for name in before:
+                i = names.index(name)
+                self.assertEqual(names[i-2:i+2], ['heading ' + name, 'camera before ' + name,
+                                                name, 'camera after ' + name])
+            self.assertLess(names.index('camera after level-12'), names.index('timer confirmed'))
+            replies = {s['name']: dict(called=True, returned=s['assert'][-1]['equals'])
+                       for s in rows if s['name'].startswith('view ')}
+            phases = verify_beast_view(rows, replies.get)
+            self.assertEqual(phases['human-error'] == phases['GetBeastWeight'], mode == 'baseline')
+            return [{k: v for k, v in s.items() if k != 'assert'} for s in rows]
+        self.assertEqual(sequence(True), sequence('baseline'))
+
+    def test_registration_distinguishes_initial_delay_from_rollback(self):
+        from player_run import initial_contacts
+        from player_scene import REGISTRATION_SAMPLES, scenario
+
+        with self.assertRaisesRegex(ValueError, 'require Contacts'):
+            scenario('male', registration=True)
+        rows = scenario('male', True, registration=True)['steps']
+        names = [s['name'] for s in rows]
+        self.assertEqual(len(set(names)), len(rows))
+        for i in range(REGISTRATION_SAMPLES):
+            j = names.index(f'registration {i}')
+            self.assertLess(j, names.index('forward-0'))
+            self.assertTrue(rows[j-1]['guardWorld'] and rows[j-1]['poll'])
+            self.assertEqual(rows[j-1]['name'], f'registration world {i}')
+            self.assertNotIn('poll', rows[j])
+
+        def read(name):
+            status, count, gen = values[int(name.split()[-1])]
+            return {'returned': f'sex=0|active=TRUE|generation={gen}|status={status}|ledger={count}'}
+        valid = [(0, 0, 1), (1, 0, 2)] + [(4, 95, 2)] * (REGISTRATION_SAMPLES - 2)
+        values = valid.copy()
+        self.assertEqual(initial_contacts('male', 95, read)['firstComplete'], 3)
+        for index, row in ((0, (5, 0, 1)), (1, (4, 62, 2)), (3, (1, 0, 2)), (-1, (4, 95, 3))):
+            values = valid.copy()
+            values[index] = row
+            with self.assertRaises(ValueError):
+                initial_contacts('male', 95, read)
+        values = [(0, 0, 1)] * (REGISTRATION_SAMPLES - 1) + [(4, 95, 2)]
+        with self.assertRaisesRegex(ValueError, 'settle'):
+            initial_contacts('male', 95, read)
+
+    def test_stock_profile_uses_original_family_and_shapes(self):
+        from player_run import restoration
+        from player_scene import RETURN_SAMPLES, scenario
+
+        for sex, names in (
+                ('male', [('MaleUnderwearBody:0', 1385, 2432), ('MaleUnderwear_1', 417, 516)]),
+                ('female', [('FemaleUnderwearBody:0', 1353, 2412), ('FemaleUnderwear', 676, 688)])):
+            body = scenario(sex, beast_view=True, vanilla=True)
+            steps = {s['name']: s for s in body['steps']}
+            self.assertNotIn('select female Nord', steps)
+            self.assertIn({'path': 'returned', 'equals': f'CLAW.Vanilla{sex.title()}.Weight1'},
+                          steps['family']['assert'])
+            self.assertTrue({'view input cleared bodySize', 'view GetBeastWeight bodySize'} <= steps.keys())
+            self.assertFalse({'ConfigureMorphFamily', 'Refresh', 'SetBodyMorph', 'ClearBodyMorph'}
+                             & {s['args'].get('function') for s in steps.values()})
+            reload = scenario(sex, contacts=True, reload='after', vanilla=True)
+            recorded = {s['name']: s for s in reload['steps']}
+            self.assertEqual(steps['family']['assert'], recorded['reloaded family']['assert'])
+            self.assertIn('checkpoint input returned', recorded)
+            self.assertNotIn('bind', recorded)
+            shapes = [dict(name=n, vertexCount=v, triangleCount=t) for n, v, t in names]
+
+            def snapshot(i):
+                return dict(truncated=False, producerFrame=i, geometry=dict(status='inventory',
+                            origin='engine_world', perspective='third-person', matches=deepcopy(shapes), matchCount=2))
+
+            snapshots = [snapshot(i + 2) for i in range(RETURN_SAMPLES)]
+            self.assertEqual(restoration(snapshot(1), snapshots, sex, vanilla=True)['firstMatch'], 1)
+            for key, wrong in (('name', 'Body [Ovl0]'), ('triangleCount', 0)):
+                bad = snapshot(1)
+                bad['geometry']['matches'][0][key] = wrong
+                with self.assertRaisesRegex(ValueError, 'Unknown vanilla body'):
+                    restoration(bad, snapshots, sex, vanilla=True)
+        with self.assertRaises(ValueError):
+            scenario('male', vanilla=True, himbo_armor=True)
+
+    def test_position_is_only_changed_once_in_a_guarded_new_world(self):
+        from player_scene import REALM_SPOTS, scenario
+
+        with self.assertRaises(ValueError):
+            scenario('male', realm_spot='remote')
+        scene = scenario('male', contacts=True, vanilla=True, realm_spot='remote', guard_player=True, journal='stress')
+        moves = [s for s in scene['steps'] if s['args'].get('function') == 'SetPosition']
+        self.assertEqual(len(moves), 1)
+        self.assertEqual(moves[0]['args']['args'], list(REALM_SPOTS['remote']))
+        self.assertNotIn('poll', moves[0])
+        names = [s['name'] for s in scene['steps']]
+        self.assertLess(names.index('landing Z'), names.index('ordinary-beast-form'))
+        self.assertIn('guard contacts forward IsInCombat', names)
+
     def test_beast_view_reads_only_and_reverts_after_each_cycle(self):
         from player_scene import scenario
         from player_run import verify_beast_view
@@ -88,6 +190,75 @@ class ActiveViewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate VRIK'):
             verify_beast_view(rows + [next(s for s in rows if s['name'] in replies)], replies.get)
 
+    def test_female_selection_only_in_a_separate_world_before_install(self):
+        from player_scene import before_install, scenario
+        source = before_install('female')['steps']
+        self.assertEqual(source[-1]['name'], 'save_game')
+        self.assertEqual([r['args']['request']['action'] for r in source if r['tool'] == 'platform'],
+                         ['set-sex', 'save_game'])
+        self.assertFalse(any(r['args'].get('script', '').startswith('CLAW') for r in source))
+        pin = dict(saveStem='fresh', essSha256='a'*64, skseSha256='b'*64)
+        opts = dict(contacts=True, vanilla=True, beast_view=True, reload='preinstall',
+                    guard_player=True, journal='stress', fixture=pin, registration=True)
+        trial = scenario('female', **opts)
+        self.assertEqual(trial['fixture'], pin)
+        steps = {row['name']: row for row in trial['steps']}
+        self.assertNotIn('select female Nord', steps)
+        self.assertIn({'path': 'returned', 'equals': 1}, steps['selected sex']['assert'])
+        self.assertIn({'path': 'returned', 'equals': 0.0}, steps['checkpoint input returned']['assert'])
+        self.assertIn('6 journal entered', steps)
+        self.assertFalse({'ConfigureMorphFamily', 'Refresh', 'SetBodyMorph', 'ClearBodyMorph'}
+                         & {s['args'].get('function') for s in steps.values()})
+        for extra in (dict(guard_player=False), dict(fixture=None), dict(vanilla=False)):
+            with self.assertRaises(ValueError):
+                scenario('female', **(opts | extra))
+
+    def test_save_only_after_guarded_human_readbacks_in_an_open_journal(self):
+        from player_run import saved_calibration
+        from player_scene import scenario
+        opts = dict(journal='save-vrik', contacts=True, beast_view=True, guard_player=True)
+        for bad in (dict(guard_player=False), dict(beast_view='baseline'), dict(contacts=False)):
+            with self.assertRaises(ValueError):
+                scenario('male', **(opts | bad))
+        rows = scenario('male', **opts)['steps']
+        save, = [i for i, row in enumerate(rows) if row['args'].get('function') == 'VrikSaveSettings']
+        self.assertTrue(all(row['name'].startswith('view journal mesh during ') and row.get('assert')
+                            for row in rows[save - 6:save]))
+        self.assertFalse(rows[save].get('poll'))
+        self.assertEqual(rows[save + 1]['name'], 'journal pre-close')
+        for mode in (False, True, 'stress'):
+            other = scenario('male', **(opts | dict(journal=mode)))['steps']
+            self.assertFalse(any(r['args'].get('function') == 'VrikSaveSettings' for r in other))
+        human = dict(bodySize=1., lockHeightToBody=0., headInFrontDistance=10., headAboveDistance=13.,
+                     playerHeight=4., vrScale=70.)
+        stock = b'# comment\nbodySize = 1\nheadInFrontDistance=10\nheadAboveDistance=13\nplayerHeight=4\nvrScale=70\n'
+        self.assertEqual(saved_calibration(stock, human)['bodySize'], 1)
+        for bad in (stock + b'lockHeightToBody=1', stock + b'BODYSIZE=1', stock.replace(b'10', b'16'),
+                    stock.replace(b'vrScale', b'missing'), stock.replace(b'= 1', b'= nan')):
+            with self.assertRaises(ValueError):
+                saved_calibration(bad, human)
+
+    def test_journal_requires_a_fresh_write_inside_the_observed_interval(self):
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from player_run import journal_ini
+        with TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / 'evidence').mkdir()
+            ini = run / 'evidence/output-000-vrik.ini'
+            ini.write_bytes(b'vrScale=70')
+            for step in (9, 11):
+                path = run / f'step-{step:03}.json'
+                path.touch()
+                os.utime(path, (step, step))
+            os.utime(ini, (10, 10))
+            self.assertEqual(journal_ini(run, 10), b'vrScale=70')
+            for stale in (8, 9, 11, 12):
+                os.utime(ini, (stale, stale))
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    journal_ini(run, 10)
+
     def test_journal_requires_a_real_hide_and_new_contact_bank(self):
         from player_scene import scenario
         from player_run import verify_journal
@@ -96,12 +267,22 @@ class ActiveViewTests(unittest.TestCase):
                 scenario('male', journal=True, **kwargs)
         rows = scenario('male', True, journal=True, guard_player=True)['steps']
         self.assertEqual([r['args']['action'] for r in rows if r['tool'] == 'menu'],
-                         ['list', 'open', 'list', 'list', 'close', 'list'])
+                         ['list', 'open', 'list', 'list', 'list', 'close', 'list', 'list'])
+        for action, transition, read, menu in [('open', 'entered', 'during', 'Journal Menu'),
+                                                ('close', 'returned', 'after', 'HUD Menu')]:
+            index = next(i for i, row in enumerate(rows) if row['name'] == 'journal ' + action)
+            edge, probe = rows[index + 1:index + 3]
+            self.assertEqual(edge['name'], 'journal ' + transition)
+            self.assertIs(edge['poll'], True)
+            self.assertIn({'path': 'openMenus', 'equals': [menu]}, edge['assert'])
+            self.assertEqual(probe['name'], 'journal bank ' + read)
+            self.assertEqual(probe['args']['timeoutMs'], 12000)
+            self.assertFalse(probe.get('poll'))
         self.assertEqual([r for r in rows if not r['name'].startswith('journal ')],
                          scenario('male', True, guard_player=True)['steps'])
         replies = {}
-        for phase in ('before', 'during', 'pre-close', 'after'):
-            menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+        for phase in ('before', 'entered', 'during', 'pre-close', 'returned', 'after'):
+            menu = 'Journal Menu' if phase in ('entered', 'during', 'pre-close') else 'HUD Menu'
             replies['journal ' + phase] = dict(openMenus=[menu], messageBoxOpen=False)
         for action in ('open', 'close'):
             replies['journal ' + action] = dict(queued=True, action=action, name='Journal Menu')
@@ -121,7 +302,7 @@ class ActiveViewTests(unittest.TestCase):
 
         self.assertEqual(check(replies)['frames'], [2, 3, 4])
         stress = scenario('male', True, journal='stress', guard_player=True)['steps']
-        self.assertEqual(len(stress), len(rows) + 5 * 14)
+        self.assertEqual(len(stress), len(rows) + 5 * 16)
         self.assertEqual(len(stress), len({r['name'] for r in stress}))
         self.assertEqual([r['args']['args'][-1] for r in stress if r['name'].endswith('journal bank before')],
                          [0.3, 0.11, 0.47, 0.22, 0.66, 0.91])
@@ -311,6 +492,12 @@ class ActiveViewTests(unittest.TestCase):
         scene = scenario('female', True, touch=touch)
         self.assertIn(touch['receiver'], scene['name'])
         extra = scenario('female', True, touch=touch | dict(sampleAfterMove=True))
+        for version in ('1.0.0', '1.1.1'):
+            versioned = scenario('female', True, touch=touch | dict(sampleAfterMove=True, observerVersion=version))
+            calls = [s['args']['version'] for s in versioned['steps'] if s['args'].get('extension') == 'autotest.cbpc']
+            self.assertEqual(calls, [version] * 11)
+        with self.assertRaises(ValueError):
+            scenario('female', True, touch=touch | dict(observerVersion='1.1.2'))
         self.assertEqual([s for s in extra['steps'] if not s['name'].endswith(' transition')], scene['steps'])
         self.assertEqual([s['name'] for s in extra['steps'] if s['name'].endswith(' transition')],
                          [f'touch {i} transition' for i in range(5)])

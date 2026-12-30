@@ -136,13 +136,13 @@ def inspect_body(bench, model, tri, skeleton, expected, tri_path, hidden, count)
                 morphs=sorted(bench.morphs()), blocks={r['name']: r['block'] for r in report['shapes']})
 
 
-def probes(bench):
+def probes(bench, selections=None):
     """Read the original palette indices and bind transforms, including sparsely bound shapes."""
     from autotest_geometry import topology
     from player_scene import PROBES
 
     rows = {}
-    for name, ids in PROBES.items():
+    for name, ids in (PROBES if selections is None else selections).items():
         shape = bench.model.shape(name)
         bones = bench.shape_bone_names(name)
         require(name in bench.visible_shapes() and len(bones) == len(set(bones))

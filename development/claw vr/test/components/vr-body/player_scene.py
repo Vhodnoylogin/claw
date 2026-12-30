@@ -29,6 +29,12 @@ INPUTS = {
 }
 KEY = 'CLAW.AdapterTest'
 OWNER = 'CLAW.Distribution'
+
+
+def human_family(sex, vanilla):
+    return f'CLAW.Vanilla{sex.title()}.Weight1' if vanilla else INPUTS[sex][0]
+
+
 DIRECTIONS = (('forward', 0, 23), ('down', 25, 23), ('level', 0, 20))
 LOOKS = {'up': (-35, 0), 'left': (0, 55), 'right': (0, -55), 'deep': (60, 0), 'feet': (75, 0)}
 RETURN_SAMPLES = 24
@@ -36,11 +42,19 @@ PROBES = {'body': [0, 700, 951, 9980, 12681], 'fur_arms': [0, 23, 524, 1055]}
 GEOMETRY_VERSION = '1.1.2'
 
 
-def directions(sweep):
-    if not sweep:
-        return DIRECTIONS
-    turns = tuple((name, pitch, 23) for name, (pitch, _) in LOOKS.items())
-    return DIRECTIONS[:2] + turns + DIRECTIONS[2:]
+CAMERA_SAMPLES = (8, 10, 12)
+
+
+def directions(sweep, camera_samples=False):
+    turns = tuple((name, pitch, 23) for name, (pitch, _) in LOOKS.items()) if sweep else ()
+    if camera_samples == 'chest':
+        turns = tuple(pose for pose in turns if pose[0] in ('deep', 'feet'))
+    poses = DIRECTIONS[:2] + turns + DIRECTIONS[2:]
+    # The bracketed sweep adds 78 calls. Retain all eight poses and all
+    # settling frames inside the ordinary, unmodified Beast Form timer.
+    if camera_samples:
+        return tuple((name, pitch, CAMERA_SAMPLES[-1] + 1) for name, pitch, _ in poses)
+    return poses
 
 
 def step(name, tool, args, checks, **options):
@@ -109,7 +123,7 @@ def settings(prefix, view):
         yield call(prefix + key, 'VRIK', 'VrikGetSetting', key, expected=value)
 
 
-def beast_view_checks(rows, view):
+def beast_view_checks(rows, view, *, baseline=False):
     """Read back the coupled settings on a stock calibration without driving VRIK."""
     front, above = view or (10., 13.)
     human = dict(bodySize=1., lockHeightToBody=0., headInFrontDistance=front,
@@ -117,6 +131,8 @@ def beast_view_checks(rows, view):
     # Papyrus returns a float even though the native VRIK interface uses doubles.
     wolf = dict(human, bodySize=struct.unpack('<f', struct.pack('<f', 1.1))[0], lockHeightToBody=1.,
                 headInFrontDistance=max(16., front), headAboveDistance=max(23., above))
+    if baseline:
+        wolf = human
     phases = {'human-error': human, 'GetBeastWeight': wolf, 'input cleared': human,
               'first active 0': wolf, 'first bank restored': human, 'reloaded status': human}
     for row in rows:
@@ -167,7 +183,7 @@ def first_cycle(sex):
     yield call('first expiry', 'Quest', 'IsRunning', target=TIMER, expected=False)
 
 
-def before_reload(sex, timing):
+def before_reload(sex, timing, vanilla=False):
     """Save a human. No live handle or geometry crosses the load."""
     key = (PLAYER, INPUTS[sex][1], KEY)
     if timing == 'before':
@@ -182,47 +198,75 @@ def before_reload(sex, timing):
     yield checkpoint('load_game', {'lifecycle.worldReady': True, 'lifecycle.pidChanged': False,
                                    'lifecycle.generationChanged': True, 'lifecycle.oldReferenceTagsInvalidated': True,
                                    'lifecycle.destinationCell.editorId': 'RealmLorkhan'}, 120)
-    yield from loaded_human(sex)
+    yield from loaded_human(sex, vanilla)
 
 
-def loaded_human(sex):
-    family, source, value, channel = INPUTS[sex]
+def loaded_human(sex, vanilla=False, *, preinstall=False):
+    _, source, value, channel = INPUTS[sex]
     yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
     yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
-    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY, expected=value)
-    yield claw('reloaded family', 'GetMorphFamily', expected=family)
+    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY,
+               expected=0.0 if preinstall else value)
+    yield claw('reloaded family', 'GetMorphFamily', expected=human_family(sex, vanilla))
     yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
-def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
-          move_hands=False, beast_view=False):
-    if reload and not contacts:
-        raise ValueError('The checkpoint scenario requires contacts')
-    family, source, value, _ = INPUTS[sex]
-    key = (PLAYER, source, KEY)
+def new_nord(sex, *, select=False):
     yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
                {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, timeout=8)
     yield driver_ok('driver ready')
     yield tracked('tracked devices')
     yield call('race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    if select and sex == 'female':
+        actor = dict(reference=PLAYER['form'], base=PLAYER_BASE['form'])
+        selection = dict(action='set-sex', actor=actor, sex=sex)
+        yield step('select female Nord', 'platform', dict(operation='object.perform', request=selection),
+                   {'action.completed': True, 'actor.sex': sex, 'actor.loaded3D': True}, timeout=25)
     yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+
+
+def before_install(sex):
+    """Prepare a new disposable Nord in a profile with all CLAW packages absent."""
+    rows = list(move_to_hold(new_nord(sex, select=True), REALM_SPOTS['remote']))
+    rows += [settled('fresh world settled', .3503),
+             call('before save race', 'Actor', 'GetRace', target=PLAYER, expected=NORD),
+             call('before save sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female')),
+             call('before save alive', 'Actor', 'IsDead', target=PLAYER, expected=False),
+             call('before save peaceful', 'Actor', 'IsInCombat', target=PLAYER, expected=False),
+             checkpoint('save_game', {'save.completed': True, 'save.ownedByAttempt': True,
+                                      'save.cell.editorId': 'RealmLorkhan'}, 60)]
+    return dict(name=f'Pre-install {sex} Nord', schemaVersion=1, startMode='new-game',
+                cell='RealmLorkhan', requireSaveCustody=True, steps=rows)
+
+
+def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
+          move_hands=False, beast_view=False, vanilla=False, camera_samples=False):
+    if reload and not contacts:
+        raise ValueError('The checkpoint scenario requires contacts')
+    family, source, value, _ = INPUTS[sex]
+    key = (PLAYER, source, KEY)
+    yield from new_nord(sex)
     if pinned:
-        # Inspect the previous build's save before any script can seed it again.
-        yield from loaded_human(sex)
+        # Read saved or unseeded inputs before the scenario can change them.
+        yield from loaded_human(sex, vanilla, preinstall=reload == 'preinstall')
     else:
-        yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
-        yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
-        yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
-        yield claw('bound', 'GetStatus', expected=5, wait=30)
-        yield claw('refresh', 'Refresh', expected=True)
+        # On a stock installation the family comes solely from the installer.
+        # Only the checkpoint test needs an independent key to prove persistence.
+        if not vanilla or reload:
+            yield call('input', 'NiOverride', 'SetBodyMorph', *key, value)
+            yield call('source', 'NiOverride', 'GetBodyMorph', *key, expected=value)
+        if not vanilla:
+            yield claw('bind', 'ConfigureMorphFamily', family, expected=True)
+            yield claw('bound', 'GetStatus', expected=5, wait=30)
+            yield claw('refresh', 'Refresh', expected=True)
         yield claw('human', 'GetStatus', expected=5, wait=30)
-        yield claw('family', 'GetMorphFamily', expected=family)
+        yield claw('family', 'GetMorphFamily', expected=human_family(sex, vanilla))
     yield claw('human-error', 'GetLastError', expected='')
     if not beast_view:
         yield from settings('before ', view)
     if reload and not pinned:
-        yield from before_reload(sex, reload)
+        yield from before_reload(sex, reload, vanilla)
     if move_hands:
         # SteamVR can put a stationary virtual controller into standby during
         # the second transformation. Move only while human, outside all holds.
@@ -235,7 +279,8 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
     if view and not beast_view:
         yield from settings('active ', view)
     yield from observe(sex, contacts, touch, sweep, view, journal, seq_offset=2 if move_hands else 0,
-                       beast_view=beast_view)
+                       beast_view=beast_view, clear_input=not vanilla or reload in ('before', 'after'),
+                       camera_samples=camera_samples)
 
 
 def activate(sex):
@@ -257,8 +302,10 @@ def activate(sex):
 
 
 def player_probes(plan):
-    yield listener('arm player', 20)
-    for i, xyz in enumerate([*wand_positions(plan), None]):
+    positions = wand_positions(plan)
+    version = plan.get('observerVersion', '1.0.0')
+    yield listener('arm player', 20, version)
+    for i, xyz in enumerate([*positions, None]):
         label = f'touch {i}' if xyz else 'release hands'
         frame = wand_frame('right', xyz) if xyz else next(gaze(0, i + 4))['args']['frame']
         frame['seq'] = i + 4
@@ -268,11 +315,11 @@ def player_probes(plan):
         yield tracked(label + ' first')
         if xyz:
             if plan.get('sampleAfterMove'):
-                yield listener(label + ' transition', 20)
+                yield listener(label + ' transition', 20, version)
             sample = call(label + ' bank', 'CLAWContactReadback', 'Read', 0, 1.65)
             sample['args']['timeoutMs'] = 12000
             yield sample
-            yield listener(label + ' report', 20)
+            yield listener(label + ' report', 20, version)
             yield tracked(label + ' last')
 
 
@@ -292,29 +339,42 @@ def journal_cycle(delay=0.3):
         return step('journal ' + action, 'menu', {'action': action, 'name': 'Journal Menu'},
                     {}, observe=True, timeout=10)
 
+    def arrived(label, menu):
+        # The command just queues a transition. Do not start a latent Papyrus
+        # read until the requested menu is the only one on the stack.
+        return step('journal ' + label, 'menu', {'action': 'list'},
+                    {'messageBoxOpen': False, 'openMenus': [menu]}, poll=True, timeout=5)
+
     def bank(label, delay):
-        return call('journal bank ' + label, 'CLAWContactReadback', 'Read', 0, delay)
+        sample = call('journal bank ' + label, 'CLAWContactReadback', 'Read', 0, delay)
+        # The read itself waits up to 3.8 s plus a bounded busy interval.
+        # Give the VM the same dispatch budget as a held-wand observation.
+        sample['args']['timeoutMs'] = 12000
+        return sample
 
     yield bank('before', delay)
     yield geometry('journal mesh before')
     yield call('journal absent', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
     yield menus('before')
     yield change('open')
+    yield arrived('entered', 'Journal Menu')
     yield bank('during', 2.0)
     yield menus('during', True)
     yield geometry('journal mesh during')
     yield menus('pre-close', True)
     yield change('close')
+    yield arrived('returned', 'HUD Menu')
     yield bank('after', 3.8)
     yield menus('after')
     yield call('journal closed', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
     yield geometry('journal mesh after')
 
 
-def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0, beast_view=False):
+def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *, seq_offset=0, beast_view=False,
+            clear_input=True, camera_samples=False):
     _, source, _, channel = INPUTS[sex]
     key = (PLAYER, source, KEY)
-    for index, (direction, angle, count) in enumerate(directions(sweep)):
+    for index, (direction, angle, count) in enumerate(directions(sweep, camera_samples)):
         if index:
             yield from gaze(angle, index + seq_offset, direction if direction in LOOKS else None)
         for i in range(count):
@@ -323,6 +383,8 @@ def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *,
         if journal and index == 0:
             for cycle, delay in enumerate(journal_intervals(journal), 1):
                 for row in journal_cycle(delay):
+                    if journal == 'save-vrik' and row['name'] == 'journal pre-close':
+                        yield call('journal save VRIK', 'VRIK', 'VrikSaveSettings')
                     if cycle > 1:
                         row['name'] = f"{cycle} {row['name']}"
                     yield row
@@ -357,7 +419,8 @@ def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *,
     yield claw('final status', 'GetStatus', expected=5)
     yield call('final morph', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield claw('after-return-error', 'GetLastError', expected='')
-    yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
+    if clear_input:
+        yield call('remove input', 'NiOverride', 'ClearBodyMorph', *key)
     yield call('input cleared', 'NiOverride', 'GetBodyMorph', *key, expected=0.0)
     if not beast_view:
         yield from settings('after ', view)
@@ -388,19 +451,106 @@ def probe_armor(rows):
             yield geometry('armor ' + row['name'], dict(name=HIMBO_ARMOR, topology=True, indices=list(HIMBO_POINTS)))
 
 
+# Stationary Realm of Lorkhan location from the physical headset control.
+REALM_SPOTS = {
+    'headset': (6065.2177734375, -19885.96484375, 4976.025390625),
+    # XY near the center of a walkable triangle in Realm's 020109 navmesh.
+    # Z is the player's observed landing height on the actual collision mesh.
+    'remote': (3867.86, -14839.54, 4626.708),
+}
+
+
+def move_to_hold(rows, position):
+    """One move in the owned new world. Check landing and retain all combat guards."""
+    for row in rows:
+        yield row
+        if row['name'] == 'selected sex':
+            yield call('realm position', 'ObjectReference', 'SetPosition', *position, target=PLAYER)
+            for axis, value in zip('XYZ', position, strict=True):
+                read = call('landing ' + axis, 'ObjectReference', 'GetPosition' + axis, target=PLAYER)
+                read['assert'].extend([{'path': 'returned', 'min': value - 3},
+                                       {'path': 'returned', 'max': value + 3}])
+                yield read
+
+
+CHEST_SIZES = {'male': {'body_CLAWChest': 1310, 'ChestBlend': 698, 'fur_chest': 360},
+               'female': {'body_CLAWChest': 2166, 'ChestBlend': 1410, 'fur_chest': 492}}
+CHEST_NODES = ['NPC Spine [Spn0]', 'NPC Spine1 [Spn1]', 'NPC R Clavicle [RClv]', 'NPC L Clavicle [RClv]',
+               'NPC L UpperArm [RUar]', 'NPC R UpperArm [RUar]', 'NPC L UpperarmTwist1 [LUt1]',
+               'NPC L UpperarmTwist2 [LUt2]', 'NPC R UpperarmTwist1 [RUt1]', 'NPC R UpperarmTwist2 [RUt2]']
+
+
+def chest_chunks(sex):
+    for shape, count in CHEST_SIZES[sex].items():
+        for start in range(0, count, 128):
+            yield shape, list(range(start, min(start + 128, count)))
+
+
+def chest_stream(sex, phase):
+    for shape, ids in chest_chunks(sex):
+        name = f'chest {phase} {shape} {ids[0]}'
+        if ids[0] % 512 == 0:
+            yield step(name + ' world', 'inspect', {'kind': 'scene'},
+                       {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+                       timeout=8, poll=True, guardWorld=True)
+        yield geometry(name, dict(name=shape, topology=True, indices=ids))
+
+
+def bracket_camera(rows, sweep, chest_sex=None):
+    """Read the native camera on either side of one Geometry inventory."""
+    holds = {f'{pose}-{i}' for pose, _, _ in directions(sweep) for i in CAMERA_SAMPLES}
+    holds.update(('human meshes', f'return-{RETURN_SAMPLES - 1}'))
+    for row in rows:
+        name = row['name']
+        if chest_sex and name == 'forward-6':
+            yield from chest_stream(chest_sex, 'start')
+        if chest_sex and name == 'mesh body':
+            yield from chest_stream(chest_sex, 'end')
+        if name in holds:
+            if chest_sex and name not in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
+                extra = ['NPC L Breast P1', 'NPC R Breast P1'] if chest_sex == 'female' else []
+                row['args']['request']['selection']['nodes'] = NODES + CHEST_NODES + extra
+            yield call('heading ' + name, 'ObjectReference', 'GetAngleZ', target=PLAYER)
+            yield step('camera before ' + name, 'camera', {'action': 'get'}, {}, observe=True, timeout=8)
+        yield row
+        if name in holds:
+            yield step('camera after ' + name, 'camera', {'action': 'get'}, {}, observe=True, timeout=8)
+
+
+REGISTRATION_SAMPLES = 12
+
+
+def read_registration(rows):
+    """Keep every reply at fixed intervals, independent of the status returned."""
+    for row in rows:
+        if row['name'] == 'forward-0':
+            for i in range(REGISTRATION_SAMPLES):
+                # Each Papyrus call waits a second. Drain the bounded lifecycle stream
+                # between calls even in a busy world, without repeating a readback.
+                yield step(f'registration world {i}', 'inspect', {'kind': 'scene'},
+                           {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+                           timeout=8, poll=True, guardWorld=True)
+                yield call(f'registration {i}', 'CLAWContactReadback', 'Read', 0, 1.0)
+        yield row
+
+
 def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None, beast_view=False,
-             guard_player=False, himbo_armor=False, journal=False, move_hands=False):
+             guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False,
+             realm_spot=None, camera_samples=False, registration=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
+    preinstall = reload == 'preinstall'
+    if preinstall and (fixture is None or not vanilla or not guard_player):
+        raise ValueError('Expected a guarded pre-install human fixture and vanilla body')
     if fixture is not None:
-        if (reload not in ('before', 'after') or not isinstance(fixture, dict)
+        if (reload not in ('before', 'after', 'preinstall') or not isinstance(fixture, dict)
                 or set(fixture) != {'saveStem', 'essSha256', 'skseSha256'}
                 or not all(isinstance(v, str) for v in fixture.values())
                 or not re.fullmatch('[a-zA-Z0-9_-]+', fixture['saveStem'])
                 or not all(re.fullmatch('[a-f0-9]{64}', fixture[k+'Sha256']) for k in ('ess', 'skse'))):
             raise ValueError('Expected a pinned human save and its original transformation stage')
         start = {'fixture': fixture}
-        name += ' from ' + reload + ' the first transformation'
+        name += ' from pre-install save' if preinstall else ' from ' + reload + ' the first transformation'
     if touch is not None:
         # A pinned save starts its own process. A mid-run load would mix
         # observations from two worlds in the controller test.
@@ -417,19 +567,45 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
             raise ValueError('Expected two finite VRIK distances on a sweep')
         name += f' | VRIK {view[0]:g}/{view[1]:g}'
-    if journal and (not contacts or reload or fixture is not None or sweep):
+    if journal and (not contacts or ((reload or fixture is not None) and not preinstall) or sweep):
         raise ValueError('The Journal test requires a fresh, stationary contacts scene')
     if journal == 'stress' and touch is not None:
         raise ValueError('Run timed hand holds separately from repeated menu cycles')
+    if journal == 'save-vrik':
+        if beast_view is not True or not guard_player or touch is not None:
+            raise ValueError('VRIK save needs one guarded reversible view test')
+        name += ' | save VRIK during Journal'
     if move_hands:
         if reload != 'after' or fixture is not None:
             raise ValueError('Hand movement requires a same-process load after the first transformation')
         name += ' | hand movement after load'
+    if vanilla:
+        if himbo_armor:
+            raise ValueError('Choose one human body')
+        name += ' | vanilla'
     rows = steps(sex, contacts, reload, pinned=fixture is not None, touch=touch, sweep=sweep, view=view,
-                 journal=journal, move_hands=move_hands, beast_view=beast_view)
+                 journal=journal, move_hands=move_hands, beast_view=beast_view, vanilla=vanilla,
+                 camera_samples=camera_samples)
+    if realm_spot:
+        if not guard_player or fixture is not None or realm_spot not in REALM_SPOTS:
+            raise ValueError('A Realm position requires a guarded new game')
+        name += f' | {realm_spot} position'
+        rows = move_to_hold(rows, REALM_SPOTS[realm_spot])
+    if camera_samples:
+        chest = camera_samples == 'chest'
+        if chest and not sweep:
+            raise ValueError('Chest replay requires a directional sweep')
+        name += ' | camera and chest' if chest else ' | camera samples'
+        rows = bracket_camera(rows, sweep, sex if chest else None)
+    if registration:
+        if not contacts:
+            raise ValueError('Registration measurements require Contacts')
+        name += ' | initial contacts'
+        rows = read_registration(rows)
     if beast_view:
-        name += ' | reversible beast view'
-        rows = beast_view_checks(rows, view)
+        baseline = beast_view == 'baseline'
+        name += ' | unchanged view control' if baseline else ' | reversible beast view'
+        rows = beast_view_checks(rows, view, baseline=baseline)
     if guard_player:
         name += ' | player checks'
         rows = with_player_checks(rows)
@@ -443,14 +619,21 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
 
 
 def reload_option(parser):
+    parser.add_argument('--registration', action='store_true', help='Read the first twelve player contact states')
+    camera = parser.add_mutually_exclusive_group()
+    camera.add_argument('--camera-samples', action='store_true', help='Bracket held poses with read-only camera samples')
+    camera.add_argument('--camera-chest', dest='camera_samples', action='store_const', const='chest',
+                        help='Read three attached chest shapes before and after a pitch sweep')
+    parser.add_argument('--realm-spot', choices=REALM_SPOTS, help='Move the new character to a known position in Realm')
+    parser.add_argument('--vanilla', action='store_true', help='Check the default game-weight family without rebinding it')
     def load_pin(path):
         pin = json.loads(Path(path).read_bytes())
         if not isinstance(pin, dict):
             raise argparse.ArgumentTypeError('Expected a JSON object')
         return pin
 
-    parser.add_argument('--reload', nargs='?', choices=('before', 'after'), const='after',
-                        help='Save and load the human before the first transformation or after it expires')
+    parser.add_argument('--reload', nargs='?', choices=('before', 'after', 'preinstall'), const='after',
+                        help='Load a human before or after Beast Form, or from a pre-install save with --fixture')
     parser.add_argument('--fixture', type=load_pin,
                         help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
     parser.add_argument('--move-hands', action='store_true',
@@ -465,12 +648,17 @@ def reload_option(parser):
                       help='Check contact recovery after closing the Journal in Beast Form')
     menu.add_argument('--journal-stress', dest='journal', action='store_const', const='stress',
                       help='Repeat the Journal check at six offsets within one transformation')
+    menu.add_argument('--journal-save-vrik', dest='journal', action='store_const', const='save-vrik',
+                      help='Call VrikSaveSettings once. Use an isolated VRIK package with INI backup and collection')
     parser.add_argument('--himbo-armor', action='store_true',
                         help='Probe the pinned male Nord body by its generated armor name and topology')
     parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
                         help='Verify the isolated VRIK profile before, during and after transformation')
-    parser.add_argument('--beast-view', action='store_true',
-                        help='Check the temporary VRIK fit and restoration. --expect-view specifies the human distances')
+    calibration = parser.add_mutually_exclusive_group()
+    calibration.add_argument('--beast-view', action='store_true',
+                             help='Check temporary VRIK fit and restoration. --expect-view sets human distances')
+    calibration.add_argument('--baseline-view', dest='beast_view', action='store_const', const='baseline',
+                             help='Run the same reads on the original build with unchanged calibration')
 
 
 if __name__ == '__main__':
@@ -478,11 +666,18 @@ if __name__ == '__main__':
     parser.add_argument('sex', choices=INPUTS)
     parser.add_argument('output', type=Path)
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
+    parser.add_argument('--prepare-nord', action='store_true',
+                        help='Save a new Nord before installing CLAW. Requires an isolated profile without CLAW')
     reload_option(parser)
     args = parser.parse_args()
-    spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
+    if args.prepare_nord and any(value != parser.get_default(key) for key, value in vars(args).items()
+                                 if key not in ('sex', 'output', 'prepare_nord')):
+        parser.error('--prepare-nord only accepts the sex and the output path')
+    spec = before_install(args.sex) if args.prepare_nord else scenario(
+                    args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
                     sweep=args.sweep, view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player,
-                    himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands)
+                    himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla,
+                    realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')

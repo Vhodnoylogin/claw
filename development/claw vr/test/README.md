@@ -195,11 +195,71 @@ distances 16 and 23 and a height lock only on the active wolf. Check
 the underlying INI separately. The reader never writes VRIK settings.
 The stored values alone cannot establish visibility or comfort.
 
-With Contacts, also run `--journal stress` and `--reload after` separately.
+For the two Vanilla installer choices, pass `--vanilla` to both commands.
+Check the default weight-based family without rebinding or refreshing the
+player. Match the two stock shapes from Skyrim VR's `Skyrim - Meshes0.bsa`
+at their original vertex and triangle counts. Require the complete human
+inventory to settle after reversion. Only the save/load test sets a separate
+RaceMenu key as a persistence marker.
+
+For the paired VR view tests, use `--vanilla --guard-player --realm-spot remote`
+with the stock human body. Give both scripts `--sweep --camera-samples` for
+eight holds or `--sweep --camera-chest` for five holds plus the CPU geometry.
+Pass `--beast-view` for RC4 and `--baseline-view` for RC3. The chest replay
+also needs `--morphbench-root <root/Morphbench>` on `player_run.py`. Use
+the MorphBench 0.11.0 Python environment and the installed VFS winners.
+
+Each camera pair brackets one actor inventory. Reject unstable pairs,
+require at least one retained sample per hold and compare the camera
+midpoint to the posed triangles. Require identical CPU streams at both
+ends of the sweep and a complete pose for the weighted bones. The forward
+component runs from the nearest point to the camera along the actor's
+heading. The vertical component uses world Z. The unsigned distance
+covers the three selected chest surfaces. It cannot establish visibility
+or clearance at either eye.
+
+With Contacts, also run `--journal-stress` and `--reload after` separately.
+Use `--contacts --registration` on the scene generator and `--registration`
+on the matching Contacts verifier input to read the first twelve samples.
+Watch for a contiguous full bank with a stable generation. A queued menu
+change requires a separate read confirming the new menu before the probe.
 Require the human calibration inside each journal and after loading, and
 the temporary fit on each return to the wolf. Check the contact bank
 independently of the view. With `--sweep` and `--beast-view`, the two
 values in `--expect-view` describe the human calibration.
+
+To exercise the VRIK writer, use `--journal-save-vrik --guard-player
+--beast-view` with Contacts. Install the original VRIK archive into a
+separate disposable entry. Check that the INIs are independent files,
+include them in Autotest `extra_files` and put that entry's `vrik.ini`
+first in `collected_files`. The test calls `VrikSaveSettings` once between
+two open-Journal observations. Check the collected values against the
+human readings. Independently verify a fresh write between the adjacent
+step timestamps, the collected file hash and restoration of both entries.
+VRIK 0.8.8 exposes the height lock at runtime only. This exercise covers
+the writer and leaves the actual MCM controls untested.
+
+To test first installation on an existing female Nord, use two processes.
+
+1. Run `player_scene.py female scene.json --prepare-nord` in a disposable
+   new game with the CLAW packages and test reader absent. Pin every
+   absence in `preinstall_nord.ABSENT`. Verify the source with
+   `preinstall_nord.py managed.json female` and save its JSON as the pin.
+2. Copy only the verified ESS/SKSE pair to `fixture_dir`. Install CLAW,
+   VR Body and Contacts. Pass `--contacts` to the scene generator and
+   `--vanilla --guard-player --reload preinstall --fixture pin.json` to
+   both the generator and verifier. Verify the initial load, race, sex,
+   empty contact bank and unseeded input before the transformation.
+
+The VRIK welcome dialog can block fixture startup on Autotest 0.6.4.
+Keep the blocked attempt separate. For a returning-player test, use a
+private VRIK installation with the INI written by VRIK on the first load.
+Verify the calibration, record the generated hash and pin the new provider.
+Do not accept an unknown modal or change a shared INI.
+
+This checks activation on an existing save. Character creation with CLAW
+already active is a separate case. Changing sex after CLAW has bound the
+player cannot stand in for either path.
 
 For a historical fixed calibration, pass `--expect-view 16 23` to
 both commands. Change only the private profile's INI before launch.
