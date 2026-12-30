@@ -20,9 +20,18 @@ inline bool providerAvailable() {
         std::array<wchar_t, 32768> path{};
         const auto size = GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size()));
         if (!size || size >= path.size() ||
-            BCryptOpenAlgorithmProvider(&hash.handle, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0 ||
-            !matchesPhysicsAliasFile(hash.handle, path.data(), pins[0].size, pins[0].digest)) return false;
+            BCryptOpenAlgorithmProvider(&hash.handle, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0) return false;
+        // Both VR builds use the same Papyrus and receiver configuration.
+        // Require the loaded image and the virtual file to match the SAME build.
+        constexpr ContactAssetPin vr173{"SKSE/Plugins/cbp.dll",
+            "65e12863455707bbaa61eba267fda0818de476a0c5cfcbb30927c4029f906b24", 1174016};
+        const auto matchesProvider = [&](const ContactAssetPin& pin) {
+            return matchesPhysicsAliasFile(hash.handle, path.data(), pin.size, pin.digest) &&
+                   matchesPhysicsAliasFile(hash.handle, std::filesystem::path("Data") / pin.path, pin.size, pin.digest);
+        };
+        if (!matchesProvider(pins[0]) && !matchesProvider(vr173)) return false;
         for (const auto& pin : pins) {
+            if (&pin == &pins[0]) continue;
             if (!matchesPhysicsAliasFile(hash.handle, std::filesystem::path("Data") / pin.path, pin.size, pin.digest)) {
                 SKSE::log::warn("CLAW VR contacts disabled: unsupported input {}", pin.path);
                 return false;

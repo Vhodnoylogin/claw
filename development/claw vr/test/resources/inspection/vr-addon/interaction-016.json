@@ -1,0 +1,490 @@
+{
+  "schema": "claw-vr-interaction/1",
+  "setup": "Same Standard male inputs as lifecycle-016, Skyrim VR 1.4.15, virtual Vive. Only the CBPC trials replace Standard with dev.2 Male / CBPC. Restored and closed results only.",
+  "sha256": {
+    "CLAW-VR-0.16.0-dev.2.7z": "ef0d047f77aa01f637912e808e37ab7a55cdc5c06adfe885d7a27328308f7e3b",
+    "test_CLAW_Reach.zip": "8af7b9df4399d0dac877f2624775106a5aefa16aec755d95fc4aa50f03fa1b04",
+    "test_CLAW_Autotest_CBPC_173.zip": "8e99990218fa6b3f890d4638788136c602600a93f9cd72f1728299d7951dad2d",
+    "VR-Havok-Exit-0.1.1-alpha.zip": "90504c16012b15c19ef6d6d4a59f57e869ab963c858bb323c12c0886ca4bf250",
+    "HIGGS 1.10.10-43930-1-10-10-1768263289.zip": "7e2059547d021a3ba12e1441e18310dfce7d18cb54f922c87569b4d61b4581a4",
+    "PLANCK 0.8.3 66025 0.8.3 2026-11-22T23-04Z XnIqaSqj1.zip": "8c5d7ed64c1f24f93325280792a06a9d7e0628d2691eed7f2cf8a0d5ba3a70bc",
+    "CBPC - Fomod installer - MAIN FILE 21224 1.7.3 2026-10-04T19-40Z tSBIcE4WG.7z": "70993a19b9e364ffe9c451ce708c353faf43d751b2fe9b8679eea8444a0d4e2a"
+  },
+  "attempts": [
+    {
+      "run": "20261231-021853-fc0b2a",
+      "status": "blocked",
+      "note": "DLC registrations"
+    },
+    {
+      "run": "20261231-021804-865618",
+      "status": "blocked",
+      "note": "DLC registrations"
+    },
+    {
+      "run": "20261231-021924-c35408",
+      "status": "blocked",
+      "note": "obsolete disabled EYS rows"
+    },
+    {
+      "run": "20261231-021951-3591bf",
+      "status": "blocked",
+      "note": "obsolete disabled EYS rows"
+    },
+    {
+      "run": "20261231-022305-67fbb0",
+      "status": "failed",
+      "note": "inactive higgs_vr.esp"
+    },
+    {
+      "run": "20261231-022018-ebca2a",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "run": "20261231-022517-c481db",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "run": "20261231-022819-992305",
+      "status": "failed",
+      "note": "IsInCombat guard failed before second cast (WSEnemyMeters visible). CBPC reactivation unverified."
+    }
+  ],
+  "runs": {
+    "cbpc": {
+      "run": "20261231-022018-ebca2a",
+      "steps": 171,
+      "wand": {
+        "0": [
+          5545.16357421875,
+          -17456.330078125,
+          4612.79541015625
+        ],
+        "1": [
+          5562.5,
+          -17423.126953125,
+          4608.7509765625
+        ],
+        "2": [
+          5545.16357421875,
+          -17456.330078125,
+          4612.79541015625
+        ],
+        "3": [
+          5562.5,
+          -17423.126953125,
+          4608.7509765625
+        ],
+        "4": [
+          5545.16357421875,
+          -17456.330078125,
+          4612.79541015625
+        ]
+      },
+      "holds": [
+        {
+          "label": "hold 0",
+          "fresh": 45,
+          "held": [
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactRForearmReceiver"
+          ],
+          "chest": 0
+        },
+        {
+          "label": "hold 1",
+          "fresh": 63,
+          "held": [
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactChestReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactChestReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver"
+          ],
+          "chest": 2
+        },
+        {
+          "label": "hold 2",
+          "fresh": 50,
+          "held": [
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver"
+          ],
+          "chest": 0
+        },
+        {
+          "label": "hold 3",
+          "fresh": 72,
+          "held": [
+            "CLAWContactChestReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactChestReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactChestReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactChestReceiver"
+          ],
+          "chest": 4
+        },
+        {
+          "label": "hold 4",
+          "fresh": 61,
+          "held": [
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver"
+          ],
+          "chest": 0
+        }
+      ],
+      "chestControlPassed": true,
+      "windowSequences": [
+        0,
+        45,
+        108,
+        158,
+        230,
+        291
+      ]
+    },
+    "npc": {
+      "run": "20261231-022517-c481db",
+      "steps": 172,
+      "wand": {
+        "0": [
+          5582.9951171875,
+          -17448.740234375,
+          4615.79052734375
+        ],
+        "1": [
+          5591.4228515625,
+          -17471.89453125,
+          4615.79052734375
+        ],
+        "2": [
+          5597.47998046875,
+          -17488.537109375,
+          4615.79052734375
+        ],
+        "3": [
+          5600.11328125,
+          -17495.771484375,
+          4615.79052734375
+        ],
+        "4": [
+          5602.7470703125,
+          -17503.0078125,
+          4615.79052734375
+        ],
+        "5": [
+          5604.06396484375,
+          -17506.625,
+          4615.79052734375
+        ],
+        "6": [
+          5599.06005859375,
+          -17492.876953125,
+          4615.79052734375
+        ],
+        "7": [
+          5590.89599609375,
+          -17470.447265625,
+          4615.79052734375
+        ],
+        "8": [
+          5583.52197265625,
+          -17450.1875,
+          4615.79052734375
+        ]
+      },
+      "observations": {
+        "place": {
+          "editorId": "",
+          "formId": "0xFF0008D3",
+          "formType": "62",
+          "scriptType": "Actor"
+        },
+        "npc 0": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.60205078125,
+          5601.94970703125,
+          -17489.771484375,
+          4607.75146484375,
+          5604.357421875,
+          -17495.091796875,
+          4578.0087890625,
+          5604.47021484375,
+          -17490.123046875,
+          4554.7509765625
+        ],
+        "held 0": null,
+        "node 0": "",
+        "npc 1": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.75439453125,
+          5602.4765625,
+          -17489.34375,
+          4607.69775390625,
+          5604.19873046875,
+          -17495.12109375,
+          4577.98974609375,
+          5603.66015625,
+          -17490.375,
+          4555.05224609375
+        ],
+        "held 1": null,
+        "node 1": "",
+        "npc 2": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.75341796875,
+          5605.7646484375,
+          -17495.166015625,
+          4607.908203125,
+          5604.6875,
+          -17496.154296875,
+          4577.7705078125,
+          5603.60888671875,
+          -17490.392578125,
+          4554.9677734375
+        ],
+        "held 2": null,
+        "node 2": "",
+        "npc 3": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.56591796875,
+          5605.544921875,
+          -17493.59765625,
+          4607.2412109375,
+          5604.7490234375,
+          -17496.853515625,
+          4577.181640625,
+          5602.96484375,
+          -17491.064453125,
+          4554.5185546875
+        ],
+        "held 3": null,
+        "node 3": "",
+        "npc 4": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.74853515625,
+          5605.12841796875,
+          -17500.03515625,
+          4608.96337890625,
+          5604.236328125,
+          -17496.095703125,
+          4578.98681640625,
+          5603.31298828125,
+          -17490.158203125,
+          4555.775390625
+        ],
+        "held 4": {
+          "editorId": "",
+          "formId": "0xFF0008D3",
+          "formType": "62",
+          "scriptType": "ObjectReference"
+        },
+        "node 4": "NPC Head [Head]",
+        "npc 5": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.7626953125,
+          5606.28955078125,
+          -17503.009765625,
+          4608.72021484375,
+          5604.94921875,
+          -17497.05078125,
+          4579.09326171875,
+          5604.22607421875,
+          -17490.115234375,
+          4555.91796875
+        ],
+        "held 5": {
+          "editorId": "",
+          "formId": "0xFF0008D3",
+          "formType": "62",
+          "scriptType": "ObjectReference"
+        },
+        "node 5": "NPC Head [Head]",
+        "npc 6": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.6044921875,
+          5602.85791015625,
+          -17493.8671875,
+          4608.96435546875,
+          5604.56787109375,
+          -17495.48828125,
+          4578.77587890625,
+          5604.67822265625,
+          -17489.98828125,
+          4555.591796875
+        ],
+        "held 6": {
+          "editorId": "",
+          "formId": "0xFF0008D3",
+          "formType": "62",
+          "scriptType": "ObjectReference"
+        },
+        "node 6": "NPC Head [Head]",
+        "npc 7": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.7431640625,
+          5604.9794921875,
+          -17495.263671875,
+          4608.1064453125,
+          5606.47607421875,
+          -17496.166015625,
+          4577.85546875,
+          5606.03076171875,
+          -17490.458984375,
+          4554.9912109375
+        ],
+        "held 7": null,
+        "node 7": "",
+        "npc 8": [
+          -16774957.0,
+          5603.19482421875,
+          -17490.990234375,
+          4483.7275390625,
+          5604.41064453125,
+          -17493.80078125,
+          4608.11474609375,
+          5605.78759765625,
+          -17495.564453125,
+          4577.89306640625,
+          5605.08544921875,
+          -17490.2578125,
+          4554.955078125
+        ],
+        "held 8": null,
+        "node 8": ""
+      },
+      "heldDeltaY": {
+        "head": 9.142578125,
+        "pelvis": 0.126953125,
+        "wand": 13.748046875
+      }
+    }
+  },
+  "cbpcOptions": {
+    "options": [
+      "0.0.1",
+      "2.0.0",
+      "4.0.0",
+      "5.0.0",
+      "6.0.5",
+      "8.0.0",
+      "8.1.0",
+      "8.2.0",
+      "9.0.0"
+    ],
+    "config": "Fomod/ModuleConfig.xml"
+  },
+  "inputs": {
+    "cbpc": {
+      "CLAW - Physics.esp": "8575f01a7ddc1a4b544b27e0b28cabdd460c6b0585d208df84fffd0a80b335ea",
+      "CLAW - VR Body.esp": "d59b68a4f6b2217e2d22ca9d7cb4fb6a00bbf7aa49fed6399ba2f6c4ddb1c952",
+      "Scripts/CLAWPhysicsActor.pex": "cab14a21a1f42fac8e6754359649c76b2a130c014b929933005234b3e6ec646e",
+      "Scripts/CLAWPhysicsControl.pex": "a5341e1b027c221713315f056b4ab1e3f33aa4e74b4ffa3423fab865697579db",
+      "Scripts/CLAWPhysicsData.pex": "fa9c34505a5fc3ac4ef57a54775972a4cb0011d68f8c1b4e7f4c882f78198d33",
+      "Scripts/CLAWPhysicsHost.pex": "963b95cdf8fd86fc3ae73dbea1e3536b435c4bccd442cca39bb4509d2583ca04",
+      "Scripts/CLAWPhysicsLoadRelay.pex": "a6774f0b65fd5d8adda1d3138eaddfebdcf349cf56dc91e45ac67d7ab1679328",
+      "Scripts/CLAWPhysicsNative.pex": "2a9d3691b1102fefd707eec88cf601a59a785a281ec2e7f4764781b278ff5aea",
+      "SKSE/Plugins/CLAWDistribution.dll": "31071b0bea8e45801d9bfac07d7fe9f75704c2169607f595d641fe7100a7ec61",
+      "SKSE/Plugins/AutotestCBPC.dll": "079f0afa459824d4326b4c29ab93f127e4113a3ec4fe003815ec01c925d2a9f6",
+      "Scripts/CBPCPluginScript.pex": "d779a91232b130647ff5dc462e8f86a727ac995a5dd12d7c8a518f1df482e271",
+      "SKSE/Plugins/cbp.dll": "65e12863455707bbaa61eba267fda0818de476a0c5cfcbb30927c4029f906b24",
+      "SKSE/Plugins/AutotestGeometry.dll": "50d336fee8a11bf44f9b50ab81d9aea5636bbd151e5c85ecfeb4e7410e5293b7",
+      "CLAW.esp": "cac9d75760dfda81315c760dd6769958eb125958c93e69806855b3073b768739",
+      "Scripts/CLAWDistributionNative.pex": "1accfcfae30b0aa0c7f566f98882391c453c9b72d6cb412a7aad20fa6721d89e",
+      "vrik.esp": "d4016c46912d44b95c3a2857033b00c893d9e2b1476fc347b03080abe70ba4d7",
+      "SKSE/Plugins/VRIK.dll": "1b7c08a652fc4f91fdb6bf0a7b00b9a06480e229177e060835b99b19bf812e93",
+      "SKSE/Plugins/skeevr.dll": "f4cfaab859b856b0f477481056bf9c4dc2d5ada65fd46e7949342d8139ffa6af",
+      "SKSE/Plugins/skyrimvrtools.dll": "996f39f784109854e1ce66bfcfa50a9f3caa6a7ca156f5e334608788c4543b39"
+    },
+    "npc": {
+      "Scripts/CLAWReachFixture.pex": "a8967d4d4938d3d2938725c55b33906d0595ddb639429e9dd39e5547dfd67c52",
+      "SKSE/Plugins/VRHavokExit.dll": "08d5baffd573a8a901916d238a854359bca82a7c6542c65a8fb4bf3f4f65d0b1",
+      "SKSE/Plugins/VRHavokExit/VRHavokExitFinalizer.dll": "5a071b33666a9ad1e439b8ffcc3d5358759cacc689b7407dade73c0ed011309a",
+      "Scripts/planck.pex": "4873ef90e94820d1a1686282f22324d94c234a132cad9ea6090386a18ea4cbce",
+      "SKSE/Plugins/activeragdoll.dll": "df207db9e469b0db71a73e4caef70808d80b6056e074652f014bd1404d6854d2",
+      "higgs_vr.esp": "fd4b3f9d65a762c446f1d3f6491970a117c75dbbd747538f4f6040fe7c25a144",
+      "Scripts/HiggsVR.pex": "c9b4d07f7181c32e0a432873d3d990a4223218a9fa9ecb4a5305e9d1fe7a78fe",
+      "SKSE/Plugins/higgs_vr.dll": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527",
+      "CLAW - VR Body.esp": "d59b68a4f6b2217e2d22ca9d7cb4fb6a00bbf7aa49fed6399ba2f6c4ddb1c952",
+      "SKSE/Plugins/CLAWDistribution.dll": "46595333ef760b3e1a13a4f2f6697d8ac44dce80b15a0d52d6a8745a1e142f51",
+      "SKSE/Plugins/AutotestGeometry.dll": "50d336fee8a11bf44f9b50ab81d9aea5636bbd151e5c85ecfeb4e7410e5293b7",
+      "CLAW.esp": "cac9d75760dfda81315c760dd6769958eb125958c93e69806855b3073b768739",
+      "Scripts/CLAWDistributionNative.pex": "1accfcfae30b0aa0c7f566f98882391c453c9b72d6cb412a7aad20fa6721d89e",
+      "vrik.esp": "d4016c46912d44b95c3a2857033b00c893d9e2b1476fc347b03080abe70ba4d7",
+      "SKSE/Plugins/VRIK.dll": "1b7c08a652fc4f91fdb6bf0a7b00b9a06480e229177e060835b99b19bf812e93",
+      "SKSE/Plugins/skeevr.dll": "f4cfaab859b856b0f477481056bf9c4dc2d5ada65fd46e7949342d8139ffa6af",
+      "SKSE/Plugins/skyrimvrtools.dll": "996f39f784109854e1ce66bfcfa50a9f3caa6a7ca156f5e334608788c4543b39"
+    }
+  },
+  "limits": "No physical headset or haptics. HIGGS and PLANCK observed together without CBPC. Node callbacks cannot distinguish slots or prove every primitive. Far holds exclude chest only. Late offer refusal 38 ms after the player rig was released in 022018 is outside the held windows."
+}
