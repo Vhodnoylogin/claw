@@ -8,7 +8,7 @@ and native runtime. The add-on reuses those resources and the installed
 Elegant texture dependency.
 
 Use SKSEVR and the VR Address Library for your installed executable.
-Both VR packages check the [runtime family](../docs/core/universal-runtime.md)
+Both VR installer choices check the [runtime family](../docs/core/universal-runtime.md)
 and required interfaces. The optional contact layer also verifies the
 CBPC build and its assets.
 
@@ -86,7 +86,7 @@ The [earlier virtual Vive comparisons](test/resources/inspection/vr-addon/sweep-
 used fixed settings. The [headset control and RC4 checks](../docs/tests/release-0.15.0-rc4.md)
 distinguish those observations from the new fit.
 
-Build the overlay with `python -B development/tools/build/build.py package-vr`.
+Build the body component with `python -B development/tools/build/build.py package-vr`.
 Supply `--esp` (the reviewed CLAW - VR Body.esp), `--resources` (a directory
 containing install-manifest.json and resources), `--seven-zip`, `--runtime`
 (the VR-only DLL), `--core` (the same SE archive with its JSON receipt)
@@ -96,6 +96,30 @@ player choices, the armor override, the static world meshes and the exported
 runtime list. Both SE gravity choices must stay off. In the resolved profile,
 require the VR DLL and the matching player alias from the overlay. Keep older
 contact overlays disabled. Check the actual VFS before starting a session.
+
+## Release installer
+
+Install the matching CLAW 0.15.0 core with both SE motion options disabled.
+Install **CLAW-VR-0.15.0.7z** after the core and XP32. Choose the player
+body for this profile. Under **Physics**, select **Standard body** for
+normal play or **CBPC touch detection** for contact events. The latter
+requires stock CBPC 1.7.2 VR and `CLAW - Physics.esp`. Always enable
+`CLAW - VR Body.esp`. Replace the entire installation when changing
+options. Remove any older standalone CLAW contact overlay.
+
+Build one Nexus file from the two checked components. Use absolute paths
+and an empty output folder. Keep the core JSON receipt beside the core.
+
+```powershell
+python -B development/tools/build/build.py package-vr-fomod --core "$inputs/CLAW-0.15.0-SE.7z" --body "$inputs/CLAW-VR-0.15.0.7z" --contacts "$contactBuild/Data" --seven-zip $sevenZip --out "$out/CLAW-VR-0.15.0.7z"
+```
+
+The [release recipe](../tools/release-builder/resources/vr-0.15.0.json)
+pins the matching core, runtimes, contact layout, scripts and assets.
+The same build can consume the private RC4 contact ZIP as an input.
+Only the final installer goes to Nexus. Its adjacent JSON lists the
+installed SHA-256 values for all four choices. Each installs one VR
+runtime. Only the CBPC choice supplies the extra skeleton and scripts.
 
 ## First-person visibility before a VR test
 
@@ -166,7 +190,7 @@ unobstructed vision in a physical headset.
 
 ## Optional VR contacts
 
-The separate development overlay was tested on Skyrim VR 1.4.15 and requires
+The optional CBPC setting was tested on Skyrim VR 1.4.15 and requires
 stock CBPC 1.7.2 VR, the matching CLAW core, VR Body, VRIK and XP32 assets.
 It supplies private contact targets for CBPC's existing colliders. It does
 not install CBPC, change the user's VRIK settings, drive the skinned bones,
@@ -242,10 +266,9 @@ accepts `--help`.
    skeleton, PyNifly and MorphBench's application directory. Check all four
    profiles and the return to neutral before testing in VR.
 4. Run `package-vr-contacts` with the layout, matching DLL, Caprica and
-   Spriggit or the verified quest cache. Use the private ZIP as a separate
-   MO2 mod in the disposable VR profile, after the core, VR Body and XP32.
-   Enable `CLAW - Physics.esp`. Removing this overlay with the game closed
-   must restore the original DLL and skeleton together.
+   Spriggit or the verified quest cache. Pass its Data directory to
+   [the release installer](#release-installer). Test the resulting FOMOD
+   with and without CBPC in separate profiles.
 5. Follow the [VR checks](test/README.md). Use `replay-vr-contacts` with
    the diagnostic log and the same layout. This checks acknowledged
    geometry against the pose at capture. Evaluate live callbacks separately.

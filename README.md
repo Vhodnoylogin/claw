@@ -3,7 +3,7 @@
 CLAW uses human body shape, weight and appearance to customize each werewolf.
 It supports male and female characters, including NPCs.
 
-**[Download 0.14.0 for Skyrim Special Edition](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.14.0)**
+**[Download 0.15.0 for Skyrim SE and VR](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.15.0)**
 · [English](development/claw/README.md) · [Русский](development/claw/README.ru.md)
 · [Modder guide](development/docs/core/modder-guide.md)
 
@@ -11,12 +11,12 @@ The FOMOD offers two independent player effects. Abdomen motion works on
 both bodies. Breast motion works on the female body. Both default to off.
 The effects require Skyrim SE 1.7.104 and a separate Faster HDT-SMP 4.1.1
 installation. Replace the old installation completely when updating or
-changing options. This release omits tail physics, CBPC and VR.
+changing options. In Skyrim VR, leave both SE effects off.
 
-## 0.15.0 release candidate
+## 0.15.0
 
-See the [RC3 test results](development/docs/tests/release-0.15.0-rc3.md) for the
-verified combinations, save upgrades and known limits.
+See the [headset results](development/docs/tests/release-0.15.0-rc4.md)
+and [save upgrade checks](development/docs/tests/release-0.15.0-rc3.md).
 
 Install SKSE and Address Library for your game and use the matching SE or VR
 package. The [native compatibility guide](development/docs/core/universal-runtime.md)
@@ -32,12 +32,13 @@ of the torso fur so fewer strands cross the view when looking ahead.
 
 For Skyrim VR, install the 0.15.0 core with both SE motion options off.
 Install the matching 0.15.0 VR add-on after it. Replace any older add-on
-completely so the VR DLL matches the player mesh. An
-[optional CBPC overlay](development/claw%20vr/README.md#optional-vr-contacts)
-lets CBPC detect touches on the transformed player and other werewolves.
+completely so the VR DLL matches the player mesh. Choose your player body
+and either **Standard body** or **CBPC touch detection** in the same
+[VR installer](development/claw%20vr/README.md#release-installer).
+The second option lets CBPC detect touches on the transformed player and other werewolves.
 If CBPC temporarily refuses an area during transformation, CLAW now
 retries it without adding the accepted areas twice.
-Use a separate test profile for these builds. The
+Back up a human-form save first. The
 [VR test results](development/claw%20vr/test/resources/inspection/vr-addon/README.md)
 cover both eyes, touch events and the return to human form.
 

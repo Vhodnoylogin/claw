@@ -1,8 +1,23 @@
 # CLAW 0.15.0 RC4 · Beast Form view
 
-**Pending a physical headset check.** The [RC3 male headset failure](release-0.15.0-rc3.md)
+**Male headset review completed.** The [RC3 male headset failure](release-0.15.0-rc3.md)
 motivated a reversible change to the player rig. The SE archive, player
 meshes, morphs, input bindings and contact layout remain unchanged.
+
+## RC4 physical headset review · 30 December 2026
+
+The owner ran the male player profile with OpenComposite Unleashed 5.0.6
+and VRIK 0.8.8. The ordinary Beast Form cast succeeded. The owner reported
+a clear first-person view and later confirmed the expected change of coat
+on a female NPC. Body size changed from 1 to 1.10, the view offsets from
+10/13 to 16/23 and the shoulder lock from 0 to 1. The human values
+returned on reversion. Player height and VR scale stayed at 4 and 70.
+
+The owner could not reach the ground with the paws. This observation
+does not isolate the cause. The run did not use HIGGS, PLANCK or CBPC.
+It does not establish female first-person comfort or physical grabs.
+The combined FOMOD uses the same game files for each configuration.
+The original gameplay observations were made with the component builds.
 
 ## Physical control · 30 December 2026
 
