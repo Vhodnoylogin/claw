@@ -150,9 +150,9 @@ def journal_readback(sex, expected, baseline, read, sample, prefix):
     def step(key):
         return read(prefix + key)
 
-    for phase in ('before', 'during', 'pre-close', 'after'):
+    for phase in ('before', 'entered', 'during', 'pre-close', 'returned', 'after'):
         reply = step('journal ' + phase)
-        menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+        menu = 'Journal Menu' if phase in ('entered', 'during', 'pre-close') else 'HUD Menu'
         require(reply['messageBoxOpen'] is False and reply['openMenus'] == [menu], 'Unexpected menu stack')
     for action in ('open', 'close'):
         reply = step('journal ' + action)

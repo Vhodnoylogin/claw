@@ -319,19 +319,31 @@ def journal_cycle(delay=0.3):
         return step('journal ' + action, 'menu', {'action': action, 'name': 'Journal Menu'},
                     {}, observe=True, timeout=10)
 
+    def arrived(label, menu):
+        # The command just queues a transition. Do not start a latent Papyrus
+        # read until the requested menu is the only one on the stack.
+        return step('journal ' + label, 'menu', {'action': 'list'},
+                    {'messageBoxOpen': False, 'openMenus': [menu]}, poll=True, timeout=5)
+
     def bank(label, delay):
-        return call('journal bank ' + label, 'CLAWContactReadback', 'Read', 0, delay)
+        sample = call('journal bank ' + label, 'CLAWContactReadback', 'Read', 0, delay)
+        # The read itself waits up to 3.8 s plus a bounded busy interval.
+        # Give the VM the same dispatch budget as a held-wand observation.
+        sample['args']['timeoutMs'] = 12000
+        return sample
 
     yield bank('before', delay)
     yield geometry('journal mesh before')
     yield call('journal absent', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)
     yield menus('before')
     yield change('open')
+    yield arrived('entered', 'Journal Menu')
     yield bank('during', 2.0)
     yield menus('during', True)
     yield geometry('journal mesh during')
     yield menus('pre-close', True)
     yield change('close')
+    yield arrived('returned', 'HUD Menu')
     yield bank('after', 3.8)
     yield menus('after')
     yield call('journal closed', 'UI', 'IsMenuOpen', 'Journal Menu', expected=False)

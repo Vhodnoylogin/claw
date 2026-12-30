@@ -198,12 +198,22 @@ class ActiveViewTests(unittest.TestCase):
                 scenario('male', journal=True, **kwargs)
         rows = scenario('male', True, journal=True, guard_player=True)['steps']
         self.assertEqual([r['args']['action'] for r in rows if r['tool'] == 'menu'],
-                         ['list', 'open', 'list', 'list', 'close', 'list'])
+                         ['list', 'open', 'list', 'list', 'list', 'close', 'list', 'list'])
+        for action, transition, read, menu in [('open', 'entered', 'during', 'Journal Menu'),
+                                                ('close', 'returned', 'after', 'HUD Menu')]:
+            index = next(i for i, row in enumerate(rows) if row['name'] == 'journal ' + action)
+            edge, probe = rows[index + 1:index + 3]
+            self.assertEqual(edge['name'], 'journal ' + transition)
+            self.assertIs(edge['poll'], True)
+            self.assertIn({'path': 'openMenus', 'equals': [menu]}, edge['assert'])
+            self.assertEqual(probe['name'], 'journal bank ' + read)
+            self.assertEqual(probe['args']['timeoutMs'], 12000)
+            self.assertFalse(probe.get('poll'))
         self.assertEqual([r for r in rows if not r['name'].startswith('journal ')],
                          scenario('male', True, guard_player=True)['steps'])
         replies = {}
-        for phase in ('before', 'during', 'pre-close', 'after'):
-            menu = 'Journal Menu' if phase in ('during', 'pre-close') else 'HUD Menu'
+        for phase in ('before', 'entered', 'during', 'pre-close', 'returned', 'after'):
+            menu = 'Journal Menu' if phase in ('entered', 'during', 'pre-close') else 'HUD Menu'
             replies['journal ' + phase] = dict(openMenus=[menu], messageBoxOpen=False)
         for action in ('open', 'close'):
             replies['journal ' + action] = dict(queued=True, action=action, name='Journal Menu')
@@ -223,7 +233,7 @@ class ActiveViewTests(unittest.TestCase):
 
         self.assertEqual(check(replies)['frames'], [2, 3, 4])
         stress = scenario('male', True, journal='stress', guard_player=True)['steps']
-        self.assertEqual(len(stress), len(rows) + 5 * 14)
+        self.assertEqual(len(stress), len(rows) + 5 * 16)
         self.assertEqual(len(stress), len({r['name'] for r in stress}))
         self.assertEqual([r['args']['args'][-1] for r in stress if r['name'].endswith('journal bank before')],
                          [0.3, 0.11, 0.47, 0.22, 0.66, 0.91])
