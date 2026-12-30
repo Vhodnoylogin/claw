@@ -413,6 +413,12 @@ class ActiveViewTests(unittest.TestCase):
         scene = scenario('female', True, touch=touch)
         self.assertIn(touch['receiver'], scene['name'])
         extra = scenario('female', True, touch=touch | dict(sampleAfterMove=True))
+        for version in ('1.0.0', '1.1.1'):
+            versioned = scenario('female', True, touch=touch | dict(sampleAfterMove=True, observerVersion=version))
+            calls = [s['args']['version'] for s in versioned['steps'] if s['args'].get('extension') == 'autotest.cbpc']
+            self.assertEqual(calls, [version] * 11)
+        with self.assertRaises(ValueError):
+            scenario('female', True, touch=touch | dict(observerVersion='1.1.2'))
         self.assertEqual([s for s in extra['steps'] if not s['name'].endswith(' transition')], scene['steps'])
         self.assertEqual([s['name'] for s in extra['steps'] if s['name'].endswith(' transition')],
                          [f'touch {i} transition' for i in range(5)])

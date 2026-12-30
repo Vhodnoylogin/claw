@@ -300,7 +300,7 @@ def check_driver(step, move, ack, owner):
 
 def check_reach(managed, manifest, state, step, commands, sex, actor, bank, touch):
     from probe_windows import player_holds
-    records = ag.extension_records(managed, manifest, 'autotest.cbpc', '1.0.0', edition='vr',
+    records = ag.extension_records(managed, manifest, 'autotest.cbpc', touch.get('observerVersion', '1.0.0'), edition='vr',
                                    runtime_handle=actor['runtimeHandle'])
     samples = [(name, request, player_observation(state, record, provider='cbpc'))
                for name, request, record in records]

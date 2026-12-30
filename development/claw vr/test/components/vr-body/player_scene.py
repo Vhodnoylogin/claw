@@ -280,8 +280,10 @@ def activate(sex):
 
 
 def player_probes(plan):
-    yield listener('arm player', 20)
-    for i, xyz in enumerate([*wand_positions(plan), None]):
+    positions = wand_positions(plan)
+    version = plan.get('observerVersion', '1.0.0')
+    yield listener('arm player', 20, version)
+    for i, xyz in enumerate([*positions, None]):
         label = f'touch {i}' if xyz else 'release hands'
         frame = wand_frame('right', xyz) if xyz else next(gaze(0, i + 4))['args']['frame']
         frame['seq'] = i + 4
@@ -291,11 +293,11 @@ def player_probes(plan):
         yield tracked(label + ' first')
         if xyz:
             if plan.get('sampleAfterMove'):
-                yield listener(label + ' transition', 20)
+                yield listener(label + ' transition', 20, version)
             sample = call(label + ' bank', 'CLAWContactReadback', 'Read', 0, 1.65)
             sample['args']['timeoutMs'] = 12000
             yield sample
-            yield listener(label + ' report', 20)
+            yield listener(label + ' report', 20, version)
             yield tracked(label + ' last')
 
 

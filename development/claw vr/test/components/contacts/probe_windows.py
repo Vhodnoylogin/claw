@@ -4,11 +4,11 @@ from dataclasses import dataclass
 import numpy as np
 
 
-WINDOW_CAPACITY = 128  # autotest.cbpc 1.0.0, Window.h
+WINDOW_CAPACITY = 128  # autotest.cbpc 1.0.0 and 1.1.1, Window.h
 
 
 def callback_batches(samples):
-    """Yield only new callbacks from consecutive Autotest CBPC 1.0.0 snapshots.
+    """Yield only new callbacks from consecutive Autotest CBPC snapshots.
 
     Use validated extension_samples so process, actor and epoch stay fixed.
     One observer sequence is cumulative within a window. An empty interval
