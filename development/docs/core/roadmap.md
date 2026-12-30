@@ -1,21 +1,6 @@
 # CLAW development roadmap
 
-## 0.16.0 scope
-
-### Core
-
-- Tune breast and abdomen motion on starts, stops and turns. Compare settling and resting shape against 0.15.0. Defer changes to human-to-werewolf body mapping.
-- Expand coat variation. Check skin and hair inputs separately, repeated transformations, persistence and fallback with missing optional textures.
-- Test Earn Your Shape through the existing game interfaces. Change a morph after loading, compare its current value with the value CLAW reads on transformation, then reverse the change and repeat. No dedicated integration.
-- Assess transformation mods individually. Record versions, installation order, observed conflicts, a compatibility verdict and a proposed remedy for each. No compatibility patches in this scope.
-
-### VR Werewolf Body
-
-- Compare tracked hand positions with paw positions while reaching for the floor. Check both hands standing and crouching.
-- Check first-person visibility with a large female chest in a physical headset, including looking down and reaching forward.
-- Verify VRIK calibration after repeated transformations and restoration of human settings after reversion and save/load.
-- Verify CBPC registration and event delivery with contact and no-contact controls. Test HIGGS and PLANCK interaction with NPCs separately from CBPC events.
-- Reload saves in both forms and verify the correct body, coat, viewpoint and hands. Keep controller bindings and new gameplay mechanics outside the body add-on.
+See [current goals](../../../goals.md) for release scope and progress.
 
 ## 0.9.0: core mechanics and external artwork
 

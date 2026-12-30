@@ -1,0 +1,145 @@
+# CLAW goals
+
+Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completedOn empty until verified. A null targetVersion means no release assignment. Game versions identify test targets. Controller bindings and gameplay mechanics remain outside VR Body.
+
+```json
+{
+  "dateZone": "Europe/Moscow",
+  "goals": [
+    {
+      "id": "CLAW-001",
+      "goal": "Tune breast and abdomen settling during stops and turns. Preserve resting sag.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "SE 1.7.104"
+      ],
+      "status": "in_progress",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-002",
+      "goal": "Expand coat variation and verify persistence and fallback when optional textures are missing.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "SE 1.7.104",
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-003",
+      "goal": "Verify the current Earn Your Shape morph after a change and reversal through existing game interfaces. No dedicated integration.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "SE 1.7.104",
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-004",
+      "goal": "Test transformation mods individually. Report versions, load order, conflicts, verdict and possible remedies. No patches.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "SE 1.7.104",
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-005",
+      "goal": "Compare both tracked hands and paws when reaching the floor standing and crouching.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "VR 1.4.15"
+      ],
+      "status": "in_progress",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-006",
+      "goal": "Check the first-person view in a physical headset with a large female chest while looking down and reaching forward.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-007",
+      "goal": "Verify VRIK calibration across repeated transformations and restoration of human settings.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-008",
+      "goal": "Verify CBPC registration, touch events and no-contact controls.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-009",
+      "goal": "Test HIGGS and PLANCK interaction with NPCs separately from CBPC events.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-010",
+      "goal": "Reload saves in both forms and verify body, coat, viewpoint and hands.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": [
+        "VR 1.4.15"
+      ],
+      "status": "planned",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-011",
+      "goal": "Improve human-to-werewolf body mapping.",
+      "createdOn": "2026-12-31",
+      "targetVersion": null,
+      "gameVersions": [
+        "SE 1.7.104",
+        "VR 1.4.15"
+      ],
+      "status": "deferred",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-012",
+      "goal": "Obtain a Nexus policy decision on a separate cosmetic anatomy add-on before considering development.",
+      "createdOn": "2026-12-30",
+      "targetVersion": null,
+      "gameVersions": [],
+      "status": "awaiting_reply",
+      "completedOn": ""
+    }
+  ]
+}
+```
