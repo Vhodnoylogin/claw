@@ -187,7 +187,21 @@ Exclude uniform reference patches. Even a reference compared to itself
 can show movement between the two times. A difference can be a normal
 change in how much of the character's legs are visible.
 
-For the alternate VRIK calibration, pass `--expect-view 16 23` to
+For the reversible view, pass `--beast-view` to both commands. Use
+the stock human settings, including body size 1, distances 10 and 13,
+player height 4, VR scale 70 and no height lock. Take one reading per
+setting on the human, in Beast Form and after return. Expect size 1.10,
+distances 16 and 23 and a height lock only on the active wolf. Check
+the underlying INI separately. The reader never writes VRIK settings.
+The stored values alone cannot establish visibility or comfort.
+
+With Contacts, also run `--journal stress` and `--reload after` separately.
+Require the human calibration inside each journal and after loading, and
+the temporary fit on each return to the wolf. Check the contact bank
+independently of the view. With `--sweep` and `--beast-view`, the two
+values in `--expect-view` describe the human calibration.
+
+For a historical fixed calibration, pass `--expect-view 16 23` to
 both commands. Change only the private profile's INI before launch.
 This option reads back the two distances on the human, in Beast Form
 and after reversion. It never writes a VRIK setting. Exclude a sweep

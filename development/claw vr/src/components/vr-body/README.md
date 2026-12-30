@@ -40,7 +40,7 @@ runtime files by SHA-256. It tests and extracts the 7z, checks both
 installer choices and writes their nine destination hashes per profile to a
 separate JSON receipt. Both weight paths use one source per sex. Only the
 legacy player mesh depends on that choice. See [the installed setup
-guide](../../../../claw%20vr/resources/CLAW-VR.txt) for the manual right-handed XP32 view settings. Packaging
+guide](../../../resources/CLAW-VR-015.txt) for the temporary right-handed VRIK adjustment. Packaging
 does not run MO2 or qualify gameplay.
 
 ### Optional hand-contact qualification
