@@ -367,6 +367,31 @@ def camera_readings(step, sample, sweep, camera_samples=True):
     return observations
 
 
+def journal_ini(run, index):
+    """Autotest copies the original mtime along with each collected file."""
+    path = run / 'evidence/output-000-vrik.ini'
+    before = (run / f'step-{index-1:03}.json').stat().st_mtime_ns
+    after = (run / f'step-{index+1:03}.json').stat().st_mtime_ns
+    require(before < path.stat().st_mtime_ns < after, 'VRIK write outside the open Journal')
+    return path.read_bytes()
+
+
+def saved_calibration(data, human):
+    """Compare the collected INI to the original human, before Autotest recovery."""
+    names = {name.casefold(): name for name in human}
+    fields = {}
+    for line in data.decode('utf-8-sig').splitlines():
+        key, _, value = line.partition('=')
+        name = names.get(key.strip().casefold())
+        if name:
+            require(name not in fields, 'Duplicate VRIK value ' + name)
+            fields[name] = float(value)
+            require(fields[name] == human[name], 'Saved wolf value in ' + name)
+    # Stock 0.8.8 does not include the runtime height lock in vrik.ini.
+    require(set(human) - fields.keys() <= {'lockHeightToBody'}, 'Missing VRIK calibration')
+    return fields
+
+
 def verify_beast_view(steps, step):
     observed = {}
     phases = {'human-error', 'GetBeastWeight', 'input cleared'}
@@ -475,6 +500,12 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
         if journal:
             result['journal'] = verify_journal(sex, contact_count, step, sample,
                                                result['contacts']['beast'][0]['generation'], journal)
+            if journal == 'save-vrik':
+                reply = step('journal save VRIK')
+                require(reply['called'] is True and reply['returned'] is None
+                        and reply['returnedType'] == 'none', 'VRIK save call failed')
+                ini = journal_ini(run, index['journal save VRIK'])
+                result['savedView'] = saved_calibration(ini, result['beastView']['human-error'])
     if touch is not None:
         cbpc, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == 'autotest.cbpc']
         bank = result['contacts']['beast'][-1]
@@ -504,8 +535,9 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
                 and (name != 'morph' or value > 0), 'Incorrect morph lifecycle')
         result[name] = value
     if fixture is not None:
-        require(step('checkpoint input returned')['returned'] == INPUTS[sex][2], 'Lost saved morph input')
-        previous = 0 if reload == 'before' else contact_count
+        marker = 0.0 if reload == 'preinstall' else INPUTS[sex][2]
+        require(step('checkpoint input returned')['returned'] == marker, 'Wrong saved morph input')
+        previous = 0 if reload in ('before', 'preinstall') else contact_count
         result['fixtureHuman'] = verify_fixture(state, fixture, sex, previous, step('reloaded human bank')['returned'], result)
     elif reload:
         world = state['ownedWorldGeneration']

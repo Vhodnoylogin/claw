@@ -201,14 +201,43 @@ def before_reload(sex, timing, vanilla=False):
     yield from loaded_human(sex, vanilla)
 
 
-def loaded_human(sex, vanilla=False):
+def loaded_human(sex, vanilla=False, *, preinstall=False):
     _, source, value, channel = INPUTS[sex]
     yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
     yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
-    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY, expected=value)
+    yield call('checkpoint input returned', 'NiOverride', 'GetBodyMorph', PLAYER, source, KEY,
+               expected=0.0 if preinstall else value)
     yield claw('reloaded family', 'GetMorphFamily', expected=human_family(sex, vanilla))
     yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
     yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
+
+
+def new_nord(sex, *, select=False):
+    yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
+               {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, timeout=8)
+    yield driver_ok('driver ready')
+    yield tracked('tracked devices')
+    yield call('race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
+    if select and sex == 'female':
+        actor = dict(reference=PLAYER['form'], base=PLAYER_BASE['form'])
+        selection = dict(action='set-sex', actor=actor, sex=sex)
+        yield step('select female Nord', 'platform', dict(operation='object.perform', request=selection),
+                   {'action.completed': True, 'actor.sex': sex, 'actor.loaded3D': True}, timeout=25)
+    yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+
+
+def before_install(sex):
+    """Prepare a new disposable Nord in a profile with all CLAW packages absent."""
+    rows = list(move_to_hold(new_nord(sex, select=True), REALM_SPOTS['remote']))
+    rows += [settled('fresh world settled', .3503),
+             call('before save race', 'Actor', 'GetRace', target=PLAYER, expected=NORD),
+             call('before save sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female')),
+             call('before save alive', 'Actor', 'IsDead', target=PLAYER, expected=False),
+             call('before save peaceful', 'Actor', 'IsInCombat', target=PLAYER, expected=False),
+             checkpoint('save_game', {'save.completed': True, 'save.ownedByAttempt': True,
+                                      'save.cell.editorId': 'RealmLorkhan'}, 60)]
+    return dict(name=f'Pre-install {sex} Nord', schemaVersion=1, startMode='new-game',
+                cell='RealmLorkhan', requireSaveCustody=True, steps=rows)
 
 
 def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
@@ -217,20 +246,10 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
     key = (PLAYER, source, KEY)
-    yield step('owned-world-readable', 'inspect', {'kind': 'scene'},
-               {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'}, timeout=8)
-    yield driver_ok('driver ready')
-    yield tracked('tracked devices')
-    yield call('race', 'Actor', 'GetRace', target=PLAYER, expected=NORD)
-    if vanilla and sex == 'female' and not pinned:
-        actor = dict(reference=PLAYER['form'], base=PLAYER_BASE['form'])
-        selection = dict(action='set-sex', actor=actor, sex=sex)
-        yield step('select female Nord', 'platform', dict(operation='object.perform', request=selection),
-                   {'action.completed': True, 'actor.sex': sex, 'actor.loaded3D': True}, timeout=25)
-    yield call('selected sex', 'ActorBase', 'GetSex', target=PLAYER_BASE, expected=int(sex == 'female'))
+    yield from new_nord(sex)
     if pinned:
-        # Inspect the previous build's save before any script can seed it again.
-        yield from loaded_human(sex, vanilla)
+        # Read saved or unseeded inputs before the scenario can change them.
+        yield from loaded_human(sex, vanilla, preinstall=reload == 'preinstall')
     else:
         # On a stock installation the family comes solely from the installer.
         # Only the checkpoint test needs an independent key to prove persistence.
@@ -260,7 +279,8 @@ def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=
     if view and not beast_view:
         yield from settings('active ', view)
     yield from observe(sex, contacts, touch, sweep, view, journal, seq_offset=2 if move_hands else 0,
-                       beast_view=beast_view, clear_input=not vanilla or bool(reload), camera_samples=camera_samples)
+                       beast_view=beast_view, clear_input=not vanilla or reload in ('before', 'after'),
+                       camera_samples=camera_samples)
 
 
 def activate(sex):
@@ -363,6 +383,8 @@ def observe(sex, contacts, touch=None, sweep=False, view=None, journal=False, *,
         if journal and index == 0:
             for cycle, delay in enumerate(journal_intervals(journal), 1):
                 for row in journal_cycle(delay):
+                    if journal == 'save-vrik' and row['name'] == 'journal pre-close':
+                        yield call('journal save VRIK', 'VRIK', 'VrikSaveSettings')
                     if cycle > 1:
                         row['name'] = f"{cycle} {row['name']}"
                     yield row
@@ -517,15 +539,18 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
              realm_spot=None, camera_samples=False, registration=False):
     name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
     start = {'startMode': 'new-game'}
+    preinstall = reload == 'preinstall'
+    if preinstall and (fixture is None or not vanilla or not guard_player):
+        raise ValueError('Expected a guarded pre-install human fixture and vanilla body')
     if fixture is not None:
-        if (reload not in ('before', 'after') or not isinstance(fixture, dict)
+        if (reload not in ('before', 'after', 'preinstall') or not isinstance(fixture, dict)
                 or set(fixture) != {'saveStem', 'essSha256', 'skseSha256'}
                 or not all(isinstance(v, str) for v in fixture.values())
                 or not re.fullmatch('[a-zA-Z0-9_-]+', fixture['saveStem'])
                 or not all(re.fullmatch('[a-f0-9]{64}', fixture[k+'Sha256']) for k in ('ess', 'skse'))):
             raise ValueError('Expected a pinned human save and its original transformation stage')
         start = {'fixture': fixture}
-        name += ' from ' + reload + ' the first transformation'
+        name += ' from pre-install save' if preinstall else ' from ' + reload + ' the first transformation'
     if touch is not None:
         # A pinned save starts its own process. A mid-run load would mix
         # observations from two worlds in the controller test.
@@ -542,10 +567,14 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if not sweep or len(view) != 2 or not all(isfinite(x) for x in view):
             raise ValueError('Expected two finite VRIK distances on a sweep')
         name += f' | VRIK {view[0]:g}/{view[1]:g}'
-    if journal and (not contacts or reload or fixture is not None or sweep):
+    if journal and (not contacts or ((reload or fixture is not None) and not preinstall) or sweep):
         raise ValueError('The Journal test requires a fresh, stationary contacts scene')
     if journal == 'stress' and touch is not None:
         raise ValueError('Run timed hand holds separately from repeated menu cycles')
+    if journal == 'save-vrik':
+        if beast_view is not True or not guard_player or touch is not None:
+            raise ValueError('VRIK save needs one guarded reversible view test')
+        name += ' | save VRIK during Journal'
     if move_hands:
         if reload != 'after' or fixture is not None:
             raise ValueError('Hand movement requires a same-process load after the first transformation')
@@ -603,8 +632,8 @@ def reload_option(parser):
             raise argparse.ArgumentTypeError('Expected a JSON object')
         return pin
 
-    parser.add_argument('--reload', nargs='?', choices=('before', 'after'), const='after',
-                        help='Save and load the human before the first transformation or after it expires')
+    parser.add_argument('--reload', nargs='?', choices=('before', 'after', 'preinstall'), const='after',
+                        help='Load a human before or after Beast Form, or from a pre-install save with --fixture')
     parser.add_argument('--fixture', type=load_pin,
                         help='Start from an earlier owned ESS/SKSE pin instead of creating a new save')
     parser.add_argument('--move-hands', action='store_true',
@@ -619,6 +648,8 @@ def reload_option(parser):
                       help='Check contact recovery after closing the Journal in Beast Form')
     menu.add_argument('--journal-stress', dest='journal', action='store_const', const='stress',
                       help='Repeat the Journal check at six offsets within one transformation')
+    menu.add_argument('--journal-save-vrik', dest='journal', action='store_const', const='save-vrik',
+                      help='Call VrikSaveSettings once. Use an isolated VRIK package with INI backup and collection')
     parser.add_argument('--himbo-armor', action='store_true',
                         help='Probe the pinned male Nord body by its generated armor name and topology')
     parser.add_argument('--expect-view', type=float, nargs=2, metavar=('FRONT', 'ABOVE'),
@@ -635,9 +666,15 @@ if __name__ == '__main__':
     parser.add_argument('sex', choices=INPUTS)
     parser.add_argument('output', type=Path)
     parser.add_argument('--contacts', action='store_true', help='Read the optional VR ledger using the test PEX')
+    parser.add_argument('--prepare-nord', action='store_true',
+                        help='Save a new Nord before installing CLAW. Requires an isolated profile without CLAW')
     reload_option(parser)
     args = parser.parse_args()
-    spec = scenario(args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
+    if args.prepare_nord and any(value != parser.get_default(key) for key, value in vars(args).items()
+                                 if key not in ('sex', 'output', 'prepare_nord')):
+        parser.error('--prepare-nord only accepts the sex and the output path')
+    spec = before_install(args.sex) if args.prepare_nord else scenario(
+                    args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
                     sweep=args.sweep, view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player,
                     himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla,
                     realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration)

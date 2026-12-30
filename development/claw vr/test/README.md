@@ -228,6 +228,39 @@ the temporary fit on each return to the wolf. Check the contact bank
 independently of the view. With `--sweep` and `--beast-view`, the two
 values in `--expect-view` describe the human calibration.
 
+To exercise the VRIK writer, use `--journal-save-vrik --guard-player
+--beast-view` with Contacts. Install the original VRIK archive into a
+separate disposable entry. Check that the INIs are independent files,
+include them in Autotest `extra_files` and put that entry's `vrik.ini`
+first in `collected_files`. The test calls `VrikSaveSettings` once between
+two open-Journal observations. Check the collected values against the
+human readings. Independently verify a fresh write between the adjacent
+step timestamps, the collected file hash and restoration of both entries.
+VRIK 0.8.8 exposes the height lock at runtime only. This exercise covers
+the writer and leaves the actual MCM controls untested.
+
+To test first installation on an existing female Nord, use two processes.
+
+1. Run `player_scene.py female scene.json --prepare-nord` in a disposable
+   new game with the CLAW packages and test reader absent. Pin every
+   absence in `preinstall_nord.ABSENT`. Verify the source with
+   `preinstall_nord.py managed.json female` and save its JSON as the pin.
+2. Copy only the verified ESS/SKSE pair to `fixture_dir`. Install CLAW,
+   VR Body and Contacts. Pass `--contacts` to the scene generator and
+   `--vanilla --guard-player --reload preinstall --fixture pin.json` to
+   both the generator and verifier. Verify the initial load, race, sex,
+   empty contact bank and unseeded input before the transformation.
+
+The VRIK welcome dialog can block fixture startup on Autotest 0.6.4.
+Keep the blocked attempt separate. For a returning-player test, use a
+private VRIK installation with the INI written by VRIK on the first load.
+Verify the calibration, record the generated hash and pin the new provider.
+Do not accept an unknown modal or change a shared INI.
+
+This checks activation on an existing save. Character creation with CLAW
+already active is a separate case. Changing sex after CLAW has bound the
+player cannot stand in for either path.
+
 For a historical fixed calibration, pass `--expect-view 16 23` to
 both commands. Change only the private profile's INI before launch.
 This option reads back the two distances on the human, in Beast Form

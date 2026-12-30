@@ -96,7 +96,7 @@ class ActiveViewTests(unittest.TestCase):
                 ('female', [('FemaleUnderwearBody:0', 1353, 2412), ('FemaleUnderwear', 676, 688)])):
             body = scenario(sex, beast_view=True, vanilla=True)
             steps = {s['name']: s for s in body['steps']}
-            self.assertEqual('select female Nord' in steps, sex == 'female')
+            self.assertNotIn('select female Nord', steps)
             self.assertIn({'path': 'returned', 'equals': f'CLAW.Vanilla{sex.title()}.Weight1'},
                           steps['family']['assert'])
             self.assertTrue({'view input cleared bodySize', 'view GetBeastWeight bodySize'} <= steps.keys())
@@ -189,6 +189,75 @@ class ActiveViewTests(unittest.TestCase):
             verify_beast_view([s for s in rows if not s['name'].startswith('view journal mesh during ')], replies.get)
         with self.assertRaisesRegex(ValueError, 'Duplicate VRIK'):
             verify_beast_view(rows + [next(s for s in rows if s['name'] in replies)], replies.get)
+
+    def test_female_selection_only_in_a_separate_world_before_install(self):
+        from player_scene import before_install, scenario
+        source = before_install('female')['steps']
+        self.assertEqual(source[-1]['name'], 'save_game')
+        self.assertEqual([r['args']['request']['action'] for r in source if r['tool'] == 'platform'],
+                         ['set-sex', 'save_game'])
+        self.assertFalse(any(r['args'].get('script', '').startswith('CLAW') for r in source))
+        pin = dict(saveStem='fresh', essSha256='a'*64, skseSha256='b'*64)
+        opts = dict(contacts=True, vanilla=True, beast_view=True, reload='preinstall',
+                    guard_player=True, journal='stress', fixture=pin, registration=True)
+        trial = scenario('female', **opts)
+        self.assertEqual(trial['fixture'], pin)
+        steps = {row['name']: row for row in trial['steps']}
+        self.assertNotIn('select female Nord', steps)
+        self.assertIn({'path': 'returned', 'equals': 1}, steps['selected sex']['assert'])
+        self.assertIn({'path': 'returned', 'equals': 0.0}, steps['checkpoint input returned']['assert'])
+        self.assertIn('6 journal entered', steps)
+        self.assertFalse({'ConfigureMorphFamily', 'Refresh', 'SetBodyMorph', 'ClearBodyMorph'}
+                         & {s['args'].get('function') for s in steps.values()})
+        for extra in (dict(guard_player=False), dict(fixture=None), dict(vanilla=False)):
+            with self.assertRaises(ValueError):
+                scenario('female', **(opts | extra))
+
+    def test_save_only_after_guarded_human_readbacks_in_an_open_journal(self):
+        from player_run import saved_calibration
+        from player_scene import scenario
+        opts = dict(journal='save-vrik', contacts=True, beast_view=True, guard_player=True)
+        for bad in (dict(guard_player=False), dict(beast_view='baseline'), dict(contacts=False)):
+            with self.assertRaises(ValueError):
+                scenario('male', **(opts | bad))
+        rows = scenario('male', **opts)['steps']
+        save, = [i for i, row in enumerate(rows) if row['args'].get('function') == 'VrikSaveSettings']
+        self.assertTrue(all(row['name'].startswith('view journal mesh during ') and row.get('assert')
+                            for row in rows[save - 6:save]))
+        self.assertFalse(rows[save].get('poll'))
+        self.assertEqual(rows[save + 1]['name'], 'journal pre-close')
+        for mode in (False, True, 'stress'):
+            other = scenario('male', **(opts | dict(journal=mode)))['steps']
+            self.assertFalse(any(r['args'].get('function') == 'VrikSaveSettings' for r in other))
+        human = dict(bodySize=1., lockHeightToBody=0., headInFrontDistance=10., headAboveDistance=13.,
+                     playerHeight=4., vrScale=70.)
+        stock = b'# comment\nbodySize = 1\nheadInFrontDistance=10\nheadAboveDistance=13\nplayerHeight=4\nvrScale=70\n'
+        self.assertEqual(saved_calibration(stock, human)['bodySize'], 1)
+        for bad in (stock + b'lockHeightToBody=1', stock + b'BODYSIZE=1', stock.replace(b'10', b'16'),
+                    stock.replace(b'vrScale', b'missing'), stock.replace(b'= 1', b'= nan')):
+            with self.assertRaises(ValueError):
+                saved_calibration(bad, human)
+
+    def test_journal_requires_a_fresh_write_inside_the_observed_interval(self):
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from player_run import journal_ini
+        with TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / 'evidence').mkdir()
+            ini = run / 'evidence/output-000-vrik.ini'
+            ini.write_bytes(b'vrScale=70')
+            for step in (9, 11):
+                path = run / f'step-{step:03}.json'
+                path.touch()
+                os.utime(path, (step, step))
+            os.utime(ini, (10, 10))
+            self.assertEqual(journal_ini(run, 10), b'vrScale=70')
+            for stale in (8, 9, 11, 12):
+                os.utime(ini, (stale, stale))
+                with self.assertRaisesRegex(ValueError, 'outside'):
+                    journal_ini(run, 10)
 
     def test_journal_requires_a_real_hide_and_new_contact_bank(self):
         from player_scene import scenario
