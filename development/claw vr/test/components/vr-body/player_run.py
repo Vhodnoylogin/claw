@@ -336,10 +336,10 @@ def check_player_state(index, step):
     return dict(samples=len(readings), minHealth=min(readings))
 
 
-def camera_readings(step, sample, sweep):
+def camera_readings(step, sample, sweep, camera_samples=True):
     from headset_pose import geometry_window
     poses = {'human': ['human meshes']}
-    for key, _, _ in directions(sweep):
+    for key, _, _ in directions(sweep, camera_samples):
         poses[key] = [f'{key}-{i}' for i in CAMERA_SAMPLES]
     poses['restored'] = [f'return-{RETURN_SAMPLES - 1}']
     observations = {}
@@ -396,7 +396,7 @@ def verify_beast_view(steps, step):
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
            beast_view=False,
            guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False,
-           realm_spot=None, camera_samples=False, registration=False):
+           realm_spot=None, camera_samples=False, registration=False, morphbench=None):
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -453,9 +453,12 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
             pose = expected['steps'][index[move]]['args']['frame']
             for i in range(8, count):
                 tracked_pose(pose, step(f'{label}-devices-{i}')['frame'])
-        result['sweep'] = list(LOOKS)
+        result['sweep'] = [label for label, _, _ in directions(True, camera_samples) if label in LOOKS]
     if camera_samples:
-        result['camera'] = camera_readings(step, sample, sweep)
+        result['camera'] = camera_readings(step, sample, sweep, camera_samples)
+        if camera_samples == 'chest':
+            from camera_skin import replay
+            result['chest'] = replay(morphbench, report, step, sample, result['camera'])
     require(result['sizesComplete'], 'Unobserved player mesh sizes')
     if himbo_armor:
         result['humanTopology'] = armor_topology(sample, report['installedProfile']['vfs_pins'])
@@ -514,11 +517,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('managed', type=Path)
     parser.add_argument('reference', type=Path)
+    parser.add_argument('--morphbench-root', type=Path, help='Installed MorphBench root for --camera-chest')
     reload_option(parser)
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
                             fixture=args.fixture, touch=args.touch_plan, sweep=args.sweep,
                             view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
                             journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla,
-                            realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration),
+                            realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration,
+                            morphbench=args.morphbench_root),
                      indent=2, allow_nan=False))

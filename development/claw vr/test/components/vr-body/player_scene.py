@@ -47,6 +47,8 @@ CAMERA_SAMPLES = (8, 10, 12)
 
 def directions(sweep, camera_samples=False):
     turns = tuple((name, pitch, 23) for name, (pitch, _) in LOOKS.items()) if sweep else ()
+    if camera_samples == 'chest':
+        turns = tuple(pose for pose in turns if pose[0] in ('deep', 'feet'))
     poses = DIRECTIONS[:2] + turns + DIRECTIONS[2:]
     # The bracketed sweep adds 78 calls. Retain all eight poses and all
     # settling frames inside the ordinary, unmodified Beast Form timer.
@@ -437,13 +439,43 @@ def move_to_hold(rows, position):
                 yield read
 
 
-def bracket_camera(rows, sweep):
+CHEST_SIZES = {'male': {'body_CLAWChest': 1310, 'ChestBlend': 698, 'fur_chest': 360},
+               'female': {'body_CLAWChest': 2166, 'ChestBlend': 1410, 'fur_chest': 492}}
+CHEST_NODES = ['NPC Spine [Spn0]', 'NPC Spine1 [Spn1]', 'NPC R Clavicle [RClv]', 'NPC L Clavicle [RClv]',
+               'NPC L UpperArm [RUar]', 'NPC R UpperArm [RUar]', 'NPC L UpperarmTwist1 [LUt1]',
+               'NPC L UpperarmTwist2 [LUt2]', 'NPC R UpperarmTwist1 [RUt1]', 'NPC R UpperarmTwist2 [RUt2]']
+
+
+def chest_chunks(sex):
+    for shape, count in CHEST_SIZES[sex].items():
+        for start in range(0, count, 128):
+            yield shape, list(range(start, min(start + 128, count)))
+
+
+def chest_stream(sex, phase):
+    for shape, ids in chest_chunks(sex):
+        name = f'chest {phase} {shape} {ids[0]}'
+        if ids[0] % 512 == 0:
+            yield step(name + ' world', 'inspect', {'kind': 'scene'},
+                       {'playerLoaded': True, 'cell.editorId': 'RealmLorkhan'},
+                       timeout=8, poll=True, guardWorld=True)
+        yield geometry(name, dict(name=shape, topology=True, indices=ids))
+
+
+def bracket_camera(rows, sweep, chest_sex=None):
     """Read the native camera on either side of one Geometry inventory."""
     holds = {f'{pose}-{i}' for pose, _, _ in directions(sweep) for i in CAMERA_SAMPLES}
     holds.update(('human meshes', f'return-{RETURN_SAMPLES - 1}'))
     for row in rows:
         name = row['name']
+        if chest_sex and name == 'forward-6':
+            yield from chest_stream(chest_sex, 'start')
+        if chest_sex and name == 'mesh body':
+            yield from chest_stream(chest_sex, 'end')
         if name in holds:
+            if chest_sex and name not in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
+                extra = ['NPC L Breast P1', 'NPC R Breast P1'] if chest_sex == 'female' else []
+                row['args']['request']['selection']['nodes'] = NODES + CHEST_NODES + extra
             yield call('heading ' + name, 'ObjectReference', 'GetAngleZ', target=PLAYER)
             yield step('camera before ' + name, 'camera', {'action': 'get'}, {}, observe=True, timeout=8)
         yield row
@@ -519,8 +551,11 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         name += f' | {realm_spot} position'
         rows = move_to_hold(rows, REALM_SPOTS[realm_spot])
     if camera_samples:
-        name += ' | camera samples'
-        rows = bracket_camera(rows, sweep)
+        chest = camera_samples == 'chest'
+        if chest and not sweep:
+            raise ValueError('Chest replay requires a directional sweep')
+        name += ' | camera and chest' if chest else ' | camera samples'
+        rows = bracket_camera(rows, sweep, sex if chest else None)
     if registration:
         if not contacts:
             raise ValueError('Registration measurements require Contacts')
@@ -544,7 +579,10 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
 
 def reload_option(parser):
     parser.add_argument('--registration', action='store_true', help='Read the first twelve player contact states')
-    parser.add_argument('--camera-samples', action='store_true', help='Bracket held poses with read-only camera samples')
+    camera = parser.add_mutually_exclusive_group()
+    camera.add_argument('--camera-samples', action='store_true', help='Bracket held poses with read-only camera samples')
+    camera.add_argument('--camera-chest', dest='camera_samples', action='store_const', const='chest',
+                        help='Read three attached chest shapes before and after a pitch sweep')
     parser.add_argument('--realm-spot', choices=REALM_SPOTS, help='Move the new character to a known position in Realm')
     parser.add_argument('--vanilla', action='store_true', help='Check the default game-weight family without rebinding it')
     def load_pin(path):
