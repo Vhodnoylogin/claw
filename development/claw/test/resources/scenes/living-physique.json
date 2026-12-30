@@ -1,0 +1,6 @@
+{
+  "name": "test_CLAW and Living Physique Regression",
+  "actors": "test_CLAWLPRegression.esp",
+  "source": "plugins/test_CLAWLPRegression",
+  "initiallyDisabled": true
+}

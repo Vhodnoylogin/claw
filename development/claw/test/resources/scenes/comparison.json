@@ -1,0 +1,13 @@
+{
+  "name": "test_CLAW - Human and Werewolf Comparison",
+  "actors": "test_CLAW - Wild Preset Fixture.esp",
+  "source": "plugins/test_CLAW - Wild Preset Fixture",
+  "lighting": "inspection/lighting/source",
+  "presets": [
+    "human-contrast"
+  ],
+  "sceneFiles": [
+    "inspection/scene.json",
+    "inspection/commands.json"
+  ]
+}

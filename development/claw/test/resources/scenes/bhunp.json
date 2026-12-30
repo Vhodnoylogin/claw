@@ -1,0 +1,10 @@
+{
+  "name": "test_CLAW - BHUNP Morph Acceptance",
+  "presets": [
+    "human-contrast-male",
+    "bhunp"
+  ],
+  "sceneFiles": [
+    "inspection/bhunp/scenario.json"
+  ]
+}

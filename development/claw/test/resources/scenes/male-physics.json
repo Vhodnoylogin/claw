@@ -1,0 +1,6 @@
+{
+  "name": "test_CLAW - Male Physics Probe",
+  "actors": "test_CLAW - Male Physics Probe.esp",
+  "source": "plugins/test_CLAW - Male Physics Probe",
+  "initiallyDisabled": true
+}

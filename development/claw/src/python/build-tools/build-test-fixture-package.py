@@ -1,14 +1,13 @@
-"""Build one deterministic test_CLAW archive from explicit, read-only fixture inputs."""
+"""Read legacy fixture data offline. Delegate packaging to the scene-only builder."""
 from __future__ import annotations
 
-import argparse
+import importlib.util
 from collections import defaultdict
 import hashlib
 import io
 import json
 import math
 from pathlib import Path, PurePosixPath
-import re
 import struct
 import xml.etree.ElementTree as ET
 import zipfile
@@ -16,17 +15,11 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
 PLUGIN = 'test_CLAW - Wild Preset Fixture.esp'
-FIXTURE = 'test_CLAW - Human and Wild Actors'
-INSPECTION = 'CLAW - Inspection Configuration'
 XML_PATH = 'CalienteTools/BodySlide/SliderPresets/CLAW-Human-Contrast-20261027.xml'
-OBODY = 'SKSE/Plugins/OBody_presetDistributionConfig.json'
-SETTINGS = ('SKSE/Plugins/skee64.ini', 'SKSE/Plugins/SKSEMenuFramework.ini')
-MOD_NAME = 'test_CLAW - Human and Werewolf Comparison'
-ARCHIVE = MOD_NAME+' - 20261030.zip'
 PAIR_TYPES = ('MThin', 'MMuscular', 'MHeavy', 'FThin', 'FMuscular', 'FHeavy')
 HUMAN_IDS = ('00013475', '0001347D', '000A2C90', '000A2C8E', '000A2C8F', '000A2C91')
 PRESET_NAMES = tuple('CLAW Human Contrast - '+sex+' '+kind for sex in ('Male', 'Female') for kind in ('Slim', 'Muscular', 'Heavy'))
-PAYLOAD = {PLUGIN, XML_PATH, OBODY, *SETTINGS, 'test_CLAW/scene-recipe.json', 'test_CLAW/README.md', 'test_CLAW/package.json'}
+PAYLOAD = {PLUGIN, XML_PATH}
 
 
 def sha(data):
@@ -245,23 +238,6 @@ def scene_recipe(data, equality):
             'optionalWildGroup': 'Six initially-beast plugin bases are separate optional fixtures; install spawns nothing. Add only on an explicit operator command, not while creating the twelve paired humans.'}
 
 
-def profile_collisions(inputs, mods, profile, destinations):
-    lines = inputs.read(profile/'modlist.txt').decode('utf-8-sig').splitlines()
-    active = [line[1:] for line in lines if line.startswith('+')]
-    if any(name not in active for name in (FIXTURE, INSPECTION)) or active.index(FIXTURE) > active.index(INSPECTION):
-        raise ValueError('Source CLAW profile no longer gives fixture priority over inspection config')
-    collisions = []
-    for destination in sorted(destinations):
-        users = []
-        for name in active:
-            path = mods/name/destination
-            if path.is_file():
-                data = inputs.read(path)
-                users.append({'mod': name, 'path': str(path.resolve()), 'sha256': sha(data), 'bytes': len(data)})
-        collisions.append({'destination': destination, 'winner': users[0] if users else None, 'providers': users})
-    return collisions
-
-
 def production_collisions(inputs, frozen, destinations):
     manifest = json.loads(inputs.read(frozen/'claw-build.json'))
     inventory = []
@@ -310,98 +286,12 @@ def working_collisions(inputs, archive, destinations):
     return {'archive': str(Path(archive).resolve()), 'sha256': sha(raw), 'selections': reports}
 
 
-def build(args):
-    output = safe_output(args.out)
-    mods, profile = args.mods.resolve(strict=True), args.profile.resolve(strict=True)
-    inputs = Inputs()
-    inputs.read(__file__)
-    plugin = inputs.read(ROOT / 'target/test-assets/plugins' / PLUGIN)
-    presets = inputs.read(ROOT / 'test/resources/fixtures/CLAW-Human-Contrast.xml')
-    if plugin != inputs.read(mods/FIXTURE/PLUGIN) or presets != inputs.read(mods/FIXTURE/XML_PATH):
-        raise ValueError('Repository fixture/presets differ from current installed test inputs')
-    plugin_info, preset_info = fixture_records(plugin), preset_records(presets)
-    entries = {PLUGIN: plugin, XML_PATH: presets, OBODY: inputs.read(mods/FIXTURE/OBODY)}
-    assignment_info = assignment_records(entries[OBODY])
-    for path in SETTINGS:
-        entries[path] = inputs.read(mods/INSPECTION/path)
-    if b'bEnableBodyMorph=1' not in entries[SETTINGS[0]] or b'bEnableBodyGen=0' not in entries[SETTINGS[0]]:
-        raise ValueError('Expected inspection RaceMenu settings missing')
-    equality = historic_pairs(inputs.read(args.pair_readback))
-    recipe = scene_recipe(inputs.read(args.scene), equality)
-    entries['test_CLAW/scene-recipe.json'] = encoded(recipe)
-    entries['test_CLAW/README.md'] = (
-        '# test_CLAW — Human and Werewolf Comparison\n\n'
-        'Install as one mod named test_CLAW - Human and Werewolf Comparison in an isolated CLAW test profile, together with the working CLAW archive. '
-        'This is test data, not an alternate CLAW body or runtime. Enable test_CLAW - Wild Preset Fixture.esp.\n\n'
-        'Contains six originally-beast NPC bases, six ordinary HUMAN HIMBO/3BA presets, current exact NPC/OBody assignments, '
-        'inspection RaceMenu/menu settings and the owner-accepted twelve-actor QASmoke scene recipe. '
-        'No actors are spawned by installation; no save, dynamic reference, game command, order or credentials are included. '
-        'The paired scene starts with two identical humans per type and transforms only the Wolf member after verifying complete source equality. '
-        'The six wild plugin bases form a separate optional group.\n\n'
-        'scene-recipe.json preserves absolute/stable marker anchors, pair separation110, pair pitch300 and row separation320. '
-        'Verify global AI and collision Off BEFORE creating any fixtures; TAI/TCL toggle, so do not replay them blindly. '
-        'Resolve fresh references and plugin-local forms each session; verify all final poses twice after transformation. '
-        'Historical equality records are evidence of the accepted earlier scene, not a new prepared scene.\n\n'
-        'Requires separately installed Skyrim/Dragonborn, working CLAW with matching native human linkage, Elegant textures, '
-        'XP32, official RaceMenu, OBody NG, HIMBO and CBBE/3BA body resources/output. SKSE Menu Framework settings apply when that provider is installed. '
-        'Use the exact SE native runtime/dependency contract from working CLAW. No dependency binaries/assets are bundled.\n\n'
-        'Profile-wide conflicts: SKSE/Plugins/OBody_presetDistributionConfig.json replaces ordinary OBody distribution with the current inspection assignments/blacklists. '
-        'skee64.ini enables body morphs and disables BodyGen; SKSEMenuFramework.ini changes inspection menu controls. '
-        'Give this single mod priority over the original two fixture/configuration folders, and disable those duplicate folders. '
-        'Do not use these settings as a general gameplay preset distribution. No production MorphLinks.xml is included.\n'
-    ).encode('utf-8')
-    selected = {path: sha(data) for path, data in sorted(entries.items())}
-    collisions = profile_collisions(inputs, mods, profile, (PLUGIN, XML_PATH, OBODY, *SETTINGS))
-    for row in collisions:
-        if row['winner'] is None or row['winner']['sha256'] != selected[row['destination']]:
-            raise ValueError('Selected bytes differ from effective source-profile winner: '+row['destination'])
-    production = production_collisions(inputs, args.frozen.resolve(strict=True), entries)
-    working = working_collisions(inputs, args.working_archive, entries)
-    public_manifest = {'schemaVersion': 1, 'archive': ARCHIVE, 'installedModName': MOD_NAME, 'kind': 'test-only-data; no automatic scene creation',
-                       'plugin': plugin_info, 'presets': preset_info, 'assignment': assignment_info,
-                       'files': [{'path': name, 'bytes': len(data), 'sha256': sha(data)} for name, data in sorted(entries.items())],
-                       'manifestSelfExcluded': True, 'productionPayloadOverlap': [], 'textureAssetsIncluded': False}
-    entries['test_CLAW/package.json'] = encoded(public_manifest)
-    if set(entries) != PAYLOAD:
-        raise ValueError('Test package exceeds strict minimal allowlist')
-    for name, data in entries.items():
-        if name.endswith(('.json', '.md', '.xml', '.ini')) and re.search(rb'(?:(?<![A-Za-z0-9])[A-Za-z]:[\\/]|0xFF[0-9A-Fa-f]{6}|(?:access_token|command-channel\.token))', data):
-            raise ValueError('Private path/token/dynamic reference leaked into archive')
-    inputs.verify()
-    output.mkdir(parents=True, exist_ok=False)
-    archive = output/ARCHIVE
-    with zipfile.ZipFile(archive, 'x', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as writer:
-        for name, data in sorted(entries.items()):
-            info = zipfile.ZipInfo(name, (2026, 10, 30, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            writer.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-    verify_zip(archive, entries)
-    inputs.verify()
-    receipt = {'archive': str(archive), 'sha256': sha(archive.read_bytes()), 'bytes': archive.stat().st_size,
-               'archiveFiles': len(entries), 'runtimePayloads': [PLUGIN], 'gameOrManagerExecuted': False,
-               'historicalAllSixPairSourcesEqual': True, 'newSceneCreated': False, 'productionPayloadOverlap': []}
-    provenance = {'receipt': receipt, 'inputs': inputs.pins(), 'selectedEntries': public_manifest['files'],
-                  'effectiveSourceProfileCollisions': collisions, 'productionPayloadCollisionAudit': production,
-                  'workingArchiveCollisionAudit': working,
-                  'excluded': ['meta.ini', 'masked inspection OBody config', 'dependency assets/binaries',
-                               'production MorphLinks/body/TRI/CLAW ESP/DLL/PEX', 'legacy mods', 'saves/live references/credentials']}
-    (output/'build-receipt.json').write_bytes(encoded(receipt))
-    (output/'source-provenance.json').write_bytes(encoded(provenance))
-    return receipt
-
-
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('mods', 'profile', 'scene', 'pair-readback', 'working-archive', 'out'):
-        parser.add_argument('--'+name, type=Path, required=True)
-    parser.add_argument('--frozen', type=Path, default=ROOT / 'target/references/releases/se-core-20261030')
-    args = parser.parse_args(argv)
-    try:
-        print(json.dumps(build(args), indent=2))
-    except (ValueError, OSError, KeyError, TypeError, ET.ParseError, struct.error, zlib.error) as error:
-        parser.exit(1, 'Test fixture package rejected: '+str(error)+'\n')
+    path = ROOT / 'test/python/scenes/build.py'
+    spec = importlib.util.spec_from_file_location('claw_scene_build', path)
+    scenes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scenes)
+    return scenes.main(argv)
 
 
 if __name__ == '__main__':

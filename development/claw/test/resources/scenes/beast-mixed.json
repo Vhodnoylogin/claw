@@ -1,0 +1,9 @@
+{
+  "name": "test_CLAW - Beast and Mixed Families",
+  "actors": "test_CLAW - Beast and Mixed Families.esp",
+  "source": "inspection/beast-mixed-families/plugin-source",
+  "initiallyDisabled": true,
+  "sceneFiles": [
+    "inspection/beast-mixed-families/fixture.json"
+  ]
+}
