@@ -35,6 +35,59 @@ def sample():
 
 
 class ActiveViewTests(unittest.TestCase):
+    def test_beast_view_reads_only_and_reverts_after_each_cycle(self):
+        from player_scene import scenario
+        from player_run import verify_beast_view
+        for options in [{}, dict(contacts=True, reload='after'), dict(contacts=True, journal='stress'),
+                        dict(sweep=True, view=(17., 24.))]:
+            rows = scenario('male', beast_view=True, **options)['steps']
+            self.assertEqual(len(rows), len({s['name'] for s in rows}))
+            replies = {}
+            for row in rows:
+                args = row['args']
+                if args.get('script') == 'VRIK':
+                    self.assertEqual(args['function'], 'VrikGetSetting')
+                    self.assertFalse(row.get('poll'))
+                    self.assertTrue(row['name'].endswith(' ' + args['args'][0]))
+                    replies[row['name']] = {c['path']: c['equals'] for c in row['assert']}
+            phases = verify_beast_view(rows, replies.get)
+            human, wolf = phases['human-error'], phases['GetBeastWeight']
+            self.assertEqual(human['bodySize'], 1.)
+            self.assertAlmostEqual(wolf['bodySize'], 1.1, places=6)
+            self.assertEqual((human['lockHeightToBody'], wolf['lockHeightToBody']), (0., 1.))
+            self.assertEqual((wolf['headInFrontDistance'], wolf['headAboveDistance']),
+                             options.get('view', (16., 23.)))
+            self.assertEqual(phases['input cleared'], human)
+            for values in phases.values():
+                self.assertEqual((values['vrScale'], values['playerHeight']), (70., 4.))
+            if options.get('reload'):
+                self.assertEqual(phases['first active 0'], wolf)
+                self.assertEqual(phases['first bank restored'], human)
+                self.assertEqual(phases['reloaded status'], human)
+            if options.get('journal'):
+                for i in range(1, 7):
+                    prefix = '' if i == 1 else f'{i} '
+                    self.assertEqual(phases[prefix + 'journal mesh during'], human)
+                    self.assertEqual(phases[prefix + 'journal mesh after'], wolf)
+
+    def test_beast_view_rejects_leaks_and_incomplete_readbacks(self):
+        from player_scene import scenario
+        from player_run import verify_beast_view
+        rows = scenario('female', contacts=True, beast_view=True, journal=True)['steps']
+        replies = {s['name']: {c['path']: c['equals'] for c in s['assert']}
+                   for s in rows if s['name'].startswith('view ')}
+        for label, value in [('journal mesh during bodySize', 1.1), ('journal mesh after lockHeightToBody', 0.),
+                             ('input cleared headAboveDistance', 23.), ('GetBeastWeight playerHeight', 8.),
+                             ('human-error bodySize', True)]:
+            name = 'view ' + label
+            for bad in [None, dict(called=False), dict(called=True, returned=value)]:
+                with self.assertRaisesRegex(ValueError, 'Unexpected VRIK'):
+                    verify_beast_view(rows, (replies | {name: bad}).get)
+        with self.assertRaisesRegex(ValueError, 'Incomplete VRIK'):
+            verify_beast_view([s for s in rows if not s['name'].startswith('view journal mesh during ')], replies.get)
+        with self.assertRaisesRegex(ValueError, 'Duplicate VRIK'):
+            verify_beast_view(rows + [next(s for s in rows if s['name'] in replies)], replies.get)
+
     def test_journal_requires_a_real_hide_and_new_contact_bank(self):
         from player_scene import scenario
         from player_run import verify_journal
