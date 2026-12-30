@@ -39,7 +39,8 @@
     "variants": [
       "fsmp-abdomen"
     ],
-    "dampedXml": "96823738cdfc799d6d3bb6c70a21337f5c645a568b021f8b0ef1f22ba451f428"
+    "dampedXml": "96823738cdfc799d6d3bb6c70a21337f5c645a568b021f8b0ef1f22ba451f428",
+    "settlingXml": "da763bf3d95969fd3f115f2b7e54387d524e735745f0ba94286ae7a955dc0817"
   },
   {
     "male": false,
@@ -71,7 +72,8 @@
     "variants": [
       "fsmp-breast"
     ],
-    "dampedXml": "6401918c1f63b57aa35ecebb13993136f365b8656473f243f7d6afd04284c3f7"
+    "dampedXml": "6401918c1f63b57aa35ecebb13993136f365b8656473f243f7d6afd04284c3f7",
+    "settlingXml": "6931031f86b53bca9565566db1075798a63c6450095ef4fa56869671b6244716"
   },
   {
     "male": false,
@@ -102,7 +104,8 @@
     "variants": [
       "fsmp-abdomen-breast"
     ],
-    "dampedXml": "2861b4584e2889348aff625c59eb0a88be84b36c90ee01b2d33f9ed0c5629a40"
+    "dampedXml": "2861b4584e2889348aff625c59eb0a88be84b36c90ee01b2d33f9ed0c5629a40",
+    "settlingXml": "8d2cb201bd37992219ca1a5affbbb2ca72a303efc15ef9e32981a695ede6b269"
   },
   {
     "male": false,
@@ -157,7 +160,8 @@
       "fsmp-abdomen",
       "fsmp-abdomen-breast"
     ],
-    "dampedXml": "7ebc28b4992d2876e977a4a286e0b84cede4ead7d572f29d6e7b8cda760d1998"
+    "dampedXml": "7ebc28b4992d2876e977a4a286e0b84cede4ead7d572f29d6e7b8cda760d1998",
+    "settlingXml": "93365bfe000b277177a16d30d1558816a6aa0c3948370e8c4e0afb6a7f65447c"
   },
   {
     "male": true,
