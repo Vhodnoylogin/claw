@@ -201,7 +201,7 @@ def before_reload(sex, timing, vanilla=False):
     yield from loaded_human(sex, vanilla)
 
 
-def loaded_human(sex, vanilla=False, *, preinstall=False):
+def loaded_human(sex, vanilla=False, *, preinstall=False, contacts=True):
     _, source, value, channel = INPUTS[sex]
     yield call('reloaded race', 'Actor', 'GetRace', target=PLAYER, expected=NORD, wait=30)
     yield claw('reloaded status', 'GetStatus', expected=5, wait=30)
@@ -209,7 +209,8 @@ def loaded_human(sex, vanilla=False, *, preinstall=False):
                expected=0.0 if preinstall else value)
     yield claw('reloaded family', 'GetMorphFamily', expected=human_family(sex, vanilla))
     yield call('reloaded cleared', 'NiOverride', 'GetBodyMorph', PLAYER, channel, OWNER, expected=0.0)
-    yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
+    if contacts:
+        yield call('reloaded human bank', 'CLAWContactReadback', 'Read', 0, 1.0)
 
 
 def new_nord(sex, *, select=False):
@@ -242,14 +243,14 @@ def before_install(sex):
 
 def steps(sex, contacts=False, reload=False, *, pinned=False, touch=None, sweep=False, view=None, journal=False,
           move_hands=False, beast_view=False, vanilla=False, camera_samples=False):
-    if reload and not contacts:
+    if reload and not contacts and reload != 'preinstall':
         raise ValueError('The checkpoint scenario requires contacts')
     family, source, value, _ = INPUTS[sex]
     key = (PLAYER, source, KEY)
     yield from new_nord(sex)
     if pinned:
         # Read saved or unseeded inputs before the scenario can change them.
-        yield from loaded_human(sex, vanilla, preinstall=reload == 'preinstall')
+        yield from loaded_human(sex, vanilla, preinstall=reload == 'preinstall', contacts=contacts)
     else:
         # On a stock installation the family comes solely from the installer.
         # Only the checkpoint test needs an independent key to prove persistence.
@@ -496,7 +497,13 @@ def chest_stream(sex, phase):
         yield geometry(name, dict(name=shape, topology=True, indices=ids))
 
 
-def bracket_camera(rows, sweep, chest_sex=None):
+P1_NODES = ['NPC L Breast P1', 'NPC R Breast P1']
+P1_CONTEXT = ['CME Spine2 [Spn2]', 'Breast P1', 'NPC L PreBreast P1', 'NPC R PreBreast P1',
+              'NPC L Breast01 P1', 'NPC R Breast01 P1', 'Breast', 'NPC L Breast', 'NPC R Breast',
+              'Breast P2', 'Breast P3']
+
+
+def bracket_camera(rows, sweep, chest_sex=None, chest_ancestry=False):
     """Read the native camera on either side of one Geometry inventory."""
     holds = {f'{pose}-{i}' for pose, _, _ in directions(sweep) for i in CAMERA_SAMPLES}
     holds.update(('human meshes', f'return-{RETURN_SAMPLES - 1}'))
@@ -506,9 +513,13 @@ def bracket_camera(rows, sweep, chest_sex=None):
             yield from chest_stream(chest_sex, 'start')
         if chest_sex and name == 'mesh body':
             yield from chest_stream(chest_sex, 'end')
+        if chest_ancestry:
+            selection = row['args'].get('request', {}).get('selection', {})
+            if 'nodes' in selection:
+                selection['nodes'] = NODES + CHEST_NODES + P1_NODES + P1_CONTEXT
         if name in holds:
-            if chest_sex and name not in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
-                extra = ['NPC L Breast P1', 'NPC R Breast P1'] if chest_sex == 'female' else []
+            if chest_sex and not chest_ancestry and name not in ('human meshes', f'return-{RETURN_SAMPLES - 1}'):
+                extra = P1_NODES if chest_sex == 'female' else []
                 row['args']['request']['selection']['nodes'] = NODES + CHEST_NODES + extra
             yield call('heading ' + name, 'ObjectReference', 'GetAngleZ', target=PLAYER)
             yield step('camera before ' + name, 'camera', {'action': 'get'}, {}, observe=True, timeout=8)
@@ -536,8 +547,10 @@ def read_registration(rows):
 
 def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, sweep=False, view=None, beast_view=False,
              guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False,
-             realm_spot=None, camera_samples=False, registration=False):
-    name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload else '')
+             realm_spot=None, camera_samples=False, registration=False, chest_ancestry=False):
+    if chest_ancestry and (sex != 'female' or camera_samples != 'chest'):
+        raise ValueError('Chest ancestry requires a female chest sweep')
+    name = f'CLAW VR {sex} timed Beast Form' + (' with contact reload' if reload and contacts else '')
     start = {'startMode': 'new-game'}
     preinstall = reload == 'preinstall'
     if preinstall and (fixture is None or not vanilla or not guard_player):
@@ -560,7 +573,7 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if isinstance(touch, dict) and 'receiver' in touch:
             name += ' | ' + str(touch['receiver'])
     if sweep:
-        if reload or fixture is not None or touch is not None:
+        if (reload and not preinstall) or touch is not None:
             raise ValueError('A directional sweep needs its own timed transformation')
         name += ' | directional sweep'
     if view is not None:
@@ -596,7 +609,9 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
         if chest and not sweep:
             raise ValueError('Chest replay requires a directional sweep')
         name += ' | camera and chest' if chest else ' | camera samples'
-        rows = bracket_camera(rows, sweep, sex if chest else None)
+        if chest_ancestry:
+            name += ' | P1 ancestry'
+        rows = bracket_camera(rows, sweep, sex if chest else None, chest_ancestry)
     if registration:
         if not contacts:
             raise ValueError('Registration measurements require Contacts')
@@ -620,6 +635,8 @@ def scenario(sex, contacts=False, reload=False, fixture=None, *, touch=None, swe
 
 def reload_option(parser):
     parser.add_argument('--registration', action='store_true', help='Read the first twelve player contact states')
+    parser.add_argument('--chest-ancestry', action='store_true',
+                        help='Include P1 parents and nearby branches in every inventory of a female chest sweep')
     camera = parser.add_mutually_exclusive_group()
     camera.add_argument('--camera-samples', action='store_true', help='Bracket held poses with read-only camera samples')
     camera.add_argument('--camera-chest', dest='camera_samples', action='store_const', const='chest',
@@ -677,7 +694,8 @@ if __name__ == '__main__':
                     args.sex, args.contacts, args.reload, args.fixture, touch=args.touch_plan,
                     sweep=args.sweep, view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player,
                     himbo_armor=args.himbo_armor, journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla,
-                    realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration)
+                    realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration,
+                    chest_ancestry=args.chest_ancestry)
     with args.output.open('x', encoding='utf8', newline='\n') as dest:
         json.dump(spec, dest, indent=2)
         dest.write('\n')
