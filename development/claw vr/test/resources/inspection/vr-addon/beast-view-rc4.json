@@ -1,0 +1,1491 @@
+{
+  "schema": "claw-vr-beast-view/1",
+  "candidate": "0.15.0 RC4",
+  "productCommit": "3eab0455b1dbaf06f307b4c8409d769901a70baf",
+  "archives": {
+    "CLAW-0.15.0-SE.7z": "eeafd0fc9f4b24db71db6f1f40b671661f47d4b6590e62bd15c1ba1f89587cb0",
+    "CLAW-VR-0.15.0.7z": "13c75833528fdd8682a6efae73c3fe0bee9a0c9ae3245fe7a5a5e5ead0bdfe81",
+    "CLAW-VR-Contacts.zip": "d256e6582bf0b00c24a407edeb568d790043a5a033e0870356f4e31443cdd7d4"
+  },
+  "controlSha256": "e7825715bcd0de7131c9f511558cdcf5b382fe83e262e2e29e744fe70c042ecb",
+  "dependencies": {
+    "Skyrim Script Extender for VR (SKSEVR)": {
+      "version": "2.0.12.0",
+      "sha256": "f03df5d8663f2c9a781f830fb0809c63a9a0e3b626d6d1a96e38493f81a3c9ad"
+    },
+    "VR Address Library for SKSEVR": {
+      "version": "0.328.0.0",
+      "sha256": "d17c093be1c4c053df4b83a5b85d1731705327a1748b4582a7b47a08e1660130"
+    },
+    "Skyrim VR ESL Support": {
+      "version": "1.3.2.0",
+      "sha256": "f432da9b073b9edea39b368c9c0028d876208b531eacc1d367d68ff0e1e073f1"
+    },
+    "Crash Logger": {
+      "version": "1.25.0.0",
+      "sha256": "ce8592d60a2394bc05874d4cc759d3513686c3e26f841fe831a98c9d66fa979c"
+    },
+    "SkyUI - VR": {
+      "version": "1.2.2.0",
+      "sha256": "a26c20d4237d3df7e64ef3a397e5e7c35d3629a534825089d8479a2bde8e80b8"
+    },
+    "Realm of Lorkhan - Freeform Alternate Start": {
+      "version": "4.2.0.0",
+      "sha256": "c20c24e3f3314fa1e96aa212508d4dbeee03a4b4c0ec21bc67cfd15337c9ba77"
+    },
+    "RaceMenu 0.4.20.0 - VR resources": {
+      "version": "0.4.20.0",
+      "sha256": "e0f5e923f1eaaefefcb0a98822df091c5b96b010d2df2b52dc377aae539097da"
+    },
+    "RacemenuVR": {
+      "version": "0.5.0.0",
+      "sha256": "ea0033fc30c15c5f3f0f0b5e249294161fe757b3b74694cb5648edfe70943c08"
+    },
+    "XP32 Maximum Skeleton Special Extended": {
+      "version": "f5.07",
+      "sha256": "649032b2dd5746715b00de83066b37904afd70abca7ddc379eaf4e7c1faf26ea"
+    },
+    "Skyrim VR Tools": {
+      "version": "2.3.0.0-BETA",
+      "sha256": "e86446fbc20d96c1b40ccae7431ba860105e6b97cdebc178cc97f035504bb01a"
+    },
+    "VRIK Player Avatar": {
+      "version": "0.8.8.0",
+      "sha256": "62f592b4fa1f83e8c8a71edc74cf4d317cb71ae2658386d16c2c0167b92117db"
+    },
+    "Elegant Werewolf Replacer with Player Only and Randomized Options": {
+      "version": "2.1.0.0",
+      "sha256": "622c7be3d10d4158e84e41ce0eb41941469879800e9a5effbe186aaddb305fcc"
+    },
+    "Elegant Werewolf Player Only Addon 4K - CLAW VR": {
+      "version": "2.1.0.0",
+      "sha256": "23b104bd26dd219a4c974fba7865c023e1d7cfbf9f4a790a111365dd965c6755"
+    },
+    "DevBench 1.43.0": {
+      "version": "1.43.0",
+      "sha256": "7d946700354b9552e75d7756b20390d756cfecb25a1f74c684c5b90102377d74"
+    },
+    "RaceMenu AE 0.5.0 VR resources - CLAW": {
+      "version": "0.5.0.0",
+      "sha256": "bed74e8603e431ba5d33ac9aaa1e5c6127fcb283949a4b54722212e23496ec86"
+    },
+    "Skyrim Autotest VR": {
+      "version": "0.6.4",
+      "sha256": "72147df1e82f07d55b18f6bb4a336549b3150d20c031f1dafd40ca76b0ad1ecc"
+    },
+    "Geometry VR": {
+      "version": "1.1.2",
+      "sha256": "d0bbb232d8484a9b6315c42bb80e9aee2f757129f588d7bbe5127bf7604a98db"
+    },
+    "CBPC observer VR": {
+      "version": "1.1.1",
+      "sha256": "8603c74a9be2acca9c8b598f5c21eeab8e00ebfb42b5fbacc71ecdebde8d17cd",
+      "options": ["0.0.1", "2.0.2"]
+    },
+    "CBPC - Physics with Collisions": {
+      "version": "1.7.2.0",
+      "nexusFileId": 797866,
+      "sha256": "110644fca7186fe059e780f7eedaaa316fc3a1082bf8add9c18b533b9448ea43",
+      "installerSha256": "bdd2e24ec4f2df973ef6b3f448a867753b2d6ffe715da50721ccfad5cb98fd04",
+      "options": [
+        ["0.0.1", "Select Game", "Skyrim VR"],
+        ["2.0.0", "Select VR Version", "Skyrim VR 1.4.15"],
+        ["4.0.0", "Body Shape", "CBBE Vanilla"],
+        ["5.0.1", "Select Your FPS", "120 fps"],
+        ["7.0.0", "Bounce Config for 1 Breast Bone Body", "10 - Jiggliest"],
+        ["8.0.1", "Breast Amplitude", "Reduced (75%)"],
+        ["8.1.0", "Butt Amplitude", "Normal"],
+        ["8.2.0", "Belly Amplitude", "Normal"],
+        ["9.0.0", "Gravity config", "Install Gravity Config"]
+      ],
+      "note": "Preinstalled. One matching installer selection reconstructed offline by file contents, including the empty log placeholder. The original click history is unknown.",
+      "installedFileCount": 18,
+      "installedSha256": "9585f78b2e4f1e09a3a33e1c7789e353caecd368738939b70ecd832b7792d729"
+    }
+  },
+  "scene": {
+    "runtime": "Skyrim VR 1.4.15",
+    "observer": "DevBench 1.43.0",
+    "driver": "virtual Vive",
+    "bridge": "2.7.0",
+    "queue": "0.5.5",
+    "world": "Realm of Lorkhan. Disposable Nord new game or pinned n01 pair.",
+    "coreOptions": ["0.0.0", "1.0.1", "2.0.4", "4.0.0", "4.1.0"],
+    "bodyOptions": {
+      "male": ["0.0.0"],
+      "female": ["0.0.1"]
+    },
+    "contacts": "separate zip with priority over Body, CBPC and XP32",
+    "readbackPEX": "3f252aead82c6932cc95b0467b8e02028411868f750f52e9fdb3850c12cf0a32",
+    "actor": 20,
+    "contactsColumns": ["generation", "status", "ledger"],
+    "measuredEyes": false,
+    "renderedPixels": false,
+    "runtimeCalibration": {
+      "human": {
+        "bodySize": 1.0,
+        "lockHeightToBody": 0.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "playerHeight": 4.0,
+        "vrScale": 70.0
+      },
+      "RC3": {
+        "bodySize": 1.0,
+        "lockHeightToBody": 0.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "playerHeight": 4.0,
+        "vrScale": 70.0
+      },
+      "RC4": {
+        "bodySize": 1.100000023841858,
+        "lockHeightToBody": 1.0,
+        "headInFrontDistance": 16.0,
+        "headAboveDistance": 23.0,
+        "playerHeight": 4.0,
+        "vrScale": 70.0
+      }
+    },
+    "iniSHA256": {
+      "stock": "dd6e1aac56a9b2db70c8b6f063ec99aa1443ea051817aecb60cbf42c61389314",
+      "firstRunComplete": "41211e2a20b83bd2019af3461314181d13d174fb52b4be62bdf6888186e51599"
+    },
+    "poseColumns": ["retained", "excluded", "worldPitchDegrees", "cameraHeightGu", "spine2ForwardGu", "spine2UpGu"],
+    "surfaceColumns": ["frame", "shape", "triangle", "unsignedGu", "cameraForwardFromPointGu", "cameraUpFromPointGu"],
+    "verticesBySex": {
+      "male": {
+        "body_CLAWChest": 1310,
+        "ChestBlend": 698,
+        "fur_chest": 360
+      },
+      "female": {
+        "body_CLAWChest": 2166,
+        "ChestBlend": 1410,
+        "fur_chest": 492
+      }
+    },
+    "contactHolds": ["far", "near", "far", "near", "far"],
+    "installer": "Core and Body options use zero-based step.group.option. No SE motion. Native VR RaceMenu with BSA and two plugins from the indicated resources package.",
+    "raceMenuResources": ["RaceMenu.bsa", "RaceMenu.esp", "RaceMenuPlugin.esp"],
+    "inactive": ["CoopPlayerOnlyWerewolf.esp"],
+    "priority": "Zero-based tables, lowest MO2 priority first. Private VRIK uses the same distribution archive.",
+    "firstRunComplete": "The original VRIK writer on f08 changed only firstTimeRunning compared with the i01 output. Used in the private installation for subsequent load tests."
+  },
+  "sessions": [
+    {
+      "case": "b01",
+      "run": "20261230-102539-535607",
+      "build": "RC4",
+      "profile": "Male",
+      "outcome": "failed",
+      "checks": 0,
+      "exit": ["forced_stop", 125],
+      "reason": "No advancing DevBench frames during startup. Managed timeout and stop. Last SKSE check alone cannot identify a blocking plugin."
+    },
+    {
+      "case": "b02",
+      "run": "20261230-102916-68e089",
+      "build": "RC4",
+      "profile": "Male",
+      "outcome": "failed",
+      "checks": 9,
+      "exit": ["normal_close", 0],
+      "reason": "Attempted a HIMBO test binding on the stock body. Switched the test to the installed family."
+    },
+    {
+      "case": "b03",
+      "run": "20261230-103225-45ea9f",
+      "build": "RC4",
+      "profile": "Male",
+      "outcome": "passed",
+      "checks": 266,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 0,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 0,
+      "scenarioSha256": "1bea3c9979947ac2d6a0c52cc35b9f0456505a402e5cb6666e87aa84333ede95",
+      "geometry": 66,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 3,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125
+    },
+    {
+      "case": "j01",
+      "run": "20261230-103801-6ae183",
+      "build": "RC4",
+      "profile": "Male Touch",
+      "outcome": "failed",
+      "checks": 118,
+      "exit": ["normal_close", 0],
+      "reason": "Combat guard stopped the scenario."
+    },
+    {
+      "case": "j03",
+      "run": "20261230-104300-f0eda7",
+      "build": "RC4",
+      "profile": "Male Touch",
+      "outcome": "failed",
+      "checks": 252,
+      "exit": ["abnormal_exit", 1],
+      "reason": "Combat guard stopped the scenario. Crash on the way to the menu. Cause unconfirmed."
+    },
+    {
+      "case": "v02",
+      "run": "20261230-104918-4e952d",
+      "build": "RC4",
+      "profile": "Male AE5",
+      "outcome": "failed",
+      "checks": 10,
+      "exit": ["normal_close", 0],
+      "reason": "The landing Z assertion rejected the chosen position."
+    },
+    {
+      "case": "c02",
+      "run": "20261230-105357-1af514",
+      "build": "RC4",
+      "profile": "Male Touch",
+      "outcome": "failed",
+      "checks": 59,
+      "exit": ["normal_close", 0],
+      "reason": "The lifecycle event cursor lost continuity. Added intermediate world checks."
+    },
+    {
+      "case": "v03",
+      "run": "20261230-105833-22a652",
+      "build": "RC4",
+      "profile": "Male AE5",
+      "outcome": "failed",
+      "checks": 537,
+      "exit": ["normal_close", 0],
+      "reason": "Beast Form expired during an overlong sweep."
+    },
+    {
+      "case": "v04",
+      "run": "20261230-111329-7fc99f",
+      "build": "RC4",
+      "profile": "Male AE5",
+      "outcome": "passed",
+      "checks": 454,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 1,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 52,
+      "scenarioSha256": "17312bd1ecc2c8c407bbbba590ddfb8b5a9aa8cf18104b987c0863a565be0e87",
+      "geometry": 104,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 3,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "poses": {
+        "human": [1, 0, 0.0, 119.5, 15.295, 33.529],
+        "forward": [3, 0, 0.0, 154.548, 43.635, 39.616],
+        "down": [3, 0, 23.663, 144.151, 50.148, 30.378],
+        "up": [3, 0, -33.343, 159.353, 33.399, 42.946],
+        "left": [3, 0, 0.0, 153.044, 37.725, 37.339],
+        "right": [2, 1, 0.0, 151.485, 36.98, 37.702],
+        "deep": [3, 0, -58.434, 126.761, 53.103, 13.541],
+        "feet": [2, 1, -74.085, 122.696, 51.944, 6.33],
+        "level": [3, 0, 0.0, 152.533, 46.275, 34.483],
+        "restored": [1, 0, 0.0, 119.5, 15.996, 33.38]
+      }
+    },
+    {
+      "case": "o01",
+      "run": "20261230-112137-88dc2a",
+      "build": "RC3",
+      "profile": "Male Old",
+      "outcome": "passed",
+      "checks": 454,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 1,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 52,
+      "scenarioSha256": "642839c5d9d76ce9b4f9e799c4836cdd69115751629bebf86c2b1502eb7afd13",
+      "geometry": 104,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 3,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "poses": {
+        "human": [1, 0, 0.0, 119.5, 15.304, 33.526],
+        "forward": [3, 0, 0.0, 128.05, 35.451, 24.611],
+        "down": [3, 0, 23.663, 128.05, 37.657, 21.303],
+        "up": [3, 0, -33.343, 128.05, 30.125, 27.552],
+        "left": [3, 0, 0.0, 128.05, 30.008, 23.088],
+        "right": [3, 0, 0.0, 128.05, 27.756, 25.494],
+        "deep": [3, 0, -58.434, 128.05, 32.715, 18.281],
+        "feet": [3, 0, -74.085, 128.05, 32.165, 17.702],
+        "level": [3, 0, 0.0, 128.05, 34.479, 26.146],
+        "restored": [1, 0, 0.0, 119.5, 20.273, 31.298]
+      }
+    },
+    {
+      "case": "j04",
+      "run": "20261230-112834-373d16",
+      "build": "RC4",
+      "profile": "Male Touch",
+      "outcome": "failed",
+      "checks": 122,
+      "exit": ["normal_close", 0],
+      "reason": "One Papyrus contact read hit the six-second timeout. Subsequent tests observe the Journal before a single bounded request."
+    },
+    {
+      "case": "s01",
+      "run": "20261230-113346-bac9e5",
+      "build": "RC4",
+      "profile": "Male AE5",
+      "outcome": "passed",
+      "checks": 383,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 1,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 34,
+      "scenarioSha256": "c60e4aa2a51d67627e52af1aed8ed1057a19bd5cd46c13db90fe01bc5d70e223",
+      "geometry": 65,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 3,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "poses": {
+        "human": [1, 0, 0.0, 119.5, 15.309, 33.521],
+        "forward": [3, 0, 0.0, 151.261, 43.878, 38.25],
+        "down": [3, 0, 23.663, 141.243, 51.577, 28.53],
+        "deep": [2, 1, -58.434, 128.05, 52.977, 14.705],
+        "feet": [3, 0, -74.085, 122.759, 51.861, 6.684],
+        "level": [2, 1, 0.0, 152.158, 46.86, 34.511],
+        "restored": [1, 0, 0.0, 119.5, 16.122, 33.325]
+      },
+      "surfaces": {
+        "forward": {
+          "medianGu": 15.1987,
+          "nearest": [
+            [3578, "ChestBlend", 171, 15.0706, 3.0211, 12.1432],
+            [3632, "ChestBlend", 171, 15.1987, 2.9713, 12.3123],
+            [3686, "ChestBlend", 171, 15.3102, 3.2889, 11.9723]
+          ]
+        },
+        "down": {
+          "medianGu": 13.9962,
+          "nearest": [
+            [3967, "ChestBlend", 159, 13.9962, 9.4181, 5.3731],
+            [4028, "ChestBlend", 159, 14.2952, 9.5058, 5.329],
+            [4088, "ChestBlend", 171, 13.8423, 9.5906, 4.4875]
+          ]
+        },
+        "deep": {
+          "medianGu": 11.6104,
+          "nearest": [
+            [4410, "fur_chest", 58, 11.5648, 11.3965, 1.8915],
+            [4471, "fur_chest", 58, 11.656, 11.4435, 1.9811]
+          ]
+        },
+        "feet": {
+          "medianGu": 10.485,
+          "nearest": [
+            [4745, "fur_chest", 58, 10.484, 9.8112, -3.6869],
+            [4817, "fur_chest", 58, 10.485, 9.8368, -3.6174],
+            [4889, "fur_chest", 58, 10.5137, 9.7542, -3.9123]
+          ]
+        },
+        "level": {
+          "medianGu": 19.375799999999998,
+          "nearest": [
+            [5201, "ChestBlend", 171, 20.4432, 2.1299, 18.0666],
+            [5277, "ChestBlend", 371, 18.3084, 2.1944, 15.7295]
+          ]
+        }
+      }
+    },
+    {
+      "case": "s02",
+      "run": "20261230-113940-fb14d5",
+      "build": "RC3",
+      "profile": "Male Old",
+      "outcome": "blocked",
+      "checks": 0,
+      "exit": ["not-sent", null],
+      "reason": "MO2 removed disabled rows before SKSE dispatch. No game started."
+    },
+    {
+      "case": "s03",
+      "run": "20261230-114101-083bb6",
+      "build": "RC3",
+      "profile": "Male Old",
+      "outcome": "passed",
+      "checks": 383,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 1,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 34,
+      "scenarioSha256": "b74c5479a67c4cd4d5d3cecdf9c16373120ad8208872fae80dc71f49f96de393",
+      "geometry": 65,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 3,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "poses": {
+        "human": [1, 0, 0.0, 119.5, 15.298, 33.537],
+        "forward": [3, 0, 0.0, 128.05, 35.448, 24.28],
+        "down": [3, 0, 23.663, 128.05, 37.537, 21.594],
+        "deep": [3, 0, -58.434, 128.05, 34.289, 17.263],
+        "feet": [3, 0, -74.085, 128.05, 29.817, 17.517],
+        "level": [3, 0, 0.0, 128.05, 34.462, 26.042],
+        "restored": [1, 0, 0.0, 119.5, 20.24, 31.305]
+      },
+      "surfaces": {
+        "forward": {
+          "medianGu": 11.8235,
+          "nearest": [
+            [3733, "body_CLAWChest", 1130, 12.1148, 9.4657, 3.0317],
+            [3809, "body_CLAWChest", 1130, 11.8235, 9.1268, 3.0624],
+            [3891, "body_CLAWChest", 1130, 11.6954, 8.9955, 3.0252]
+          ]
+        },
+        "down": {
+          "medianGu": 8.5428,
+          "nearest": [
+            [4283, "ChestBlend", 371, 8.5399, -1.5568, 2.6174],
+            [4368, "ChestBlend", 171, 8.566, -1.4575, 1.4012],
+            [4451, "ChestBlend", 171, 8.5428, -1.337, 1.0817]
+          ]
+        },
+        "deep": {
+          "medianGu": 2.2002,
+          "nearest": [
+            [4793, "fur_chest", 58, 2.6825, -1.7854, 1.8785],
+            [4878, "fur_chest", 18, 2.2002, -1.3326, 1.6079],
+            [4962, "fur_chest", 139, 2.1214, -1.3396, 1.617]
+          ]
+        },
+        "feet": {
+          "medianGu": 1.6641,
+          "nearest": [
+            [5331, "fur_chest", 123, 1.3349, -1.25, 0.3761],
+            [5424, "fur_chest", 2, 2.0514, -1.2571, 1.3964],
+            [5521, "fur_chest", 123, 1.6641, -1.2881, 0.9569]
+          ]
+        },
+        "level": {
+          "medianGu": 12.6583,
+          "nearest": [
+            [5915, "body_CLAWChest", 1130, 12.6813, 9.9528, 3.0759],
+            [6008, "ChestBlend", 196, 12.6224, -1.5188, 8.2422],
+            [6106, "body_CLAWChest", 1130, 12.6583, 9.9001, 3.2124]
+          ]
+        }
+      }
+    },
+    {
+      "case": "j06",
+      "run": "20261230-114653-eb8ecb",
+      "build": "RC4",
+      "profile": "Male Touch",
+      "outcome": "passed",
+      "checks": 482,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 2,
+      "pluginOrder": 1,
+      "pins": 191,
+      "observations": 12,
+      "scenarioSha256": "788cae2ffa93ece3a210623bda8bdee80295d5205a64ffb77c52530209f1e06f",
+      "geometry": 66,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 15,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "journal": [
+        [
+          [6, 4, 95],
+          [7, 7, 0],
+          [7, 4, 95]
+        ],
+        [
+          [7, 4, 95],
+          [8, 7, 0],
+          [8, 4, 95]
+        ],
+        [
+          [8, 4, 95],
+          [9, 7, 0],
+          [9, 4, 95]
+        ],
+        [
+          [9, 4, 95],
+          [10, 7, 0],
+          [10, 4, 95]
+        ],
+        [
+          [10, 4, 95],
+          [11, 7, 0],
+          [11, 4, 95]
+        ],
+        [
+          [11, 4, 95],
+          [12, 7, 0],
+          [12, 4, 95]
+        ]
+      ],
+      "contacts": {
+        "beast": [
+          [12, 4, 95],
+          [12, 4, 95],
+          [12, 4, 95]
+        ],
+        "human": [
+          [16, 10, 95]
+        ]
+      },
+      "initialStatusCount": [
+        [0, 0],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95],
+        [4, 95]
+      ]
+    },
+    {
+      "case": "f06",
+      "run": "20261230-115313-70de0b",
+      "build": "RC4",
+      "profile": "Female Touch",
+      "outcome": "failed",
+      "checks": 12,
+      "exit": ["normal_close", 0],
+      "reason": "Changed sex after the initial male binding. The human check rejected this setup."
+    },
+    {
+      "case": "e02",
+      "run": "20261230-115521-0d0d48",
+      "build": "RC4",
+      "profile": "Male Events",
+      "outcome": "passed",
+      "checks": 361,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 3,
+      "pluginOrder": 1,
+      "pins": 192,
+      "observations": 2,
+      "scenarioSha256": "1dfb4d2ee097b40848c65d8080943e62f14ab7a8c43344a4bfb3ce759fca5dd2",
+      "geometry": 66,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 5,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "journal": [
+        [
+          [6, 4, 95],
+          [7, 7, 0],
+          [7, 4, 95]
+        ]
+      ],
+      "contacts": {
+        "beast": [
+          [7, 4, 95],
+          [7, 4, 95],
+          [7, 4, 95]
+        ],
+        "human": [
+          [11, 10, 95]
+        ]
+      },
+      "target": "CLAWContactChestReceiver",
+      "deliveredInIntervals": [54, 65, 48, 72, 51],
+      "targetHitsLastSecond": [0, 3, 0, 3, 0],
+      "allNodesLastSecond": [11, 15, 12, 18, 12]
+    },
+    {
+      "case": "n01",
+      "run": "20261230-120150-757c82",
+      "build": "No CLAW",
+      "profile": "Female Source",
+      "outcome": "passed",
+      "checks": 17,
+      "exit": ["normal_close", 0],
+      "sex": "female",
+      "packages": 4,
+      "pluginOrder": 2,
+      "pins": 154,
+      "observations": 0,
+      "scenarioSha256": "910861d13971341f29784c39dc7a78367445422196827482b24bb480604f12bd",
+      "seed": {
+        "sex": "female",
+        "base": 7,
+        "race": "0x00013746",
+        "source": "20261230-120150-757c82",
+        "profile": "before CLAW",
+        "pair": {
+          "essSha256": "4cf62bbcbcc4ac73d4d081813e6b8e8d1a00ea3cc3cc837e9baeb79e8b103828",
+          "skseSha256": "cf1cf48f80fdf0f99579929c37fd706bee5444e16ad21aea50a74fbd3682e496"
+        }
+      }
+    },
+    {
+      "case": "i01",
+      "run": "20261230-120415-d01063",
+      "build": "RC4",
+      "profile": "Male Save Touch",
+      "outcome": "passed",
+      "checks": 319,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 2,
+      "pluginOrder": 1,
+      "pins": 206,
+      "observations": 2,
+      "scenarioSha256": "d10bb32e006793feb7f22d267772e2fd37cccf91cb8648c62c9205801fa31cb8",
+      "geometry": 66,
+      "shapes": 22,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 5,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "stock",
+      "matchedBeforeRestore": false,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "savedWhileOpen": true,
+      "savedView": {
+        "vrScale": 70.0,
+        "headAboveDistance": 13.0,
+        "headInFrontDistance": 10.0,
+        "bodySize": 1.0,
+        "playerHeight": 4.0
+      },
+      "savedHash": "626c78735e40a71c404d0df363a650a8d602ffbc593a28a2a85375fd105ff462",
+      "journal": [
+        [
+          [6, 4, 95],
+          [7, 7, 0],
+          [7, 4, 95]
+        ]
+      ],
+      "contacts": {
+        "beast": [
+          [7, 4, 95],
+          [7, 4, 95],
+          [7, 4, 95]
+        ],
+        "human": [
+          [11, 10, 95]
+        ]
+      }
+    },
+    {
+      "case": "f08",
+      "run": "20261230-120944-d5677d",
+      "build": "RC4",
+      "profile": "Female Touch",
+      "outcome": "failed",
+      "checks": 0,
+      "exit": ["observed_exit_after_modal", 0],
+      "reason": "VRIK welcome dialog during fixture startup. No scenario. Process exit 0 observed, no normal_close record."
+    },
+    {
+      "case": "f09",
+      "run": "20261230-121249-52f0b8",
+      "build": "RC4",
+      "profile": "Female Touch",
+      "outcome": "passed",
+      "checks": 487,
+      "exit": ["normal_close", 0],
+      "sex": "female",
+      "packages": 2,
+      "pluginOrder": 1,
+      "pins": 191,
+      "observations": 12,
+      "scenarioSha256": "200a986c67f015bdc1e76861c30ab7c7b939dc2107cfc1d2700dba6b7123d135",
+      "geometry": 66,
+      "shapes": 21,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 16,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "firstRunComplete",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.375,
+      "girth": 0.125,
+      "fixtureHuman": {
+        "status": 0,
+        "generation": 3,
+        "ledger": 0,
+        "busyRetries": 0
+      },
+      "journal": [
+        [
+          [6, 4, 108],
+          [7, 7, 0],
+          [7, 4, 108]
+        ],
+        [
+          [7, 4, 108],
+          [8, 7, 0],
+          [8, 4, 108]
+        ],
+        [
+          [8, 4, 108],
+          [9, 7, 0],
+          [9, 4, 108]
+        ],
+        [
+          [9, 4, 108],
+          [10, 7, 0],
+          [10, 4, 108]
+        ],
+        [
+          [10, 4, 108],
+          [11, 7, 0],
+          [11, 4, 108]
+        ],
+        [
+          [11, 4, 108],
+          [12, 7, 0],
+          [12, 4, 108]
+        ]
+      ],
+      "contacts": {
+        "beast": [
+          [12, 4, 108],
+          [12, 4, 108],
+          [12, 4, 108]
+        ],
+        "human": [
+          [16, 10, 108]
+        ]
+      },
+      "firstWorld": "n01 / postLoadGame",
+      "initialStatusCount": [
+        [0, 0],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108],
+        [4, 108]
+      ]
+    },
+    {
+      "case": "l02",
+      "run": "20261230-121756-b84e45",
+      "build": "RC4",
+      "profile": "Male Touch",
+      "outcome": "passed",
+      "checks": 392,
+      "exit": ["normal_close", 0],
+      "sex": "male",
+      "packages": 2,
+      "pluginOrder": 1,
+      "pins": 191,
+      "observations": 0,
+      "scenarioSha256": "6f7a6e81018ccac13d4dd4246dafb9f8967d7b95bf91a491247b91dbf4807c7a",
+      "geometry": 66,
+      "shapes": 22,
+      "rig": {
+        "leases": 2,
+        "idleEntries": 2
+      },
+      "measurements": 6,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "firstRunComplete",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.25,
+      "girth": 0.125,
+      "contacts": {
+        "beast": [
+          [16, 4, 95],
+          [16, 4, 95],
+          [16, 4, 95]
+        ],
+        "human": [
+          [20, 10, 95]
+        ]
+      },
+      "checkpoint": {
+        "before": {
+          "beast": [
+            {
+              "status": 4,
+              "generation": 6,
+              "ledger": 95,
+              "busyRetries": 1
+            },
+            {
+              "status": 4,
+              "generation": 6,
+              "ledger": 95,
+              "busyRetries": 0
+            },
+            {
+              "status": 4,
+              "generation": 6,
+              "ledger": 95,
+              "busyRetries": 0
+            }
+          ],
+          "human": {
+            "status": 10,
+            "generation": 10,
+            "ledger": 95,
+            "busyRetries": 0
+          },
+          "reserved": true
+        },
+        "humanAfterLoad": {
+          "status": 10,
+          "generation": 13,
+          "ledger": 95,
+          "busyRetries": 0
+        },
+        "world": 2
+      }
+    },
+    {
+      "case": "e05",
+      "run": "20261230-122620-c2242b",
+      "build": "RC4",
+      "profile": "Female Events",
+      "outcome": "passed",
+      "checks": 366,
+      "exit": ["normal_close", 0],
+      "sex": "female",
+      "packages": 3,
+      "pluginOrder": 1,
+      "pins": 192,
+      "observations": 2,
+      "scenarioSha256": "a9ec465d35e0b06ea8b8e655497a4e2e0f655a7835cebca561f042961af6dcc0",
+      "geometry": 66,
+      "shapes": 21,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 6,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "firstRunComplete",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.375,
+      "girth": 0.125,
+      "fixtureHuman": {
+        "status": 0,
+        "generation": 3,
+        "ledger": 0,
+        "busyRetries": 0
+      },
+      "journal": [
+        [
+          [6, 4, 108],
+          [7, 7, 0],
+          [7, 4, 108]
+        ]
+      ],
+      "contacts": {
+        "beast": [
+          [7, 4, 108],
+          [7, 4, 108],
+          [7, 4, 108]
+        ],
+        "human": [
+          [11, 10, 108]
+        ]
+      },
+      "target": "CLAWContactChestReceiver",
+      "firstWorld": "n01 / postLoadGame",
+      "deliveredInIntervals": [43, 66, 50, 68, 53],
+      "targetHitsLastSecond": [0, 2, 0, 2, 0],
+      "allNodesLastSecond": [11, 16, 11, 16, 11]
+    },
+    {
+      "case": "f10",
+      "run": "20261230-123106-fab34e",
+      "build": "RC4",
+      "profile": "Female AE5",
+      "outcome": "passed",
+      "checks": 419,
+      "exit": ["normal_close", 0],
+      "sex": "female",
+      "packages": 1,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 34,
+      "scenarioSha256": "74942f865d735ca4eb3b3125d97ae2c9a56ecaf1eff562bcbd72a6dfb3a63c6b",
+      "geometry": 65,
+      "shapes": 21,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 4,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "firstRunComplete",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.375,
+      "girth": 0.125,
+      "firstWorld": "n01 / postLoadGame",
+      "chestCoverage": {
+        "scope": "skin-coverage-only",
+        "distancesQualified": false,
+        "renderedEyes": false,
+        "inventories": 14,
+        "shapes": {
+          "body_CLAWChest": {
+            "vertices": 2166,
+            "completeVertices": 1682,
+            "triangles": 3850,
+            "completeTriangles": 2751,
+            "missingSlots": [
+              {
+                "index": 8,
+                "name": "NPC EarL [EarL]Bone01",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 9,
+                "name": "NPC Jaw [Jaw]",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 10,
+                "name": "NPC EarL [EarL]Bone02",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 15,
+                "name": "NPC EarR [EarR]Bone01",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 16,
+                "name": "NPC EarR [EarR]Bone02",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 17,
+                "name": "NPC L Breast P1",
+                "vertices": 243,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 18,
+                "name": "NPC R Breast P1",
+                "vertices": 241,
+                "inventoriesWithNode": 0
+              }
+            ]
+          },
+          "ChestBlend": {
+            "vertices": 1410,
+            "completeVertices": 1404,
+            "triangles": 820,
+            "completeTriangles": 808,
+            "missingSlots": [
+              {
+                "index": 5,
+                "name": "NPC Jaw [Jaw]",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 9,
+                "name": "NPC L Breast P1",
+                "vertices": 5,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 10,
+                "name": "NPC R Breast P1",
+                "vertices": 1,
+                "inventoriesWithNode": 0
+              }
+            ]
+          },
+          "fur_chest": {
+            "vertices": 492,
+            "completeVertices": 181,
+            "triangles": 328,
+            "completeTriangles": 120,
+            "missingSlots": [
+              {
+                "index": 1,
+                "name": "NPC Jaw [Jaw]",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 7,
+                "name": "NPC L Breast P1",
+                "vertices": 155,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 8,
+                "name": "NPC R Breast P1",
+                "vertices": 156,
+                "inventoriesWithNode": 0
+              }
+            ]
+          }
+        }
+      },
+      "poses": {
+        "human": [1, 0, 0.0, 119.5, 15.255, 33.56],
+        "forward": [2, 1, 0.0, 153.453, 43.844, 38.39],
+        "down": [3, 0, 23.663, 141.881, 51.013, 29.13],
+        "deep": [3, 0, -58.434, 127.9, 53.564, 13.84],
+        "feet": [3, 0, -74.084, 119.688, 52.432, 5.911],
+        "level": [3, 0, 0.0, 153.177, 46.238, 35.313],
+        "restored": [1, 0, 0.0, 119.5, 16.076, 33.343]
+      }
+    },
+    {
+      "case": "f11",
+      "run": "20261230-124248-f0c9d6",
+      "build": "RC4",
+      "profile": "Female AE5",
+      "outcome": "passed",
+      "checks": 419,
+      "exit": ["normal_close", 0],
+      "sex": "female",
+      "packages": 1,
+      "pluginOrder": 0,
+      "pins": 166,
+      "observations": 34,
+      "scenarioSha256": "09a75d3931571c67ec9d5cbb0a5b0489e6db2f201b2f86709431b66b59198e70",
+      "geometry": 65,
+      "shapes": 21,
+      "rig": {
+        "leases": 1,
+        "idleEntries": 1
+      },
+      "measurements": 4,
+      "humanMatches": 24,
+      "minHealth": 100.0,
+      "ini": "firstRunComplete",
+      "matchedBeforeRestore": true,
+      "ownMorph": 0.375,
+      "girth": 0.125,
+      "firstWorld": "n01 / postLoadGame",
+      "chestCoverage": {
+        "scope": "skin-coverage-only",
+        "distancesQualified": false,
+        "renderedEyes": false,
+        "inventories": 14,
+        "shapes": {
+          "body_CLAWChest": {
+            "vertices": 2166,
+            "completeVertices": 1682,
+            "triangles": 3850,
+            "completeTriangles": 2751,
+            "missingSlots": [
+              {
+                "index": 8,
+                "name": "NPC EarL [EarL]Bone01",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 9,
+                "name": "NPC Jaw [Jaw]",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 10,
+                "name": "NPC EarL [EarL]Bone02",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 15,
+                "name": "NPC EarR [EarR]Bone01",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 16,
+                "name": "NPC EarR [EarR]Bone02",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 17,
+                "name": "NPC L Breast P1",
+                "vertices": 243,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 18,
+                "name": "NPC R Breast P1",
+                "vertices": 241,
+                "inventoriesWithNode": 0
+              }
+            ]
+          },
+          "ChestBlend": {
+            "vertices": 1410,
+            "completeVertices": 1404,
+            "triangles": 820,
+            "completeTriangles": 808,
+            "missingSlots": [
+              {
+                "index": 5,
+                "name": "NPC Jaw [Jaw]",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 9,
+                "name": "NPC L Breast P1",
+                "vertices": 5,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 10,
+                "name": "NPC R Breast P1",
+                "vertices": 1,
+                "inventoriesWithNode": 0
+              }
+            ]
+          },
+          "fur_chest": {
+            "vertices": 492,
+            "completeVertices": 181,
+            "triangles": 328,
+            "completeTriangles": 120,
+            "missingSlots": [
+              {
+                "index": 1,
+                "name": "NPC Jaw [Jaw]",
+                "vertices": 0,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 7,
+                "name": "NPC L Breast P1",
+                "vertices": 155,
+                "inventoriesWithNode": 0
+              },
+              {
+                "index": 8,
+                "name": "NPC R Breast P1",
+                "vertices": 156,
+                "inventoriesWithNode": 0
+              }
+            ]
+          }
+        }
+      },
+      "chestAncestry": {
+        "query": [
+          "NPC Spine2 [Spn2]",
+          "CME Spine2 [Spn2]",
+          "Breast P1",
+          "NPC L PreBreast P1",
+          "NPC R PreBreast P1",
+          "NPC L Breast01 P1",
+          "NPC R Breast01 P1",
+          "Breast",
+          "NPC L Breast",
+          "NPC R Breast",
+          "Breast P2",
+          "Breast P3",
+          "NPC L Breast P1",
+          "NPC R Breast P1"
+        ],
+        "history": [
+          {
+            "first": "human meshes",
+            "firstFrame": 1261,
+            "count": 90,
+            "nodes": {
+              "NPC Spine2 [Spn2]": [
+                "0.0.0.0.0.1.0.0.0.0.0",
+                "CME Spine1 [Spn1]"
+              ],
+              "CME Spine2 [Spn2]": [
+                "0.0.0.0.0.1.0.0.0.0.0.0",
+                "NPC Spine2 [Spn2]"
+              ]
+            },
+            "last": "return-23",
+            "lastFrame": 8471
+          }
+        ],
+        "handle": 1048576,
+        "epoch": 2
+      },
+      "poses": {
+        "human": [1, 0, 0.0, 119.5, 15.2, 33.576],
+        "forward": [2, 1, 0.0, 153.437, 43.763, 38.619],
+        "down": [3, 0, 23.663, 142.819, 50.326, 30.091],
+        "deep": [3, 0, -58.434, 127.817, 53.163, 14.088],
+        "feet": [3, 0, -74.084, 121.241, 52.137, 6.279],
+        "level": [3, 0, 0.0, 151.941, 46.326, 34.655],
+        "restored": [1, 0, 0.0, 119.5, 15.947, 33.393]
+      }
+    }
+  ],
+  "packageOrders": [
+    [
+      "Skyrim Script Extender for VR (SKSEVR)",
+      "VR Address Library for SKSEVR",
+      "Skyrim VR ESL Support",
+      "Crash Logger",
+      "SkyUI - VR",
+      "Realm of Lorkhan - Freeform Alternate Start",
+      "RaceMenu 0.4.20.0 - VR resources",
+      "RacemenuVR",
+      "XP32 Maximum Skeleton Special Extended",
+      "Skyrim VR Tools",
+      "VRIK Player Avatar",
+      "Elegant Werewolf Replacer with Player Only and Randomized Options",
+      "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "CLAW",
+      "DevBench 1.43.0",
+      "VR Body",
+      "Skyrim Autotest VR",
+      "Geometry VR"
+    ],
+    [
+      "Skyrim Script Extender for VR (SKSEVR)",
+      "VR Address Library for SKSEVR",
+      "Skyrim VR ESL Support",
+      "Crash Logger",
+      "SkyUI - VR",
+      "Realm of Lorkhan - Freeform Alternate Start",
+      "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "RacemenuVR",
+      "XP32 Maximum Skeleton Special Extended",
+      "Skyrim VR Tools",
+      "VRIK Player Avatar",
+      "Elegant Werewolf Replacer with Player Only and Randomized Options",
+      "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "CLAW",
+      "DevBench 1.43.0",
+      "VR Body",
+      "Skyrim Autotest VR",
+      "Geometry VR"
+    ],
+    [
+      "Skyrim Script Extender for VR (SKSEVR)",
+      "VR Address Library for SKSEVR",
+      "Skyrim VR ESL Support",
+      "Crash Logger",
+      "SkyUI - VR",
+      "Realm of Lorkhan - Freeform Alternate Start",
+      "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "RacemenuVR",
+      "XP32 Maximum Skeleton Special Extended",
+      "Skyrim VR Tools",
+      "VRIK Player Avatar",
+      "Elegant Werewolf Replacer with Player Only and Randomized Options",
+      "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "CBPC - Physics with Collisions",
+      "CLAW",
+      "DevBench 1.43.0",
+      "VR Body",
+      "Contacts",
+      "Readback",
+      "Skyrim Autotest VR",
+      "Geometry VR"
+    ],
+    [
+      "Skyrim Script Extender for VR (SKSEVR)",
+      "VR Address Library for SKSEVR",
+      "Skyrim VR ESL Support",
+      "Crash Logger",
+      "SkyUI - VR",
+      "Realm of Lorkhan - Freeform Alternate Start",
+      "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "RacemenuVR",
+      "XP32 Maximum Skeleton Special Extended",
+      "Skyrim VR Tools",
+      "VRIK Player Avatar",
+      "Elegant Werewolf Replacer with Player Only and Randomized Options",
+      "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "CBPC - Physics with Collisions",
+      "CLAW",
+      "DevBench 1.43.0",
+      "VR Body",
+      "Contacts",
+      "Readback",
+      "Skyrim Autotest VR",
+      "Geometry VR",
+      "CBPC observer VR"
+    ],
+    [
+      "Skyrim Script Extender for VR (SKSEVR)",
+      "VR Address Library for SKSEVR",
+      "Skyrim VR ESL Support",
+      "Crash Logger",
+      "SkyUI - VR",
+      "Realm of Lorkhan - Freeform Alternate Start",
+      "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "RacemenuVR",
+      "XP32 Maximum Skeleton Special Extended",
+      "Skyrim VR Tools",
+      "VRIK Player Avatar",
+      "Elegant Werewolf Replacer with Player Only and Randomized Options",
+      "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "CBPC - Physics with Collisions",
+      "DevBench 1.43.0",
+      "Skyrim Autotest VR",
+      "Geometry VR"
+    ]
+  ],
+  "pluginOrders": [
+    [
+      "Skyrim.esm",
+      "Update.esm",
+      "Dawnguard.esm",
+      "HearthFires.esm",
+      "Dragonborn.esm",
+      "SkyrimVR.esm",
+      "XPMSE.esp",
+      "RaceMenu.esp",
+      "RaceMenuPlugin.esp",
+      "SkyUI_SE.esp",
+      "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+      "vrik.esp",
+      "CLAW.esp",
+      "CLAW - VR Body.esp"
+    ],
+    [
+      "Skyrim.esm",
+      "Update.esm",
+      "Dawnguard.esm",
+      "HearthFires.esm",
+      "Dragonborn.esm",
+      "SkyrimVR.esm",
+      "XPMSE.esp",
+      "RaceMenu.esp",
+      "RaceMenuPlugin.esp",
+      "SkyUI_SE.esp",
+      "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+      "vrik.esp",
+      "CLAW.esp",
+      "CLAW - VR Body.esp",
+      "CLAW - Physics.esp"
+    ],
+    [
+      "Skyrim.esm",
+      "Update.esm",
+      "Dawnguard.esm",
+      "HearthFires.esm",
+      "Dragonborn.esm",
+      "SkyrimVR.esm",
+      "XPMSE.esp",
+      "RaceMenu.esp",
+      "RaceMenuPlugin.esp",
+      "SkyUI_SE.esp",
+      "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+      "vrik.esp"
+    ]
+  ],
+  "result": {
+    "outcomes": {
+      "failed": 10,
+      "passed": 14,
+      "blocked": 1
+    },
+    "restored": 25,
+    "unchangedSaves": 25,
+    "closed": 25,
+    "physicalCheckPending": true,
+    "coverageOnly": ["f10", "f11"]
+  }
+}

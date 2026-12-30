@@ -189,7 +189,7 @@ def verify_load_events(transition, game):
             and 0 < events[0]['seq'] < events[1]['seq'], 'Unverified load events or process change')
 
 
-def verify_fixture(state, pin, sex, previous, reply, result):
+def verify_fixture_load(state, pin):
     """The first observation in the new process must still match the old human save."""
     transition = state['initialWorldTransition']
     intent = state['initialFixtureLoadIntent']
@@ -199,6 +199,10 @@ def verify_fixture(state, pin, sex, previous, reply, result):
             and transition['mode'] == 'fixture' and transition['completed']
             and transition['worldGeneration'] == state['ownedWorldGeneration'] == 1,
             'Unverified initial fixture')
+
+
+def verify_fixture(state, pin, sex, previous, reply, result):
+    verify_fixture_load(state, pin)
     human = contact_sample(sex, reply)
     require(human['ledger'] == previous and human['status'] in ((10,) if previous else (0, 2))
             and 0 < human['generation'] <= result['contacts']['beast'][0]['generation']
@@ -421,7 +425,9 @@ def verify_beast_view(steps, step):
 def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=False, view=None, reach_probe=None,
            beast_view=False,
            guard_player=False, himbo_armor=False, journal=False, move_hands=False, vanilla=False,
-           realm_spot=None, camera_samples=False, registration=False, morphbench=None):
+           realm_spot=None, camera_samples=False, registration=False, morphbench=None, chest_ancestry=False,
+           chest_coverage_only=False):
+    require(not chest_coverage_only or camera_samples == 'chest', 'Coverage requires a chest sweep')
     require(reach_probe is None or touch is not None, 'Missing reach plan')
     sex = report['playerProfile']['sex']
     run = Path(ag.read(managed)['run'])
@@ -436,7 +442,8 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     expected = scenario(sex, contacts=contact_count is not None, reload=reload,
                         fixture=fixture, touch=touch, sweep=sweep, view=view, beast_view=beast_view, guard_player=guard_player,
                         himbo_armor=himbo_armor, journal=journal, move_hands=move_hands, vanilla=vanilla,
-                        realm_spot=realm_spot, camera_samples=camera_samples, registration=registration)
+                        realm_spot=realm_spot, camera_samples=camera_samples, registration=registration,
+                        chest_ancestry=chest_ancestry)
     require(ag.read(run / 'scenario.json') == expected, 'Unexpected player test')
     manifest, = [p for p in (run / 'test-extensions').glob('*.json') if ag.read(p)['id'] == ag.EXTENSION]
     records = player_records(state, ag.extension_records(
@@ -483,7 +490,12 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
         result['camera'] = camera_readings(step, sample, sweep, camera_samples)
         if camera_samples == 'chest':
             from camera_skin import replay
-            result['chest'] = replay(morphbench, report, step, sample, result['camera'])
+            result['chestCoverage' if chest_coverage_only else 'chest'] = replay(
+                morphbench, report, step, sample, result['camera'], coverage_only=chest_coverage_only)
+            if chest_ancestry:
+                from camera_skin import ancestry
+                labels = ['human meshes', *holds, *(f'return-{i}' for i in range(RETURN_SAMPLES))]
+                result['chestAncestry'] = ancestry((name, sample(name)) for name in labels)
     require(result['sizesComplete'], 'Unobserved player mesh sizes')
     if himbo_armor:
         result['humanTopology'] = armor_topology(sample, report['installedProfile']['vfs_pins'])
@@ -537,8 +549,12 @@ def verify(managed, report, *, reload=False, fixture=None, touch=None, sweep=Fal
     if fixture is not None:
         marker = 0.0 if reload == 'preinstall' else INPUTS[sex][2]
         require(step('checkpoint input returned')['returned'] == marker, 'Wrong saved morph input')
-        previous = 0 if reload in ('before', 'preinstall') else contact_count
-        result['fixtureHuman'] = verify_fixture(state, fixture, sex, previous, step('reloaded human bank')['returned'], result)
+        if contact_count is None:
+            verify_fixture_load(state, fixture)
+            require(reload == 'preinstall' and result['rig']['leases'] == 1, 'Unexpected body-only load')
+        else:
+            previous = 0 if reload in ('before', 'preinstall') else contact_count
+            result['fixtureHuman'] = verify_fixture(state, fixture, sex, previous, step('reloaded human bank')['returned'], result)
     elif reload:
         world = state['ownedWorldGeneration']
         result['checkpoint'] = verify_reload(step, sex, contact_count, result, world, state, fresh=reload == 'before')
@@ -550,6 +566,8 @@ if __name__ == '__main__':
     parser.add_argument('managed', type=Path)
     parser.add_argument('reference', type=Path)
     parser.add_argument('--morphbench-root', type=Path, help='Installed MorphBench root for --camera-chest')
+    parser.add_argument('--chest-coverage-only', action='store_true',
+                        help='Report supported skin vertices and triangles without qualifying camera distances')
     reload_option(parser)
     args = parser.parse_args()
     print(json.dumps(verify(args.managed, ag.read(args.reference), reload=args.reload,
@@ -557,5 +575,6 @@ if __name__ == '__main__':
                             view=args.expect_view, beast_view=args.beast_view, guard_player=args.guard_player, himbo_armor=args.himbo_armor,
                             journal=args.journal, move_hands=args.move_hands, vanilla=args.vanilla,
                             realm_spot=args.realm_spot, camera_samples=args.camera_samples, registration=args.registration,
-                            morphbench=args.morphbench_root),
+                            morphbench=args.morphbench_root, chest_ancestry=args.chest_ancestry,
+                            chest_coverage_only=args.chest_coverage_only),
                      indent=2, allow_nan=False))

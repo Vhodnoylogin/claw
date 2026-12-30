@@ -238,6 +238,74 @@ class ActiveViewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 saved_calibration(bad, human)
 
+    def test_preinstall_sweep_with_body_alone_requires_no_reader_or_contact_calls(self):
+        from player_scene import scenario
+        pin = dict(saveStem='nord', essSha256='a'*64, skseSha256='b'*64)
+        opts = dict(fixture=pin, reload='preinstall', vanilla=True, sweep=True, camera_samples='chest',
+                    guard_player=True, beast_view=True)
+        case = scenario('female', **opts)
+        names = {s['name'] for s in case['steps']}
+        self.assertTrue({'reloaded status', 'checkpoint input returned', 'camera after feet-10'} <= names)
+        self.assertFalse(any(s['args'].get('script') == 'CLAWContactReadback' for s in case['steps']))
+        self.assertNotIn('select female Nord', names)
+        for invalid in (dict(reload='after'), dict(contacts=True, reload='before'), dict(registration=True)):
+            with self.assertRaises(ValueError):
+                scenario('female', **(opts | invalid))
+
+    def test_p1_diagnostic_extends_only_exact_node_queries(self):
+        from player_scene import P1_CONTEXT, P1_NODES, scenario
+        opts = dict(sweep=True, camera_samples='chest')
+        original = scenario('female', **opts)['steps']
+        extended = scenario('female', **opts, chest_ancestry=True)['steps']
+        inventories = 0
+        for before, after in zip(original, extended, strict=True):
+            selection = after['args'].get('request', {}).get('selection', {})
+            if 'nodes' in selection:
+                inventories += 1
+                self.assertEqual(len(set(selection['nodes'])), len(selection['nodes']))
+                self.assertLessEqual(len(selection['nodes']), 32)
+                self.assertTrue(set(P1_NODES + P1_CONTEXT) <= set(selection['nodes']))
+                prior = before['args']['request']['selection']['nodes']
+                self.assertTrue(set(prior) <= set(selection['nodes']))
+                selection['nodes'] = prior
+            self.assertEqual(before, after)
+        self.assertEqual(inventories, 90)
+        with self.assertRaises(ValueError):
+            scenario('male', **opts, chest_ancestry=True)
+        with self.assertRaises(ValueError):
+            scenario('female', chest_ancestry=True)
+
+    def test_missing_weighted_slot_excludes_every_incident_triangle(self):
+        from types import SimpleNamespace
+        from camera_skin import coverage
+        palette = ['neck', 'unused', 'P1']
+        weights = {'neck': {0: 1, 1: 1, 2: 1, 3: .999}, 'unused': {}, 'P1': {3: .001}}
+        shape = SimpleNamespace(vertex_count=4, tris=[[0, 1, 2], [1, 2, 3]],
+                                bone=lambda key: SimpleNamespace(weights=weights[key]))
+        result = coverage(shape, palette, [1, 2], [{'neck'}, {'neck', 'P1'}])
+        self.assertEqual((result['completeVertices'], result['completeTriangles']), (3, 1))
+        self.assertEqual(result['missingSlots'][1], dict(index=2, name='P1', vertices=1, inventoriesWithNode=1))
+        self.assertEqual(coverage(shape, palette, [1], [{'neck'}])['completeTriangles'], 2)
+
+    def test_ancestry_tracks_paths_and_rejects_mixed_inventories(self):
+        from camera_skin import ancestry
+        data = sample()[2]['result']
+        world = dict(translation=[0, 0, 0], scale=1, rotation=[[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+        node = dict(name='NPC Spine2 [Spn2]', path='0.1', parent=None, world=world)
+        data['geometry']['nodes'] = [node]
+        next_frame = deepcopy(data)
+        next_frame['producerFrame'] += 1
+        next_frame['geometry']['nodes'][0]['path'] = '0.2'
+        rows = [('first', data), ('second', next_frame)]
+        self.assertEqual([r['count'] for r in ancestry(rows)['history']], [1, 1])
+        for change in (dict(lifecycleEpoch=4), dict(actor=dict(form=20, runtimeHandle=31)),
+                       dict(truncated=True), dict(producerFrame=data['producerFrame'])):
+            with self.assertRaises(ValueError):
+                ancestry([rows[0], ('second', next_frame | change)])
+        next_frame['geometry']['nodes'].append(node)
+        with self.assertRaises(ValueError):
+            ancestry(rows)
+
     def test_journal_requires_a_fresh_write_inside_the_observed_interval(self):
         import os
         from pathlib import Path

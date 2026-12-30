@@ -218,6 +218,19 @@ heading. The vertical component uses world Z. The unsigned distance
 covers the three selected chest surfaces. It cannot establish visibility
 or clearance at either eye.
 
+For a female chest sweep, add `--chest-ancestry` to both scripts to
+include the P1 chain and nearby branches before, during and after the
+transformation. The 32 exact names fit one Geometry inventory. Compare
+the same actor, handle, epoch, perspective, paths and parents throughout.
+
+If a required weighted bone is unavailable, the normal replay rejects the
+pose. For diagnosis only, pass `--chest-coverage-only` to `player_run.py`.
+It validates both CPU streams against the NIF, counts vertices with every
+positive influence present and counts faces with three supported corners.
+It reports the original unresolved slots independently of later inventory
+matches. It emits no distances. Never fill the gaps with a cached palette,
+rest pose or redistributed weights.
+
 With Contacts, also run `--journal-stress` and `--reload after` separately.
 Use `--contacts --registration` on the scene generator and `--registration`
 on the matching Contacts verifier input to read the first twelve samples.
@@ -246,10 +259,13 @@ To test first installation on an existing female Nord, use two processes.
    absence in `preinstall_nord.ABSENT`. Verify the source with
    `preinstall_nord.py managed.json female` and save its JSON as the pin.
 2. Copy only the verified ESS/SKSE pair to `fixture_dir`. Install CLAW,
-   VR Body and Contacts. Pass `--contacts` to the scene generator and
-   `--vanilla --guard-player --reload preinstall --fixture pin.json` to
-   both the generator and verifier. Verify the initial load, race, sex,
-   empty contact bank and unseeded input before the transformation.
+   VR Body and the chosen dependencies. Pass `--vanilla --guard-player
+   --reload preinstall --fixture pin.json` to both the generator and
+   verifier. Verify the initial load, race, sex and unseeded input.
+   For Body alone use `--beast-view --sweep --camera-chest` with the
+   replay inputs above. For Contacts install its overlay, add
+   `--contacts` to the scene generator and check that the initial bank
+   is empty. Never add the test reader to the Body-only profile.
 
 The VRIK welcome dialog can block fixture startup on Autotest 0.6.4.
 Keep the blocked attempt separate. For a returning-player test, use a
