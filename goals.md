@@ -83,8 +83,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "dev/vr-floor-reach a33c4e0 lifecycle-016.json"
     },
     {
       "id": "CLAW-008",
@@ -94,8 +95,10 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "dev/vr-floor-reach f4fb940 interaction-016.json",
+      "scope": "Chest receiver with near and far controls. Reactivation after a second cast remains unverified due to combat."
     },
     {
       "id": "CLAW-009",
@@ -105,8 +108,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "dev/vr-floor-reach f4fb940 interaction-016.json"
     },
     {
       "id": "CLAW-010",
@@ -116,8 +120,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "dev/vr-floor-reach a33c4e0 lifecycle-016.json"
     },
     {
       "id": "CLAW-011",
