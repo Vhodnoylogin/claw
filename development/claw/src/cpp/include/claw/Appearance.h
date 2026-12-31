@@ -38,7 +38,8 @@ public:
     void forget(RE::FormID id);
     void restore(RE::Actor* actor);
     void retryPendingRollbacks();
-    void captureHuman(RE::Actor* actor);
+    void observeBeastTint(RE::Actor* actor, std::uint64_t revision);
+    void captureHuman(RE::Actor* actor, std::uint64_t revision);
     void setLibrary(CoatLibrary library, std::filesystem::path dataRoot);
     void setPolicy(std::string_view xml);
     void unavailablePolicy(std::string reason);
@@ -115,6 +116,8 @@ private:
         RE::FormID base{};
         std::uint32_t sex{};
         Colours colours;
+        std::optional<RGB> beastTint;
+        std::uint64_t tintRevision{};
         RE::NiPointer<RE::NiAVObject> root; // Retain generation identity; prevents recycled-root pointer aliases.
         RE::NiPointer<RE::BSGeometry> attemptedEar; // Optional same-root route may appear or change after an attempt.
         RE::NiPointer<RE::BSGeometry> attemptedChest;
@@ -652,7 +655,17 @@ template<class Keep> void Runtime::retainIf(Keep&& keep) {
         else { unbind(it->second); rejectedRecords_.insert(it->first); it = entries_.erase(it); }
     }
 }
-inline void Runtime::captureHuman(RE::Actor* actor) {
+inline void Runtime::observeBeastTint(RE::Actor* actor, std::uint64_t revision) {
+    auto* entry = entryFor(actor);
+    if (!entry || !entry->colours.hasSkin) return;
+    auto* base = actor->GetActorBase();
+    auto* face = base->GetRootFaceNPC();
+    const auto& tint = (face ? face : base)->bodyTintColor;
+    entry->beastTint = RGB{tint.red / 255.F, tint.green / 255.F, tint.blue / 255.F};
+    entry->tintRevision = revision;
+}
+
+inline void Runtime::captureHuman(RE::Actor* actor, std::uint64_t revision) {
     if (!actor || !actor->GetActorBase()) return;
     auto* base = actor->GetActorBase();
     auto* face = base->GetRootFaceNPC();
@@ -682,6 +695,11 @@ inline void Runtime::captureHuman(RE::Actor* actor) {
     if (rendered && !ambiguous) { colours.hair = *rendered; colours.hasHair = true; colours.renderedHair = true; }
     auto* target = entryFor(actor); if (!target) return;
     auto& entry = *target;
+    // VR can leave the beast tint on the player base after reversion.
+    // Keep the human sample only while that exact value persists, until an edit.
+    if (entry.beastTint && entry.tintRevision == revision && colours.skin == *entry.beastTint)
+        colours.skin = entry.colours.skin;
+    else entry.beastTint.reset();
     if (entry.colours != colours) unbind(entry);
     entry.base = base->formID; entry.sex = static_cast<std::uint32_t>(base->GetSex()); entry.colours = colours;
     entry.handle = actor->GetHandle(); entry.loaded = false;

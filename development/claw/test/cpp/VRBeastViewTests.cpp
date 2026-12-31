@@ -39,11 +39,15 @@ void repeatAndPause() {
         assert(view.update(api, true) == unchanged && api.writes.empty());
         assert(view.update(api, false) == applied);
         assert(api.values.at("bodySize") == 1.10 && api.values.at("lockHeightToBody") == 0);
-        assert(api.values.at("headInFrontDistance") == 12 && api.values.at("headAboveDistance") == 23);
+        assert(api.values.at("headInFrontDistance") == 6 && api.values.at("headAboveDistance") == 23);
         for (int n = 0; n < 300; ++n) assert(view.update(api, false) == unchanged);
         assert(api.writes.size() == 3);
         assert(view.update(api, true) == restored && api.values == human);
         assert(api.writes[3] == "headAboveDistance");
+        assert(view.update(api, false, 128) == applied);
+        assert(view.update(api, false, 68) == unchanged && api.values["headInFrontDistance"] == 2);
+        assert(view.update(api, false, 128) == unchanged && api.values["headInFrontDistance"] == 6);
+        assert(view.update(api, true) == restored && api.values == human);
         assert(view.update(api, true) == unchanged);
         assert(view.update(api, false) == applied);
         assert(view.restore(api) == restored && api.values == human);

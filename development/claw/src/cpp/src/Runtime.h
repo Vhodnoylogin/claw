@@ -13,7 +13,7 @@ struct World {
     const SKSE::TaskInterface* tasks{};
     bool vr{};
     std::atomic<bool> enabled{};
-    std::atomic<std::uint64_t> epoch{};
+    std::atomic<std::uint64_t> epoch{}, appearanceRevision{};
 };
 const World& currentWorld() noexcept;
 
