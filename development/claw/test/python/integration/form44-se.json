@@ -1,0 +1,167 @@
+{
+  "build": "SE 1.7.104, motion dev.1 with ESPs from 8077877, feature test only. Existing dependency installations reused.",
+  "tools": {
+    "Wrye Bash Python 315": "c2be70be3ab5a312ec544f35a2f7cc993281362ec820663e36d2daca86ee3802",
+    "Autotest": "0.7.0",
+    "Bridge": "2.7.0",
+    "DevBench": "1.44.0"
+  },
+  "Wrye Bash": {
+    "old": [
+      39,
+      39
+    ],
+    "warningsBefore": 2,
+    "new": [
+      44,
+      44
+    ],
+    "warningsAfter": 0
+  },
+  "pluginSHA256": {
+    "CLAW.esp": "981212fe50388ab466da3ff2e5c4ff85fe806d1c282a90776a247457dbbd1597",
+    "CLAW - OBody Integration.esp": "35bec30d45f934c32457af11931a8f01fc0755d66aac9b029195b6110ac94a72"
+  },
+  "options": [
+    "0.0.0",
+    "1.0.0",
+    "2.0.1",
+    "3.0.0",
+    "4.0.1",
+    "4.1.1"
+  ],
+  "installedFiles": 40,
+  "dependencies": {
+    "OBody NG": [
+      "5.2.2.0",
+      "78f7b99fbfee92316e50e82c255132575a7df9b005d0de0ae8458659917c3bca"
+    ],
+    "RaceMenu NG": [
+      "0.5.0.0",
+      "d87e37df752a545ae356ab59a6d188e5f6f6314bb8a87c9d195e8f9b2e1d500e"
+    ],
+    "XP32 Maximum Skeleton Special Extended": [
+      "f5.07",
+      "649032b2dd5746715b00de83066b37904afd70abca7ddc379eaf4e7c1faf26ea"
+    ],
+    "Faster HDT-SMP": [
+      "4.1.1.0",
+      "fae3659452e6df66ad7ede0a53d39832ac5636d62e0abcf8e01bd6a607dc5094"
+    ],
+    "Elegant Werewolf Replacer": [
+      "2.1.0.0",
+      "622c7be3d10d4158e84e41ce0eb41941469879800e9a5effbe186aaddb305fcc"
+    ],
+    "Elegant Werewolf Player Only Addon - Randomized": [
+      "2.1.0.0",
+      "0cec26f8b14a1a91aa8ffc0e14ca80989deda1f5a7d2386d11451af5cf52b0a8"
+    ],
+    "SKSE Menu Framework": [
+      "3.18",
+      "282a954bc52e376d7821ad615ab9ae99f0142d9aeba796c673725f86312524e5"
+    ]
+  },
+  "runs": [
+    {
+      "id": "20261231-034801-a3e077",
+      "result": "blocked",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0xC0000005",
+      "case": "legacy model data + integration"
+    },
+    {
+      "id": "20261231-034952-561f25",
+      "result": "blocked",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0xC0000005",
+      "case": "legacy model data + integration"
+    },
+    {
+      "id": "20261231-035622-b49cc6",
+      "result": "failed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0xC0000005",
+      "case": "legacy model data, integration disabled"
+    },
+    {
+      "id": "20261231-040324-186ff8",
+      "result": "blocked",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0x00000001",
+      "case": "legacy model data, integration disabled, CrashLogger 1.27 SkyrimSE+0ECB0B4"
+    },
+    {
+      "id": "20261231-041110-896b67",
+      "result": "failed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0xC0000005",
+      "case": "no framework"
+    },
+    {
+      "id": "20261231-041515-376ee5",
+      "result": "failed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0x00000001",
+      "case": "no framework, CrashLogger 1.27 SkyrimSE+1012512"
+    },
+    {
+      "id": "20261231-041707-e24f89",
+      "result": "passed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0x00000000",
+      "case": "base 1080p",
+      "steps": 83
+    },
+    {
+      "id": "20261231-041933-a73c02",
+      "result": "failed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0xC0000005",
+      "case": "no framework 720p"
+    },
+    {
+      "id": "20261231-042012-62608f",
+      "result": "failed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0xC0000005",
+      "case": "cell startup obody_skse_menu_framework_failure"
+    },
+    {
+      "id": "20261231-042103-94b0c1",
+      "result": "passed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0x00000000",
+      "case": "both 720p",
+      "steps": 85,
+      "quest": "CLAWOBodySourceHostQuest",
+      "running": true
+    },
+    {
+      "id": "20261231-042231-462805",
+      "result": "passed",
+      "restored": true,
+      "saves": "unchanged",
+      "exitCode": "0x00000000",
+      "case": "both 1080p",
+      "steps": 85,
+      "quest": "CLAWOBodySourceHostQuest",
+      "running": true
+    }
+  ],
+  "rejectedArchive": "cba46b471cabd19fccfa323d6b57ff2f4952a5023686bc684cb79b23e1390696",
+  "archive": "97e740c9cecd0252371908899873e52debb5a2841b06cb0edc82bdeee44aa851",
+  "base": "38 files, same options except 3.0.0. No OBody NG or framework.",
+  "control": "20261231-040155-3d2c2f passed with legacy motion dev.1, form 39.",
+  "scope": "Disposable pinned QASmoke save, female 3BA, transformation, FSMP samples and four turns, timer expiry and human return. No NPC preset assignment claim. No VR runtime test.",
+  "finding": "Stale MO2T and MO3T (156 bytes each) removed from ARMA 000CDD87. No other subrecord changed. Original failed during CLAW load with TESObjectARMA on stack. Subsequent missing framework runs reached a different fault or OBody modal. Renderer stack does not establish causation."
+}
