@@ -51,12 +51,15 @@ public:
             api.getSettingDouble("recalibrateMode") == 0;
         if (active_) {
             if (free && read(api) == applied_) {
-                const double next = frontDistance(original_[1], height);
-                if (next == applied_[1]) return Result::unchanged;
-                api.setSettingDouble(keys[1], next);
-                if (api.getSettingDouble(keys[1]) != next) return relinquish(api);
-                applied_[1] = next;
-                changed_[1] = next != original_[1];
+                const auto next = fit(original_, height);
+                for (std::size_t i : {1U, 2U}) {
+                    if (next[i] == applied_[i]) continue;
+                    if (api.getSettingDouble(keys[i]) != applied_[i]) return relinquish(api);
+                    api.setSettingDouble(keys[i], next[i]);
+                    if (api.getSettingDouble(keys[i]) != next[i]) return relinquish(api);
+                    applied_[i] = next[i];
+                    changed_[i] = next[i] != original_[i];
+                }
                 return Result::unchanged;
             }
             return relinquish(api);
@@ -73,7 +76,7 @@ public:
         }
         // Adjust the body relative to the tracked camera, never headset height.
         // Neither playerHeight nor vrScale may be used as transient settings.
-        applied_ = {std::min(2.0, size * 1.10), frontDistance(front, height), std::max(23.0, above), heightLock};
+        applied_ = fit(original_, height);
         active_ = true;
         for (std::size_t i = 0; i < keys.size(); ++i) {
             if (applied_[i] == original_[i]) continue;
@@ -124,17 +127,23 @@ public:
     }
 
 private:
-    static double frontDistance(double front, double height) {
-        // Preserve extended custom clearance. Quantize to avoid tracking noise.
-        if (front > 12) return front;
-        const double drop = height > 0 ? std::clamp((128.0 - height) / 60.0, 0.0, 1.0) : 0;
-        return std::max(2.0, front - 4.0 - std::round(drop * 16) / 4);
-    }
     static constexpr std::array keys{"bodySize", "headInFrontDistance", "headAboveDistance", "lockHeightToBody"};
     using Values = std::array<double, keys.size()>;
     Values original_{}, applied_{};
     std::array<bool, keys.size()> changed_{};
     bool active_{}, declined_{};
+
+    static Values fit(Values original, double height) {
+        auto [size, front, above, heightLock] = original;
+        // Higher vertical separation pushes the torso backwards as the
+        // neck rotates. Blend the two measured fits over the tracked descent.
+        const double drop = height > 0 ? std::clamp((128.0 - height) / 60.0, 0.0, 1.0) : 0;
+        if (front <= 12 && above <= 23) {
+            front = std::max(2.0, front - 4.0 - std::round(drop * 16) / 4);
+            above = 23.0 - std::round(drop * 32) / 2;
+        } else above = std::max(23.0, above);
+        return {std::min(2.0, size * 1.10), front, above, heightLock};
+    }
 
     template<class Provider>
     static Values read(Provider& api) {

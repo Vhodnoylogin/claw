@@ -45,7 +45,8 @@ void repeatAndPause() {
         assert(view.update(api, true) == restored && api.values == human);
         assert(api.writes[3] == "headAboveDistance");
         assert(view.update(api, false, 128) == applied);
-        assert(view.update(api, false, 68) == unchanged && api.values["headInFrontDistance"] == 2);
+        assert(view.update(api, false, 98) == unchanged && api.values["headAboveDistance"] == 15);
+        assert(view.update(api, false, 68) == unchanged && api.values["headInFrontDistance"] == 2 && api.values["headAboveDistance"] == 7);
         assert(view.update(api, false, 128) == unchanged && api.values["headInFrontDistance"] == 6);
         assert(view.update(api, true) == restored && api.values == human);
         assert(view.update(api, true) == unchanged);
