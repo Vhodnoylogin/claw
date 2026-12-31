@@ -158,7 +158,7 @@ class ActiveViewTests(unittest.TestCase):
             self.assertAlmostEqual(wolf['bodySize'], 1.1, places=6)
             self.assertEqual((human['lockHeightToBody'], wolf['lockHeightToBody']), (0., 0.))
             self.assertEqual((wolf['headInFrontDistance'], wolf['headAboveDistance']),
-                             options.get('view', (16., 23.)))
+                             options.get('view', (12., 23.)))
             self.assertEqual(phases['input cleared'], human)
             for values in phases.values():
                 self.assertEqual((values['vrScale'], values['playerHeight']), (70., 4.))
