@@ -195,7 +195,7 @@ public:
                 const auto revision = initialWorld.revision();
                 const bool main = event->menuName == "Main Menu";
                 if (event->menuName == "RaceSex Menu") {
-                    if (!event->opening) initialWorld.characterCreated();
+                    if (!event->opening) { ++session.appearanceRevision; initialWorld.characterCreated(); }
                 } else if (main && event->opening && initialWorld.returnToMain(session.enabled.load())) {
                     session.enabled = false;
                     ++session.epoch;

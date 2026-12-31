@@ -347,7 +347,12 @@ public:
             fp->objects[k].partClone || fp->bufferedObjects[k].partClone || !intact(p)) {
             release(); return;
         }
-        if (vrik) reportView(playerView.update(*vrik, suspend || p->IsDead() || p->IsOnMount()));
+        if (vrik) {
+            const auto* camera = RE::PlayerCamera::GetSingleton();
+            const auto height = camera && camera->cameraRoot ?
+                camera->cameraRoot->world.translate.z - p->GetPositionZ() : 0.F;
+            reportView(playerView.update(*vrik, suspend || p->IsDead() || p->IsOnMount(), height));
+        }
         stance(p);
     }
     void refresh(RE::PlayerCharacter* p, bool wolf, bool female, const TargetModelSample* target,

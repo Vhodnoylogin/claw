@@ -505,7 +505,8 @@ void refreshActor(RE::Actor* actor, bool force) {
     if (beast) state->beastWeight = observedWeight;
     else if (human) { state->humanWeight = observedWeight; state->observedHuman = true; revokeSourceBootstrap(*state); }
     if (!actor->Is3DLoaded() || !actor->Get3D(false)) { actors().coats.restore(actor); state->status = Status::unloaded; state->dirty = true; return; }
-    if (human && !bindingMismatch) actors().coats.captureHuman(actor);
+    if (beast && currentWorld().vr && actor->IsPlayerRef()) actors().coats.observeBeastTint(actor, currentWorld().appearanceRevision.load());
+    if (human && !bindingMismatch) actors().coats.captureHuman(actor, currentWorld().appearanceRevision.load());
     if (!beast || state->suppressed || bindingMismatch) actors().coats.restore(actor);
     if (!morphs) { logError(*state, "SKEE BodyMorph API is unavailable", Status::providerUnavailable); return; }
     // Human coefficients already include the provider's weight interpolation.

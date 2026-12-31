@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 
 namespace claw::vr {
@@ -40,7 +41,7 @@ public:
     enum class Result { unchanged, applied, restored, unavailable, relinquished, restoreFailed };
 
     template<class Provider>
-    Result update(Provider& api, bool suspend) {
+    Result update(Provider& api, bool suspend, double height = 0) {
         if (declined_ || suspend) return restore(api);
         const bool free = api.getSettingDouble("lockHmdToBody") == 0 &&
             api.getSettingDouble("lockPosition") == 0 &&
@@ -49,7 +50,15 @@ public:
             api.getSettingDouble("enableHead") == 1 &&
             api.getSettingDouble("recalibrateMode") == 0;
         if (active_) {
-            if (free && read(api) == applied_) return Result::unchanged;
+            if (free && read(api) == applied_) {
+                const double next = frontDistance(original_[1], height);
+                if (next == applied_[1]) return Result::unchanged;
+                api.setSettingDouble(keys[1], next);
+                if (api.getSettingDouble(keys[1]) != next) return relinquish(api);
+                applied_[1] = next;
+                changed_[1] = next != original_[1];
+                return Result::unchanged;
+            }
             return relinquish(api);
         }
 
@@ -62,10 +71,9 @@ public:
             declined_ = true;
             return Result::unavailable;
         }
-        // The 12/23 fit is a floor, not an instruction to bring a deliberately
-        // more distant body closer. Keep tracking height independent of the shoulders.
+        // Adjust the body relative to the tracked camera, never headset height.
         // Neither playerHeight nor vrScale may be used as transient settings.
-        applied_ = {std::min(2.0, size * 1.10), std::max(12.0, front), std::max(23.0, above), heightLock};
+        applied_ = {std::min(2.0, size * 1.10), frontDistance(front, height), std::max(23.0, above), heightLock};
         active_ = true;
         for (std::size_t i = 0; i < keys.size(); ++i) {
             if (applied_[i] == original_[i]) continue;
@@ -116,6 +124,12 @@ public:
     }
 
 private:
+    static double frontDistance(double front, double height) {
+        // Preserve extended custom clearance. Quantize to avoid tracking noise.
+        if (front > 12) return front;
+        const double drop = height > 0 ? std::clamp((128.0 - height) / 60.0, 0.0, 1.0) : 0;
+        return std::max(2.0, front - 4.0 - std::round(drop * 16) / 4);
+    }
     static constexpr std::array keys{"bodySize", "headInFrontDistance", "headAboveDistance", "lockHeightToBody"};
     using Values = std::array<double, keys.size()>;
     Values original_{}, applied_{};
