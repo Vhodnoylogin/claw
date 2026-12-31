@@ -52,7 +52,7 @@ def callback_batches(samples):
         previous, end, seen = events, cb['windowEndNs'], serial
 
 
-def held_batches(samples, labels, duration_ns, *, transitions=()):
+def held_batches(samples, labels, duration_ns, *, transitions=(), checkpoints=()):
     """Test a fixed suffix after each commanded far / held move, including final release.
 
     A cumulative sample also contains transitions since the previous read.
@@ -61,7 +61,13 @@ def held_batches(samples, labels, duration_ns, *, transitions=()):
     rows = list(samples)
     expected = ([name for pair in zip(transitions, labels, strict=True) for name in pair]
                 if transitions else list(labels))
-    if len(rows) < 2 or duration_ns <= 0 or [label for label, _, _ in rows[1:]] != expected:
+    # Inter-cycle checks preserve coverage over a long wait. Validate them
+    # just like holds, but exclude them from the scored poses.
+    names = [row[0] for row in rows[1:]]
+    if (len(rows) < 2 or duration_ns <= 0 or (transitions and checkpoints)
+            or set(checkpoints).intersection(expected)
+            or [label for label in names if label in checkpoints] != list(checkpoints)
+            or [label for label in names if label not in checkpoints] != expected):
         raise ValueError('Missing or reordered controls')
     batches = list(callback_batches(rows))
     _, subject, _ = rows[0]
@@ -70,6 +76,8 @@ def held_batches(samples, labels, duration_ns, *, transitions=()):
     stride = 2 if transitions else 1
     for i in range(stride, len(rows), stride):
         label, request, data = rows[i]
+        if label in checkpoints:
+            continue
         previous = rows[i - 1][2]['cbpc']['windowEndNs']
         end = data['cbpc']['windowEndNs']
         if request['targetFormId'] != subject['targetFormId'] or end - previous < duration_ns:

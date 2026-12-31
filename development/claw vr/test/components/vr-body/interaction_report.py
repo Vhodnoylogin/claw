@@ -40,13 +40,17 @@ def analyze(folder, mode):
         if mode == "reactivate":
             labels = [f"{cycle} {label}" for cycle in range(2) for label in labels]
         hits = []
-        for label, total, events in held_batches(samples, labels, 1_000_000_000):
+        checkpoints = [step["name"] for step in spec["steps"] if step["name"].startswith("checkpoint ")]
+        for label, total, events in held_batches(samples, labels, 1_000_000_000, checkpoints=checkpoints):
             nodes = [e["stringArg"] for e in events]
             hits.append(dict(label=label, fresh=total, held=nodes, chest=nodes.count("CLAWContactChestReceiver")))
         result["holds"] = hits
         result["chestControlPassed"] = all((h["chest"] > 0) == (i % 5 in (1, 3))
                                              for i, h in enumerate(hits))
         result["windowSequences"] = [v["cbpc"]["sequence"] for _, _, v in samples]
+        if checkpoints:
+            result["checkpoints"] = {label: row["cbpc"]["sequence"]
+                                     for label, _, row in samples if label in checkpoints}
     else:
         target = reads["place"]["formId"]
         for i in range(9):

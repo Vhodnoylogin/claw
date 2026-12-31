@@ -119,7 +119,7 @@ class ContactWindowTests(unittest.TestCase):
     kind = 'CBPCPlayerCollisionWithFemaleEvent'
 
     def test_self_contacts_require_complete_overlapping_windows(self):
-        from probe_windows import callback_batches
+        from probe_windows import callback_batches, held_batches
 
         def sample(n, subject=20, **changes):
             first = max(0, n - 128)
@@ -136,6 +136,16 @@ class ContactWindowTests(unittest.TestCase):
         batches = list(callback_batches(map(sample, cases)))
         self.assertEqual([len(rows) for _, rows in batches], [0, 38, 47, 48, 0, 79, 127])
         self.assertEqual([e['sequence'] for _, rows in batches for e in rows], list(range(1, 340)))
+        checkpoints = ["85", "133", "133", "212"]
+        scored = list(held_batches(map(sample, cases), ["38", "339"], 20, checkpoints=checkpoints))
+        self.assertEqual([(name, count, len(held)) for name, count, held in scored],
+                         [("38", 38, 20), ("339", 127, 20)])
+        with self.assertRaises(ValueError):
+            list(held_batches(map(sample, cases), ["38", "339"], 20, checkpoints=checkpoints[1:]))
+        with self.assertRaises(ValueError):
+            list(held_batches(map(sample, [0, 38, 166, 200]), ["38", "200"], 20, checkpoints=["166"]))
+        with self.assertRaises(ValueError):
+            list(held_batches(map(sample, [0, 38, 165, 180]), ["38", "180"], 20, checkpoints=["165"]))
         corrupted = sample(133)
         corrupted[2]['cbpc']['events'][0]['stringArg'] = 'Changed'
         gap = sample(133)

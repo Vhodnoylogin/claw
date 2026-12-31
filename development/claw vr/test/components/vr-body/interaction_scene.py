@@ -1,4 +1,4 @@
-"""Separate HIGGS / PLANCK and player CBPC trials under Autotest 0.7.0."""
+"""Separate HIGGS / PLANCK and player CBPC trials under Skyrim Autotest."""
 import copy
 import json
 from pathlib import Path
@@ -15,6 +15,10 @@ def scenario(mode):
         holds = scenario("cbpc")["steps"][29:-16]
         assert holds[0]["name"] == "arm" and holds[-1]["name"] == "hold 4"
         out = []
+
+        def checkpoint(name):
+            out.append(dict(copy.deepcopy(holds[0]), name="checkpoint " + name))
+
         for step in spec["steps"]:
             if step["name"].endswith("active-vanilla-werewolf-timer"):
                 index = step["name"][0]
@@ -23,8 +27,20 @@ def scenario(mode):
                         continue
                     out.append(dict(copy.deepcopy(row), name=index + " " + row["name"]))
             if step["name"] == "1 wolf settled":
+                # During the long second cast keep consecutive ring buffers
+                # overlapping. Never score transition callbacks as a hold.
+                for tick in range(360, 372):
+                    gate = copy.deepcopy(step)
+                    gate["name"] = f"second cast time {tick}"
+                    gate["assert"][-1]["min"] = tick / 1000
+                    out.append(gate)
+                    checkpoint(str(tick))
                 step["assert"][-1]["min"] = .372
             out.append(step)
+            if step["name"] in ("0 advance-only-disposable-wolf-expiry", "0 human return",
+                                "0 returned end", "0 timer ended", "1 wolf", "1 wolf settled",
+                                "1 inventory", "1 wolfidle sample 4", "1 human return", "1 returned end"):
+                checkpoint(step["name"])
         return dict(spec, name="CBPC reactivation", steps=out)
     if mode not in ("npc", "cbpc"):
         raise ValueError(mode)
