@@ -1,0 +1,353 @@
+{
+  "scope": "Excluded startup diagnostic. No beast form, scripted scene, game API version or idle state measured. Do not count as an OStim coexistence pass.",
+  "run": "20261231-142901-b16118",
+  "game": "1.4.15.0",
+  "edition": "VR",
+  "candidate": "0.16.0 RC1",
+  "profile": {
+    "modsHighestPriorityFirst": [
+      "CLAW 016 ost VR Extra Output",
+      "CLAW 016 ost VR Body",
+      "CLAW 016 ost VR Core",
+      "CLAW 016 ost VR Extra VR",
+      "CLAW 016 ost VR Extra Standalone",
+      "CLAW 016 ost VR Extra Wheel",
+      "CLAW 016 ost VR Extra XP",
+      "CLAW 016 ost VR Extra Engine",
+      "Faster HDT-SMP",
+      "VRIK Player Avatar - Config",
+      "Autotest GEOMETRY VR",
+      "Skyrim Autotest VR",
+      "DevBench 1.44.0",
+      "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "Elegant Werewolf Replacer with Player Only and Randomized Options",
+      "VRIK Player Avatar",
+      "Skyrim VR Tools",
+      "XP32 Maximum Skeleton Special Extended",
+      "RacemenuVR",
+      "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "Realm of Lorkhan - Freeform Alternate Start",
+      "SkyUI - VR",
+      "Crash Logger",
+      "Skyrim VR ESL Support",
+      "VR Address Library for SKSEVR",
+      "Skyrim Script Extender for VR (SKSEVR)"
+    ],
+    "enabledPlugins": [
+      "XPMSE.esp",
+      "RaceMenu.esp",
+      "RaceMenuPlugin.esp",
+      "SkyUI_SE.esp",
+      "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+      "vrik.esp",
+      "FNIS.esp",
+      "SpellWheelVR.esp",
+      "OStim.esp",
+      "CLAW.esp",
+      "CLAW - VR Body.esp"
+    ]
+  },
+  "inputs": {
+    "CLAW 016 ost VR Extra Output": {
+      "version": "",
+      "archive": "",
+      "installedTreeSha256": "5e4be5391d41463529f7d897434c43abdbb64dd68d22127ae7efe4fd032cea93",
+      "installedFiles": 8
+    },
+    "CLAW 016 ost VR Body": {
+      "version": "0.16.0 RC1",
+      "archive": "CLAW-VR-0.16.0.7z",
+      "sha256": "1f105684276d2e715b54d017b531802facbdb0451a78940f5d65d8d1f749a350",
+      "options": [
+        "0.0.0"
+      ],
+      "verifiedMembers": 17
+    },
+    "CLAW 016 ost VR Core": {
+      "version": "0.16.0 RC1",
+      "archive": "CLAW-0.16.0-SE.7z",
+      "sha256": "247bcb2562617a4c71eb6df865807a3383a64858ed3358bc29759034a43d7643",
+      "options": [
+        "0.0.0",
+        "1.0.1",
+        "2.0.4",
+        "3.0.0",
+        "3.1.0"
+      ],
+      "verifiedMembers": 29
+    },
+    "CLAW 016 ost VR Extra VR": {
+      "version": "7.5.2a-2",
+      "archive": "OStim Standalone VR 119892 7.5.2a-2 2026-12-08T10-51Z 31i7IlO4v.7z",
+      "sha256": "337a23bf4f3dd2973f0f3bdb01304691636491eae55612a70dcd4ee9e076ce9f",
+      "verifiedMembers": 3
+    },
+    "CLAW 016 ost VR Extra Standalone": {
+      "version": "7.5.2a",
+      "archive": "OStim Standalone 98163 7.5.2a 2026-11-14T12-13Z 4t2yDutP6.zip",
+      "sha256": "92dbe765116e6dc21612c6bf1fff8b1ceb2af920d84da2bee2cf6a23add4e1fa",
+      "verifiedMembers": 8932
+    },
+    "CLAW 016 ost VR Extra Wheel": {
+      "version": "1.5.12",
+      "archive": "Spell Wheel VR 47630 1.5.12 2026-12-17T21-40Z QRde37VLq.7z",
+      "sha256": "b8344b46daa855f1e42a0f57552b3e5eac3261440dcfc08a84ac142f23c6815e",
+      "verifiedMembers": 1646
+    },
+    "CLAW 016 ost VR Extra XP": {
+      "version": "1.0.1",
+      "archive": "Pandora XPMSE Behavior Patch 133232 v1.0.1 2026-08-12T12-20Z QRde31wUv.zip",
+      "sha256": "3b12a5b9b98a4c77c4406adbcb4e37435d156dce3b47c17eb495e5d4eb6d73e7",
+      "verifiedMembers": 53
+    },
+    "CLAW 016 ost VR Extra Engine": {
+      "version": "5.0.0-beta",
+      "archive": "Pandora Behaviour Engine v5.0.0-beta 133232 5.0.0-beta 2026-10-01T16-11Z pQ0AZ3F4B.zip",
+      "sha256": "89c57c0d2f27afd038a68105acff9577ce49a34969ec2b0db75d5354cfe17688",
+      "verifiedMembers": 300
+    },
+    "Faster HDT-SMP": {
+      "version": "",
+      "archive": "",
+      "installedTreeSha256": "14c830b334b01abc03ec26c351c1b57698d76c401335d2d559a816c279d7d1e9",
+      "installedFiles": 31
+    },
+    "VRIK Player Avatar - Config": {
+      "version": "1.0",
+      "archive": "",
+      "installedTreeSha256": "c5e7fdf81b8b6eb8a95b667fb66bd4cf6c2f99569295ff2222a85771ca476294",
+      "installedFiles": 3
+    },
+    "Autotest GEOMETRY VR": {
+      "version": "",
+      "archive": "",
+      "installedTreeSha256": "503fb2e098d2a6de51556f6cb1569bcfbbd41976a617cb163c5dacde5377fa6d",
+      "installedFiles": 8
+    },
+    "Skyrim Autotest VR": {
+      "version": "",
+      "archive": "",
+      "installedTreeSha256": "649bd58ccc2c00a45d7278eb8439da024c09fd1650cde0780ded5bdd1f29c1ff",
+      "installedFiles": 237
+    },
+    "DevBench 1.44.0": {
+      "version": "",
+      "archive": "",
+      "installedTreeSha256": "8a3b2d702d612c5f6784f341d955af0a8a46a3371ab71ad42ecaf0ada06f7ccd",
+      "installedFiles": 6
+    },
+    "Elegant Werewolf Player Only Addon 4K - CLAW VR": {
+      "version": "2.1.0.0",
+      "archive": "Elegant Werewolf Player Only FOMOD 4K 93336 2.1 2026-08-31T23-35Z FpnkHZY7u.7z",
+      "sha256": "23b104bd26dd219a4c974fba7865c023e1d7cfbf9f4a790a111365dd965c6755",
+      "nexus": 93336,
+      "options": [
+        "Intro",
+        "Default",
+        "Timber",
+        "Yellow",
+        "Randomized Werewolves"
+      ],
+      "verifiedMembers": 138
+    },
+    "Elegant Werewolf Replacer with Player Only and Randomized Options": {
+      "version": "2.1.0.0",
+      "archive": "Elegant Werewolf Replacer 2K 93336 2.1 2026-08-18T00-55Z uhRBKsmTJ.7z",
+      "sha256": "622c7be3d10d4158e84e41ce0eb41941469879800e9a5effbe186aaddb305fcc",
+      "nexus": 93336
+    },
+    "VRIK Player Avatar": {
+      "version": "0.8.8.0",
+      "archive": "VRIK Player Avatar 23416 0.8.8 2026-10-14T11-28Z GkqKVM9b7.rar",
+      "sha256": "62f592b4fa1f83e8c8a71edc74cf4d317cb71ae2658386d16c2c0167b92117db",
+      "nexus": 23416
+    },
+    "Skyrim VR Tools": {
+      "version": "2.3.0.0-BETA",
+      "archive": "1_SkyrimVRTools-27782-2-3-BETA-1590789255.zip",
+      "sha256": "e86446fbc20d96c1b40ccae7431ba860105e6b97cdebc178cc97f035504bb01a",
+      "nexus": 27782,
+      "verifiedMembers": 2
+    },
+    "XP32 Maximum Skeleton Special Extended": {
+      "version": "f5.07",
+      "archive": "XP32 Maximum Skeleton Special Extended 1988 5.07 2026-12-13T09-59Z bqv3tI135.7z",
+      "sha256": "649032b2dd5746715b00de83066b37904afd70abca7ddc379eaf4e7c1faf26ea",
+      "nexus": 1988
+    },
+    "RacemenuVR": {
+      "version": "0.5.0.0",
+      "archive": "RacemenuVR 0.5-156898-0-5-1755251470.7z",
+      "sha256": "ea0033fc30c15c5f3f0f0b5e249294161fe757b3b74694cb5648edfe70943c08",
+      "nexus": 156898
+    },
+    "RaceMenu AE 0.5.0 VR resources - CLAW": {
+      "version": "0.5.0.0b-",
+      "archive": "RaceMenu Anniversary Edition v0-5-0-0 19080 0.5.0.0-beta 2026-11-30T16-19Z IoFlh9i7k.7z",
+      "sha256": "bed74e8603e431ba5d33ac9aaa1e5c6127fcb283949a4b54722212e23496ec86",
+      "nexus": 19080,
+      "verifiedMembers": 3
+    },
+    "Realm of Lorkhan - Freeform Alternate Start": {
+      "version": "4.2.0.0",
+      "archive": "Realm of Lorkhan-18223-4-2-1715729998.7z",
+      "sha256": "c20c24e3f3314fa1e96aa212508d4dbeee03a4b4c0ec21bc67cfd15337c9ba77",
+      "nexus": 18223
+    },
+    "SkyUI - VR": {
+      "version": "1.2.2.0",
+      "archive": "SkyUI VR-91535-1-2-2-1684306071.7z",
+      "sha256": "a26c20d4237d3df7e64ef3a397e5e7c35d3629a534825089d8479a2bde8e80b8",
+      "nexus": 91535
+    },
+    "Crash Logger": {
+      "version": "1.25.0.0",
+      "archive": "CrashLogger 59818 1.25.0 2026-08-21T09-21Z yIjvuh041.7z",
+      "sha256": "ce8592d60a2394bc05874d4cc759d3513686c3e26f841fe831a98c9d66fa979c",
+      "nexus": 59818
+    },
+    "Skyrim VR ESL Support": {
+      "version": "1.3.2.0",
+      "archive": "Skyrim VR ESL-106712-1-3-2-1773195184.7z",
+      "sha256": "f432da9b073b9edea39b368c9c0028d876208b531eacc1d367d68ff0e1e073f1",
+      "nexus": 106712
+    },
+    "VR Address Library for SKSEVR": {
+      "version": "0.328.0.0",
+      "archive": "VR Address Library 58101 0.328.0 2026-12-27T17-53Z 6Xybdt04p.7z",
+      "sha256": "d17c093be1c4c053df4b83a5b85d1731705327a1748b4582a7b47a08e1660130",
+      "nexus": 58101
+    },
+    "Skyrim Script Extender for VR (SKSEVR)": {
+      "version": "2.0.12.0",
+      "archive": "1_Skyrim Script Extender for VR (SKSEVR)-30457-2-0-12-1715212974.7z",
+      "sha256": "f03df5d8663f2c9a781f830fb0809c63a9a0e3b626d6d1a96e38493f81a3c9ad",
+      "nexus": 30457
+    }
+  },
+  "choices": {
+    "CLAW 016 ost VR Body": [
+      "0.0.0"
+    ],
+    "CLAW 016 ost VR Core": [
+      "0.0.0",
+      "1.0.1",
+      "2.0.4",
+      "3.0.0",
+      "3.1.0"
+    ]
+  },
+  "checkedPaths": 95,
+  "absent": 7,
+  "clawPaths": 45,
+  "selectedProviders": {
+    "claw - vr body.esp": {
+      "provider": "CLAW 016 ost VR Body",
+      "sha256": "905c0ab04d14dff076261f13defc8e81b0af23835fece92d7434ce161397d14c"
+    },
+    "claw.esp": {
+      "provider": "CLAW 016 ost VR Core",
+      "sha256": "3c149d6f1a359a33ba8f5a3d853f39c2c0822ac94d7d76c8a30b9fabe33c69d2"
+    },
+    "coopplayeronlywerewolf.esp": {
+      "provider": "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+      "sha256": "c6636342f21c934722dd96eabdccea3f9ddf03e578df595b8d7b46349a8467a4"
+    },
+    "fnis.esp": {
+      "provider": "CLAW 016 ost VR Extra Engine",
+      "sha256": "2054e6965be7c1af7be8d6bc7b87636c979d04ca615856adc06c3f2ddf22164a"
+    },
+    "meshes/actors/character/behaviors/0_master.hkx": {
+      "provider": "CLAW 016 ost VR Extra Output",
+      "sha256": "4afa1b9b46ab487e0ad17f7aeef9349da143c6154acce954af3ee0cf3811280c"
+    },
+    "ostim.esp": {
+      "provider": "CLAW 016 ost VR Extra Standalone",
+      "sha256": "9b0743c6e109b8d481e3a717e94d670dde8b70db67354ac4b099efc1b54d0d82"
+    },
+    "racemenu.esp": {
+      "provider": "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "sha256": "15e009b7f219b1e95bd78a31cdf8be2d3b45a38b784dd04f34a71a4ab6f76602"
+    },
+    "racemenuplugin.esp": {
+      "provider": "RaceMenu AE 0.5.0 VR resources - CLAW",
+      "sha256": "e0737c5629b67afe2272ad83d5d5555d9be08be66a998c76287c0d224a40b180"
+    },
+    "realm of lorkhan - custom alternate start - choose your own adventure.esp": {
+      "provider": "Realm of Lorkhan - Freeform Alternate Start",
+      "sha256": "1c2a41f80f873650cb74a6c787cddc8bda6052769173f8c10b7be4111842edf8"
+    },
+    "scripts/clawdistributionnative.pex": {
+      "provider": "CLAW 016 ost VR Core",
+      "sha256": "f9a1f015163226fc720de7e43e4027ff1940db09957c3f4f23d41283afbc1250"
+    },
+    "skse/plugins/clawdistribution.dll": {
+      "provider": "CLAW 016 ost VR Body",
+      "sha256": "ad2c29368496b35c9869c550203c716910fb7a96f36ec00341e1bf79bc1d5ed2"
+    },
+    "skse/plugins/ostim.dll": {
+      "provider": "CLAW 016 ost VR Extra VR",
+      "sha256": "00f10da90d35c2e4e8207046a542ce0c0a6e8a2ed048f99dea8c8847bb9d7d41"
+    },
+    "skse/plugins/ostimvr.ini": {
+      "provider": "CLAW 016 ost VR Extra VR",
+      "sha256": "6a80a546cd9736cee08345b416a9731a5a0c72c1d2db8aaaa9f0a247e3ce95f3"
+    },
+    "skyui_se.esp": {
+      "provider": "SkyUI - VR",
+      "sha256": "d673b088a8617cb3e1f9bb1880d84541a420a5d66b6a574bc2b7bde296f35dad"
+    },
+    "spellwheelvr.esp": {
+      "provider": "CLAW 016 ost VR Extra Wheel",
+      "sha256": "ec115252721aa2b47705844217845f6d8078a9034ac885e004b75b5e5a0fe00a"
+    },
+    "vrik.esp": {
+      "provider": "VRIK Player Avatar",
+      "sha256": "d4016c46912d44b95c3a2857033b00c893d9e2b1476fc347b03080abe70ba4d7"
+    },
+    "xpmse.esp": {
+      "provider": "XP32 Maximum Skeleton Special Extended",
+      "sha256": "b00b62f95fbccd537ec7ce3761b437799d85d02eb3236c51eaee566b03abf3fb"
+    }
+  },
+  "result": "failed",
+  "reason": "Scenario expected 0xFE001801 instead of resolving the actual light plugin slot for local form 0x801.",
+  "observed": {
+    "editorId": "OSexIntegrationMainQuest",
+    "formId": "0xFE000801",
+    "formType": "77",
+    "name": "OSexIntegrationMainQuest",
+    "scriptType": "OSexIntegrationMain"
+  },
+  "completedSteps": 13,
+  "normalClose": 0,
+  "restored": true,
+  "restoredPaths": 699,
+  "saveCustody": "unchanged",
+  "queueClosed": true,
+  "behavior": {
+    "generatedWithPandora5Beta": {
+      "meshes/animationdatasinglefile.txt": "eb0db395ee48e894e5d3de2e3ebcb62294b3f3786a0265269251e3358dc765cb",
+      "meshes/animationsetdatasinglefile.txt": "2598b5a040f5d8f3478aa15613e19f810b61c977f2ef991748d11b75440b765d",
+      "meshes/actors/character/Behaviors/0_Master.hkx": "4afa1b9b46ab487e0ad17f7aeef9349da143c6154acce954af3ee0cf3811280c",
+      "meshes/actors/character/Behaviors/magicbehavior.hkx": "d7dfc8f8e6d7bdd438d335de0731859c1640707a24d5670e18f5c9bb79593f81",
+      "meshes/actors/character/Behaviors/magicmountedbehavior.hkx": "11c63919b1bf955156e3a69be8bf6e3791e889762e3027137af4135d97cab06b",
+      "meshes/actors/character/Characters/DefaultMale.hkx": "1723965c88c003845c55996dcb1dc93c019a20acabacb3bdbaa2efb0b284c5db",
+      "meshes/actors/character/Characters Female/DefaultFemale.hkx": "1778a2d868e3b0cbc066a4b5fb53ae32aa4c68d17981d7fc031d40a8549d2a2d",
+      "SKSE/Plugins/fnis_aa/config.json": "7865649f40b68c8bf90164b207113298a47ddc04e63fb28abf96448164ba6cc3"
+    },
+    "separatePreviewComparison": {
+      "version": "5.0.0-preview-dd1fc50",
+      "archiveSha256": "f27d7f427639feed86d572407992708893a3b7172d7e57759ce5afe4de103a60",
+      "changedFromBeta": {
+        "meshes/actors/character/Behaviors/0_Master.hkx": "a1759f470e150bed00000fe29c412570cb49fd42994b6ab78609e8219f155be3"
+      },
+      "scope": "Generated output comparison only. Preview was never used for this game session."
+    }
+  },
+  "limitations": [
+    "OStim Standalone archive payload verified by path and hash. The native download row was not reported as installed by Bridge.",
+    "The source order was recovered from the inventory taken before the later four-instance tool update, matching all three dispatch file hashes.",
+    "Some installed dependency trees lack an original archive receipt. This session is excluded."
+  ]
+}

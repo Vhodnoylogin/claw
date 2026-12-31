@@ -1,5 +1,8 @@
 # CLAW 0.16.0 candidate
 
+See [compatibility and test results](compatibility-0.16.0.md) for the tested
+versions, the Moonlight Tales Mini conflict and outstanding checks.
+
 Use a separate profile and a new save for testing. Keep old saves with
 their original installation if they use either retired integration ESP.
 Removing an active quest from an existing save has not been qualified.
@@ -45,11 +48,27 @@ assignment, before the first transformation. Explicitly bound and restored
 morph policies retain their binding.
 
 The [same-install test](../../claw%20vr/test/resources/inspection/vr-addon/player-selection-016.json)
-checked five inventories per sex in two disposable games. Both retained
-ten visible shapes. The head stays hidden and is used for model identity
-and contact attachment. The tail tip is also a model identity marker.
-The tests establish CPU-side geometry and culling flags. They do not
-measure frame rate, GPU work, or the view from a physical headset.
+checked five inventories per sex in two disposable RC1 games. Both kept
+ten shapes with `appCulled=false`. The head and tail tip participate in model
+identity and the contact model depends on its shape roster. A torso that
+follows the headset can turn with the user. Tail visibility during a turn
+has not been established.
+
+| RC1 player | Attached shapes | Hidden vertices / total | Hidden triangles / total | HEAD block bytes | All hidden block bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Male | 22 | 31,224 / 100,046 | 37,291 / 112,498 | 772,699 | 2,686,342 |
+| Female | 21 | 26,889 / 99,191 | 32,376 / 110,738 | 688,599 | 2,290,899 |
+
+The shared file is 17,871,914 bytes before player selection.
+Run [template_cost.py](../../claw%20vr/test/components/vr-body/template_cost.py)
+with the installed NIF, the scenario label (`rc1`), and the male and female
+Autotest run directories before cleanup. It verifies the file hash in both
+runs and counts each shape, skin instance, skin data and partition block
+once. HEAD is included in the hidden totals. Shared nodes, materials, TRI
+data, textures and resource caches are excluded from those totals.
+These measurements describe file layout and culling flags. CPU skinning
+time, resident memory, GPU submissions, FPS and headset visibility were
+not measured.
 
 ## Reproduction
 

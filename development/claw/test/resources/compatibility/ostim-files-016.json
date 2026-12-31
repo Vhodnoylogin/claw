@@ -1,0 +1,118 @@
+{
+  "ostim": {
+    "7.5.2a": "92dbe765116e6dc21612c6bf1fff8b1ceb2af920d84da2bee2cf6a23add4e1fa",
+    "vr7.5.2a-2": "337a23bf4f3dd2973f0f3bdb01304691636491eae55612a70dcd4ee9e076ce9f",
+    "files": [
+      8932,
+      3
+    ],
+    "uniqueDestinations": 8933,
+    "masters": [
+      "skyrim.esm",
+      "hearthfires.esm"
+    ],
+    "records": 1116
+  },
+  "0.15.0": {
+    "archives": {
+      "CLAW-0.15.0-SE.7z": "eeafd0fc9f4b24db71db6f1f40b671661f47d4b6590e62bd15c1ba1f89587cb0",
+      "CLAW-VR-0.15.0.7z": "ce341244148cd8efefb5f359918c895c6d0c2c91b1c01d11f514e0a3a7139432"
+    },
+    "uniqueDestinations": 69,
+    "records": 3,
+    "sharedPaths": [],
+    "sharedRecords": [],
+    "models": {
+      "00 base/meshes/actors/werewolfbeast/character assets/femalebodywerewolf_0.nif": {
+        "shapes": 16,
+        "hiddenDetail": []
+      },
+      "00 base/meshes/actors/werewolfbeast/character assets/malebodywerewolf_0.nif": {
+        "shapes": 17,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      },
+      "40 motion/anatomy mesh/meshes/actors/werewolfbeast/character assets/femalebodywerewolf_0.nif": {
+        "shapes": 16,
+        "hiddenDetail": []
+      },
+      "40 motion/fsmp abdomen/meshes/actors/werewolfbeast/character assets/malebodywerewolf_0.nif": {
+        "shapes": 17,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      },
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body_1.nif": {
+        "shapes": 21,
+        "hiddenDetail": []
+      },
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body_1.nif": {
+        "shapes": 22,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      }
+    },
+    "positionMorphCounts": {
+      "00 base/meshes/actors/werewolfbeast/character assets/femalebodywerewolf.tri": 32,
+      "00 base/meshes/actors/werewolfbeast/character assets/malebodywerewolf.tri": 31,
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body.tri": 32,
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body.tri": 31
+    }
+  },
+  "0.16.0-rc1": {
+    "archives": {
+      "CLAW-0.16.0-SE.7z": "247bcb2562617a4c71eb6df865807a3383a64858ed3358bc29759034a43d7643",
+      "CLAW-VR-0.16.0.7z": "1f105684276d2e715b54d017b531802facbdb0451a78940f5d65d8d1f749a350"
+    },
+    "uniqueDestinations": 68,
+    "records": 3,
+    "sharedPaths": [],
+    "sharedRecords": [],
+    "models": {
+      "00 base/meshes/actors/werewolfbeast/character assets/femalebodywerewolf_0.nif": {
+        "shapes": 16,
+        "hiddenDetail": []
+      },
+      "00 base/meshes/actors/werewolfbeast/character assets/malebodywerewolf_0.nif": {
+        "shapes": 17,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      },
+      "40 motion/anatomy mesh/meshes/actors/werewolfbeast/character assets/femalebodywerewolf_0.nif": {
+        "shapes": 16,
+        "hiddenDetail": []
+      },
+      "40 motion/fsmp abdomen/meshes/actors/werewolfbeast/character assets/malebodywerewolf_0.nif": {
+        "shapes": 17,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      },
+      "shared/meshes/actors/character/character assets/1stperson_werewolf_hands.nif": {
+        "shapes": 43,
+        "hiddenDetail": [
+          "CLAW_M_genitals"
+        ]
+      },
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body_1.nif": {
+        "shapes": 21,
+        "hiddenDetail": []
+      },
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body_1.nif": {
+        "shapes": 22,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      }
+    },
+    "positionMorphCounts": {
+      "00 base/meshes/actors/werewolfbeast/character assets/femalebodywerewolf.tri": 32,
+      "00 base/meshes/actors/werewolfbeast/character assets/malebodywerewolf.tri": 31,
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body.tri": 32,
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body.tri": 31
+    }
+  }
+}
