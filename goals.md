@@ -217,13 +217,23 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
     },
     {
       "id": "CLAW-018",
-      "goal": "Check OStim Standalone VR and OCreatures compatibility individually. Record exact versions, requirements, asset conflicts, tested behavior and limits.",
+      "goal": "Check technical coexistence with idle OStim Standalone VR during ordinary transformations. Record versions, file providers and test limits. No OStim dependency, integration or scenes in either CLAW package.",
       "createdOn": "2026-12-31",
       "targetVersion": "0.16.0",
       "gameVersions": ["VR 1.4.15"],
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/200419?tab=posts&comment_id=182909796",
       "status": "in_progress",
       "completedOn": ""
+    },
+    {
+      "id": "CLAW-019",
+      "goal": "Create a separate, optional adult add-on with OStim and OCreatures integration in the future. Keep both CLAW and VR Body independent and usable without it.",
+      "createdOn": "2026-12-31",
+      "targetVersion": null,
+      "gameVersions": [],
+      "status": "deferred",
+      "completedOn": "",
+      "scope": "Outside 0.16.0. Distribution policy review is tracked in CLAW-012. Game editions and a release date have not been selected."
     }
   ]
 }
