@@ -19,7 +19,11 @@ class Controls(unittest.TestCase):
             ("reactivate", ("controls", 6), 0, "Touch controls"),
             ("cbpc", ("controls", 0), 3, "Touch controls"),
             ("cbpc", ("tracking", "maxWandErrorGU"), 2, "hand motion"),
+            ("cbpc", ("tracking", "rightWandToHmdGU", 1), 51.273, "far/near separation"),
             ("npc", ("heldDeltaY", "head"), 0, "NPC did not follow"),
+            ("female", ("sex",), "male", "body selection"),
+            ("cbbe-1", ("morph", "human source"), 0, "Morph"),
+            ("cbbe-1", ("poses", "60", "medians", "cameraHeight"), 110, "Pose"),
             ("cbbe-1", ("morph", "wolf readback"), 0, "Morph"),
             ("reactivate", ("calibration", "1 human return", "bodySize"), 1.1, "Restoration"),
             ("ostim-female", ("idle", 1), "unknown", "Idle OStim"),
@@ -34,6 +38,16 @@ class Controls(unittest.TestCase):
                 row[keys[-1]] = wrong
                 with self.assertRaisesRegex(ValueError, message):
                     rc.verify_vr(data)
+
+    def test_comparisons_require_matching_installs_and_correct_dll(self):
+        for field, source, message in (("vfsSha256", "base", "Different installations"),
+                                       ("distributionSha256", "cbpc", "Wrong VFS DLL")):
+            with self.subTest(field=field):
+                changed = deepcopy(self.report)
+                runs = changed["editions"]["vr"]["runs"]
+                runs["female"][field] = runs[source][field]
+                with self.assertRaisesRegex(ValueError, message):
+                    rc.check(changed)
 
     def test_coat_must_survive_reload(self):
         data = deepcopy(self.report["editions"]["se"]["runs"])

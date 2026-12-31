@@ -52,6 +52,15 @@ def verify_profiles(edition, data, pair):
         # The VR plugin supplies the same distribution DLL path as the core.
         expected = sum(data["packages"][k]["verifiedMembers"] for k in installed) - int(edition == "vr")
         require(expected == profile["productFiles"], "Unexpected overlap in " + name)
+        dll = data["winnerHashes"]["skse/plugins/clawdistribution.dll"].get(installed[0])
+        require(dll, "Wrong DLL priority " + name)
+        for case, run in data["runs"].items():
+            if run["profile"] != name:
+                continue
+            require(run["distributionSha256"] == dll, "Wrong VFS DLL " + case)
+            if edition == "vr":
+                option = "0.0.1" if case in ("cbpc", "reactivate") else "0.0.0"
+                require(data["packages"][installed[0]]["options"] == [option], "VR option " + case)
 
 
 def verify_coats(runs, standard):
@@ -71,7 +80,13 @@ def verify_coats(runs, standard):
 def verify_vr(data):
     runs = data["runs"]
     verify_coats(runs, "coat")
+    for first, second in (("male", "female"), ("ostim-male", "ostim-female"),
+                          ("cbbe-0", "cbbe-1"), ("cbpc", "reactivate")):
+        require(all(runs[first][key] == runs[second][key] for key in ("profile", "vfsSha256")),
+                "Different installations " + first + " / " + second)
     for sex, count in (("male", 22), ("female", 21)):
+        require(runs[sex]["checks"]["sex"] == sex and runs[sex]["checks"]["visible"] == 10,
+                "VR body selection " + sex)
         for name in (sex, "ostim-" + sex):
             obs = runs[name]["checks"]
             require(obs["humanRestored"] and obs["shapes"] == count and len(obs["frames"]) == 5
@@ -80,13 +95,17 @@ def verify_vr(data):
         require(obs["assignedSex"] == sex and obs["api"] == f"0x{ostim.OSTIM_VERSION:08X}"
                 and obs["quest"] == ostim.MANAGER and obs["idle"] == list(ostim.STAGES)
                 and obs["aaModCount"] == 0 and obs["aaCrc"] == ostim.FNIS_CRC, "Idle OStim " + sex)
-    require(runs["cbbe-0"]["vfsSha256"] == runs["cbbe-1"]["vfsSha256"], "Different CBBE installations")
+    control_height = runs["cbbe-0"]["checks"]["poses"]["0"]["medians"]["cameraHeight"]
     for size in (0, 1):
         obs = runs[f"cbbe-{size}"]["checks"]
-        require(obs["morph"]["wolf readback"] == size and obs["morph"]["human output"] == 0
+        require(all(obs["morph"][key] == size for key in
+                    ("human source", "wolf source", "wolf output", "wolf readback"))
+                and obs["morph"]["human output"] == 0
                 and obs["humanRestored"] and set(obs["poses"]) == set(map(str, bust.POSES)), "Morph")
         for p, v in obs["poses"].items():
-            require(v["frames"] and abs(v["medians"]["worldPitchDegrees"] + int(p)) < 3, "Pose " + p)
+            require(len(set(v["frames"])) >= 3 and abs(v["medians"]["worldPitchDegrees"] + int(p)) < 3
+                    and v["medians"]["cameraHeight"] == control_height,
+                    "Pose " + p)
     pair = data["vertexComparison"]
     require(pair["samples"] == sum(map(len, bust.POINTS.values())) and 0 <= pair["maxErrorGU"] < .0001
             and pair["maxDisplacementGU"] > 5 and pair["triSha256"] in data["winnerHashes"][bust.TRI_PATH].values(),
@@ -95,9 +114,11 @@ def verify_vr(data):
         obs = runs[name]["checks"]
         require(len(obs["controls"]) == 5 * turns and all(c >= 0 and (c > 0) == (i % 5 in (1, 3))
                 for i, c in enumerate(obs["controls"])), "Touch controls " + name)
-    require(runs["reactivate"]["checks"]["counts"][1::2] == [0, 0], "Human contacts")
+    counts = runs["reactivate"]["checks"]["counts"]
+    require(counts[1::2] == [0, 0] and len(counts) == 4 and min(counts[::2]) > 0, "Human contacts")
     repeat = runs["reactivate"]["checks"]["calibration"]
-    require(repeat["0 wolf"] == repeat["1 wolf"] and repeat["0 wolf"]["bodySize"] > repeat["human initial"]["bodySize"]
+    require({"0 human return", "1 human return"} <= repeat.keys() and len(repeat["human initial"]) == 6
+            and repeat["0 wolf"] == repeat["1 wolf"] and repeat["0 wolf"]["bodySize"] > repeat["human initial"]["bodySize"]
             and all(v == repeat["human initial"] for k, v in repeat.items() if "human" in k), "Restoration")
     npc = runs["npc"]["checks"]
     movement = npc["heldDeltaY"]
@@ -112,6 +133,10 @@ def verify_vr(data):
         if name != "npc":
             counts = tracking["samplesInScoringWindows"]
             require(len(counts) == expected and min(counts) >= 1, "Missing tracked hold")
+            distances = tracking["rightWandToHmdGU"]
+            for offset in range(0, expected, 5):
+                holds = distances[offset:offset + 5]
+                require(max(holds[1::2]) < min(holds[::2]), "No far/near separation " + name)
 
 
 def check(report, archives=None):
