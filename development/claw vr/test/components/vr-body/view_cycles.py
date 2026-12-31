@@ -94,7 +94,7 @@ def analyze_scenario(folder, mode, spec):
         if step["args"].get("function") == "VrikGetSetting":
             group, key = name.rsplit(" ", 1)
             settings.setdefault(group, {})[key] = row["returned"]
-        if name.endswith("inventory"):
+        if name.endswith("inventory") and step["args"].get("extension") == "autotest.geometry":
             shapes = row["result"]["geometry"]["matches"]
             geometry[name] = sorted([x["name"], x["vertexCount"], x["triangleCount"]]
                                     for x in shapes if x["skinned"] and x["vertexCount"])

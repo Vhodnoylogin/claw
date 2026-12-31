@@ -1,8 +1,17 @@
 import unittest
-from turn_response import local, scenario, sample, NODES, PAIRS, TUNING_016
+from turn_response import local, scenario, sample, spine_rotation, NODES, PAIRS, TUNING_016
 
 
 class TurnReadback(unittest.TestCase):
+    def test_stationary_reversed_and_double_turns_are_not_accepted(self):
+        base = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        q = .5 ** .5
+        turn = [[q, q, 0], [-q, q, 0], [0, 0, 1]]
+        self.assertEqual(spine_rotation(base, turn, 45), 45)
+        for first, last in ((base, base), (turn, base), (base, [[0, 1, 0], [-1, 0, 0], [0, 0, 1]])):
+            with self.assertRaisesRegex(ValueError, "Spine"):
+                spine_rotation(first, last, 45)
+
     def test_rotated_moving_parent(self):
         parent = dict(rotation=[[0,-1,0],[1,0,0],[0,0,1]], translation=[10,20,30])
         self.assertEqual(local(parent, dict(translation=[8,21,33])), [1,2,3])

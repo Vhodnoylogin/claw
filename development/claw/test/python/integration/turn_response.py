@@ -81,6 +81,21 @@ def scenario():
     return dict(spec, steps=steps)
 
 
+def spine_rotation(before, after, requested):
+    """Compare the horizontal axes of the observed parent transforms.
+
+    Skyrim uses clockwise headings. The animated spine has its own motion.
+    Reject a stationary spine, the opposite direction and a double turn by
+    requiring the measured change to be closer to the target than either
+    zero or twice the requested change.
+    """
+    def dot(a, b):
+        return sum(x * y for x, y in zip(a, b, strict=True))
+    measured = math.degrees(math.atan2(dot(after[0], before[1]), dot(after[0], before[0])))
+    require(abs(measured - requested) < abs(requested) / 2, "Spine did not follow the requested turn")
+    return round(measured, 3)
+
+
 def summarize(folder, xy, *, male=False):
     state = json.loads((folder / "state.json").read_bytes())
     require(state["result"] == "passed" and state["restored"] and not state["restoreErrors"]
@@ -99,6 +114,15 @@ def summarize(folder, xy, *, male=False):
     groups = []
     identity = None
     previous = 0
+    if xy == "0.16.0":
+        def spine(i):
+            return next(b["post"]["rotation"] for b in get(i)["fsmp"]["bodies"] if b["bodyIndex"] == 0)
+        start = spine(steps["held 9"])
+        i = steps["observe-current-himbo-wolf" if male else "observe-current-3ba-wolf"]
+        initial, = json.loads((folder / f"step-{i:03}.json").read_bytes())["refs"]
+        require(initial["actor"]["race"] == "0x000CDD84" and initial["identity"]["form"] == "0x00000014",
+                "Wrong initial actor")
+        yaw = math.degrees(initial["anglesRadians"][2])
     for turn in range(4):
         rows = []
         for index in range(10):
@@ -112,6 +136,12 @@ def summarize(folder, xy, *, male=False):
             rows.append((stamp, pos))
         times = [(t-rows[0][0])/1e9 for t,_ in rows]
         group = {"spanSeconds": round(times[-1], 3)}
+        if xy == "0.16.0":
+            target = spec["steps"][steps[f"turn {turn}"]]["args"]["args"][2]
+            end = spine(steps[f"after turn {turn} sample 9"])
+            delta = math.remainder(target - yaw, 360.)
+            group.update(requestedDelta=round(delta, 3), observedSpineDelta=spine_rotation(start, end, delta))
+            start, yaw = end, target
         for key in rows[0][1]:
             points = [p[key] for _,p in rows]
             distance = sum(math.dist(a[:2], b[:2]) for a,b in zip(points,points[1:]))
