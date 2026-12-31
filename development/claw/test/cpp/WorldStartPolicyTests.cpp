@@ -148,6 +148,17 @@ int main() {
             assert(observe(policy, next) == Check::ready);
             const auto old = policy.revision();
             assert(policy.commit(next, old, true));
+            auto exited = policy;
+            assert(exited.disarm(Disarm::revert));
+            auto interrupted = exited;
+            assert(interrupted.disarm(Disarm::preLoad));
+            assert(!interrupted.returnToMain(false));
+            assert(exited.returnToMain(false));
+            menus(exited);
+            assert(observe(exited, next) == Check::awaitingMenus);
+            exited.characterCreated();
+            assert(observe(exited, next) == Check::firstObservation);
+            assert(observe(exited, next) == Check::ready);
             assert(!policy.returnToMain(false));
             assert(policy.returnToMain(true));
             ++next.epoch;

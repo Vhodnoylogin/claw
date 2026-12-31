@@ -15,7 +15,7 @@ constexpr bool mayActivateWorld(WorldStart start, std::uint32_t dataLength, std:
 enum class InitialWorldMenu { main, loading };
 enum class InitialWorldStage { awaitingMain, mainOpen, mainClosed, loadingOpen, complete };
 enum class InitialWorldDisarm {
-    none, preLoad, serializationLoad, revert, refusedPostLoad, authoritativeWorld, menuRestart, committed
+    none, preLoad, serializationLoad, revert, refusedPostLoad, authoritativeWorld, menuRestart, committed, revertedAfterCommit
 };
 enum class InitialWorldCheck {
     disarmed, stale, awaitingMenus, notVR, noUI, blockedMenu,
@@ -42,6 +42,7 @@ constexpr const char* initialWorldName(InitialWorldDisarm value) {
     case InitialWorldDisarm::refusedPostLoad: return "refused-post-load";
     case InitialWorldDisarm::authoritativeWorld: return "authoritative-world";
     case InitialWorldDisarm::menuRestart: return "menu-restart";
+    case InitialWorldDisarm::revertedAfterCommit: return "reverted-after-commit";
     case InitialWorldDisarm::committed: return "committed";
     }
     return "unknown";
@@ -89,13 +90,21 @@ public:
     constexpr std::uint64_t revision() const { return revision_; }
 
     constexpr bool disarm(InitialWorldDisarm reason) {
-        if (!pending() || reason == InitialWorldDisarm::none) return false;
+        // VR QuitToMainMenu sends serialization revert before the menu opens.
+        // Keep that one exit eligible for a fresh character. A subsequent
+        // preload/load invalidates the exit even while the policy is disarmed.
+        if (reason == InitialWorldDisarm::none) return false;
+        if (disarm_ == InitialWorldDisarm::committed && reason == InitialWorldDisarm::revert)
+            reason = InitialWorldDisarm::revertedAfterCommit;
+        else if (!pending() && disarm_ != InitialWorldDisarm::committed &&
+                 disarm_ != InitialWorldDisarm::revertedAfterCommit) return false;
         disarm_ = reason;
         changed();
         return true;
     }
     constexpr bool returnToMain(bool active) {
-        if (!active || disarm_ != InitialWorldDisarm::committed) return false;
+        if (disarm_ != InitialWorldDisarm::revertedAfterCommit &&
+            !(active && disarm_ == InitialWorldDisarm::committed)) return false;
         stage_ = InitialWorldStage::mainOpen;
         disarm_ = InitialWorldDisarm::none;
         requireCreation_ = true;
