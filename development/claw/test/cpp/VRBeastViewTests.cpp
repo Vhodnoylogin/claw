@@ -38,12 +38,12 @@ void repeatAndPause() {
         api.writes.clear();
         assert(view.update(api, true) == unchanged && api.writes.empty());
         assert(view.update(api, false) == applied);
-        assert(api.values.at("bodySize") == 1.10 && api.values.at("lockHeightToBody") == 1);
+        assert(api.values.at("bodySize") == 1.10 && api.values.at("lockHeightToBody") == 0);
         assert(api.values.at("headInFrontDistance") == 16 && api.values.at("headAboveDistance") == 23);
         for (int n = 0; n < 300; ++n) assert(view.update(api, false) == unchanged);
-        assert(api.writes.size() == 4);
+        assert(api.writes.size() == 3);
         assert(view.update(api, true) == restored && api.values == human);
-        assert(api.writes[4] == "lockHeightToBody");
+        assert(api.writes[3] == "headAboveDistance");
         assert(view.update(api, true) == unchanged);
         assert(view.update(api, false) == applied);
         assert(view.restore(api) == restored && api.values == human);
@@ -92,7 +92,7 @@ void userSettings() {
     api.values["headAboveDistance"] = 24;
     const auto human = api.values;
     assert(view.update(api, false) == applied);
-    assert(api.values["bodySize"] == 2 && api.writes.size() == 2);
+    assert(api.values["bodySize"] == 2 && api.writes.size() == 1);
     assert(view.update(api, true) == restored && api.values == human);
     api.values["bodySize"] = 0.95; // MCM adjustment while suspended.
     const auto edited = api.values;
@@ -102,7 +102,7 @@ void userSettings() {
 }
 
 void noTakeover() {
-    for (const auto* key : {"headAboveDistance", "lockHmdToBody", "recalibrateMode", "enableHead"}) {
+    for (const auto* key : {"headAboveDistance", "lockHeightToBody", "lockHmdToBody", "recalibrateMode", "enableHead"}) {
         Settings api;
         View view;
         auto expected = api.values;
@@ -124,7 +124,7 @@ void noTakeover() {
 }
 
 void refusedWrite() {
-    for (const auto* key : {"bodySize", "headInFrontDistance", "headAboveDistance", "lockHeightToBody"}) {
+    for (const auto* key : {"bodySize", "headInFrontDistance", "headAboveDistance"}) {
         Settings api;
         const auto human = api.values;
         api.declined = key;

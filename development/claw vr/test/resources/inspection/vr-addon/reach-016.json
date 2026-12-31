@@ -1,0 +1,304 @@
+{
+  "schema": "claw-vr-reach/1",
+  "core": "eeafd0fc9f4b24db71db6f1f40b671661f47d4b6590e62bd15c1ba1f89587cb0",
+  "coreOptions": "Vanilla male/female, both physics options off",
+  "vrOptions": "Male, Standard",
+  "dependencies": "Skyrim VR 1.4.15, SKSEVR 2.0.12, VRIK 0.8.8, VR Tools 2.3.0 beta, XP32 5.07, Elegant 2.1 + Player Only 4K, RaceMenu VR 0.5 + resources 0.4.20, Realm 4.2, SkyUI VR 1.2.2, Address Library VR 0.328, ESL 1.3.2, Crash Logger 1.25",
+  "tools": "Autotest 0.7.0, Geometry 1.1.3, DevBench 1.44.0, virtual controllers, no scene ESP",
+  "limitations": "Existing dependencies. Gameplay comparison only. Medians of final four of twelve samples per pose, GU above actor origin. No floor, fingertip, collision or stereo visibility measurement.",
+  "excluded": {
+    "run": "20261231-013350-f991e0",
+    "reason": "Human down begin read both hands at previous 1.0 m before 0.16 m. Game passed and restored. Excluded from the pair."
+  },
+  "code": "43038b1",
+  "control": {
+    "run": "20261231-012745-7480fe",
+    "settings": {
+      "human initial": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 4.0,
+        "bodySize": 1.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "vrScale": 70.0
+      },
+      "wolf": {
+        "lockHeightToBody": 1.0,
+        "playerHeight": 4.0,
+        "bodySize": 1.100000023841858,
+        "headInFrontDistance": 16.0,
+        "headAboveDistance": 23.0,
+        "vrScale": 70.0
+      },
+      "human return": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 4.0,
+        "bodySize": 1.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "vrScale": 70.0
+      }
+    },
+    "relativeToActorZ": {
+      "humanidle": {
+        "uprightHmd": 123.0,
+        "leftWand": 74.0,
+        "rightWand": 74.0,
+        "head": 118.06,
+        "pelvis": 66.76,
+        "left": 77.51,
+        "right": 77.5,
+        "leftFoot": 6.4,
+        "rightFoot": 5.91,
+        "wandZSpan": 0.0
+      },
+      "humandown": {
+        "uprightHmd": 123.0,
+        "leftWand": 15.2,
+        "rightWand": 15.2,
+        "head": 118.11,
+        "pelvis": 66.46,
+        "left": 18.72,
+        "right": 18.71,
+        "leftFoot": 6.42,
+        "rightFoot": 5.95,
+        "wandZSpan": 0.0
+      },
+      "humancrouch": {
+        "uprightHmd": 65.6,
+        "leftWand": 15.2,
+        "rightWand": 15.2,
+        "head": 65.6,
+        "pelvis": 68.93,
+        "left": 18.71,
+        "right": 18.71,
+        "leftFoot": 6.34,
+        "rightFoot": 5.94,
+        "wandZSpan": 0.0
+      },
+      "humanrise": {
+        "uprightHmd": 123.0,
+        "leftWand": 74.0,
+        "rightWand": 74.0,
+        "head": 118.89,
+        "pelvis": 68.18,
+        "left": 77.51,
+        "right": 77.51,
+        "leftFoot": 6.41,
+        "rightFoot": 5.98,
+        "wandZSpan": 0.0
+      },
+      "wolfidle": {
+        "uprightHmd": 151.37,
+        "leftWand": 97.47,
+        "rightWand": 97.47,
+        "head": 151.42,
+        "pelvis": 83.36,
+        "left": 101.02,
+        "right": 101.02,
+        "leftFoot": 23.08,
+        "rightFoot": 26.29,
+        "leftLHnd": 114.03,
+        "wandZSpan": 1.01
+      },
+      "wolfdown": {
+        "uprightHmd": 155.69,
+        "leftWand": 37.11,
+        "rightWand": 37.11,
+        "head": 155.69,
+        "pelvis": 91.43,
+        "left": 40.61,
+        "right": 40.61,
+        "leftFoot": 26.48,
+        "rightFoot": 26.01,
+        "leftLHnd": 45.2,
+        "wandZSpan": 0.01
+      },
+      "wolfcrouch": {
+        "uprightHmd": 153.18,
+        "leftWand": 97.74,
+        "rightWand": 97.74,
+        "head": 152.86,
+        "pelvis": 91.47,
+        "left": 101.24,
+        "right": 101.24,
+        "leftFoot": 24.94,
+        "rightFoot": 25.95,
+        "leftLHnd": 126.23,
+        "wandZSpan": 0.15
+      },
+      "wolfrise": {
+        "uprightHmd": 150.13,
+        "leftWand": 96.23,
+        "rightWand": 96.23,
+        "head": 150.14,
+        "pelvis": 84.37,
+        "left": 99.74,
+        "right": 99.74,
+        "leftFoot": 24.14,
+        "rightFoot": 26.07,
+        "leftLHnd": 106.09,
+        "wandZSpan": 0.21
+      },
+      "returned": {
+        "uprightHmd": 123.0,
+        "leftWand": 74.0,
+        "rightWand": 74.0,
+        "head": 118.16,
+        "pelvis": 66.41,
+        "left": 77.51,
+        "right": 77.51,
+        "leftFoot": 6.39,
+        "rightFoot": 5.93,
+        "wandZSpan": 0.0
+      }
+    },
+    "archiveSha256": "ce341244148cd8efefb5f359918c895c6d0c2c91b1c01d11f514e0a3a7139432",
+    "dllSha256": "254d6850d7bdeeaf0040d117aece09d0152dcb4ea88556de89cc7a41d1165e97"
+  },
+  "trial": {
+    "run": "20261231-013644-90d8b2",
+    "settings": {
+      "human initial": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 4.0,
+        "bodySize": 1.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "vrScale": 70.0
+      },
+      "wolf": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 4.0,
+        "bodySize": 1.100000023841858,
+        "headInFrontDistance": 16.0,
+        "headAboveDistance": 23.0,
+        "vrScale": 70.0
+      },
+      "human return": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 4.0,
+        "bodySize": 1.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "vrScale": 70.0
+      }
+    },
+    "relativeToActorZ": {
+      "humanidle": {
+        "uprightHmd": 123.0,
+        "leftWand": 74.0,
+        "rightWand": 74.0,
+        "head": 118.07,
+        "pelvis": 66.74,
+        "left": 77.51,
+        "right": 77.5,
+        "leftFoot": 6.39,
+        "rightFoot": 5.91,
+        "wandZSpan": 0.0
+      },
+      "humandown": {
+        "uprightHmd": 123.0,
+        "leftWand": 15.2,
+        "rightWand": 15.2,
+        "head": 118.12,
+        "pelvis": 66.49,
+        "left": 18.72,
+        "right": 18.71,
+        "leftFoot": 6.41,
+        "rightFoot": 5.93,
+        "wandZSpan": 0.0
+      },
+      "humancrouch": {
+        "uprightHmd": 65.6,
+        "leftWand": 15.2,
+        "rightWand": 15.2,
+        "head": 65.6,
+        "pelvis": 68.97,
+        "left": 18.71,
+        "right": 18.71,
+        "leftFoot": 6.4,
+        "rightFoot": 5.93,
+        "wandZSpan": 0.0
+      },
+      "humanrise": {
+        "uprightHmd": 123.0,
+        "leftWand": 74.0,
+        "rightWand": 74.0,
+        "head": 118.86,
+        "pelvis": 68.19,
+        "left": 77.51,
+        "right": 77.5,
+        "leftFoot": 6.4,
+        "rightFoot": 6.01,
+        "wandZSpan": 0.0
+      },
+      "wolfidle": {
+        "uprightHmd": 131.6,
+        "leftWand": 77.7,
+        "rightWand": 77.7,
+        "head": 126.71,
+        "pelvis": 91.16,
+        "left": 81.2,
+        "right": 81.2,
+        "leftFoot": 26.08,
+        "rightFoot": 26.02,
+        "leftLHnd": 104.85,
+        "wandZSpan": 0.0
+      },
+      "wolfdown": {
+        "uprightHmd": 131.6,
+        "leftWand": 13.02,
+        "rightWand": 13.02,
+        "head": 128.76,
+        "pelvis": 93.42,
+        "left": 16.53,
+        "right": 16.52,
+        "leftFoot": 26.09,
+        "rightFoot": 26.49,
+        "leftLHnd": 40.24,
+        "wandZSpan": 0.0
+      },
+      "wolfcrouch": {
+        "uprightHmd": 68.46,
+        "leftWand": 13.02,
+        "rightWand": 13.02,
+        "head": 62.18,
+        "pelvis": 93.06,
+        "left": 16.52,
+        "right": 16.52,
+        "leftFoot": 25.91,
+        "rightFoot": 26.23,
+        "leftLHnd": 115.42,
+        "wandZSpan": 0.0
+      },
+      "wolfrise": {
+        "uprightHmd": 131.6,
+        "leftWand": 77.7,
+        "rightWand": 77.7,
+        "head": 127.03,
+        "pelvis": 91.41,
+        "left": 81.2,
+        "right": 81.2,
+        "leftFoot": 24.85,
+        "rightFoot": 26.02,
+        "leftLHnd": 103.55,
+        "wandZSpan": 0.0
+      },
+      "returned": {
+        "uprightHmd": 123.0,
+        "leftWand": 74.0,
+        "rightWand": 74.0,
+        "head": 118.91,
+        "pelvis": 68.23,
+        "left": 77.51,
+        "right": 77.5,
+        "leftFoot": 6.42,
+        "rightFoot": 6.0,
+        "wandZSpan": 0.0
+      }
+    },
+    "archiveSha256": "4ae501bb750efe956f0732cf79789198bf640db762c14da51af0d1022d571edc",
+    "dllSha256": "46595333ef760b3e1a13a4f2f6697d8ac44dce80b15a0d52d6a8745a1e142f51"
+  }
+}
