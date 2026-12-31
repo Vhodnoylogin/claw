@@ -5,8 +5,32 @@ dependencies on sys.path. No game profile or persistent Bash database needed.
 """
 import argparse
 import gettext
+import struct
 from pathlib import Path
 from types import SimpleNamespace
+
+
+def check_body(path):
+    """The base plugin is a single uncompressed ARMA override."""
+    data = path.read_bytes()
+    group = 24 + struct.unpack_from("<I", data, 4)[0]
+    pos = group + 24
+    signature, size, flags, fid, _, version = struct.unpack_from("<4sIIIIH", data, pos)
+    if (data[group:group+4] != b"GRUP" or flags & 0x40000 or
+            (signature, fid, version) != (b"ARMA", 0xCDD87, 44) or
+            pos + 24 + size != len(data)):
+        raise ValueError("Unexpected CLAW werewolf override layout")
+    pos += 24
+    fields = {}
+    while pos < len(data):
+        tag, length = struct.unpack_from("<4sH", data, pos)
+        pos += 6
+        fields[tag] = data[pos:pos+length]
+        pos += length
+    if (pos != len(data) or fields.get(b"BOD2") != struct.pack("<II", 4, 2)
+            or not {b"MOD2", b"MOD3"} <= fields.keys()
+            or {b"MO2T", b"MO3T", b"BODT"} & fields.keys()):
+        raise ValueError("Unexpected body slot, missing models or stale model data")
 
 
 def check(game, package, legacy):
@@ -35,6 +59,8 @@ def check(game, package, legacy):
         if (version != (39 if legacy else 44) or warned != legacy
                 or list(map(str, mod.header.masters)) != masters):
             raise ValueError(f"Unexpected header, warning or master list in {path}")
+        if not legacy and path.name == "CLAW.esp":
+            check_body(path)
 
 
 if __name__ == "__main__":
