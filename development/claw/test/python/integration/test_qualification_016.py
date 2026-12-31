@@ -1,9 +1,9 @@
 import copy
 import unittest
 
-from compatibility_016 import MANAGERS, scenario
-from qualification_016 import providers
-from source_016 import wild_case
+from compatibility_016 import MANAGERS, appearance_case, scenario
+from qualification_016 import inspect_products, observation, providers
+from source_016 import assignment, readiness, wild_case, wild_after_load
 from training_016 import compare, scenario as exercise
 
 
@@ -39,8 +39,52 @@ class ProviderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             providers(self.snap, self.pins + [extra])
 
+    def test_split_proof_requires_the_same_second_pass_and_coverage(self):
+        rows = [dict(x, real=x.get("real"), origins=[], archive=None) for x in self.rows]
+
+        def reply(files):
+            return dict(files=files, count=len(files), profile="test", snapshot={"generation": 1}, complete=True)
+
+        split = dict(schemaVersion=3, byteLimitedObservation=dict(reply(rows), complete=False),
+                     batches=[dict(observation=reply(group), recheck=copy.deepcopy(reply(group)))
+                              for group in (rows[:2], rows[2:])])
+        self.assertEqual(observation(split)["files"], rows)
+        altered = copy.deepcopy(split)
+        altered["batches"][0]["recheck"]["files"][0]["real"] = "Z:/other"
+        with self.assertRaises(ValueError):
+            observation(altered)
+        split["batches"].reverse()
+        with self.assertRaises(ValueError):
+            observation(split)
+
+    def test_every_installed_member_must_win_in_priority_order(self):
+        core, vr = "Core", "VR"
+        dll, esp = "SKSE/Plugins/CLAWDistribution.dll", "CLAW - VR Body.esp"
+        base, extra = {"CLAW.esp": "A", dll: "B"}, {esp: "C", dll: "D"}
+        installed = {core: base, vr: extra}
+        archives = {key: dict(edition=key, members={p: dict(sha256=v) for p, v in paths.items()})
+                    for key, paths in installed.items()}
+        files = [dict(winner=vr if p in extra else core, status="verified", path=p, sha256=v)
+                 for p, v in (base | extra).items()]
+        self.assertEqual(len(inspect_products(files, archives, installed, [vr, core])), 3)
+        for rows, mods in [(files[:-1], [vr, core]), (files, [core, vr])]:
+            with self.assertRaises(ValueError):
+                inspect_products(rows, archives, installed, mods)
+
 
 class OverhaulTests(unittest.TestCase):
+    def test_moonlight_switch_changes_only_the_disposable_setting(self):
+        for disabled in (False, True):
+            items = {x["name"]: x for x in appearance_case("se", disabled)["steps"]}
+            self.assertEqual("disable MT appearance" in items, disabled)
+            if disabled:
+                setting = items["disable MT appearance"]["args"]
+                self.assertEqual(setting["self"]["form"], "0x0D02E197")
+                self.assertEqual(setting["function"], "SetValue")
+                self.assertEqual(setting["args"], [0.])
+            self.assertEqual(items["appearance during"]["args"]["function"], "GetValue")
+            self.assertEqual(items["stock MT skin worn"]["args"]["function"], "IsEquipped")
+
     def test_observe_one_manager_without_mutating_the_original(self):
         base = dict(name="control", steps=[dict(name="cast-vanilla-beast-form-once"),
                                           dict(name="active-vanilla-werewolf-timer")])
@@ -65,14 +109,46 @@ class OverhaulTests(unittest.TestCase):
 
 
 class MorphInputTests(unittest.TestCase):
+    def test_post_load_waiting_for_provider_is_not_an_assignment(self):
+        reads = {"load_game": {"lifecycle": dict(worldReady=True, pidChanged=False, generationChanged=True)},
+                 "ordinary actor": {"returned": dict(formType="62", formId="0xFF000ABC")},
+                 "base form": {"returned": dict(formId="0x00013BAB")},
+                 "post-load CLAWOBodySourceHostQuest running": {"returned": True}}
+        for key, result in zip(("initial", "reload", *(f"ordinary {i}" for i in range(4))),
+                               (1, 2, 4, 4, 4, 4), strict=True):
+            reads[key + " GetOBodySourceStatus"] = {"returned": result}
+        self.assertFalse(readiness(reads)["wildAssignmentObserved"])
+        reads["ordinary 3 GetOBodySourceStatus"]["returned"] = 2
+        with self.assertRaises(ValueError):
+            readiness(reads)
+
     def test_wild_actor_has_no_manual_assignment(self):
-        steps = wild_case()["steps"]
+        steps = wild_after_load()["steps"]
         self.assertFalse(any(step["args"].get("function") in (
             "AssignPreset", "Refresh", "GenActor", "Enable", "ApplyPresetByName", "EnableOBodySourcePopulation")
             for step in steps))
         reads = [step for step in steps if step["args"].get("script") == "OBodyNative"]
-        self.assertEqual(len(reads), 21)
+        self.assertEqual(len(reads), 22)
         self.assertTrue(all(step["args"]["function"] == "GetPresetAssignedToActor" for step in reads))
+        self.assertEqual(sum(s["name"].endswith(" wolf") for s in wild_case()["steps"]), 7)
+
+    def test_ready_provider_cannot_stand_in_for_a_wild_preset(self):
+        rows = {"wolf race": {"formId": "0x000CDD84"}, "wolf 3D": True, "loaded assignment": "",
+                "actual yaw": 148., "actual pitch": 0., "wolf identity": {"formId": "0x0E000901"},
+                "empty reticle": None, "empty reticle again": None, "loaded generation": 2}
+        for i in range(7):
+            for key, value in dict(wolf="", enabled=4, status=2, family="CLAW.HIMBO.5.8.Geometry1",
+                                   error="", torso=.125, applied=.125).items():
+                rows[f"{i} {key}"] = value
+        values = {k: dict(returned=v) for k, v in rows.items()}
+        with self.assertRaises(ValueError):
+            assignment(values)
+        for i in range(1, 7):
+            values[f"{i} wolf"]["returned"] = "Neutral"
+        self.assertEqual(assignment(values)["preset"], "Neutral")
+        values["6 applied"]["returned"] = .5
+        with self.assertRaises(ValueError):
+            assignment(values)
 
     def test_exercise_uses_stock_inputs(self):
         steps = exercise("se")["steps"]

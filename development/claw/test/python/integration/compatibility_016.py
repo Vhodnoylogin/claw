@@ -82,8 +82,101 @@ def manager_case(edition, key):
     return scenario(base, edition, key)
 
 
-def analyze(folder, edition, key):
-    spec = manager_case(edition, key)
+def appearance_case(edition, disable):
+    """Isolate the Moonlight setting in a disposable world. This is not a UI test."""
+    spec = manager_case(edition, "mt")
+    spec["name"] += " appearance " + ("off" if disable else "stock")
+    steps = spec["steps"]
+    i, = [i for i, step in enumerate(steps) if step["name"] == "overhaul quest"]
+    prefix = "0x0C" if edition == "vr" else "0x0D"
+    setting, skin = prefix + "02E197", prefix + "02E18A"
+    body = "MTSE_Global_Appearance"
+    plugin = MANAGERS["mt"][0]
+    setup = [
+        papyrus("resolve appearance", "Game", "GetFormFromFile", [0x2E197, plugin],
+                checks={"returned.formId": setting, "returned.editorId": body}),
+        papyrus("resolve armor", "Game", "GetFormFromFile", [0x2E18A, plugin],
+                checks={"returned.formId": skin, "returned.scriptType": "Armor"}),
+        papyrus("appearance before", "GlobalVariable", "GetValue", [], setting, {"returned": 16.}),
+    ]
+    if disable:
+        setup.append(papyrus("disable MT appearance", "GlobalVariable", "SetValue", [0.], setting))
+    setup.append(papyrus("appearance after", "GlobalVariable", "GetValue",
+                         [], setting, {"returned": 0. if disable else 16.}))
+    steps[i:i] = setup
+    j, = [i for i, step in enumerate(steps) if step["name"] == "active-vanilla-werewolf-timer"]
+    steps[j:j] = [
+        papyrus("stock MT skin worn", "Actor", "IsEquipped", [{"form": skin}], "0x00000014"),
+        papyrus("appearance during", "GlobalVariable", "GetValue", [], setting),
+    ]
+    return spec
+
+
+def default_moonlight_se():
+    """Observe the overhaul's default armor before asking for any CLAW physics data."""
+    spec = appearance_case("se", False)
+    steps = spec["steps"]
+    index = {step["name"]: i for i, step in enumerate(steps)}
+    # A missing body is an outcome here. A normal physics run still requires status 2.
+    probes = [steps[index["use-third-person-world-route"]]]
+    for i in range(6):
+        for label in ("overhaul race", "stock MT skin worn", "overhaul GetStatus", "overhaul GetLastError"):
+            probes.append(dict(steps[index[label]], name=f"{i} {label}"))
+    probes.append(steps[index["turn 0"]])
+    steps[index["body"]:index["overhaul race"]] = probes
+    return spec
+
+
+def default_observations(folder):
+    spec = default_moonlight_se()
+    require(json.loads((folder / "scenario.json").read_bytes()) == spec, "Wrong stock Moonlight scenario")
+    rows = {step["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes()).get("returned")
+            for i, step in enumerate(spec["steps"])}
+    require(rows["overhaul running"] and rows["overhaul in beast form"] and
+            rows["overhaul returned"]["formId"] == "0x00013746" and rows["appearance during"] == 16
+            and all(rows[f"{i} overhaul race"]["formId"] == "0x000CDD84" for i in range(6)), "Wrong condition")
+    return dict(appearance=rows["appearance during"], raceRestored=True,
+                skin16Worn=[rows[f"{i} stock MT skin worn"] for i in range(6)],
+                status=[rows[f"{i} overhaul GetStatus"] for i in range(6)],
+                finalStatus=rows["overhaul GetStatus"], finalError=rows["overhaul GetLastError"])
+
+
+def unavailable_vr(folder):
+    """Record a negative compatibility result even when the quest returned normally."""
+    from sex_dispatch import OBSERVATIONS, SETTINGS
+    spec = manager_case("vr", "mt")
+    require(json.loads((folder / "scenario.json").read_bytes()) == spec, "Wrong default case")
+    values = {step["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes())
+              for i, step in enumerate(spec["steps"])}
+
+    def read(key):
+        return values[key]["returned"]
+
+    require(read("overhaul running") and read("overhaul in beast form")
+            and read("overhaul race")["formId"] == "0x000CDD84"
+            and read("overhaul returned")["formId"] == "0x00013746", "Overhaul or race")
+    require(all(read("human initial " + key) == read("human return " + key)
+                for key in SETTINGS), "Human calibration changed")
+    frames = []
+    for day in OBSERVATIONS:
+        label = f"wolf {day} "
+        result = values[label + "inventory"]["result"]
+        actor = values[label + "identity"]["actor"]
+        geometry = result["geometry"]
+        require(result["actor"]["form"] == 20 and actor["race"] == "0x000CDD84" and actor["loaded3D"]
+                and not result["truncated"] and geometry["matchCount"] == 0 and not geometry["matches"]
+                and read(label + "status") == 4 and read(label + "rig") == read("human initial bodySize"),
+                "The missing target signature differs")
+        frames.append(result["producerFrame"])
+    require(len(set(frames)) == len(frames) and frames == sorted(frames), "Stale snapshots")
+    return dict(compatible=False, manager=read("overhaul quest")["editorId"], raceRestored=True,
+                frames=frames, geometryMatches=0, status=read("overhaul GetStatus"),
+                reason=read("overhaul GetLastError"), humanRestored=True)
+
+
+def analyze(folder, edition, key, disable=None):
+    require(disable is None or key == "mt", "Appearance setting only belongs to Moonlight")
+    spec = manager_case(edition, key) if disable is None else appearance_case(edition, disable)
     require(json.loads((folder / "scenario.json").read_bytes()) == spec, "Unexpected compatibility scenario")
     steps = {step["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes())
              for i, step in enumerate(spec["steps"])}
@@ -93,9 +186,17 @@ def analyze(folder, edition, key):
 
     require(read("quest")["editorId"] == MANAGERS[key][2] and read("race")["formId"] == "0x000CDD84"
             and read("returned")["formId"] == "0x00013746", "Unverified identity or race")
-    require(read("GetStatus") == 2 and not read("GetLastError"), "Appearance link failed")
+    require(read("running") and read("in beast form"), "Transformation manager was not running")
+    require(read("GetStatus") == 2 and not read("GetLastError")
+            and read("GetAppliedCoatPattern"), "Appearance link failed")
     info = dict(manager=read("quest")["editorId"], running=[read("running"), read("in beast form")],
                 coat=read("GetAppliedCoatPattern"), raceRestored=True)
+    if disable is not None:
+        info["appearance"] = [steps["appearance " + stage]["returned"] for stage in ("before", "after", "during")]
+        info["skin16Worn"] = steps["stock MT skin worn"]["returned"]
+        wanted = 0 if disable else 16
+        require(info["appearance"] == [16, wanted, wanted] and info["skin16Worn"] is (not disable),
+                "Moonlight assignment differs from requested condition")
     if edition == "vr":
         from sex_dispatch import analyze_scenario
         info["beastScale"] = analyze_scenario(folder, spec, "male")["beastScale"]
