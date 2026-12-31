@@ -70,10 +70,14 @@ def inventory(rows, sex):
 
 
 def analyze(folder, label, sex):
+    return analyze_scenario(folder, scenario(label, sex), sex)
+
+
+def analyze_scenario(folder, spec, sex):
+    """Accept an exact expected scenario with additional compatibility probes."""
     def read(name):
         return json.loads((folder / name).read_bytes())
 
-    spec = scenario(label, sex)
     state = read("state.json")
     check(read("scenario.json") == spec, "Scenario drift")
     check(state["result"] == "passed" and state["restored"] and not state["restoreErrors"] and

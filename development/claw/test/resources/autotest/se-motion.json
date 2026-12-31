@@ -1,0 +1,832 @@
+{
+  "schemaVersion": 1,
+  "name": "CLAW 016 SE integrated host and motion rc1",
+  "cell": "QASmoke",
+  "requireSaveCustody": true,
+  "fixture": {
+    "saveStem": "Autotest_20261028_175824_9c9a70_baseline_save",
+    "essSha256": "0eab8c2f87be9ba00753606e2c45ea21b5973d459b09652b46040fed3c4d0171",
+    "skseSha256": "fc15c73318ee5ae0071540831fa648c87938c0e2b6d265e3c6dac48bfbad4be5"
+  },
+  "setup": [
+    {
+      "name": "world",
+      "tool": "inspect",
+      "args": {
+        "kind": "scene"
+      },
+      "assert": [
+        {
+          "path": "playerLoaded",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "race",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "Actor",
+        "function": "GetRace",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x00000014"
+        }
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned.formId",
+          "equals": "0x00013746"
+        }
+      ]
+    },
+    {
+      "name": "male profiles",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetMorphFamilies",
+        "args": [
+          false
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "female profiles",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetMorphFamilies",
+        "args": [
+          true
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "human-fixture-initializer-stage",
+      "tool": "papyrus",
+      "timeout": 15,
+      "args": {
+        "action": "call",
+        "script": "Quest",
+        "function": "GetCurrentStageID",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x0004B2D9"
+        }
+      },
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "human-fixture-initializer-running",
+      "tool": "papyrus",
+      "timeout": 15,
+      "args": {
+        "action": "call",
+        "script": "Quest",
+        "function": "IsRunning",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x0004B2D9"
+        }
+      },
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "choose-disposable-female-3ba",
+      "tool": "platform",
+      "timeout": 20,
+      "args": {
+        "operation": "object.perform",
+        "request": {
+          "action": "set-sex",
+          "actor": {
+            "reference": "0x00000014",
+            "base": "0x00000007"
+          },
+          "sex": "female"
+        }
+      },
+      "assert": [
+        {
+          "path": "actor.reference",
+          "equals": "0x00000014"
+        },
+        {
+          "path": "actor.race",
+          "equals": "0x00013746"
+        },
+        {
+          "path": "actor.sex",
+          "equals": "female"
+        }
+      ]
+    },
+    {
+      "name": "female",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "ActorBase",
+        "function": "GetSex",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x00000007"
+        }
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "input Breasts",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "NiOverride",
+        "function": "SetBodyMorph",
+        "args": [
+          {
+            "form": "0x00000014"
+          },
+          "Breasts",
+          "CLAW.AdapterTest",
+          0.5
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "source Breasts",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "NiOverride",
+        "function": "GetBodyMorph",
+        "args": [
+          {
+            "form": "0x00000014"
+          },
+          "Breasts",
+          "CLAW.AdapterTest"
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 0.5
+        }
+      ]
+    },
+    {
+      "name": "input BigBelly",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "NiOverride",
+        "function": "SetBodyMorph",
+        "args": [
+          {
+            "form": "0x00000014"
+          },
+          "BigBelly",
+          "CLAW.AdapterTest",
+          0.75
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "source BigBelly",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "NiOverride",
+        "function": "GetBodyMorph",
+        "args": [
+          {
+            "form": "0x00000014"
+          },
+          "BigBelly",
+          "CLAW.AdapterTest"
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 0.75
+        }
+      ]
+    },
+    {
+      "name": "bind",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "ConfigureMorphFamily",
+        "args": [
+          {
+            "form": "0x00000014"
+          },
+          "CLAW.3BA.2.48.Geometry1"
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "bound",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetStatus",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": true,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 5
+        }
+      ],
+      "guardWorld": true
+    },
+    {
+      "name": "refresh",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "Refresh",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "human",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetStatus",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": true,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 5
+        }
+      ],
+      "guardWorld": true
+    },
+    {
+      "name": "family",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetMorphFamily",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "cast-vanilla-beast-form-once",
+      "tool": "papyrus",
+      "timeout": 15,
+      "args": {
+        "action": "call",
+        "script": "Spell",
+        "function": "Cast",
+        "args": [
+          {
+            "form": "0x00000014"
+          },
+          null
+        ],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x00092C48"
+        }
+      },
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "observe-current-3ba-wolf",
+      "tool": "inspect",
+      "timeout": 50,
+      "args": {
+        "kind": "world_observer",
+        "refs": [
+          "0x00000014"
+        ],
+        "actors": true,
+        "nodes": [
+          {
+            "ref": "0x00000014",
+            "name": "NPC Root [Root]",
+            "firstPerson": false
+          }
+        ]
+      },
+      "assert": [
+        {
+          "path": "ok",
+          "equals": true
+        },
+        {
+          "path": "refs.0.identity.form",
+          "equals": "0x00000014"
+        },
+        {
+          "path": "refs.0.loaded3D",
+          "equals": true
+        },
+        {
+          "path": "refs.0.actor.race",
+          "equals": "0x000CDD84"
+        },
+        {
+          "path": "refs.0.actor.sex",
+          "equals": 1
+        },
+        {
+          "path": "nodes.0.status",
+          "equals": "available"
+        }
+      ],
+      "poll": true,
+      "guardWorld": true
+    },
+    {
+      "name": "body",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetStatus",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": true,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 2
+        }
+      ],
+      "guardWorld": true
+    },
+    {
+      "name": "use-third-person-world-route",
+      "tool": "papyrus",
+      "timeout": 15,
+      "args": {
+        "action": "call",
+        "script": "Game",
+        "function": "ForceThirdPerson",
+        "args": [],
+        "timeoutMs": 6000
+      },
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "GetLastError",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetLastError",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "GetBeastWeight",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetBeastWeight",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": false,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "sample": {
+    "name": "held 0",
+    "tool": "test-extension",
+    "args": {
+      "extension": "autotest.fsmp",
+      "version": "1.1.3",
+      "operation": "sample",
+      "request": {
+        "targetFormId": 20
+      }
+    },
+    "assert": [
+      {
+        "path": "result.fsmp.ready",
+        "equals": true
+      }
+    ]
+  },
+  "turn": {
+    "name": "turn 0",
+    "tool": "papyrus",
+    "args": {
+      "action": "call",
+      "script": "ObjectReference",
+      "function": "SetAngle",
+      "self": {
+        "form": "0x00000014"
+      },
+      "args": [
+        0.0,
+        0.0,
+        135.0
+      ],
+      "timeoutMs": 3000
+    },
+    "assert": [
+      {
+        "path": "called",
+        "equals": true
+      }
+    ]
+  },
+  "yaw": [
+    135,
+    90,
+    45,
+    90
+  ],
+  "cleanup": [
+    {
+      "name": "active-vanilla-werewolf-timer",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "Quest",
+        "function": "IsRunning",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x0002BA16"
+        }
+      },
+      "timeout": 20,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "observed-positive-game-days",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "GlobalVariable",
+        "function": "GetValue",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x00000039"
+        }
+      },
+      "timeout": 20,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "min": 0.0001
+        }
+      ]
+    },
+    {
+      "name": "observed-positive-normal-expiry",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "GlobalVariable",
+        "function": "GetValue",
+        "args": [],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x0002BA19"
+        }
+      },
+      "timeout": 20,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "min": 0.0001
+        }
+      ]
+    },
+    {
+      "name": "advance-only-disposable-wolf-expiry",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "GlobalVariable",
+        "function": "SetValue",
+        "args": [
+          1e-05
+        ],
+        "timeoutMs": 6000,
+        "self": {
+          "form": "0x0002BA19"
+        }
+      },
+      "timeout": 20,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "wait-normal-return-to-original-human",
+      "tool": "inspect",
+      "timeout": 175,
+      "args": {
+        "kind": "world_observer",
+        "refs": [
+          "0x00000014"
+        ],
+        "actors": true,
+        "nodes": [
+          {
+            "ref": "0x00000014",
+            "name": "NPC Root [Root]",
+            "firstPerson": false
+          }
+        ]
+      },
+      "assert": [
+        {
+          "path": "ok",
+          "equals": true
+        },
+        {
+          "path": "refs.0.identity.form",
+          "equals": "0x00000014"
+        },
+        {
+          "path": "refs.0.loaded3D",
+          "equals": true
+        },
+        {
+          "path": "refs.0.actor.race",
+          "equals": "0x00013746"
+        },
+        {
+          "path": "refs.0.actor.sex",
+          "equals": 1
+        },
+        {
+          "path": "nodes.0.status",
+          "equals": "available"
+        }
+      ],
+      "poll": true,
+      "guardWorld": true
+    },
+    {
+      "name": "back",
+      "tool": "papyrus",
+      "args": {
+        "action": "call",
+        "script": "CLAWDistributionNative",
+        "function": "GetStatus",
+        "args": [
+          {
+            "form": "0x00000014"
+          }
+        ],
+        "timeoutMs": 6000
+      },
+      "poll": true,
+      "timeout": 25,
+      "assert": [
+        {
+          "path": "called",
+          "equals": true
+        },
+        {
+          "path": "returned",
+          "equals": 5
+        }
+      ],
+      "guardWorld": true
+    }
+  ]
+}
