@@ -1,0 +1,2381 @@
+{
+  "candidate": "0.16.0-rc1",
+  "date": "2026-12-31",
+  "buildCommit": "ee81a0cdaf2419294280015796cb708722e17d52",
+  "packages": {
+    "CLAW-0.16.0-SE.7z": {
+      "bytes": 6199441,
+      "sha256": "247bcb2562617a4c71eb6df865807a3383a64858ed3358bc29759034a43d7643",
+      "members": 137,
+      "plugins": {
+        "CLAW.esp": "3c149d6f1a359a33ba8f5a3d853f39c2c0822ac94d7d76c8a30b9fabe33c69d2"
+      }
+    },
+    "CLAW-VR-0.16.0.7z": {
+      "bytes": 10236808,
+      "sha256": "1f105684276d2e715b54d017b531802facbdb0451a78940f5d65d8d1f749a350",
+      "members": 22,
+      "plugins": {
+        "CLAW - VR Body.esp": "905c0ab04d14dff076261f13defc8e81b0af23835fece92d7434ce161397d14c"
+      }
+    }
+  },
+  "checks": {
+    "wryeBash": {
+      "version": "315",
+      "method": "ModInfo.readHeader with Skyrim SE game info",
+      "tes4FormVersion": 44,
+      "armorAddonFormVersion": 44,
+      "armorAddon": "000CDD87",
+      "olderFormVersions": [],
+      "positiveControl": {
+        "version": "0.15.0",
+        "tes4FormVersion": 39,
+        "olderFormVersions": [
+          "CLAW.esp",
+          "CLAW - OBody Integration.esp",
+          "CLAW - VR Body.esp",
+          "CLAW - Physics.esp"
+        ]
+      }
+    },
+    "installerProjections": {
+      "core": 40,
+      "vrBody": 2
+    },
+    "autotest": "0.9.0",
+    "bridge": "2.7.0",
+    "launchMode": "queue",
+    "vrInput": "virtual controllers and HMD",
+    "measuredRuns": {
+      "gameTermination": "normal_close",
+      "exitCode": 0,
+      "attemptsPerRequest": 1
+    },
+    "allRequests": {
+      "restored": true,
+      "restoreErrors": [],
+      "saveCustody": "unchanged",
+      "launchNoticeClosed": true
+    }
+  },
+  "comparison": {
+    "indexedRecordTypes": [
+      "ARMO",
+      "ARMA",
+      "NPC_",
+      "RACE"
+    ],
+    "archives": [
+      {
+        "version": "3.7.2",
+        "archive": "Growl 3.7.2-31245-3-7-2-1780954619.zip",
+        "sha256": "9be1d4b71014ad3d86fbdc114469b27259576154ad2e474616c710a4e1d6c06f",
+        "files": 2,
+        "packedAssets": {
+          "Growl - Werebeasts of Skyrim.bsa": 61
+        },
+        "collisions": [],
+        "dlls": [],
+        "indexedRecords": {
+          "Growl - Werebeasts of Skyrim.esp": {
+            "0CDD84:skyrim.esm": "RACE"
+          }
+        }
+      },
+      {
+        "version": "1.25",
+        "archive": "Moonlight Tales Mini - Main 1.25-85234-1-25-1679143646.7z",
+        "sha256": "63895a716b7307d1b5be968de74f359f6b22c45d705cc9e811fd5e998bc7d59e",
+        "files": 2,
+        "packedAssets": {
+          "Moonlight Tales Mini.bsa": 263
+        },
+        "collisions": [
+          "meshes/actors/werewolfbeast/character assets/malebodywerewolf_1.nif"
+        ],
+        "dlls": [],
+        "indexedRecords": {
+          "Moonlight Tales Mini.esp": {}
+        }
+      },
+      {
+        "version": "7.5.2a",
+        "archive": "OStim Standalone 98163 7.5.2a 2026-11-14T12-13Z 4t2yDutP6.zip",
+        "sha256": "92dbe765116e6dc21612c6bf1fff8b1ceb2af920d84da2bee2cf6a23add4e1fa",
+        "files": 8932,
+        "packedAssets": {},
+        "collisions": [],
+        "dlls": [
+          "skse/plugins/ostim.dll"
+        ],
+        "indexedRecords": {
+          "OStim.esp": {}
+        }
+      },
+      {
+        "version": "7.5.2a-2",
+        "archive": "OStim Standalone VR 119892 7.5.2a-2 2026-12-08T10-51Z 31i7IlO4v.7z",
+        "sha256": "337a23bf4f3dd2973f0f3bdb01304691636491eae55612a70dcd4ee9e076ce9f",
+        "files": 3,
+        "packedAssets": {},
+        "collisions": [],
+        "dlls": [
+          "skse/plugins/ostim.dll"
+        ],
+        "indexedRecords": {}
+      }
+    ]
+  },
+  "editions": {
+    "se": {
+      "version": "1.7.104.0",
+      "requests": 9,
+      "steps": 687,
+      "packages": {
+        "CLAW 016 rc1 SE Core": {
+          "version": "0.16.0 RC1",
+          "archive": "CLAW-0.16.0-SE.7z",
+          "sha256": "247bcb2562617a4c71eb6df865807a3383a64858ed3358bc29759034a43d7643",
+          "options": [
+            "0.0.0",
+            "1.0.0",
+            "2.0.1",
+            "3.0.1",
+            "3.1.1"
+          ],
+          "verifiedMembers": 40
+        },
+        "Autotest FSMP SE": {
+          "version": "1.1.3",
+          "archive": "",
+          "installedTreeSha256": "1c73e7749b535811c656d79ffdc842a85e6e92702a402c3641da7399b277ad70",
+          "installedFiles": 11
+        },
+        "Skyrim Autotest SE": {
+          "version": "0.9.0",
+          "archive": "",
+          "installedTreeSha256": "76c88ea457822df79af81e5f3cec3957a3a138433eabf47773cde69473f77afb",
+          "installedFiles": 214
+        },
+        "DevBench 1.44.0": {
+          "version": "1.44.0",
+          "archive": "",
+          "installedTreeSha256": "8a3b2d702d612c5f6784f341d955af0a8a46a3371ab71ad42ecaf0ada06f7ccd",
+          "installedFiles": 6
+        },
+        "Faster HDT-SMP": {
+          "version": "4.1.1.0",
+          "archive": "FSMP 4.1.1 57339 4.1.1 2026-08-26T19-57Z izKcFpr1Z.zip",
+          "sha256": "fae3659452e6df66ad7ede0a53d39832ac5636d62e0abcf8e01bd6a607dc5094",
+          "nexus": 57339,
+          "verifiedMembers": 31
+        },
+        "Elegant Werewolf Player Only Addon - Randomized": {
+          "version": "2.1.0.0",
+          "archive": "Elegant Werewolf Player Only FOMOD 2K 93336 2.1 2026-08-31T23-48Z 587RqT9yU.7z",
+          "sha256": "0cec26f8b14a1a91aa8ffc0e14ca80989deda1f5a7d2386d11451af5cf52b0a8",
+          "nexus": 93336,
+          "options": [
+            "Intro",
+            "Default",
+            "Timber",
+            "Yellow",
+            "Randomized Werewolves"
+          ],
+          "verifiedMembers": 138
+        },
+        "BodySlide Output - CLAW NeverNude HIMBO and 3BA": {
+          "version": "",
+          "archive": "",
+          "installedTreeSha256": "990c0fe31e31867d41b5890e0a8d0dc9ea2ae1580b98bd3a9f27b093bf506ab1",
+          "installedFiles": 7
+        },
+        "CBBE 3BA (3BBB)": {
+          "version": "2.48.0.0",
+          "archive": "CBBE 3BA (3BBB)-30174-2-48-1740765899.zip",
+          "sha256": "68849bdde69b74c0b5522193df6187fb0c7496e282754273c3674c7a187546b5",
+          "nexus": 30174
+        },
+        "HIMBO": {
+          "version": "5.8.0.0",
+          "archive": "01b) HIMBO V5 - Core (Nude SOS or TNG for Obody)-46311-5-8-1772908604.7z",
+          "sha256": "127417f14677e26b61d3dc418ad95350e398d3f68e48cdd28ba76bac1016c914",
+          "nexus": 46311
+        },
+        "The New Gentleman": {
+          "version": "4.2.7.0",
+          "archive": "The New Gentleman 104215 4.2.7 2026-09-19T08-41Z CmfxYjOau.7z",
+          "sha256": "b03d5f831cd616c7bf78a7b5c94e2e1f9fdef7ad8bca8cc01594e44d0fb3769b",
+          "nexus": 104215
+        },
+        "CBPC - Physics with Collisions": {
+          "version": "1.7.3.0",
+          "archive": "CBPC - Fomod installer - MAIN FILE 21224 1.7.3 2026-10-04T19-40Z tSBIcE4WG.7z",
+          "sha256": "70993a19b9e364ffe9c451ce708c353faf43d751b2fe9b8679eea8444a0d4e2a",
+          "nexus": 21224
+        },
+        "Caliente's Beautiful Bodies Enhancer - CBBE": {
+          "version": "2.0.3.0",
+          "archive": "Caliente's Beautiful Bodies Enhancer CBBE - v2.0.3-198-2-0-3-1712683181.7z",
+          "sha256": "97ec02715ff60465e6e888cc449df856ad712508edb5af31cad2db098987a216",
+          "nexus": 198
+        },
+        "BodySlide and Outfit Studio": {
+          "version": "6.2.0.0",
+          "archive": "BodySlide and Outfit Studio - v6.2.0 201 6.2.0 2026-11-21T21-35Z xDLPwUPQK.7z",
+          "sha256": "f3c1ab6a6dd9d544bb0dfdc12f62cd5c89ffaf8994849ba6fd3a2a0fd994032d",
+          "nexus": 201
+        },
+        "powerofthree's Tweaks": {
+          "version": "1.17.1.0",
+          "archive": "powerofthree's Tweaks 51073 1.17.1 2026-08-25T00-11Z zYsEpQvXg.7z",
+          "sha256": "5aeadd195dce06e3d72d7684373bab9116f8eadf3833af5cdf45c0d2ad4f9268",
+          "nexus": 51073
+        },
+        "SkyUI": {
+          "version": "6.11.0.0",
+          "archive": "SkyUI-12604-6-11-1778020881.zip",
+          "sha256": "4eb0c9fc5241e5c3dd2fd773ee8a89627c924bf4445cf70373d3a4c7c4393ff1",
+          "nexus": 12604
+        },
+        "PapyrusUtil AE SE - Scripting Utility Functions": {
+          "version": "4.8.0.0",
+          "archive": "PapyrusUtil AE SE - Scripting Utility Functions 13048 4.8 2026-08-30T01-51Z OyYrPu3oN.zip",
+          "sha256": "0ef140a204591491343749296d184d60837eb130928b4c0925f8bf949c0dd437",
+          "nexus": 13048
+        },
+        "ImGui Icons": {
+          "version": "1.2.0.0",
+          "archive": "imGui Icons-114790-1-2-0-1763843695.7z",
+          "sha256": "af1ebf8be8fa0d2c44bece5bc8c2c5e56a28f875f96ca80befb203a39cf41086",
+          "nexus": 114790
+        },
+        "UIExtensions": {
+          "version": "1.2.0.0",
+          "archive": "UIExtensions v1-2-0-17561-1-2-0.7z",
+          "sha256": "3d5cd2e3a5bead043ad2fd2713138faa07cf5d81f1deaebeaf597d00b41637a6",
+          "nexus": 17561
+        },
+        "RaceMenu NG": {
+          "version": "0.5.0.0",
+          "archive": "RaceMenu Anniversary Edition v0-5-0-0-b6 - Release.7z",
+          "sha256": "d87e37df752a545ae356ab59a6d188e5f6f6314bb8a87c9d195e8f9b2e1d500e"
+        },
+        "XP32 Maximum Skeleton Special Extended": {
+          "version": "f5.07",
+          "archive": "XP32 Maximum Skeleton Special Extended 1988 5.07 2026-12-13T09-59Z bqv3tI135.7z",
+          "sha256": "649032b2dd5746715b00de83066b37904afd70abca7ddc379eaf4e7c1faf26ea",
+          "nexus": 1988
+        },
+        "Elegant Werewolf Replacer": {
+          "version": "2.1.0.0",
+          "archive": "Elegant Werewolf Replacer 2K 93336 2.1 2026-08-18T00-55Z uhRBKsmTJ.7z",
+          "sha256": "622c7be3d10d4158e84e41ce0eb41941469879800e9a5effbe186aaddb305fcc",
+          "nexus": 93336
+        },
+        "Address Library for SKSE Plugins": {
+          "version": "13.0.0.0",
+          "archive": "Address Library All in One (1.7.104.0) v13 32444 13 2026-08-27T15-29Z Ae46W7Fw2.zip",
+          "sha256": "be0c7c07fb63fd1c1403690d4797c7a8fdf8799118acceb605f285d7b0ee055f",
+          "nexus": 32444
+        },
+        "Skyrim Script Extender (SKSE64)": {
+          "version": "2.3.1",
+          "archive": "",
+          "installedTreeSha256": "0fc64693361184bdaac2725c356ea1aedb5dccb1e05d49fbc853c36306fa9374",
+          "installedFiles": 124
+        },
+        "Realm of Lorkhan - Freeform Alternate Start": {
+          "version": "4.2.0.0",
+          "archive": "Realm of Lorkhan-18223-4-2-1715729998.7z",
+          "sha256": "c20c24e3f3314fa1e96aa212508d4dbeee03a4b4c0ec21bc67cfd15337c9ba77",
+          "nexus": 18223
+        },
+        "OBody NG": {
+          "version": "5.2.2.0",
+          "archive": "OBody NG 77016 5.2.2 2026-10-28T01-53Z kATsMWkqS.zip",
+          "sha256": "78f7b99fbfee92316e50e82c255132575a7df9b005d0de0ae8458659917c3bca",
+          "nexus": 77016
+        },
+        "SKSE Menu Framework": {
+          "version": "3.18.0.0",
+          "archive": "SKSE Menu Framework 120352 3.18 2026-09-17T16-36Z cE8hkAlOT.7z",
+          "sha256": "282a954bc52e376d7821ad615ab9ae99f0142d9aeba796c673725f86312524e5",
+          "nexus": 120352
+        },
+        "CLAW 016 rc1 SE Extra Beasts": {
+          "version": "d2026.12.31.0",
+          "archive": "test_CLAW_016_RC1_1.zip",
+          "sha256": "648ab48e17d3297d9d2d6f27a55a7d6cbeb93307e884b37ae3690ba44750e356",
+          "verifiedMembers": 1
+        },
+        "CLAW 016 rc1 SE Extra Humans": {
+          "version": "d2026.12.31.0",
+          "archive": "test_CLAW_016_RC1_0.zip",
+          "sha256": "b0a30174aa6fa2f52fe055e47569dad7dfe9bc08b8679e3c0c47f9abfa458342",
+          "verifiedMembers": 1
+        },
+        "test_EYS_Calendar": {
+          "version": "d2026.12.30.0",
+          "archive": "test_EYS_Calendar.zip",
+          "sha256": "a79f5170fd243b136976843cc1aa8e6c1e079bf4c6c62359b436d8d5a61eb7c0"
+        },
+        "CLAW 016 rc1 SE Extra EYS": {
+          "version": "0.4.0.0",
+          "archive": "Earn Your Shape 198750 0.4.0 2026-12-30T13-45Z JrECNYioL.zip",
+          "sha256": "c7585c6981722d5f6d7fae10294fa73f513aaaa3c90a1b59522b92917bcc7d81",
+          "nexus": 198750,
+          "options": [
+            "0.0.1",
+            "0.1.0"
+          ]
+        },
+        "CLAW 016 rc1 SE Extra Growl": {
+          "version": "3.7.2.0",
+          "archive": "Growl 3.7.2-31245-3-7-2-1780954619.zip",
+          "sha256": "9be1d4b71014ad3d86fbdc114469b27259576154ad2e474616c710a4e1d6c06f",
+          "nexus": 31245,
+          "verifiedMembers": 2
+        },
+        "CLAW 016 rc1 SE Extra Moonlight": {
+          "version": "1.25.0.0",
+          "archive": "Moonlight Tales Mini - Main 1.25-85234-1-25-1679143646.7z",
+          "sha256": "63895a716b7307d1b5be968de74f359f6b22c45d705cc9e811fd5e998bc7d59e",
+          "nexus": 85234
+        }
+      },
+      "profiles": {
+        "CLAW 016 rc1 SE": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 SE Core",
+            "Autotest FSMP SE",
+            "Skyrim Autotest SE",
+            "DevBench 1.44.0",
+            "Faster HDT-SMP",
+            "Elegant Werewolf Player Only Addon - Randomized",
+            "BodySlide Output - CLAW NeverNude HIMBO and 3BA",
+            "CBBE 3BA (3BBB)",
+            "HIMBO",
+            "The New Gentleman",
+            "CBPC - Physics with Collisions",
+            "Caliente's Beautiful Bodies Enhancer - CBBE",
+            "BodySlide and Outfit Studio",
+            "powerofthree's Tweaks",
+            "SkyUI",
+            "PapyrusUtil AE SE - Scripting Utility Functions",
+            "ImGui Icons",
+            "UIExtensions",
+            "RaceMenu NG",
+            "XP32 Maximum Skeleton Special Extended",
+            "Elegant Werewolf Replacer",
+            "Address Library for SKSE Plugins",
+            "Skyrim Script Extender (SKSE64)",
+            "Realm of Lorkhan - Freeform Alternate Start"
+          ],
+          "enabledPlugins": [
+            "TheNewGentleman.esp",
+            "XPMSE.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "UIExtensions.esp",
+            "CBBE.esp",
+            "HIMBO.esp",
+            "3BBB.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "RaceMenuMorphsHIMBO.esp",
+            "CLAW.esp"
+          ],
+          "productFiles": 40,
+          "productMappingSha256": "625d5a5f23c2090c236b8f4122a0a0d5465a6040e34a12ac4a0dd57fe251e878",
+          "sourceOrdersSha256": {
+            "modlist.txt": "b8d1059d2b2541c0257cb89a92624f37a1253e0beddf0b0a1870f28378ba383c",
+            "plugins.txt": "6a32e1c6dbda4a3eaba252b2d416a32a134012f1e22d13d1668fa534b4bbc3e4",
+            "loadorder.txt": "817a10f7e61edeceb2392d7ac31b363c9eca022360534cdf7f59f1f9bbe36549"
+          }
+        },
+        "CLAW 016 rc1ob SE": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 SE Core",
+            "OBody NG",
+            "SKSE Menu Framework",
+            "Autotest FSMP SE",
+            "Skyrim Autotest SE",
+            "DevBench 1.44.0",
+            "Faster HDT-SMP",
+            "Elegant Werewolf Player Only Addon - Randomized",
+            "BodySlide Output - CLAW NeverNude HIMBO and 3BA",
+            "CBBE 3BA (3BBB)",
+            "HIMBO",
+            "The New Gentleman",
+            "CBPC - Physics with Collisions",
+            "Caliente's Beautiful Bodies Enhancer - CBBE",
+            "BodySlide and Outfit Studio",
+            "powerofthree's Tweaks",
+            "SkyUI",
+            "PapyrusUtil AE SE - Scripting Utility Functions",
+            "ImGui Icons",
+            "UIExtensions",
+            "RaceMenu NG",
+            "XP32 Maximum Skeleton Special Extended",
+            "Elegant Werewolf Replacer",
+            "Address Library for SKSE Plugins",
+            "Skyrim Script Extender (SKSE64)",
+            "Realm of Lorkhan - Freeform Alternate Start"
+          ],
+          "enabledPlugins": [
+            "TheNewGentleman.esp",
+            "XPMSE.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "UIExtensions.esp",
+            "CBBE.esp",
+            "HIMBO.esp",
+            "3BBB.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "RaceMenuMorphsHIMBO.esp",
+            "CLAW.esp",
+            "OBody.esp"
+          ],
+          "productFiles": 40,
+          "productMappingSha256": "625d5a5f23c2090c236b8f4122a0a0d5465a6040e34a12ac4a0dd57fe251e878",
+          "sourceOrdersSha256": {
+            "modlist.txt": "844787881b37238f89db8c94efb6cbc5290d04be98405ff1a73c0bb75832abd5",
+            "plugins.txt": "420901af4e26b476d3f402be78f29411fc863f9c93ef1cfa7b87c3460f085e29",
+            "loadorder.txt": "210d3d6a091a4f891b9d86e8afe28f63beff0b23c4d83115c3d18e3bbbff5268"
+          }
+        },
+        "CLAW 016 rc1ng SE": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 SE Core",
+            "CLAW 016 rc1 SE Extra Beasts",
+            "CLAW 016 rc1 SE Extra Humans",
+            "OBody NG",
+            "SKSE Menu Framework",
+            "Autotest FSMP SE",
+            "Skyrim Autotest SE",
+            "DevBench 1.44.0",
+            "Faster HDT-SMP",
+            "Elegant Werewolf Player Only Addon - Randomized",
+            "BodySlide Output - CLAW NeverNude HIMBO and 3BA",
+            "CBBE 3BA (3BBB)",
+            "HIMBO",
+            "The New Gentleman",
+            "CBPC - Physics with Collisions",
+            "Caliente's Beautiful Bodies Enhancer - CBBE",
+            "BodySlide and Outfit Studio",
+            "powerofthree's Tweaks",
+            "SkyUI",
+            "PapyrusUtil AE SE - Scripting Utility Functions",
+            "ImGui Icons",
+            "UIExtensions",
+            "RaceMenu NG",
+            "XP32 Maximum Skeleton Special Extended",
+            "Elegant Werewolf Replacer",
+            "Address Library for SKSE Plugins",
+            "Skyrim Script Extender (SKSE64)",
+            "Realm of Lorkhan - Freeform Alternate Start"
+          ],
+          "enabledPlugins": [
+            "TheNewGentleman.esp",
+            "XPMSE.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "UIExtensions.esp",
+            "CBBE.esp",
+            "HIMBO.esp",
+            "3BBB.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "RaceMenuMorphsHIMBO.esp",
+            "CLAW.esp",
+            "OBody.esp",
+            "test_CLAWExternalCoats.esp",
+            "test_CLAW_CreatureMotion.esp"
+          ],
+          "productFiles": 40,
+          "productMappingSha256": "625d5a5f23c2090c236b8f4122a0a0d5465a6040e34a12ac4a0dd57fe251e878",
+          "sourceOrdersSha256": {
+            "modlist.txt": "061f0b6390ca4ac518effb05f975b4c41ecb4cbdacea06387ee422d7586c3570",
+            "plugins.txt": "4466f204614bea185be031bf2cac155990b911d0834c26cc7fdd5f1c550020d8",
+            "loadorder.txt": "fe4ef237b682f96a9d44f9f83aed30c3f378b4483e77c95095e256b43f3d4c5e"
+          }
+        },
+        "CLAW 016 rc1ey SE": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 SE Core",
+            "test_EYS_Calendar",
+            "CLAW 016 rc1 SE Extra EYS",
+            "Autotest FSMP SE",
+            "Skyrim Autotest SE",
+            "DevBench 1.44.0",
+            "Faster HDT-SMP",
+            "Elegant Werewolf Player Only Addon - Randomized",
+            "BodySlide Output - CLAW NeverNude HIMBO and 3BA",
+            "CBBE 3BA (3BBB)",
+            "HIMBO",
+            "The New Gentleman",
+            "CBPC - Physics with Collisions",
+            "Caliente's Beautiful Bodies Enhancer - CBBE",
+            "BodySlide and Outfit Studio",
+            "powerofthree's Tweaks",
+            "SkyUI",
+            "PapyrusUtil AE SE - Scripting Utility Functions",
+            "ImGui Icons",
+            "UIExtensions",
+            "RaceMenu NG",
+            "XP32 Maximum Skeleton Special Extended",
+            "Elegant Werewolf Replacer",
+            "Address Library for SKSE Plugins",
+            "Skyrim Script Extender (SKSE64)",
+            "Realm of Lorkhan - Freeform Alternate Start"
+          ],
+          "enabledPlugins": [
+            "TheNewGentleman.esp",
+            "XPMSE.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "UIExtensions.esp",
+            "CBBE.esp",
+            "HIMBO.esp",
+            "3BBB.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "RaceMenuMorphsHIMBO.esp",
+            "CLAW.esp"
+          ],
+          "productFiles": 40,
+          "productMappingSha256": "625d5a5f23c2090c236b8f4122a0a0d5465a6040e34a12ac4a0dd57fe251e878",
+          "sourceOrdersSha256": {
+            "modlist.txt": "9bf4e890b8c7bf1de6a8867c35d84aa6e00a9ddc1abbd7568030a535da6d9149",
+            "plugins.txt": "6a32e1c6dbda4a3eaba252b2d416a32a134012f1e22d13d1668fa534b4bbc3e4",
+            "loadorder.txt": "817a10f7e61edeceb2392d7ac31b363c9eca022360534cdf7f59f1f9bbe36549"
+          }
+        },
+        "CLAW 016 rc1gr SE": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 SE Core",
+            "CLAW 016 rc1 SE Extra Growl",
+            "Autotest FSMP SE",
+            "Skyrim Autotest SE",
+            "DevBench 1.44.0",
+            "Faster HDT-SMP",
+            "Elegant Werewolf Player Only Addon - Randomized",
+            "BodySlide Output - CLAW NeverNude HIMBO and 3BA",
+            "CBBE 3BA (3BBB)",
+            "HIMBO",
+            "The New Gentleman",
+            "CBPC - Physics with Collisions",
+            "Caliente's Beautiful Bodies Enhancer - CBBE",
+            "BodySlide and Outfit Studio",
+            "powerofthree's Tweaks",
+            "SkyUI",
+            "PapyrusUtil AE SE - Scripting Utility Functions",
+            "ImGui Icons",
+            "UIExtensions",
+            "RaceMenu NG",
+            "XP32 Maximum Skeleton Special Extended",
+            "Elegant Werewolf Replacer",
+            "Address Library for SKSE Plugins",
+            "Skyrim Script Extender (SKSE64)",
+            "Realm of Lorkhan - Freeform Alternate Start"
+          ],
+          "enabledPlugins": [
+            "TheNewGentleman.esp",
+            "XPMSE.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "UIExtensions.esp",
+            "CBBE.esp",
+            "HIMBO.esp",
+            "3BBB.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "RaceMenuMorphsHIMBO.esp",
+            "Growl - Werebeasts of Skyrim.esp",
+            "CLAW.esp"
+          ],
+          "productFiles": 40,
+          "productMappingSha256": "625d5a5f23c2090c236b8f4122a0a0d5465a6040e34a12ac4a0dd57fe251e878",
+          "sourceOrdersSha256": {
+            "modlist.txt": "63469244140037b81d37c4e609cf0761c5028b60852423990c599af1332161c9",
+            "plugins.txt": "355278a951fcf11eeb567f6d12fdda749b585f30b85bc8563e485e480ddfb5ff",
+            "loadorder.txt": "7e9ba3e9bb752c8594b12ff430bbf4a248764d5dba801f48d85791cde9c3589d"
+          }
+        },
+        "CLAW 016 rc1mt SE": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 SE Core",
+            "CLAW 016 rc1 SE Extra Moonlight",
+            "Autotest FSMP SE",
+            "Skyrim Autotest SE",
+            "DevBench 1.44.0",
+            "Faster HDT-SMP",
+            "Elegant Werewolf Player Only Addon - Randomized",
+            "BodySlide Output - CLAW NeverNude HIMBO and 3BA",
+            "CBBE 3BA (3BBB)",
+            "HIMBO",
+            "The New Gentleman",
+            "CBPC - Physics with Collisions",
+            "Caliente's Beautiful Bodies Enhancer - CBBE",
+            "BodySlide and Outfit Studio",
+            "powerofthree's Tweaks",
+            "SkyUI",
+            "PapyrusUtil AE SE - Scripting Utility Functions",
+            "ImGui Icons",
+            "UIExtensions",
+            "RaceMenu NG",
+            "XP32 Maximum Skeleton Special Extended",
+            "Elegant Werewolf Replacer",
+            "Address Library for SKSE Plugins",
+            "Skyrim Script Extender (SKSE64)",
+            "Realm of Lorkhan - Freeform Alternate Start"
+          ],
+          "enabledPlugins": [
+            "TheNewGentleman.esp",
+            "XPMSE.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "UIExtensions.esp",
+            "CBBE.esp",
+            "HIMBO.esp",
+            "3BBB.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "RaceMenuMorphsHIMBO.esp",
+            "Moonlight Tales Mini.esp",
+            "CLAW.esp"
+          ],
+          "productFiles": 40,
+          "productMappingSha256": "625d5a5f23c2090c236b8f4122a0a0d5465a6040e34a12ac4a0dd57fe251e878",
+          "sourceOrdersSha256": {
+            "modlist.txt": "d87c0738e2ec2f89c142e6fba4a84fc08a93b353ca24df67c14760eba4b71239",
+            "plugins.txt": "527384b5f04a72e73c371215b191cfead5e1fbcfa5bda846e9a3760e1af7f484",
+            "loadorder.txt": "bcb40e41ada40b33e297a30d6be1cd458495d789d4fc8863036973d8e85e63ed"
+          }
+        }
+      },
+      "runs": {
+        "rc1": {
+          "run": "20261231-122052-fdf7dd",
+          "steps": 83,
+          "profile": "CLAW 016 rc1 SE",
+          "scenarioSha256": "ea7733287883b9931856303b09f0c11b0199cf2ad5b36e5a49a775cc1b1ac29a",
+          "vfs": 70,
+          "absent": 3,
+          "vfsSchema": 1,
+          "vfsSha256": "e91f6b8eebd28fa5dc635cb1ba497fa6fa3272c3dbecbf5a5da795d2bc13dbdb",
+          "restoredPaths": 40,
+          "checks": {
+            "fsmpObserved": 49,
+            "afterTurnSamples": 40,
+            "xyDamping": 0.65,
+            "bodyStatus": 2,
+            "humanStatus": 5,
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            },
+            "restoredPhysicsSites": 4,
+            "turns": [
+              {
+                "spanSeconds": 1.842,
+                "upper": {
+                  "horizontalPathPerSecond": 0.55562,
+                  "medianLocalZ": 6.2665
+                },
+                "lower": {
+                  "horizontalPathPerSecond": 0.31179,
+                  "medianLocalZ": -4.14721
+                },
+                "left": {
+                  "horizontalPathPerSecond": 0.57087,
+                  "medianLocalZ": -3.08725
+                },
+                "right": {
+                  "horizontalPathPerSecond": 0.43086,
+                  "medianLocalZ": -3.09019
+                }
+              },
+              {
+                "spanSeconds": 3.597,
+                "upper": {
+                  "horizontalPathPerSecond": 0.39877,
+                  "medianLocalZ": 6.29001
+                },
+                "lower": {
+                  "horizontalPathPerSecond": 0.22781,
+                  "medianLocalZ": -4.11657
+                },
+                "left": {
+                  "horizontalPathPerSecond": 0.56873,
+                  "medianLocalZ": -3.12371
+                },
+                "right": {
+                  "horizontalPathPerSecond": 0.57492,
+                  "medianLocalZ": -3.13119
+                }
+              },
+              {
+                "spanSeconds": 2.115,
+                "upper": {
+                  "horizontalPathPerSecond": 0.41762,
+                  "medianLocalZ": 6.37579
+                },
+                "lower": {
+                  "horizontalPathPerSecond": 0.22875,
+                  "medianLocalZ": -4.12537
+                },
+                "left": {
+                  "horizontalPathPerSecond": 0.37508,
+                  "medianLocalZ": -3.0277
+                },
+                "right": {
+                  "horizontalPathPerSecond": 0.42914,
+                  "medianLocalZ": -3.01887
+                }
+              },
+              {
+                "spanSeconds": 2.227,
+                "upper": {
+                  "horizontalPathPerSecond": 0.38825,
+                  "medianLocalZ": 6.36106
+                },
+                "lower": {
+                  "horizontalPathPerSecond": 0.24321,
+                  "medianLocalZ": -4.13106
+                },
+                "left": {
+                  "horizontalPathPerSecond": 0.5562,
+                  "medianLocalZ": -3.06353
+                },
+                "right": {
+                  "horizontalPathPerSecond": 0.56642,
+                  "medianLocalZ": -3.08579
+                }
+              }
+            ]
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ob-check": {
+          "run": "20261231-123144-e7a65e",
+          "steps": 85,
+          "profile": "CLAW 016 rc1ob SE",
+          "scenarioSha256": "33860f073e33af17d7aaacd0b10641f2caf1d582031e5bc7974136df01026f06",
+          "vfs": 73,
+          "absent": 3,
+          "vfsSchema": 1,
+          "vfsSha256": "cca032cde456b96968a0aeca92072b184bd7a3b3af4e50429082a48730fab114",
+          "restoredPaths": 55,
+          "checks": {
+            "fsmpObserved": 49,
+            "afterTurnSamples": 40,
+            "xyDamping": 0.65,
+            "bodyStatus": 2,
+            "humanStatus": 5,
+            "hostRunning": true,
+            "quest": "0xFE009800",
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            },
+            "restoredPhysicsSites": 4
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ng-stock": {
+          "run": "20261231-134831-c2fb22",
+          "steps": 96,
+          "profile": "CLAW 016 rc1ng SE",
+          "scenarioSha256": "2318c21d666f3331dd1bdb9a0985750e0687614fbb6326e024c06e29dd7e270a",
+          "vfs": 74,
+          "absent": 3,
+          "vfsSchema": 1,
+          "vfsSha256": "8dd4af1304b24fca145ca39ff34c3cb90c7a1849c523dbd5e9eea1f93d371bce",
+          "restoredPaths": 54,
+          "checks": {
+            "actor": "0x0E000901",
+            "preset": "HIMBO Urbon",
+            "initialStatus": 2,
+            "firstNonemptyIndex": 1,
+            "torso": [
+              0.125,
+              0.1264411211013794,
+              0.1264411211013794,
+              0.1264411211013794,
+              0.1264411211013794,
+              0.1264411211013794,
+              0.1264411211013794
+            ],
+            "matchingRaceMenuReads": 7,
+            "finalStatus": 4,
+            "finalYaw": 148.0,
+            "finalPitch": 0.0,
+            "emptyReticleReads": 2,
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ey-current": {
+          "run": "20261231-134933-6c1677",
+          "steps": 65,
+          "profile": "CLAW 016 rc1ey SE",
+          "scenarioSha256": "1395c16dccee86fc7db4f776666af60d5bdb7b05a436e69f7449144c0b9806a1",
+          "vfs": 94,
+          "absent": 3,
+          "vfsSchema": 1,
+          "vfsSha256": "b467eed10210f9f1997368820daf5a01ba0afe6b103b6df15e35a6d4b783e324",
+          "restoredPaths": 47,
+          "checks": {
+            "family": "CLAW.3BA.2.48.Geometry1",
+            "humanArm": [
+              0.0,
+              0.008810294792056084,
+              0.035469070076942444,
+              0.0
+            ],
+            "wolfBicepsTriceps": {
+              "active": [
+                0.007985160686075687,
+                0.008255797438323498
+              ],
+              "neutral": [
+                0.0,
+                0.0
+              ]
+            },
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ng-repeat": {
+          "run": "20261231-135109-8e3d86",
+          "steps": 96,
+          "profile": "CLAW 016 rc1ng SE",
+          "scenarioSha256": "2318c21d666f3331dd1bdb9a0985750e0687614fbb6326e024c06e29dd7e270a",
+          "vfs": 74,
+          "absent": 3,
+          "vfsSchema": 1,
+          "vfsSha256": "8dd4af1304b24fca145ca39ff34c3cb90c7a1849c523dbd5e9eea1f93d371bce",
+          "restoredPaths": 54,
+          "checks": {
+            "actor": "0x0E000901",
+            "preset": "HIMBO Hugh",
+            "initialStatus": 2,
+            "firstNonemptyIndex": 1,
+            "torso": [
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "matchingRaceMenuReads": 7,
+            "finalStatus": 4,
+            "finalYaw": 148.0,
+            "finalPitch": 0.0,
+            "emptyReticleReads": 2,
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1gr-manager": {
+          "run": "20261231-135207-18fdd3",
+          "steps": 97,
+          "profile": "CLAW 016 rc1gr SE",
+          "scenarioSha256": "d5023a138a77ed20d78fd9b9385e25e5fe2faf7e55ff299938aa426452ccca30",
+          "vfs": 72,
+          "absent": 3,
+          "vfsSchema": 1,
+          "vfsSha256": "a36f579060af75acf3b2967af188f79bbe24de7115b4c9ba95de2affe15bb669",
+          "restoredPaths": 40,
+          "checks": {
+            "manager": "HRI_Manager_Quest",
+            "running": [
+              true,
+              true
+            ],
+            "coat": "elegant-2k-2.1/timber",
+            "raceRestored": true,
+            "fsmpObservations": 49,
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            },
+            "restoredPhysicsSites": 4
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1mt-stock": {
+          "run": "20261231-135327-86247f",
+          "steps": 66,
+          "profile": "CLAW 016 rc1mt SE",
+          "scenarioSha256": "b625bcaa5a8e3473965543041deed2fa8765d125ecb4d41fb87ad8e61c02bf8e",
+          "vfs": 72,
+          "absent": 3,
+          "vfsSchema": 3,
+          "vfsSha256": "45ec192a294ce475bf3060b5a003d36d67022cf873b879240dfa82187dd3d4d4",
+          "restoredPaths": 40,
+          "checks": {
+            "appearance": 16.0,
+            "raceRestored": true,
+            "skin16Worn": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "status": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "finalStatus": 4,
+            "finalError": "required CLAW target model unavailable: body=missing; head=missing; claws=missing; fur_tailtip=missing",
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            }
+          },
+          "outcome": "incompatible-default"
+        },
+        "rc1mt-off": {
+          "run": "20261231-135436-7948c0",
+          "steps": 99,
+          "profile": "CLAW 016 rc1mt SE",
+          "scenarioSha256": "7d5565bc9ffa46574d236b92bf920b7c1e3631759e20fad9217be79ad028b680",
+          "vfs": 72,
+          "absent": 3,
+          "vfsSchema": 3,
+          "vfsSha256": "45ec192a294ce475bf3060b5a003d36d67022cf873b879240dfa82187dd3d4d4",
+          "restoredPaths": 40,
+          "checks": {
+            "manager": "MTSE_Quest_Main",
+            "running": [
+              true,
+              true
+            ],
+            "coat": "elegant-2k-2.1/timber",
+            "raceRestored": true,
+            "appearance": [
+              16.0,
+              0.0,
+              0.0
+            ],
+            "skin16Worn": false,
+            "fsmpObservations": 49,
+            "modelSelections": {
+              "male": 1,
+              "female": 1
+            },
+            "restoredPhysicsSites": 4
+          },
+          "outcome": "diagnostic-appearance-disabled"
+        }
+      },
+      "winnerHashes": {
+        "claw.esp": {
+          "CLAW 016 rc1 SE Core": "3c149d6f1a359a33ba8f5a3d853f39c2c0822ac94d7d76c8a30b9fabe33c69d2"
+        },
+        "skse/plugins/clawdistribution.dll": {
+          "CLAW 016 rc1 SE Core": "6eb923dfcbc1ec3e2538b830b593b607868d94ad17fd70c5f3e18daef48a299a"
+        },
+        "skse/plugins/clawstockfsmpmatrixreader.dll": {
+          "CLAW 016 rc1 SE Core": "e939c8e00e19ec1b133ef40956ccb88817a4d0b20e47a4fab0522cedbf2a8e3c"
+        },
+        "skse/plugins/cbp.dll": {
+          "CBPC - Physics with Collisions": "4996c85ee00e051a903c15746e8686a2357b70c9b27957f8ef3026dbc62d5387"
+        },
+        "skse/plugins/po3_tweaks.dll": {
+          "powerofthree's Tweaks": "f7d3c42563eed4706744f5ea53d7338deed24b9c5391dfc9860e4e256d8a84f6"
+        },
+        "obody.esp": {
+          "OBody NG": "af756869c9965d28fa0a9bf6038a462183e4bbf04e54614673e69667a69d4941"
+        },
+        "skse/plugins/obody.dll": {
+          "OBody NG": "f68e1d2662205cfa5dacca0879749e2d02d8cf886bf8ab6a87ae810f1a68795d"
+        },
+        "test_claw_creaturemotion.esp": {
+          "CLAW 016 rc1 SE Extra Beasts": "074deb851fce4366a512b3dd8ee449b1add6776e1119c9f105991f9ab0e324d3"
+        },
+        "test_clawexternalcoats.esp": {
+          "CLAW 016 rc1 SE Extra Humans": "960bf7c63961f54307240bcd1abe053b3862d7e1fae218f7177b94e7830bee40"
+        },
+        "skse/plugins/livingphysique.dll": {
+          "CLAW 016 rc1 SE Extra EYS": "6847ef889f11ad749372f0bbd2759c3058eee2b3238cbc93835f66a3c500a4f3"
+        },
+        "growl - werebeasts of skyrim.esp": {
+          "CLAW 016 rc1 SE Extra Growl": "8f372b9b19072738af69d35952082ce000880fc4f3e64e33ef19f509d03e39f2"
+        },
+        "moonlight tales mini.esp": {
+          "CLAW 016 rc1 SE Extra Moonlight": "ac9bc437ac364d9fd173b2516ae1972d75847d5557ee4111fb0a607b16dc3ddd"
+        }
+      },
+      "excluded": [
+        {
+          "test": "rc1ng-assign",
+          "run": "20261231-134249-f9cb12",
+          "outcome": "failed",
+          "termination": "abnormal_exit",
+          "reason": "0xC0000005 during exit after actions. Reticle was on an actor. Cause unknown.",
+          "exitCode": "0xC0000005"
+        }
+      ]
+    },
+    "vr": {
+      "version": "1.4.15.0",
+      "requests": 22,
+      "steps": 1677,
+      "packages": {
+        "CLAW 016 rc1 VR Body": {
+          "version": "0.16.0 RC1",
+          "archive": "CLAW-VR-0.16.0.7z",
+          "sha256": "1f105684276d2e715b54d017b531802facbdb0451a78940f5d65d8d1f749a350",
+          "options": [
+            "0.0.0"
+          ],
+          "verifiedMembers": 17
+        },
+        "CLAW 016 rc1 VR Core": {
+          "version": "0.16.0 RC1",
+          "archive": "CLAW-0.16.0-SE.7z",
+          "sha256": "247bcb2562617a4c71eb6df865807a3383a64858ed3358bc29759034a43d7643",
+          "options": [
+            "0.0.0",
+            "1.0.1",
+            "2.0.4",
+            "3.0.0",
+            "3.1.0"
+          ],
+          "verifiedMembers": 29
+        },
+        "VRIK Player Avatar - Config": {
+          "version": "1.0",
+          "archive": "",
+          "installedTreeSha256": "c5e7fdf81b8b6eb8a95b667fb66bd4cf6c2f99569295ff2222a85771ca476294",
+          "installedFiles": 3
+        },
+        "Autotest GEOMETRY VR": {
+          "version": "1.1.4",
+          "archive": "",
+          "installedTreeSha256": "503fb2e098d2a6de51556f6cb1569bcfbbd41976a617cb163c5dacde5377fa6d",
+          "installedFiles": 8
+        },
+        "Skyrim Autotest VR": {
+          "version": "0.9.0",
+          "archive": "",
+          "installedTreeSha256": "649bd58ccc2c00a45d7278eb8439da024c09fd1650cde0780ded5bdd1f29c1ff",
+          "installedFiles": 237
+        },
+        "DevBench 1.44.0": {
+          "version": "1.44.0",
+          "archive": "",
+          "installedTreeSha256": "8a3b2d702d612c5f6784f341d955af0a8a46a3371ab71ad42ecaf0ada06f7ccd",
+          "installedFiles": 6
+        },
+        "Elegant Werewolf Player Only Addon 4K - CLAW VR": {
+          "version": "2.1.0.0",
+          "archive": "Elegant Werewolf Player Only FOMOD 4K 93336 2.1 2026-08-31T23-35Z FpnkHZY7u.7z",
+          "sha256": "23b104bd26dd219a4c974fba7865c023e1d7cfbf9f4a790a111365dd965c6755",
+          "nexus": 93336,
+          "options": [
+            "Intro",
+            "Default",
+            "Timber",
+            "Yellow",
+            "Randomized Werewolves"
+          ],
+          "verifiedMembers": 138
+        },
+        "Elegant Werewolf Replacer with Player Only and Randomized Options": {
+          "version": "2.1.0.0",
+          "archive": "Elegant Werewolf Replacer 2K 93336 2.1 2026-08-18T00-55Z uhRBKsmTJ.7z",
+          "sha256": "622c7be3d10d4158e84e41ce0eb41941469879800e9a5effbe186aaddb305fcc",
+          "nexus": 93336
+        },
+        "VRIK Player Avatar": {
+          "version": "0.8.8.0",
+          "archive": "VRIK Player Avatar 23416 0.8.8 2026-10-14T11-28Z GkqKVM9b7.rar",
+          "sha256": "62f592b4fa1f83e8c8a71edc74cf4d317cb71ae2658386d16c2c0167b92117db",
+          "nexus": 23416
+        },
+        "Skyrim VR Tools": {
+          "version": "2.3.0.0-BETA",
+          "archive": "1_SkyrimVRTools-27782-2-3-BETA-1590789255.zip",
+          "sha256": "e86446fbc20d96c1b40ccae7431ba860105e6b97cdebc178cc97f035504bb01a",
+          "nexus": 27782,
+          "verifiedMembers": 2
+        },
+        "XP32 Maximum Skeleton Special Extended": {
+          "version": "f5.07",
+          "archive": "XP32 Maximum Skeleton Special Extended 1988 5.07 2026-12-13T09-59Z bqv3tI135.7z",
+          "sha256": "649032b2dd5746715b00de83066b37904afd70abca7ddc379eaf4e7c1faf26ea",
+          "nexus": 1988
+        },
+        "RacemenuVR": {
+          "version": "0.5.0.0",
+          "archive": "RacemenuVR 0.5-156898-0-5-1755251470.7z",
+          "sha256": "ea0033fc30c15c5f3f0f0b5e249294161fe757b3b74694cb5648edfe70943c08",
+          "nexus": 156898
+        },
+        "RaceMenu 0.4.20.0 - VR resources": {
+          "version": "0.4.20.0",
+          "archive": "1_RaceMenu Anniversary Edition v0-4-20-0-19080-0-4-20-0-1776620918.7z",
+          "sha256": "e0f5e923f1eaaefefcb0a98822df091c5b96b010d2df2b52dc377aae539097da",
+          "nexus": 19080,
+          "verifiedMembers": 3
+        },
+        "Realm of Lorkhan - Freeform Alternate Start": {
+          "version": "4.2.0.0",
+          "archive": "Realm of Lorkhan-18223-4-2-1715729998.7z",
+          "sha256": "c20c24e3f3314fa1e96aa212508d4dbeee03a4b4c0ec21bc67cfd15337c9ba77",
+          "nexus": 18223
+        },
+        "SkyUI - VR": {
+          "version": "1.2.2.0",
+          "archive": "SkyUI VR-91535-1-2-2-1684306071.7z",
+          "sha256": "a26c20d4237d3df7e64ef3a397e5e7c35d3629a534825089d8479a2bde8e80b8",
+          "nexus": 91535
+        },
+        "Crash Logger": {
+          "version": "1.25.0.0",
+          "archive": "CrashLogger 59818 1.25.0 2026-08-21T09-21Z yIjvuh041.7z",
+          "sha256": "ce8592d60a2394bc05874d4cc759d3513686c3e26f841fe831a98c9d66fa979c",
+          "nexus": 59818
+        },
+        "Skyrim VR ESL Support": {
+          "version": "1.3.2.0",
+          "archive": "Skyrim VR ESL-106712-1-3-2-1773195184.7z",
+          "sha256": "f432da9b073b9edea39b368c9c0028d876208b531eacc1d367d68ff0e1e073f1",
+          "nexus": 106712
+        },
+        "VR Address Library for SKSEVR": {
+          "version": "0.328.0.0",
+          "archive": "VR Address Library 58101 0.328.0 2026-12-27T17-53Z 6Xybdt04p.7z",
+          "sha256": "d17c093be1c4c053df4b83a5b85d1731705327a1748b4582a7b47a08e1660130",
+          "nexus": 58101
+        },
+        "Skyrim Script Extender for VR (SKSEVR)": {
+          "version": "2.0.12.0",
+          "archive": "1_Skyrim Script Extender for VR (SKSEVR)-30457-2-0-12-1715212974.7z",
+          "sha256": "f03df5d8663f2c9a781f830fb0809c63a9a0e3b626d6d1a96e38493f81a3c9ad",
+          "nexus": 30457
+        },
+        "CLAW 016 rc1 VR Body CBPC": {
+          "version": "0.16.0 RC1",
+          "archive": "CLAW-VR-0.16.0.7z",
+          "sha256": "1f105684276d2e715b54d017b531802facbdb0451a78940f5d65d8d1f749a350",
+          "options": [
+            "0.0.1"
+          ],
+          "verifiedMembers": 21
+        },
+        "CLAW 016 - Autotest CBPC VR 173": {
+          "version": "1.1.2",
+          "archive": "test_CLAW_Autotest_CBPC_173.zip",
+          "sha256": "8e99990218fa6b3f890d4638788136c602600a93f9cd72f1728299d7951dad2d",
+          "verifiedMembers": 8
+        },
+        "CLAW 016 - CBPC 1.7.3": {
+          "version": "1.7.3.0",
+          "archive": "CBPC - Fomod installer - MAIN FILE 21224 1.7.3 2026-10-04T19-40Z tSBIcE4WG.7z",
+          "sha256": "70993a19b9e364ffe9c451ce708c353faf43d751b2fe9b8679eea8444a0d4e2a",
+          "nexus": 21224,
+          "options": [
+            "0.0.1",
+            "2.0.0",
+            "4.0.0",
+            "5.0.0",
+            "6.0.5",
+            "8.0.0",
+            "8.1.0",
+            "8.2.0",
+            "9.0.0"
+          ],
+          "verifiedMembers": 19
+        },
+        "test_CLAW_Reach": {
+          "version": "d2026.12.31.0",
+          "archive": "test_CLAW_Reach.zip",
+          "sha256": "8af7b9df4399d0dac877f2624775106a5aefa16aec755d95fc4aa50f03fa1b04",
+          "verifiedMembers": 1
+        },
+        "CLAW 016 - VR Havok Exit 0.1.1": {
+          "version": "0.1.1",
+          "archive": "VR-Havok-Exit-0.1.1-alpha.zip",
+          "sha256": "90504c16012b15c19ef6d6d4a59f57e869ab963c858bb323c12c0886ca4bf250",
+          "verifiedMembers": 3
+        },
+        "CLAW 016 - PLANCK 0.8.3": {
+          "version": "0.8.3",
+          "archive": "PLANCK 0.8.3 66025 0.8.3 2026-11-22T23-04Z XnIqaSqj1.zip",
+          "sha256": "8c5d7ed64c1f24f93325280792a06a9d7e0628d2691eed7f2cf8a0d5ba3a70bc",
+          "nexus": 11,
+          "verifiedMembers": 5
+        },
+        "HIGGS - Enhanced VR Interaction": {
+          "version": "1.10.10.0",
+          "archive": "HIGGS 1.10.10-43930-1-10-10-1768263289.zip",
+          "sha256": "7e2059547d021a3ba12e1441e18310dfce7d18cb54f922c87569b4d61b4581a4",
+          "nexus": 43930
+        },
+        "CLAW 016 rc1 VR Extra Growl": {
+          "version": "3.7.2.0",
+          "archive": "Growl 3.7.2-31245-3-7-2-1780954619.zip",
+          "sha256": "9be1d4b71014ad3d86fbdc114469b27259576154ad2e474616c710a4e1d6c06f",
+          "nexus": 31245,
+          "verifiedMembers": 2
+        },
+        "CLAW 016 rc1 VR Extra Core CBBE": {
+          "version": "0.16.0 RC1",
+          "archive": "CLAW-0.16.0-SE.7z",
+          "sha256": "247bcb2562617a4c71eb6df865807a3383a64858ed3358bc29759034a43d7643",
+          "options": [
+            "0.0.0",
+            "1.0.1",
+            "2.0.0",
+            "3.0.0",
+            "3.1.0"
+          ],
+          "verifiedMembers": 32
+        },
+        "CLAW 016 rc1 VR Extra EYS clock": {
+          "version": "d2026.12.30.0",
+          "archive": "test_EYS_Calendar.zip",
+          "sha256": "a79f5170fd243b136976843cc1aa8e6c1e079bf4c6c62359b436d8d5a61eb7c0",
+          "verifiedMembers": 2
+        },
+        "CLAW 016 rc1 VR Extra EYS": {
+          "version": "0.4.0.0",
+          "archive": "Earn Your Shape 198750 0.4.0 2026-12-30T13-45Z JrECNYioL.zip",
+          "sha256": "c7585c6981722d5f6d7fae10294fa73f513aaaa3c90a1b59522b92917bcc7d81",
+          "nexus": 198750,
+          "options": [
+            "0.0.1",
+            "0.1.0"
+          ]
+        },
+        "Caliente's Beautiful Bodies Enhancer -CBBE-": {
+          "version": "2.0.3.0",
+          "archive": "Caliente's Beautiful Bodies Enhancer CBBE - v2.0.3-198-2-0-3-1712683181.7z",
+          "sha256": "97ec02715ff60465e6e888cc449df856ad712508edb5af31cad2db098987a216",
+          "nexus": 198
+        },
+        "BodySlide and Outfit Studio": {
+          "version": "6.2.0.0",
+          "archive": "BodySlide and Outfit Studio - v6.2.0 201 6.2.0 2026-11-21T21-35Z xDLPwUPQK.7z",
+          "sha256": "f3c1ab6a6dd9d544bb0dfdc12f62cd5c89ffaf8994849ba6fd3a2a0fd994032d",
+          "nexus": 201
+        },
+        "CLAW 016 rc1 VR Extra OBody": {
+          "version": "5.2.2.0",
+          "archive": "OBody NG 77016 5.2.2 2026-10-28T01-53Z kATsMWkqS.zip",
+          "sha256": "78f7b99fbfee92316e50e82c255132575a7df9b005d0de0ae8458659917c3bca",
+          "nexus": 77016,
+          "verifiedMembers": 35
+        },
+        "CLAW 016 rc1 VR Extra Menu": {
+          "version": "3.18.0.0",
+          "archive": "SKSE Menu Framework 120352 3.18 2026-09-17T16-36Z cE8hkAlOT.7z",
+          "sha256": "282a954bc52e376d7821ad615ab9ae99f0142d9aeba796c673725f86312524e5",
+          "nexus": 120352,
+          "verifiedMembers": 14
+        },
+        "CLAW 016 rc1 VR Extra Icons": {
+          "version": "1.2.0.0",
+          "archive": "imGui Icons-114790-1-2-0-1763843695.7z",
+          "sha256": "af1ebf8be8fa0d2c44bece5bc8c2c5e56a28f875f96ca80befb203a39cf41086",
+          "nexus": 114790,
+          "verifiedMembers": 163
+        },
+        "powerofthree's Tweaks VR": {
+          "version": "1.15.1.0",
+          "archive": "powerofthree's Tweaks VR-59510-1-15-1-1769592849.7z",
+          "sha256": "cc70f6a17df329e182b5452d6cd936e8367d3d25f8064a095e628f8d8f0b859a",
+          "nexus": 59510
+        },
+        "powerofthree's Tweaks": {
+          "version": "1.15.1.0",
+          "archive": "1_powerofthree's Tweaks-51073-1-1-5-1-1756670335.7z",
+          "nexus": 51073,
+          "installedTreeSha256": "13e1c17b3470089b16abf41cb901f66f2cca9fcf731ed3bbb7b6a67cd14563c8",
+          "installedFiles": 4
+        },
+        "PapyrusUtil VR - Modders Scripting Utility Functions": {
+          "version": "3.6.0.0b",
+          "archive": "PapyrusUtil VR - Scripting Utility Functions-13048-3-6b-1545409528.zip",
+          "sha256": "7fae65589a300d818b11132fd3b01990c5b0a1509bd2d32f7396034498e1e141",
+          "nexus": 13048
+        },
+        "CLAW 016 rc1 VR Extra Moonlight": {
+          "version": "1.25.0.0",
+          "archive": "Moonlight Tales Mini - Main 1.25-85234-1-25-1679143646.7z",
+          "sha256": "63895a716b7307d1b5be968de74f359f6b22c45d705cc9e811fd5e998bc7d59e",
+          "nexus": 85234,
+          "verifiedMembers": 2
+        }
+      },
+      "profiles": {
+        "CLAW 016 rc1 VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body",
+            "CLAW 016 rc1 VR Core",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp"
+          ],
+          "productFiles": 45,
+          "productMappingSha256": "2610d78b2a1be097be75c35bee1907072188bb9fd0bfa2d2c9546707d6b843fb",
+          "sourceOrdersSha256": {
+            "modlist.txt": "4c3ae165c711ce7d87f6bcae6b949d345cdfb8b6025b5a8898cf96fe5208e7ec",
+            "plugins.txt": "6916c5a54ce107ec92c1ff5f4173b4876dc5d06a22e05d5c37754b412cc79b28",
+            "loadorder.txt": "183230f5e32c5b6154fd71763d99c584fdf4ebfc80024d89748c610f354e8d05"
+          }
+        },
+        "CLAW 016 rc1cb VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body CBPC",
+            "CLAW 016 rc1 VR Core",
+            "CLAW 016 - Autotest CBPC VR 173",
+            "CLAW 016 - CBPC 1.7.3",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp"
+          ],
+          "productFiles": 49,
+          "productMappingSha256": "f5c73e2a26456b4905a4b586e8897651a2279b50b7dbabfc20813572c19478a5",
+          "sourceOrdersSha256": {
+            "modlist.txt": "0ba81064959ce4966da1de6ff0b4d3827ef32b785157f1425061b3ccf5fb04e5",
+            "plugins.txt": "6916c5a54ce107ec92c1ff5f4173b4876dc5d06a22e05d5c37754b412cc79b28",
+            "loadorder.txt": "183230f5e32c5b6154fd71763d99c584fdf4ebfc80024d89748c610f354e8d05"
+          }
+        },
+        "CLAW 016 rc1npc VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body",
+            "CLAW 016 rc1 VR Core",
+            "test_CLAW_Reach",
+            "CLAW 016 - VR Havok Exit 0.1.1",
+            "CLAW 016 - PLANCK 0.8.3",
+            "HIGGS - Enhanced VR Interaction",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "higgs_vr.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp"
+          ],
+          "productFiles": 45,
+          "productMappingSha256": "2610d78b2a1be097be75c35bee1907072188bb9fd0bfa2d2c9546707d6b843fb",
+          "sourceOrdersSha256": {
+            "modlist.txt": "12cfbac110272b9d38772f5e00bd47bb25ef1880b956457449abcc9233a25793",
+            "plugins.txt": "3c24c4be79b3f81271736898573d18013f5c761924668f2c4a4c537ddb94d077",
+            "loadorder.txt": "f328e13ab291e614130b09727faecb98726d8709adbf93727a52ce6a5d9fefd5"
+          }
+        },
+        "CLAW 016 rc1gr VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body",
+            "CLAW 016 rc1 VR Core",
+            "CLAW 016 rc1 VR Extra Growl",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "Growl - Werebeasts of Skyrim.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp"
+          ],
+          "productFiles": 45,
+          "productMappingSha256": "2610d78b2a1be097be75c35bee1907072188bb9fd0bfa2d2c9546707d6b843fb",
+          "sourceOrdersSha256": {
+            "modlist.txt": "136a1c6987fbf65eaabda0386c5d90ea0688df26ecefb99935cb25a2517d6672",
+            "plugins.txt": "908589aca354105edf0b19a2ad76de10c3cbc02137ef6d1cbf5fd08539aabe08",
+            "loadorder.txt": "adad28a98686c15fc9d7653b00f2f8a7d6eec69f661a5bf9e7f11711483f6318"
+          }
+        },
+        "CLAW 016 rc1ey VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body",
+            "CLAW 016 rc1 VR Extra Core CBBE",
+            "CLAW 016 rc1 VR Extra EYS clock",
+            "CLAW 016 rc1 VR Extra EYS",
+            "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "BodySlide and Outfit Studio",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "CBBE.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp"
+          ],
+          "productFiles": 48,
+          "productMappingSha256": "22c02f83983452d27bc3bf3cddd1c197806e8d83307406b68feccef50b4dda54",
+          "sourceOrdersSha256": {
+            "modlist.txt": "bdf2852610a78033776a8cf486ff9a8cff10abc421711d8a12527cdcdd56c486",
+            "plugins.txt": "c7d732974d7f86dcb1b6e800eec67b6861ffa885e1cbc9729f2ec564d8c03de6",
+            "loadorder.txt": "637fe9c9a20651dc9f6853a5df035ce2949a0e22199b11752c0fb73d0c578b09"
+          }
+        },
+        "CLAW 016 rc1ng VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body",
+            "CLAW 016 rc1 VR Extra Core CBBE",
+            "CLAW 016 rc1 VR Extra OBody",
+            "CLAW 016 rc1 VR Extra Menu",
+            "CLAW 016 rc1 VR Extra Icons",
+            "powerofthree's Tweaks VR",
+            "powerofthree's Tweaks",
+            "PapyrusUtil VR - Modders Scripting Utility Functions",
+            "Caliente's Beautiful Bodies Enhancer -CBBE-",
+            "BodySlide and Outfit Studio",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "CBBE.esp",
+            "RaceMenuMorphsCBBE.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp",
+            "OBody.esp"
+          ],
+          "productFiles": 48,
+          "productMappingSha256": "22c02f83983452d27bc3bf3cddd1c197806e8d83307406b68feccef50b4dda54",
+          "sourceOrdersSha256": {
+            "modlist.txt": "f3fb83ced3c4285f706e92f3bda12ee5eaa41d37b9d5d74e2fad934a71d53665",
+            "plugins.txt": "59fac9f312b115200b0d79882096f115d37fb9e7043ffb7eb66c9d33440407f5",
+            "loadorder.txt": "aa84d90bcd4920baa13a58dd9d6aeb420dffad188f9ffbddbb775e5481d9b578"
+          }
+        },
+        "CLAW 016 rc1mt VR": {
+          "modsHighestPriorityFirst": [
+            "CLAW 016 rc1 VR Body",
+            "CLAW 016 rc1 VR Core",
+            "CLAW 016 rc1 VR Extra Moonlight",
+            "VRIK Player Avatar - Config",
+            "Autotest GEOMETRY VR",
+            "Skyrim Autotest VR",
+            "DevBench 1.44.0",
+            "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+            "Elegant Werewolf Replacer with Player Only and Randomized Options",
+            "VRIK Player Avatar",
+            "Skyrim VR Tools",
+            "XP32 Maximum Skeleton Special Extended",
+            "RacemenuVR",
+            "RaceMenu 0.4.20.0 - VR resources",
+            "Realm of Lorkhan - Freeform Alternate Start",
+            "SkyUI - VR",
+            "Crash Logger",
+            "Skyrim VR ESL Support",
+            "VR Address Library for SKSEVR",
+            "Skyrim Script Extender for VR (SKSEVR)"
+          ],
+          "enabledPlugins": [
+            "XPMSE.esp",
+            "RaceMenu.esp",
+            "RaceMenuPlugin.esp",
+            "SkyUI_SE.esp",
+            "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+            "vrik.esp",
+            "Moonlight Tales Mini.esp",
+            "CLAW.esp",
+            "CLAW - VR Body.esp"
+          ],
+          "productFiles": 45,
+          "productMappingSha256": "2610d78b2a1be097be75c35bee1907072188bb9fd0bfa2d2c9546707d6b843fb",
+          "sourceOrdersSha256": {
+            "modlist.txt": "afb759d1deb26f1cd0dd657dc1162c324206689e252f946f6dc1879ed0ddeb39",
+            "plugins.txt": "7eae9d3e3ed4de2f94f7159d82745ee6010bb16802b3db1a4268ae85ea14b129",
+            "loadorder.txt": "e7749625e87c10e84debcf2e4c5102f2b1ae80cf7a32d6c553cb438aa8a49a8c"
+          }
+        }
+      },
+      "runs": {
+        "rc1-male": {
+          "run": "20261231-122447-735cd4",
+          "steps": 54,
+          "profile": "CLAW 016 rc1 VR",
+          "scenarioSha256": "0072bca71851f011b546981847b6b2fb92fa163567fc2a6e5f142a536362ba59",
+          "vfs": 73,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "004116a8e214a1d4f3cd8dcd91701f388bdd02407b45f89b0bbd3b3dca534ef8",
+          "restoredPaths": 112,
+          "checks": {
+            "assignedSex": "male",
+            "shapes": 22,
+            "frames": [
+              3220,
+              3437,
+              3654,
+              4016,
+              4458
+            ],
+            "humanRestored": true
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1-female": {
+          "run": "20261231-121810-87b384",
+          "steps": 55,
+          "profile": "CLAW 016 rc1 VR",
+          "scenarioSha256": "a62f10383f5f3322465b8f85f3945fb7db45589c1afedd9e1acfb4b4a56f97a8",
+          "vfs": 73,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "004116a8e214a1d4f3cd8dcd91701f388bdd02407b45f89b0bbd3b3dca534ef8",
+          "restoredPaths": 112,
+          "checks": {
+            "assignedSex": "female",
+            "shapes": 21,
+            "frames": [
+              3216,
+              3436,
+              3657,
+              4023,
+              4468
+            ],
+            "humanRestored": true
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1cb-cbpc": {
+          "run": "20261231-122846-9f34dd",
+          "steps": 171,
+          "profile": "CLAW 016 rc1cb VR",
+          "scenarioSha256": "73527ccbf39a354477bd8c0dcf4438b50298c6127bca05da02d4c9fd59e37c91",
+          "vfs": 79,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "c75133c5da45a3eda1131757c01f9c176f6ed2d123779d4a5bf25729ecc90355",
+          "restoredPaths": 114,
+          "checks": {
+            "chestControlPassed": true,
+            "windowTotals": [
+              339
+            ],
+            "readSequences": [
+              0,
+              43,
+              117,
+              177,
+              262,
+              339
+            ],
+            "chestCounts": [
+              0,
+              3,
+              0,
+              3,
+              0
+            ]
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1npc-npc": {
+          "run": "20261231-123458-379c17",
+          "steps": 172,
+          "profile": "CLAW 016 rc1npc VR",
+          "scenarioSha256": "b35356a4d64ce6b6245fd15023cc6357427a62111639a6a6f4cc0328acd76b82",
+          "vfs": 78,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "e98cdb071ba4bdfbdfd1989bc8e7c3d8e46d866c4c663559833fe02718b78e7a",
+          "restoredPaths": 114,
+          "checks": {
+            "target": "0xFF0008E9",
+            "heldByHead": [
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            "deltaY": {
+              "head": 9.025390625,
+              "pelvis": -0.021484375,
+              "wand": 13.748046875
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1-repeat": {
+          "run": "20261231-124531-7144e7",
+          "steps": 124,
+          "profile": "CLAW 016 rc1 VR",
+          "scenarioSha256": "b4cfd424c6f20f88a5fd5f4f600923e9025d941c3bd0a348a0a9895027d47463",
+          "vfs": 73,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "004116a8e214a1d4f3cd8dcd91701f388bdd02407b45f89b0bbd3b3dca534ef8",
+          "restoredPaths": 112,
+          "checks": {
+            "saved": {},
+            "coat": {},
+            "matchingInventories": true,
+            "settingsMatch": true,
+            "trackedHandZ": {
+              "0 wolfidle": [
+                81.203,
+                81.2
+              ],
+              "0 returned": [
+                77.504,
+                77.504
+              ],
+              "1 wolfidle": [
+                81.202,
+                81.201
+              ],
+              "1 returned": [
+                77.503,
+                77.503
+              ]
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1-wolf": {
+          "run": "20261231-125015-c2218b",
+          "steps": 76,
+          "profile": "CLAW 016 rc1 VR",
+          "scenarioSha256": "333902c13e94027ab4d655bef45c42bfea4563edfbc92b74301d6626b128cf00",
+          "vfs": 73,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "004116a8e214a1d4f3cd8dcd91701f388bdd02407b45f89b0bbd3b3dca534ef8",
+          "restoredPaths": 112,
+          "checks": {
+            "saved": {
+              "essSha256": "c16bd573721f76e7a519809f6bfb7ff195e811acd517075660bee3a1597b0d26",
+              "skseSha256": "ba8b39b44a668a4a71b49a12d0fef9b1be9a97d20de37864246b14c9d78248ff",
+              "worldReady": true,
+              "pidChanged": false,
+              "generationChanged": true
+            },
+            "coat": {
+              "before": "elegant-2k-2.1/timber",
+              "after": "elegant-2k-2.1/timber"
+            },
+            "matchingInventories": true,
+            "settingsMatch": true,
+            "trackedHandZ": {
+              "before wolfidle": [
+                81.203,
+                81.2
+              ],
+              "after wolfidle": [
+                81.203,
+                81.2
+              ]
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1-human": {
+          "run": "20261231-130100-5bceeb",
+          "steps": 46,
+          "profile": "CLAW 016 rc1 VR",
+          "scenarioSha256": "526ce320acb7c19dfa698f818ba0b6c6c0b6aa4960faceaa0c332938271986a8",
+          "vfs": 73,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "004116a8e214a1d4f3cd8dcd91701f388bdd02407b45f89b0bbd3b3dca534ef8",
+          "restoredPaths": 112,
+          "checks": {
+            "saved": {
+              "essSha256": "cc0d34bed4c5625261d41caf3556d992bfb73dd066e7ae28486e749d3f3a414f",
+              "skseSha256": "0f24dc0f87aec40d01ba5089ffffd64bb600d7c7204161b065faa2fa1b82fc24",
+              "worldReady": true,
+              "pidChanged": false,
+              "generationChanged": true
+            },
+            "coat": {},
+            "matchingInventories": true,
+            "settingsMatch": true,
+            "trackedHandZ": {
+              "before humanidle": [
+                77.506,
+                77.504
+              ],
+              "after humanidle": [
+                77.506,
+                77.504
+              ]
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1cb-reactivate": {
+          "run": "20261231-125622-6239d7",
+          "steps": 429,
+          "profile": "CLAW 016 rc1cb VR",
+          "scenarioSha256": "20f3e49574f344f4c04782782c2be4b9cae661853acbf1c1dfc00e2b57f1d95f",
+          "vfs": 79,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "c75133c5da45a3eda1131757c01f9c176f6ed2d123779d4a5bf25729ecc90355",
+          "restoredPaths": 114,
+          "checks": {
+            "chestControlPassed": true,
+            "windowTotals": [
+              429,
+              0,
+              908,
+              0
+            ],
+            "readSequences": [
+              0,
+              18,
+              34,
+              59,
+              85,
+              107,
+              145,
+              168,
+              189,
+              220,
+              251,
+              280,
+              323,
+              354,
+              379,
+              418,
+              429,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              11,
+              34,
+              83,
+              135,
+              183,
+              234,
+              256,
+              283,
+              317,
+              343,
+              377,
+              417,
+              454,
+              514,
+              551,
+              581,
+              626,
+              676,
+              722,
+              788,
+              827,
+              862,
+              908,
+              0,
+              0
+            ],
+            "chestCounts": [
+              0,
+              4,
+              0,
+              3,
+              0,
+              0,
+              3,
+              0,
+              3,
+              0
+            ]
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1gr-manager": {
+          "run": "20261231-131734-ad01a9",
+          "steps": 68,
+          "profile": "CLAW 016 rc1gr VR",
+          "scenarioSha256": "acce4d63c8dd6df483391c55805f5a25d2171ca215c1882855960124d7d363c0",
+          "vfs": 75,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "eaf95adca1cc2c211ad0ff8ce9a65f2d0eaad21f56765f3255fd3407bead6136",
+          "restoredPaths": 112,
+          "checks": {
+            "manager": "HRI_Manager_Quest",
+            "running": [
+              true,
+              true
+            ],
+            "coat": "elegant-2k-2.1/timber",
+            "raceRestored": true,
+            "beastScale": 1.100000023841858
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ey-current": {
+          "run": "20261231-132251-44e1d4",
+          "steps": 75,
+          "profile": "CLAW 016 rc1ey VR",
+          "scenarioSha256": "20a197d837c2da66086a29a2e1fd2e3e9da56debaa303c4a4a3487bfa279febe",
+          "vfs": 104,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "3e56968729586e6d7e8013ea36c94c578bf6303ed279a592f6bf7f717c849fe3",
+          "restoredPaths": 119,
+          "checks": {
+            "family": "CLAW.CBBE.2.0.3.Geometry1",
+            "humanArm": [
+              0.0,
+              0.008810294792056084,
+              0.035469070076942444,
+              0.0
+            ],
+            "wolfBicepsTriceps": {
+              "active": [
+                0.007985160686075687,
+                0.008255797438323498
+              ],
+              "neutral": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ng-check": {
+          "run": "20261231-132820-3f98ff",
+          "steps": 63,
+          "profile": "CLAW 016 rc1ng VR",
+          "scenarioSha256": "527571cfc6673f44f77fb3d5d25b46b7cd987d5d43fd48aad91dc75ef36c0ee5",
+          "vfs": 129,
+          "absent": 5,
+          "vfsSchema": 2,
+          "vfsSha256": "f8467795e94d5d52aebd29f691915143c9db6614dcd1cf5ca03da65c31d5c493",
+          "restoredPaths": 127,
+          "checks": {
+            "assignedSex": "female",
+            "shapes": 21,
+            "CLAWOBodySourceHostQuest running": true,
+            "CLAWPhysicsHostQuest running": true,
+            "initial GetOBodySourceStatus": 1,
+            "initial GetLastResult": "native source adapter unavailable or waiting for provider readiness",
+            "final GetOBodySourceStatus": 1,
+            "final GetLastResult": "native source adapter unavailable or waiting for provider readiness"
+          },
+          "outcome": "provider-waiting"
+        },
+        "rc1mt-manager": {
+          "run": "20261231-132532-1a2ac1",
+          "steps": 63,
+          "profile": "CLAW 016 rc1mt VR",
+          "scenarioSha256": "398967ec23838a4045a4aea71578013cca4c9de652be5b96db9d21e602761116",
+          "vfs": 75,
+          "absent": 5,
+          "vfsSchema": 3,
+          "vfsSha256": "67383399d4094836312a8189fab2947b9bb963887abff6799cafed602582cc90",
+          "restoredPaths": 112,
+          "checks": {
+            "compatible": false,
+            "manager": "MTSE_Quest_Main",
+            "raceRestored": true,
+            "frames": [
+              3211,
+              3432,
+              3651,
+              4025,
+              4476
+            ],
+            "geometryMatches": 0,
+            "status": 4,
+            "reason": "required CLAW target model unavailable: body=missing; head=missing; claws=missing; fur_tailtip=missing",
+            "humanRestored": true
+          },
+          "outcome": "incompatible-default"
+        },
+        "rc1-reach": {
+          "run": "20261231-133107-e1d0c0",
+          "steps": 171,
+          "profile": "CLAW 016 rc1 VR",
+          "scenarioSha256": "33f26409b3df3d8dc3fadf5f309ed9d5e003f66c306c1b86bee2e4507cddbfbf",
+          "vfs": 73,
+          "absent": 5,
+          "vfsSchema": 1,
+          "vfsSha256": "004116a8e214a1d4f3cd8dcd91701f388bdd02407b45f89b0bbd3b3dca534ef8",
+          "restoredPaths": 112,
+          "checks": {
+            "settings": {
+              "human initial": {
+                "lockHeightToBody": 0.0,
+                "playerHeight": 3.9999001026153564,
+                "bodySize": 1.0,
+                "headInFrontDistance": 10.0,
+                "headAboveDistance": 13.0,
+                "vrScale": 70.0
+              },
+              "wolf": {
+                "lockHeightToBody": 0.0,
+                "playerHeight": 3.9999001026153564,
+                "bodySize": 1.100000023841858,
+                "headInFrontDistance": 16.0,
+                "headAboveDistance": 23.0,
+                "vrScale": 70.0
+              }
+            },
+            "humanRestored": true,
+            "relativeToActorZ": {
+              "humanidle": {
+                "uprightHmd": 123.0,
+                "leftWand": 74.0,
+                "left": 77.51,
+                "rightWand": 74.0,
+                "right": 77.5,
+                "wandZSpan": 0.0
+              },
+              "humandown": {
+                "uprightHmd": 123.0,
+                "leftWand": 15.2,
+                "left": 18.72,
+                "rightWand": 15.2,
+                "right": 18.71,
+                "wandZSpan": 0.0
+              },
+              "humancrouch": {
+                "uprightHmd": 65.6,
+                "leftWand": 15.2,
+                "left": 18.71,
+                "rightWand": 15.2,
+                "right": 18.71,
+                "wandZSpan": 0.0
+              },
+              "humanrise": {
+                "uprightHmd": 123.0,
+                "leftWand": 74.0,
+                "left": 77.51,
+                "rightWand": 74.0,
+                "right": 77.5,
+                "wandZSpan": 0.0
+              },
+              "wolfidle": {
+                "uprightHmd": 131.6,
+                "leftWand": 77.7,
+                "left": 81.2,
+                "rightWand": 77.7,
+                "right": 81.2,
+                "wandZSpan": 0.0
+              },
+              "wolfdown": {
+                "uprightHmd": 131.6,
+                "leftWand": 13.02,
+                "left": 16.53,
+                "rightWand": 13.02,
+                "right": 16.52,
+                "wandZSpan": 0.0
+              },
+              "wolfcrouch": {
+                "uprightHmd": 68.46,
+                "leftWand": 13.02,
+                "left": 16.52,
+                "rightWand": 13.02,
+                "right": 16.52,
+                "wandZSpan": 0.0
+              },
+              "wolfrise": {
+                "uprightHmd": 131.6,
+                "leftWand": 77.7,
+                "left": 81.2,
+                "rightWand": 77.7,
+                "right": 81.2,
+                "wandZSpan": 0.0
+              },
+              "returned": {
+                "uprightHmd": 123.0,
+                "leftWand": 74.0,
+                "left": 77.51,
+                "rightWand": 74.0,
+                "right": 77.5,
+                "wandZSpan": 0.0
+              }
+            }
+          },
+          "outcome": "verified-scope"
+        },
+        "rc1ng-reload": {
+          "run": "20261231-133540-a8c708",
+          "steps": 40,
+          "profile": "CLAW 016 rc1ng VR",
+          "scenarioSha256": "e3d67a24c9bd87b993546ebbfa83f73d13549532444e6e2b48de8fcee4725854",
+          "vfs": 129,
+          "absent": 5,
+          "vfsSchema": 2,
+          "vfsSha256": "f8467795e94d5d52aebd29f691915143c9db6614dcd1cf5ca03da65c31d5c493",
+          "restoredPaths": 127,
+          "checks": {
+            "providerStatus": [
+              1,
+              2,
+              4,
+              4,
+              4,
+              4
+            ],
+            "stockBase": "0x00013BAB",
+            "actor": "0xFF000872",
+            "sourceEnabled": true,
+            "wildAssignmentObserved": false,
+            "providerPresetForHuman": "CBBE Strong"
+          },
+          "outcome": "provider-ready-human-only"
+        },
+        "rc1mt-off": {
+          "run": "20261231-134431-acc53f",
+          "steps": 70,
+          "profile": "CLAW 016 rc1mt VR",
+          "scenarioSha256": "45c23a9d64695aae9e6f22972f6401346ad0f4aeb029b7b8da1903bc04182efc",
+          "vfs": 75,
+          "absent": 5,
+          "vfsSchema": 3,
+          "vfsSha256": "67383399d4094836312a8189fab2947b9bb963887abff6799cafed602582cc90",
+          "restoredPaths": 112,
+          "checks": {
+            "manager": "MTSE_Quest_Main",
+            "running": [
+              true,
+              true
+            ],
+            "coat": "elegant-2k-2.1/timber",
+            "raceRestored": true,
+            "appearance": [
+              16.0,
+              0.0,
+              0.0
+            ],
+            "skin16Worn": false,
+            "beastScale": 1.100000023841858
+          },
+          "outcome": "diagnostic-appearance-disabled"
+        }
+      },
+      "winnerHashes": {
+        "claw - vr body.esp": {
+          "CLAW 016 rc1 VR Body": "905c0ab04d14dff076261f13defc8e81b0af23835fece92d7434ce161397d14c",
+          "CLAW 016 rc1 VR Body CBPC": "905c0ab04d14dff076261f13defc8e81b0af23835fece92d7434ce161397d14c"
+        },
+        "skse/plugins/clawdistribution.dll": {
+          "CLAW 016 rc1 VR Body": "ad2c29368496b35c9869c550203c716910fb7a96f36ec00341e1bf79bc1d5ed2",
+          "CLAW 016 rc1 VR Body CBPC": "e20a22fcae31423d7ee5b3ce65ecfc9c964e08dcd4cb1580875145396ff5f76e"
+        },
+        "claw.esp": {
+          "CLAW 016 rc1 VR Core": "3c149d6f1a359a33ba8f5a3d853f39c2c0822ac94d7d76c8a30b9fabe33c69d2",
+          "CLAW 016 rc1 VR Extra Core CBBE": "3c149d6f1a359a33ba8f5a3d853f39c2c0822ac94d7d76c8a30b9fabe33c69d2"
+        },
+        "skse/plugins/autotestcbpc.dll": {
+          "CLAW 016 - Autotest CBPC VR 173": "079f0afa459824d4326b4c29ab93f127e4113a3ec4fe003815ec01c925d2a9f6"
+        },
+        "skse/plugins/cbp.dll": {
+          "CLAW 016 - CBPC 1.7.3": "65e12863455707bbaa61eba267fda0818de476a0c5cfcbb30927c4029f906b24"
+        },
+        "skse/plugins/activeragdoll.dll": {
+          "CLAW 016 - PLANCK 0.8.3": "df207db9e469b0db71a73e4caef70808d80b6056e074652f014bd1404d6854d2"
+        },
+        "higgs_vr.esp": {
+          "HIGGS - Enhanced VR Interaction": "fd4b3f9d65a762c446f1d3f6491970a117c75dbbd747538f4f6040fe7c25a144"
+        },
+        "skse/plugins/higgs_vr.dll": {
+          "HIGGS - Enhanced VR Interaction": "82105ee512767be621eadf73db038adf108c6cb3edb736838c60b78ffbc6a527"
+        },
+        "growl - werebeasts of skyrim.esp": {
+          "CLAW 016 rc1 VR Extra Growl": "8f372b9b19072738af69d35952082ce000880fc4f3e64e33ef19f509d03e39f2"
+        },
+        "skse/plugins/livingphysique.dll": {
+          "CLAW 016 rc1 VR Extra EYS": "6847ef889f11ad749372f0bbd2759c3058eee2b3238cbc93835f66a3c500a4f3"
+        },
+        "obody.esp": {
+          "CLAW 016 rc1 VR Extra OBody": "af756869c9965d28fa0a9bf6038a462183e4bbf04e54614673e69667a69d4941"
+        },
+        "skse/plugins/obody.dll": {
+          "CLAW 016 rc1 VR Extra OBody": "f68e1d2662205cfa5dacca0879749e2d02d8cf886bf8ab6a87ae810f1a68795d"
+        },
+        "skse/plugins/sksemenuframework.dll": {
+          "CLAW 016 rc1 VR Extra Menu": "0c107ad4c471c904186b68e1b50b10a66311affb40eb0ba2b8fcca36735d55a2"
+        },
+        "skse/plugins/po3_tweaks.dll": {
+          "powerofthree's Tweaks VR": "0d6555229b0e1dee15265ae411a6b6aed6e62bc512959c4fb8cce6626a4e1276"
+        },
+        "moonlight tales mini.esp": {
+          "CLAW 016 rc1 VR Extra Moonlight": "ac9bc437ac364d9fd173b2516ae1972d75847d5557ee4111fb0a607b16dc3ddd"
+        }
+      },
+      "excluded": [
+        {
+          "test": "rc1-repeat-room",
+          "run": "20261231-123745-3f667e",
+          "outcome": "blocked",
+          "termination": null,
+          "reason": "Room Setup did not reconnect before admission deadline."
+        },
+        {
+          "test": "rc1cb-reactivate-overflow",
+          "run": "20261231-124057-0bd5e3",
+          "outcome": "passed",
+          "termination": "normal_close",
+          "reason": "Scenario exited normally. The observer could not prove continuous callback sequence coverage."
+        },
+        {
+          "test": "rc1ey-saturated",
+          "run": "20261231-130745-5b34e6",
+          "outcome": "failed",
+          "termination": "normal_close",
+          "reason": "Second gain was not observed under the initial activity dose."
+        },
+        {
+          "test": "rc1gr-manager-dialog",
+          "run": "20261231-131150-dee974",
+          "outcome": "failed",
+          "termination": null,
+          "reason": "Operation deadline at the choice of beast form."
+        },
+        {
+          "test": "rc1mt-ring-editorid",
+          "run": "20261231-133339-9613c2",
+          "outcome": "failed",
+          "termination": "normal_close",
+          "reason": "Ring form assertion failed."
+        },
+        {
+          "test": "rc1mt-ring-main-unopened",
+          "run": "20261231-134025-6eb974",
+          "outcome": "failed",
+          "termination": "normal_close",
+          "reason": "Ring menu did not open before timeout."
+        },
+        {
+          "test": "rc1mt-ring-no-owned-item",
+          "run": "20261231-133813-62fd1f",
+          "outcome": "failed",
+          "termination": "normal_close",
+          "reason": "Player did not have the ring."
+        }
+      ],
+      "eysFemaleProfileCBBE": {
+        "original": "b140fa46dea9d9e10a82ff8cf15a444d24c491cb363e3d9999f5054d7e4a6d4b",
+        "configured": "b2c680c1dcf31eeea1a7c498cdea4d05b797e81a8a72e08ca818832ae9f96b8f"
+      },
+      "tweaksSharedScriptComparison": {
+        "proof": {
+          "scripts/po3_tweaks.pex": "f8c2260224e5d024521eeaafdfd54d2979a484fad8a005b145e3d927a91162c3",
+          "source/scripts/po3_tweaks.psc": "691026041a27894c7e580fc5a3726d5d856c014a8c4b474ba7b02a4fc2dbb600"
+        },
+        "archive": "5aeadd195dce06e3d72d7684373bab9116f8eadf3833af5cdf45c0d2ad4f9268"
+      },
+      "playerTemplate": {
+        "bytes": 17871914,
+        "sha256": "48cc37cae134a3dbdfa97ec6c2047fbb1d3db5b34e6647e232ff4e96d2dcad0c",
+        "male": {
+          "all": {
+            "triangles": 112498,
+            "blockBytes": 8961892
+          },
+          "culled": {
+            "triangles": 37291,
+            "blockBytes": 2686342
+          },
+          "head": {
+            "triangles": 15127,
+            "blockBytes": 772699
+          },
+          "tailTip": {
+            "triangles": 704,
+            "blockBytes": 83541
+          }
+        },
+        "female": {
+          "all": {
+            "triangles": 110738,
+            "blockBytes": 8887751
+          },
+          "culled": {
+            "triangles": 32376,
+            "blockBytes": 2290899
+          },
+          "head": {
+            "triangles": 13606,
+            "blockBytes": 688599
+          },
+          "tailTip": {
+            "triangles": 704,
+            "blockBytes": 83541
+          }
+        }
+      }
+    }
+  }
+}
