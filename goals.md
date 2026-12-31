@@ -187,7 +187,14 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "Resolve every default texture and coat fallback without Elegant. Remove mandatory installer, guide and Nexus requirements after verification.",
         "Test clean installs without Elegant in SE and VR for both sexes, player and NPC transformations, coat persistence, physics, hands and first-person visibility.",
         "Keep any Elegant compatibility optional and verify its installation and removal independently."
-      ]
+      ],
+      "deferredChecks": {
+        "resumeAfterRelease": "0.16.0",
+        "checks": [
+          "Test all seven stock coat variants in game (two Diverse Werewolves Collection and five Werewolf Colour Sync).",
+          "Assess whether the same textures work on the permitted Elegant meshes."
+        ]
+      }
     }
   ]
 }
