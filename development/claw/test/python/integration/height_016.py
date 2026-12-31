@@ -15,7 +15,7 @@ POSES = (("level", 1.65, 0), ("chin-up", 1.65, 25), ("level-again", 1.65, 0),
 CONTROL = (("chin-down", 1.65, -25),)
 
 
-def scenario(control=False):
+def scenario(control=False, with_holds=False):
     spec = bust.scenario(1.)
     steps = spec["steps"]
     start, stop, tail = [next(i for i, step in enumerate(steps) if step["name"] == key)
@@ -39,6 +39,18 @@ def scenario(control=False):
             query["name"] = name + " contacts"
             query["args"].update(script="CLAWPhysicsControl", args=[0])
             rows.append(query)
+    if with_holds:
+        bust.require(control, "Combined controls require both pitch directions")
+        contact = contact_scenario()["steps"]
+        begin = next(i for i, step in enumerate(contact) if step["name"] == "wolf vrScale")
+        end = next(i for i, step in enumerate(contact) if step["name"] == "active-vanilla-werewolf-timer")
+        # Record scale and sample the female chest lower than the male neck-adjacent probe.
+        rows.extend(step for step in contact[:begin] if step["name"] == "wolf bodySize")
+        for step in contact[begin:end]:
+            if step["name"] in ("1 move", "3 move"):
+                matrix = step["args"]["frame"]["right"]["matrix"]
+                matrix[3], matrix[7], matrix[11] = .14, 1.225, .02
+            rows.append(step)
     steps[start:tail] = rows
     spec["name"] = "CLAW 016 independent pitch and height checks"
     return spec
@@ -49,8 +61,8 @@ def local_position(child, parent):
     return [sum(x * y for x, y in zip(axis, offset, strict=True)) for axis in zip(*parent["rotation"])]
 
 
-def analyze(folder, control=False):
-    spec = scenario(control)
+def analyze(folder, control=False, with_holds=False):
+    spec = scenario(control, with_holds)
     body = bust.sex_dispatch.analyze_scenario(folder, spec, "female")
     data = {s["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes())
             for i, s in enumerate(spec["steps"])}
@@ -98,7 +110,7 @@ def analyze(folder, control=False):
                 motionGU={side: max(dist(a, b) for a in rows for b in rows) for side, rows in offsets.items()})
 
 
-def rigid_neck(mesh, tri, folder, control=False):
+def rigid_neck(mesh, tri, folder, control=False, with_holds=False):
     """PyNifly Body_1.nif and dict(trip_records(Body.tri)[1]). No stereo visibility inference."""
     import numpy as np
 
@@ -118,7 +130,7 @@ def rigid_neck(mesh, tri, folder, control=False):
                     vertices[i] += np.array(delta) * factor
         points.extend(vertices[ids] @ np.array(bind.rotation).T * bind.scale + np.array(bind.translation))
     bust.require(len(points) == 805, "Different neck weights")
-    steps = scenario(control)["steps"]
+    steps = scenario(control, with_holds)["steps"]
     data = {s["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes()) for i, s in enumerate(steps)}
     result = {}
     for name, _, pitch in POSES + (CONTROL if control else ()):
@@ -160,12 +172,28 @@ def contact_scenario():
     return spec
 
 
-def contact_report(folder):
+def chest_control():
+    spec = contact_scenario()
+    steps = spec["steps"]
+    arm = next(s for s in steps if s["name"] == "arm")
+    for i in reversed(range(len(steps))):
+        name = steps[i]["name"]
+        if name in ("1 move", "3 move"):
+            matrix = steps[i]["args"]["frame"]["right"]["matrix"]
+            matrix[3], matrix[7], matrix[11] = .205, 1.19, .105
+        if name in {f"{j} {k}" for j in range(5) for k in (6, 12)}:
+            steps.insert(i + 1, dict(deepcopy(arm), name="checkpoint " + name))
+    return spec
+
+
+def contact_report(folder, with_height=False, checkpoints=False):
     import controller_check_016
     from interaction_report import verify_tracking
     from probe_windows import held_batches
 
-    spec = contact_scenario()
+    spec = scenario(True, True) if with_height else contact_scenario()
+    if checkpoints:
+        spec = chest_control()
     state = json.loads((folder / "state.json").read_bytes())
     bust.require(json.loads((folder / "scenario.json").read_bytes()) == spec and
                  state["result"] == "passed" and state["restored"] and not state["restoreErrors"] and
@@ -184,7 +212,8 @@ def contact_report(folder):
             samples.append((name, args["request"], values[name]["result"]))
     labels = [f"hold {i}" for i in range(5)]
     hits = []
-    for label, _, events in held_batches(samples, labels, 1_000_000_000):
+    for label, _, events in held_batches(samples, labels, 1_000_000_000,
+                                         checkpoints=[k for k in values if k.startswith("checkpoint ")]):
         hits.append(dict(label=label, chest=sum(e["stringArg"] == "CLAWContactChestReceiver" for e in events),
                          events=sorted(set(e["name"] for e in events)), nodes=sorted(set(e["stringArg"] for e in events)),
                          status=values[label + " status"]["returned"]))

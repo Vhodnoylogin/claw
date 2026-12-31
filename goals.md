@@ -80,7 +80,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "in_progress",
       "completedOn": "",
-      "evidence": "development/claw/test/resources/compatibility/rc2-016.json, cbbe-0 and cbbe-1. The tracked virtual headset covered forward reach and three pitches. Twelve player vertex changes matched the female TRI within 0.000005 game units. Physical headset visibility and comfort still require the owner."
+      "evidence": "development/claw/test/resources/compatibility/rc2-016.json, cbbe-0 and cbbe-1. The tracked virtual headset covered forward reach and three pitches. Twelve player vertex changes matched the female TRI within 0.000005 game units. VR height and rigid neck measurements are in development/claw/test/resources/compatibility/vr-motion-016.json. In a physical headset check vertical head lift separately from chin rotation, crouch and return after sustained movement. Physical headset visibility and comfort still require the owner."
     },
     {
       "id": "CLAW-007",
@@ -104,7 +104,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "completed",
       "completedOn": "2026-12-31",
-      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1cb-cbpc and rc1cb-reactivate with CBPC 1.7.3.",
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1cb-cbpc and rc1cb-reactivate with CBPC 1.7.3. With CBPC 1.8.2 see development/claw/test/resources/compatibility/vr-reselection-016.json for RC4 callbacks after changing sex before the first transformation and the male chest controls.",
       "scope": "Two casts with near and far chest controls, 429 and 908 callbacks captured, zero in both human windows."
     },
     {

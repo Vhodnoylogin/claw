@@ -1,10 +1,10 @@
-# CLAW 0.16.0 RC3b
+# CLAW 0.16.0 RC4
 
 See [compatibility and test results](compatibility-0.16.0.md) for the tested
 versions, the Moonlight Tales Mini conflict and outstanding checks.
 
-RC3b keeps the exact RC2 core. Only the VR archive changed. See the
-[VR motion measurements](../../claw/test/resources/compatibility/vr-motion-016.json)
+RC4 keeps the exact RC2 core. Only the VR archive changed. See the
+[VR motion measurements](../../claw/test/resources/compatibility/vr-reselection-016.json)
 for the current hashes. Use the RC2 replay tool below only with RC2.
 
 ## Changes for players
@@ -22,7 +22,10 @@ body or add CBPC touch detection and female breast motion during installation.
 The latter uses the installed Breast preset on both P1 nodes. It checks
 for a loaded provider and compatible native Papyrus functions instead of
 restricting CBPC to two historical DLL hashes. This does not guarantee
-compatibility with every version. The add-on uses one
+compatibility with every version. When the player changes sex during
+character creation, an unused human contact binding can now follow that
+selection before the first transformation. NPC bindings and active wolf
+colliders do not use this path. The add-on uses one
 ESP for either choice. The basic transformation also worked with OStim idle
 in the tested profile. OStim scenes are outside the scope of this release.
 

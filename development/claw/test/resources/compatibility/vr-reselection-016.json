@@ -118,6 +118,447 @@
       "restored": true,
       "exit": 0,
       "saves": "unchanged"
+    },
+    {
+      "run": "20261231-191907-2fb5da",
+      "steps": 171,
+      "windowTotals": [
+        373
+      ],
+      "holds": [
+        {
+          "label": "hold 0",
+          "fresh": 49,
+          "chest": 0
+        },
+        {
+          "label": "hold 1",
+          "fresh": 86,
+          "chest": 3
+        },
+        {
+          "label": "hold 2",
+          "fresh": 65,
+          "chest": 0
+        },
+        {
+          "label": "hold 3",
+          "fresh": 96,
+          "chest": 3
+        },
+        {
+          "label": "hold 4",
+          "fresh": 77,
+          "chest": 0
+        }
+      ],
+      "chestControlPassed": true,
+      "windowSequences": [
+        0,
+        49,
+        135,
+        200,
+        296,
+        373
+      ],
+      "tracking": {
+        "bothHandsSamples": 23,
+        "samplesInScoringWindows": [
+          4,
+          4,
+          3,
+          4,
+          3
+        ],
+        "maxWandErrorGU": 0.000871,
+        "rightWandToHmdGU": [
+          51.273,
+          30.133,
+          51.273,
+          30.133,
+          51.273
+        ]
+      },
+      "scenarioSha256": "38ee4dfafe3ed1aeda71752bddbd87f2f7e6e4285385482d6fb9dd320d6dcf86",
+      "mode": "queue",
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged"
+    },
+    {
+      "run": "20261231-192647-45e535",
+      "steps": 186,
+      "holds": [
+        {
+          "label": "hold 0",
+          "chest": 0,
+          "events": [
+            "CBPCPlayerCollisionWithFemaleEvent"
+          ],
+          "nodes": [
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver"
+          ],
+          "status": 8
+        },
+        {
+          "label": "hold 1",
+          "chest": 2,
+          "events": [
+            "CBPCPlayerCollisionWithFemaleEvent"
+          ],
+          "nodes": [
+            "CLAWContactChestReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactNeckReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver"
+          ],
+          "status": 8
+        },
+        {
+          "label": "hold 2",
+          "chest": 0,
+          "events": [
+            "CBPCPlayerCollisionWithFemaleEvent"
+          ],
+          "nodes": [
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver"
+          ],
+          "status": 4
+        },
+        {
+          "label": "hold 3",
+          "chest": 2,
+          "events": [
+            "CBPCPlayerCollisionWithFemaleEvent"
+          ],
+          "nodes": [
+            "CLAWContactChestReceiver",
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactNeckReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver"
+          ],
+          "status": 8
+        },
+        {
+          "label": "hold 4",
+          "chest": 0,
+          "events": [
+            "CBPCPlayerCollisionWithFemaleEvent"
+          ],
+          "nodes": [
+            "CLAWContactLForearmReceiver",
+            "CLAWContactLHandReceiver",
+            "CLAWContactRForearmReceiver",
+            "CLAWContactRHandReceiver"
+          ],
+          "status": 4
+        }
+      ],
+      "windowSequences": [
+        0,
+        19,
+        33,
+        60,
+        88,
+        115,
+        149,
+        174,
+        194,
+        222,
+        258,
+        288,
+        337,
+        367,
+        391,
+        425
+      ],
+      "tracking": {
+        "bothHandsSamples": 21,
+        "samplesInScoringWindows": [
+          4,
+          4,
+          3,
+          2,
+          3
+        ],
+        "maxWandErrorGU": 0.00075,
+        "rightWandToHmdGU": [
+          51.273,
+          39.612,
+          51.273,
+          39.612,
+          51.273
+        ]
+      },
+      "scenarioSha256": "27bb784439b09588fb692451e912aab3a901476ec12a23c3aec6c46989b842c7",
+      "mode": "queue",
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged"
     }
-  ]
+  ],
+  "height": {
+    "poses": {
+      "level": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 57.17573663055151,
+        "chestUp": 22.796875,
+        "chestScale": 1.100000023841858,
+        "neckForward": 28.881328227859704,
+        "neckUp": 17.5986328125,
+        "neckScale": 1.100000023841858,
+        "headForward": 22.53901352002688,
+        "headUp": 1.37890625,
+        "headScale": 1.100000023841858
+      },
+      "chin-up": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": -23.662922294584252,
+        "chestForward": 57.01996222458545,
+        "chestUp": 22.1279296875,
+        "chestScale": 1.100000023841858,
+        "neckForward": 28.75599159109252,
+        "neckUp": 16.90869140625,
+        "neckScale": 1.100000023841858,
+        "headForward": 19.938739531984975,
+        "headUp": 9.29736328125,
+        "headScale": 1.100000023841858
+      },
+      "level-again": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 57.35646482841862,
+        "chestUp": 22.82861328125,
+        "chestScale": 1.100000023841858,
+        "neckForward": 29.077818538599388,
+        "neckUp": 17.6982421875,
+        "neckScale": 1.100000023841858,
+        "headForward": 22.609104043022104,
+        "headUp": 1.52392578125,
+        "headScale": 1.100000023841858
+      },
+      "raised": {
+        "cameraHeight": 137.759765625,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 49.55930540218056,
+        "chestUp": 26.62890625,
+        "chestScale": 1.100000023841858,
+        "neckForward": 23.843977431471483,
+        "neckUp": 13.60791015625,
+        "neckScale": 1.100000023841858,
+        "headForward": 22.000544904865777,
+        "headUp": 0.0,
+        "headScale": 1.100000023841858
+      },
+      "standing": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 54.836404791202966,
+        "chestUp": 22.12939453125,
+        "chestScale": 1.100000023841858,
+        "neckForward": 26.56648590265145,
+        "neckUp": 16.9716796875,
+        "neckScale": 1.100000023841858,
+        "headForward": 22.06061675919322,
+        "headUp": 0.208984375,
+        "headScale": 1.100000023841858
+      },
+      "half": {
+        "cameraHeight": 99.259765625,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 69.43376587156641,
+        "chestUp": 1.29541015625,
+        "chestScale": 1.100000023841858,
+        "neckForward": 41.31361612413288,
+        "neckUp": 7.0849609375,
+        "neckScale": 1.100000023841858,
+        "headForward": 24.96678045277854,
+        "headUp": 1.0908203125,
+        "headScale": 1.100000023841858
+      },
+      "low": {
+        "cameraHeight": 68.45947265625,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 77.9662240832355,
+        "chestUp": -12.751953125,
+        "chestScale": 1.100000023841858,
+        "neckForward": 61.376323594348314,
+        "neckUp": 10.66455078125,
+        "neckScale": 1.100000023841858,
+        "headForward": 44.565781394125345,
+        "headUp": 6.11181640625,
+        "headScale": 1.100000023841858
+      },
+      "half-return": {
+        "cameraHeight": 99.259765625,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 69.75044004864021,
+        "chestUp": 2.0419921875,
+        "chestScale": 1.100000023841858,
+        "neckForward": 41.42254357221655,
+        "neckUp": 7.03125,
+        "neckScale": 1.100000023841858,
+        "headForward": 25.04584395332481,
+        "headUp": 1.10302734375,
+        "headScale": 1.100000023841858
+      },
+      "standing-return": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": 0.0,
+        "chestForward": 57.48872557191897,
+        "chestUp": 20.892578125,
+        "chestScale": 1.100000023841858,
+        "neckForward": 29.25689010476048,
+        "neckUp": 15.8388671875,
+        "neckScale": 1.100000023841858,
+        "headForward": 22.006885929521708,
+        "headUp": 0.01513671875,
+        "headScale": 1.100000023841858
+      },
+      "chin-up-again": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": -23.662922294584252,
+        "chestForward": 57.18953595640833,
+        "chestUp": 21.763671875,
+        "chestScale": 1.100000023841858,
+        "neckForward": 28.853887322641224,
+        "neckUp": 16.78662109375,
+        "neckScale": 1.100000023841858,
+        "headForward": 19.938739531984975,
+        "headUp": 9.29736328125,
+        "headScale": 1.100000023841858
+      },
+      "chin-down": {
+        "cameraHeight": 127.74951171875,
+        "worldPitchDegrees": 23.662922294584252,
+        "chestForward": 57.28163647192091,
+        "chestUp": 21.9560546875,
+        "chestScale": 1.100000023841858,
+        "neckForward": 28.97165338461459,
+        "neckUp": 16.7255859375,
+        "neckScale": 1.100000023841858,
+        "headForward": 24.173987109862026,
+        "headUp": -0.216796875,
+        "headScale": 1.100000023841858
+      }
+    },
+    "contactStatuses": [
+      4,
+      8,
+      8,
+      4,
+      8,
+      8,
+      8,
+      8,
+      8,
+      4,
+      4
+    ],
+    "humanRestored": true,
+    "crouchTracks": true,
+    "motionGU": {
+      "L": 10.39365705835821,
+      "R": 10.379552247615466
+    },
+    "neck": {
+      "level": {
+        "samples": 3,
+        "nearestGU": 24.56162961727325,
+        "estimatedMaxDepthGU": -1.2368964312109172
+      },
+      "chin-up": {
+        "samples": 3,
+        "nearestGU": 23.65387394855434,
+        "estimatedMaxDepthGU": -11.999425885776644
+      },
+      "level-again": {
+        "samples": 3,
+        "nearestGU": 24.16849627433763,
+        "estimatedMaxDepthGU": -1.078615776550435
+      },
+      "raised": {
+        "samples": 3,
+        "nearestGU": 13.472189960190192,
+        "estimatedMaxDepthGU": 9.085712725324118
+      },
+      "standing": {
+        "samples": 3,
+        "nearestGU": 23.482961832488648,
+        "estimatedMaxDepthGU": 1.3342744877749209
+      },
+      "half": {
+        "samples": 3,
+        "nearestGU": 30.451770081162667,
+        "estimatedMaxDepthGU": -19.447406716087865
+      },
+      "low": {
+        "samples": 3,
+        "nearestGU": 61.74618703045079,
+        "estimatedMaxDepthGU": -51.87713189181529
+      },
+      "half-return": {
+        "samples": 3,
+        "nearestGU": 30.23020249236754,
+        "estimatedMaxDepthGU": -19.116677429164135
+      },
+      "standing-return": {
+        "samples": 3,
+        "nearestGU": 22.342170346204743,
+        "estimatedMaxDepthGU": -0.8961227218024292
+      },
+      "chin-up-again": {
+        "samples": 3,
+        "nearestGU": 23.913005758843855,
+        "estimatedMaxDepthGU": -12.452170464169608
+      },
+      "chin-down": {
+        "samples": 3,
+        "nearestGU": 24.048609907320685,
+        "estimatedMaxDepthGU": 15.418031539468114
+      }
+    },
+    "contactsExcluded": "CBPC sequence gaps 93-97 and 343-363",
+    "scenarioSha256": "3f7d52b8b1cbfe8d035fd1a01f35a4e214cc64221c631fb97f77f568ac5dffaa",
+    "restored": true,
+    "run": "20261231-192154-7d2a5c",
+    "steps": 441
+  },
+  "mods": [
+    "CLAW 016 RC4 Motion Body",
+    "CBPC - Physics with Collisions",
+    "CLAW 016 RC4 observer",
+    "CLAW 016 RC2 VR Core CBBE",
+    "Caliente's Beautiful Bodies Enhancer -CBBE-",
+    "BodySlide and Outfit Studio",
+    "VRIK Player Avatar - Config",
+    "Autotest GEOMETRY VR",
+    "Skyrim Autotest VR",
+    "DevBench 1.44.0",
+    "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+    "Elegant Werewolf Replacer with Player Only and Randomized Options",
+    "VRIK Player Avatar",
+    "Skyrim VR Tools",
+    "XP32 Maximum Skeleton Special Extended",
+    "RacemenuVR",
+    "RaceMenu 0.4.20.0 - VR resources",
+    "Realm of Lorkhan - Freeform Alternate Start",
+    "SkyUI - VR",
+    "Crash Logger",
+    "Skyrim VR ESL Support",
+    "VR Address Library for SKSEVR",
+    "Skyrim Script Extender for VR (SKSEVR)"
+  ],
+  "cbpcDll": "d444361856d34ce0cc4538e71b357a4355b49d25ac89e34d9bea9987e8f22b1f"
 }

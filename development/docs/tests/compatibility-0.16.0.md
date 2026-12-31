@@ -1,5 +1,46 @@
 # CLAW 0.16.0 compatibility
 
+## RC4 VR review
+
+The [RC4 results](../../claw/test/resources/compatibility/vr-reselection-016.json)
+record the release archive hashes. The only changed installed file from
+RC3b is the CBPC choice of CLAWDistribution.dll. Character creation can
+change sex after CLAW first observes the player. Morph selection already
+followed this change. An earlier contact registration still compared
+the new sex with the initial one and rejected the actor.
+
+With the same 176-step scenario, female CBBE maximum input and CBPC
+1.8.2, RC3b recorded zero callbacks. RC4 logged the initial binding
+update and received 355 callbacks across all nodes. The original male
+hand path touched the chest during only one of the two scored near
+holds. Neck events were present in both. Slot status 8 means busy and
+4 means accepted. Neither is a substitute for a delivered event.
+
+Use height_016.contact_report(folder) for the original female path,
+interaction_report.analyze(folder, "cbpc", "1.1.3") for the male path,
+and height_016.analyze(folder, True, True), rigid_neck(mesh, tri, folder,
+True, True) and contact_report(folder, True) for the combined trial.
+The latter moves the probe lower and closer to the midline. Score the
+last second of each hold. The observer was a separate test tool with a
+private manifest pinning cbp.dll. No installed product file was patched.
+
+The RC4 male chest control returned 0/3/0/3/0 held callbacks. The
+441-step combined female session repeated the crouch heights below and
+restored the human calibration. Breast P1 excursion in parent space
+was 10.39 GU left and 10.38 GU right. At level pitch and 1.78 m HMD
+height, maximum estimated forward depth reached 9.09 GU. Both upward
+tilts kept the sampled neck points behind the camera plane. No stereo
+visibility verdict follows from these measurements.
+
+Exclude the combined trial's contact score. Its observer missed events
+93–97 and 343–363. The separate chest_control() uses two intermediate
+reads per hold and a lower, lateral probe. Validate with
+contact_report(folder, checkpoints=True). The original diagnostic and
+the dedicated contact score are separate. The dedicated female probe
+recorded 0/2/0/2/0 chest callbacks with 425 contiguous events across all
+nodes. The male control had 373 events across all nodes. All four RC4
+sessions closed normally and left original saves unchanged.
+
 ## RC3b VR review
 
 The [receipts](../../claw/test/resources/compatibility/vr-motion-016.json)
