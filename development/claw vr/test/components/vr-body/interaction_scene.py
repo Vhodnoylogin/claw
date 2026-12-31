@@ -26,6 +26,10 @@ def scenario(mode):
                     if row["name"] == "arm" and index == "1":
                         continue
                     out.append(dict(copy.deepcopy(row), name=index + " " + row["name"]))
+                    # On slow frames a full pose can exceed the 128-event
+                    # ring. Keep the final nine pose samples for settling.
+                    if row["name"].endswith((" 6", " 12")):
+                        checkpoint(index + " pose " + row["name"])
             if step["name"] == "1 wolf settled":
                 # During the long second cast keep consecutive ring buffers
                 # overlapping. Never score transition callbacks as a hold.

@@ -9,6 +9,47 @@ from interaction_scene import scenario
 from reach_scene import verify_tracking
 
 
+def player_windows(samples, game):
+    """Only the three observed form changes can start a new provider window."""
+    from probe_windows import callback_batches
+    starts = ("0 arm", "checkpoint 0 human return", "checkpoint 1 wolf", "checkpoint 1 human return")
+    windows = []
+    if not samples:
+        raise ValueError("Missing samples")
+    frame = end = -1
+    first = samples[0][2]
+    for row in samples:
+        label, request, data = row
+        actor, proc, cb = data["actor"], data["process"], data["cbpc"]
+        if (not proc["identityAvailable"] or proc["pid"] != game["pid"]
+                or proc["createdFileTime100ns"] != game["birth"] or actor != first["actor"]
+                or actor["form"] != 20 or not actor["runtimeHandle"] or request["targetFormId"] != 20
+                or data["lifecycleEpoch"] != first["lifecycleEpoch"]
+                or data["sample"]["lifecycleEpoch"] != data["lifecycleEpoch"]
+                or data["producerFrame"] <= frame or cb["windowEndNs"] <= end):
+            raise ValueError("Changed player, process, world or observation order")
+        if label in starts:
+            if (len(windows) >= len(starts) or starts[len(windows)] != label
+                    or cb["windowStartNs"] <= end or cb["windowStartNs"] != cb["windowEndNs"]
+                    or cb["status"] != "armed" or cb["sequence"] != 0):
+                raise ValueError("Expected a fresh arm on form change")
+            windows.append([])
+        if not windows:
+            raise ValueError("Missing first player arm")
+        windows[-1].append(row)
+        frame, end = data["producerFrame"], cb["windowEndNs"]
+    if len(windows) != len(starts):
+        raise ValueError("Missing form change")
+    for rows in windows[1::2]:
+        if (len(rows) < 2 or rows[-1][2]["cbpc"]["windowEndNs"] -
+                rows[0][2]["cbpc"]["windowStartNs"] < 1_000_000_000):
+            raise ValueError("Missing human control")
+        for _, fresh in callback_batches(rows):
+            if any(e["stringArg"].startswith("CLAWContact") for e in fresh):
+                raise ValueError("Wolf contact in human form")
+    return windows
+
+
 def analyze(folder, mode):
     def get(file):
         return json.loads((folder / file).read_bytes())
@@ -37,13 +78,18 @@ def analyze(folder, mode):
     if mode in ("cbpc", "reactivate"):
         from probe_windows import held_batches
         labels = [f"hold {i}" for i in range(5)]
-        if mode == "reactivate":
-            labels = [f"{cycle} {label}" for cycle in range(2) for label in labels]
         hits = []
         checkpoints = [step["name"] for step in spec["steps"] if step["name"].startswith("checkpoint ")]
-        for label, total, events in held_batches(samples, labels, 1_000_000_000, checkpoints=checkpoints):
-            nodes = [e["stringArg"] for e in events]
-            hits.append(dict(label=label, fresh=total, held=nodes, chest=nodes.count("CLAWContactChestReceiver")))
+        windows = player_windows(samples, state["game"]) if mode == "reactivate" else [samples]
+        for cycle, rows in enumerate(windows[::2]):
+            controls = [f"{cycle} {label}" for label in labels] if mode == "reactivate" else labels
+            gates = [s[0] for s in rows[1:] if s[0] in checkpoints]
+            for label, total, events in held_batches(rows, controls, 1_000_000_000, checkpoints=gates):
+                if any(e["name"] != "CBPCPlayerCollisionWithMaleEvent" for e in events):
+                    raise ValueError("Unexpected contact event type")
+                nodes = [e["stringArg"] for e in events]
+                hits.append(dict(label=label, fresh=total, held=nodes, chest=nodes.count("CLAWContactChestReceiver")))
+        result["windowTotals"] = [rows[-1][2]["cbpc"]["sequence"] for rows in windows]
         result["holds"] = hits
         result["chestControlPassed"] = all((h["chest"] > 0) == (i % 5 in (1, 3))
                                              for i, h in enumerate(hits))
