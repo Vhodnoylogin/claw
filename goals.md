@@ -168,13 +168,14 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "targetVersion": "0.16.0",
       "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
       "status": "in_progress",
-      "evidence": "dev/sse-form-version 91b9450, form44-se.json. Fix 8077877 removes obsolete MO2T/MO3T from ARMA 000CDD87. Wrye Bash 315 cleared both warnings. SE 1.7.104 passed base (83 steps) and OBody NG 5.2.2 with SKSE Menu Framework 3.18 (85 steps twice). Quest running confirmed. VR and combined release candidate pending.",
+      "evidence": "dev/sse-form-version 91b9450, form44-se.json. Fix 8077877 removes obsolete MO2T/MO3T from ARMA 000CDD87. Wrye Bash 315 cleared both warnings. SE 1.7.104 passed base (83 steps) and OBody NG 5.2.2 with SKSE Menu Framework 3.18 (85 steps twice). Quest running confirmed. VR 1.4.15 virtual Vive, dev/sse-form-version 78767e2 form44-vr.json. Both ESPs passed together twice with OBody 4.4.3, 44 and 45 steps, including quest running on repeat. Combined candidate and VR without OBody pending.",
       "completedOn": "",
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=posts&comment_id=182913252"
     },
     {
       "id": "CLAW-015",
       "design": "development/docs/core/independent-body.md",
+      "prototype": "dev/stock-body 5278d89, development/docs/core/stock-coats.md. Local stock NIF with 2 Diverse Werewolves Collection and 5 Werewolf Colour Sync variants. Offline geometry checks and 18 missing-map controls passed. VFS, UV seams, rendering, morphs and physics pending.",
       "goal": "Remove Elegant Werewolf Replacer (93336) as a required dependency of CLAW and VR Body.",
       "createdOn": "2026-12-31",
       "targetVersion": null,
