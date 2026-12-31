@@ -144,6 +144,32 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [],
       "status": "awaiting_reply",
       "completedOn": ""
+    },
+    {
+      "id": "CLAW-013",
+      "goal": "Make CLAW (194798) and VR Body (200419) eligible for Nexus Donation Points. Assess each page separately.",
+      "createdOn": "2026-12-31",
+      "targetVersion": null,
+      "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
+      "status": "blocked",
+      "completedOn": "",
+      "policy": "https://help.nexusmods.com/article/68-donation-points-system-terms-of-service",
+      "blocker": "Elegant (93336) disallows DP for asset reuse. Permission to host two source meshes does not cover DP.",
+      "acceptance": [
+        "Obtain explicit DP permission covering both pages and derived meshes or replace restricted content with cleared assets.",
+        "Document rights for every distributed third-party input including XP32 skeleton (1988) and bundled code. Distinguish external requirements from redistributed assets.",
+        "Verify credits, notices and final archive contents for each page. Retest changed packages. Record eligibility separately from enrollment."
+      ]
+    },
+    {
+      "id": "CLAW-014",
+      "goal": "Resolve Wrye Smash old form warnings in CLAW.esp and CLAW - OBody Integration.esp. Verify TES4 and ARMA against SSE format 44, preserve record IDs and validate both FOMOD paths in Wrye Bash and in game.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
+      "status": "open",
+      "completedOn": "",
+      "source": "https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=posts&comment_id=182913252"
     }
   ]
 }
