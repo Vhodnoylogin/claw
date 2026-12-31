@@ -138,7 +138,7 @@ def build(core, body, provider, skeleton, pynifly, out):
             and len(set(recipe['morphs'])) == len(recipe['morphs']) == 32, 'Unsupported VR contact support')
     nodes = receiver_names(recipe)
     all_nodes = {**nodes, 'Nose': NOSE}
-    stock.provider_inputs(provider, all_nodes, ())
+    stock.provider_inputs(provider, all_nodes, (), reference_build=False)
     require(not out.exists(), 'Choose a fresh output directory')
     api, *_ = pose.load_pynifly(pynifly)
     bases = {key: assets(core, body, key) for key in COUNTS}
@@ -158,9 +158,7 @@ def build(core, body, provider, skeleton, pynifly, out):
         path = out / (key + '.cpp')
         path.write_text(render_plan(key, data, spec, recipe['morphs'], identity), encoding='ascii', newline='\n')
         print(key, len(data['slotIndexes']), 'regions,', len(data['vertices']), 'skin points', flush=True)
-    pins = {name: provider / name for name in stock.STOCK}
-    for name in ('CBPCMasterConfig.txt', 'CBPCollisionConfig.txt', 'CBPCPlayerCollisionEventConfig.txt'):
-        pins['SKSE/Plugins/' + name] = provider / 'SKSE/Plugins' / name
+    pins = {}
     for path in stage.rglob('*'):
         if path.is_file():
             pins[path.relative_to(stage).as_posix()] = path

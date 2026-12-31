@@ -10,7 +10,8 @@ Elegant texture dependency.
 Use SKSEVR and the VR Address Library for your installed executable.
 Both VR installer choices check the [runtime family](../docs/core/universal-runtime.md)
 and required interfaces. The optional contact layer also verifies the
-CBPC build and its assets.
+CBPC Papyrus signatures and CLAW assets. The CBPC option routes female
+werewolf P1 bones to the installed Breast preset. Standard leaves them alone.
 
 The desktop mirror shows the view from the player's eyes. After transforming,
 look down toward your hands to check the paws. Looking straight ahead can
@@ -99,14 +100,13 @@ contact overlays disabled. Check the actual VFS before starting a session.
 
 ## Release installer
 
-Install the matching CLAW 0.15.0 core with both SE motion options disabled.
-Install **CLAW-VR-0.15.0.7z** after the core and XP32. Choose the player
-body for this profile. Under **Physics**, select **Standard body** for
-normal play or **CBPC touch detection** for contact events. The latter
-requires stock CBPC 1.7.2 VR and `CLAW - Physics.esp`. Always enable
-`CLAW - VR Body.esp`. Replace the entire installation when changing
-options. Remove any older standalone CLAW contact overlay.
-
+Install the matching CLAW 0.16.0 core with both SE motion options disabled.
+Install **CLAW-VR-0.16.0.7z** after the core and XP32. Both bodies are
+included. Under **Physics**, select **Standard body** or install CBPC for
+VR first and choose **CBPC touch detection** for touch events and female
+werewolf breast motion. Enable CLAW.esp followed by CLAW - VR Body.esp.
+Replace the entire installation when changing options. Remove any older
+standalone CLAW contact overlay.
 Build one Nexus file from the two checked components. Use absolute paths
 and an empty output folder. Keep the core JSON receipt beside the core.
 
@@ -190,10 +190,10 @@ unobstructed vision in a physical headset.
 
 ## Optional VR contacts
 
-The optional CBPC setting was tested on Skyrim VR 1.4.15 and requires
-stock CBPC 1.7.2 VR, the matching CLAW core, VR Body, VRIK and XP32 assets.
+The optional CBPC setting requires
+CBPC for VR, the matching CLAW core, VR Body, VRIK and XP32 assets.
 It supplies private contact targets for CBPC's existing colliders. It does
-not install CBPC, change the user's VRIK settings, drive the skinned bones,
+not install CBPC, change the user's VRIK settings,
 or provide grabbing, haptics or tail movement. FSMP motion is independent.
 The default build and SE do not enable this overlay.
 

@@ -126,9 +126,9 @@ def config_payload(nodes, *, player_only):
     }
 
 
-def provider_inputs(provider, nodes, extra_config_dirs):
+def provider_inputs(provider, nodes, extra_config_dirs, *, reference_build=True):
     identities = list(map(pin, (provider / relative for relative in STOCK)))
-    if any(entry['sha256'] != expected for entry, expected in zip(identities, STOCK.values())):
+    if reference_build and any(entry['sha256'] != expected for entry, expected in zip(identities, STOCK.values())):
         raise ValueError('Expected reviewed stock CBPC 1.7.2 VR native and Papyrus files')
     stock_configs = provider / 'SKSE/Plugins'
     namespaces = set(map(str.casefold, nodes.values())) | {TUNING_ALIAS.casefold()}

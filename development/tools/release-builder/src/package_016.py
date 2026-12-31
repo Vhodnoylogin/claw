@@ -23,6 +23,11 @@ SEQUENCE = "SEQ/CLAW - VR Body.seq"
 PLAYER_TEMPLATE = "48cc37cae134a3dbdfa97ec6c2047fbb1d3db5b34e6647e232ff4e96d2dcad0c"
 SCRIPTS = {k for k in RECIPE["contacts"] if k.startswith("Scripts/")}
 CONTACT_FILES = {k: v for k, v in RECIPE["contacts"].items() if k.endswith((".txt", ".nif"))}
+MOTION = "SKSE/Plugins/CBPCMasterConfig_CLAWVRMotion.txt"
+# Use the player's CBPC Breast preset. Only these bones carry first-person chest weights.
+MOTION_DATA = ("[ConfigMap]\n" + "".join(
+    f"NPC {side} Breast P1=Breast=IsRaceFormId(Skyrim.esm|0CDD84) AND IsFemale()\n"
+    for side in ("L", "R"))).encode("ascii")
 COATS = "00 Base/SKSE/Plugins/CLAW/"
 
 
@@ -59,7 +64,8 @@ def refresh(path):
         data = data.replace("The view follows shoulder height.", "CLAW respects the VRIK height lock setting.")
     elif path.name == "CLAW-VR-Contacts.txt":
         data = data.replace("Enable CLAW - Physics.esp and CLAW - VR Body.esp.", "Enable CLAW - VR Body.esp.")
-    data = data.replace("0.15.0", VERSION).replace("CBPC 1.7.2 VR", "CBPC 1.7.2 or 1.7.3 VR")
+    data = data.replace("0.15.0", VERSION).replace("CBPC 1.7.2 VR", "CBPC for Skyrim VR")
+    data = data.replace("It adds no vibration, grabbing or bounce.", "Female werewolves use your CBPC Breast settings. No vibration or grabbing.")
     data = data.replace("Choose your player body and optional CBPC touch detection.",
                         "One installation for male and female players. Optional CBPC touch detection.")
     require(VERSION in data and "0.15.0" not in data and "CLAW - Physics.esp" not in data, path.name)
@@ -88,13 +94,14 @@ def installer(stage, core):
         standard, contacts = groups.findall("group/plugins/plugin")
         standard.find("description").text = ("Use the player body and paws without CBPC. Both sexes are included. "
                                              "Keep the XP32 skeleton and turn off both SE motion options in CLAW.")
-        contacts.find("description").text = ("Both sexes are included. Install CBPC 1.7.2 or 1.7.3 for VR first. "
+        contacts.find("description").text = ("Both sexes are included. Install CBPC for VR first. Female werewolves use your CBPC breast physics. "
                                              "Other mods can receive touch events on you and nearby werewolves. "
                                              "Grabbing and haptics are separate.")
         files = contacts.find("files")
         for entry in list(files):
             if entry.get("destination") not in {*CONTACT_FILES, CONTACT_DOC, vr.NATIVE}:
                 files.remove(entry)
+        ET.SubElement(files, "file", source="contacts/" + MOTION, destination=MOTION, priority="0")
     ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
     ET.indent(tree, space="  ")
     tree.write(path, xml_declaration=True, encoding="utf-8")
@@ -123,6 +130,7 @@ def project_vr(config, members):
         expected = {**static, vr.NATIVE: members[prefix + vr.NATIVE]["sha256"]}
         if not plain:
             expected.update(CONTACT_FILES)
+            expected[MOTION] = sha256(MOTION_DATA).hexdigest()
             expected[CONTACT_DOC] = members["contacts/" + CONTACT_DOC]["sha256"]
         files = {}
         for entry in [*config.findall("requiredInstallFiles/file"), *option.findall("files/file")]:
@@ -145,8 +153,8 @@ def check_vr(stage, members):
             "Mismatched VR exports")
     require(all(PLAYER_TEMPLATE.encode() in file.read_bytes() for file in (standard, contacts)),
             "VR runtime does not recognize the installed player template")
-    require(b"65e12863455707bbaa61eba267fda0818de476a0c5cfcbb30927c4029f906b24" in contacts.read_bytes(),
-            "Missing CBPC VR 1.7.3 support")
+    require(b"incompatible CBPCPluginScript API" in contacts.read_bytes(),
+            "Missing CBPC API check")
     profiles = project_vr(ET.parse(stage / CONFIG).getroot(), members)
     return dict(skseMetadata=meta, installedSha256=profiles, contactLayout=RECIPE["layout"])
 
@@ -233,7 +241,8 @@ def assemble(stage, parent, core, plugins, binaries):
             (stage / "shared" / vr.resource_paths(sex, 1)).read_bytes() for sex in ("male", "female")
         ]))
         require(pack.content(template)["sha256"] == PLAYER_TEMPLATE, "Player body template changed")
-        generated = {path}
+        (stage / "contacts" / MOTION).write_bytes(MOTION_DATA)
+        generated = {path, "contacts/" + MOTION}
     installer(stage, core)
     docs = [INFO, *(["README.md"] if core else ["shared/" + vr.NOTICE, "contacts/" + CONTACT_DOC])]
     for path in docs:
