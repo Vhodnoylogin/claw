@@ -7,6 +7,15 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
   "dateZone": "Europe/Moscow",
   "goals": [
     {
+      "id": "CLAW-020",
+      "goal": "Investigate left paw damage in VR. Compare target health for matched left and right strikes with and without VR Body and PLANCK. Separate input, hit events and damage.",
+      "createdOn": "2026-12-31",
+      "targetVersion": null,
+      "gameVersions": ["VR 1.4.15"],
+      "status": "deferred",
+      "completedOn": ""
+    },
+    {
       "id": "CLAW-001",
       "goal": "Tune breast and abdomen settling during stops and turns. Preserve resting sag.",
       "createdOn": "2026-12-31",
