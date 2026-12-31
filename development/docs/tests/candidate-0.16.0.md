@@ -1,0 +1,69 @@
+# CLAW 0.16.0 candidate
+
+Use a separate profile and a new save for testing. Keep old saves with
+their original installation if they use either retired integration ESP.
+Removing an active quest from an existing save has not been qualified.
+
+## Installation
+
+Install the core after the required body resources and Elegant. Choose the
+two human body families you actually use. The core contains one plugin,
+`CLAW.esp`. A built-in quest checks for OBody NG and asks the provider to
+assign eligible wild werewolves. The provider controls eligible presets,
+exclusions and existing assignments. There is no OBody checkbox or master.
+
+In SE the optional **abdomen** and **breast** switches remain independent.
+A compatible FSMP installation is required for either switch. With both
+off, the core uses the regular body. With either on, the reader waits for
+both game data and the FSMP startup signal, then checks the active body
+and the selected files. It chooses the full weighted model for each
+applicable sex once in memory. The engine uses that model when it builds
+an actor. The reader leaves an unknown body alone.
+
+In VR leave both SE switches off. Install the matching VR Body after the
+core, VRIK, XP32 and optional CBPC. Enable `CLAW - VR Body.esp` after
+`CLAW.esp`. Let VR Body win the DLL and first-person files. Choose **Standard
+body** or **CBPC touch detection**. The latter also needs the VR Body
+skeleton to win. Reinstall the whole add-on when changing the option.
+Do not enable the old `CLAW - Physics.esp` or `CLAW - OBody Integration.esp`.
+
+## What was measured
+
+In three [diagnostic runs](../../claw%20vr/test/resources/inspection/vr-addon/dispatch-016.json)
+the engine picked the correct sex index on the armor addon. Skyrim VR
+still loaded a 1,997-vertex mesh from the common player path. An additional
+armor on the hands slot produced another copy of the same geometry.
+Neither diagnostic armor nor its equip script ships with the candidate.
+
+The installed `1stperson_werewolf_hands.nif` now contains a single hidden
+template. CLAW uses the actor's sex when the engine attaches a new player
+body. It validates the template and removes the unused shapes on that
+instance before exposing the chosen set to VRIK, morphs, coat and optional
+contacts. It leaves the shared resource, inventory, game files and NPCs
+alone. A new character can change sex after the initial automatic family
+assignment, before the first transformation. Explicitly bound and restored
+morph policies retain their binding.
+
+The [same-install test](../../claw%20vr/test/resources/inspection/vr-addon/player-selection-016.json)
+checked five inventories per sex in two disposable games. Both retained
+ten visible shapes. The head stays hidden and is used for model identity
+and contact attachment. The tail tip is also a model identity marker.
+The tests establish CPU-side geometry and culling flags. They do not
+measure frame rate, GPU work, or the view from a physical headset.
+
+## Reproduction
+
+Use `plugins_016.py` and `package_016.py` in
+`development/tools/release-builder/src`. The inputs are the original
+0.15.0 archives, the compiled records and scripts, and three Release DLLs
+in SE, VR and Contacts subdirectories. Use Python with NumPy for the NIF
+builder. The packer checks all 40 core selections and both VR selections.
+It unpacks each result and compares every file with its staged SHA-256.
+
+Run `check_wrye_forms.py` on the extracted pair with the original packages
+as positive warning controls. In the VR test components use
+`sex_dispatch.scenario(label, sex)` and `sex_dispatch.analyze(folder, label, sex)`
+on separate new games with the same installed profile. Both require the
+same geometry provider and virtual controllers, with no diagnostic ESP.
+Record the effective VFS providers, archive identities, save custody and
+queue closure separately from the measured shape counts.

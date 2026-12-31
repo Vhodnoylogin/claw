@@ -1,0 +1,125 @@
+{
+  "setup": "Autotest 0.9.0, virtual Vive, Realm 4.2, Geometry 1.1.4, clean disposable new games. Same MO2 profile and VFS pins. Vanilla both sexes, SE motion off. VR Standard. Body sex changed on the disposable human before Beast Form in the female case. No fixture plugin. No game file edits.",
+  "archives": [
+    {
+      "sha256": "6164a2213710f755b4824c092b739ebe0f4b3fc8fb0cf34d15a01f83f23724a3",
+      "name": "CLAW-0.16.0-SE.7z",
+      "options": [
+        "0.0.0",
+        "1.0.1",
+        "2.0.4",
+        "3.0.0",
+        "3.1.0"
+      ]
+    },
+    {
+      "sha256": "fd148a58ce94e551997bcfacfe8a5a9f79ef4b6de3896158ff81b02401c60bee",
+      "name": "CLAW-VR-0.16.0.7z",
+      "options": [
+        "0.0.0"
+      ]
+    }
+  ],
+  "claims": "Five complete geometry inventories per game. Shape triples are vertices, triangles, appCulled. All six human VRIK settings matched after return. Both normal exits 0, restored, saves unchanged, tickets closed. No claims about GPU cost or visibility in a physical headset.",
+  "hashes": {
+    "claw - vr body.esp": "905c0ab04d14dff076261f13defc8e81b0af23835fece92d7434ce161397d14c",
+    "skse/plugins/clawdistribution.dll": "857b2bf21f7724bae4e16d73ff67647aae817e8778b0b0ed44935a22921cb5d3",
+    "meshes/actors/character/character assets/1stperson_werewolf_hands.nif": "48cc37cae134a3dbdfa97ec6c2047fbb1d3db5b34e6647e232ff4e96d2dcad0c",
+    "claw.esp": "3c149d6f1a359a33ba8f5a3d853f39c2c0822ac94d7d76c8a30b9fabe33c69d2",
+    "skse/plugins/vrik.dll": "1b7c08a652fc4f91fdb6bf0a7b00b9a06480e229177e060835b99b19bf812e93"
+  },
+  "results": {
+    "male": {
+      "run": "20261231-120655-486451",
+      "steps": 54,
+      "sex": "male",
+      "humanRestored": true,
+      "human": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 3.9999001026153564,
+        "bodySize": 1.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "vrScale": 70.0
+      },
+      "beastScale": 1.100000023841858,
+      "frames": [
+        3223,
+        3441,
+        3663,
+        4033,
+        4475
+      ],
+      "visible": 10,
+      "allShapes": 22,
+      "hiddenVertices": 31224,
+      "totalVertices": 100046,
+      "head": [
+        8254,
+        15127,
+        true
+      ],
+      "chest": [
+        1310,
+        2329,
+        false
+      ],
+      "back": [
+        27293,
+        19295,
+        false
+      ],
+      "tailTip": [
+        1056,
+        704,
+        false
+      ]
+    },
+    "female": {
+      "run": "20261231-120409-2fe07c",
+      "steps": 55,
+      "sex": "female",
+      "humanRestored": true,
+      "human": {
+        "lockHeightToBody": 0.0,
+        "playerHeight": 3.9999001026153564,
+        "bodySize": 1.0,
+        "headInFrontDistance": 10.0,
+        "headAboveDistance": 13.0,
+        "vrScale": 70.0
+      },
+      "beastScale": 1.100000023841858,
+      "frames": [
+        3226,
+        3449,
+        3671,
+        4047,
+        4458
+      ],
+      "visible": 10,
+      "allShapes": 21,
+      "hiddenVertices": 26889,
+      "totalVertices": 99191,
+      "head": [
+        7429,
+        13606,
+        true
+      ],
+      "chest": [
+        2166,
+        3850,
+        false
+      ],
+      "back": [
+        28409,
+        19995,
+        false
+      ],
+      "tailTip": [
+        1056,
+        704,
+        false
+      ]
+    }
+  }
+}
