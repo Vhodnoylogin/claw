@@ -38,7 +38,7 @@ struct PresetSelection {
 class Catalog {
 public:
     // A catalog containing any invalid file/preset is unusable (fail closed).
-    bool loadDirectory(const std::filesystem::path& directory);
+    bool loadDirectory(const std::filesystem::path& directory, bool optional = false);
     bool loadXml(std::string_view xml, std::string source);
     void clear();
     [[nodiscard]] PresetSelection select(std::string_view saved, Sex previous, Sex desired,

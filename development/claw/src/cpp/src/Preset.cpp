@@ -167,13 +167,21 @@ bool Catalog::loadXml(std::string_view xml, std::string source) {
     return true;
 }
 
-bool Catalog::loadDirectory(const std::filesystem::path& directory) {
+bool Catalog::loadDirectory(const std::filesystem::path& directory, bool optional) {
     clear();
     std::vector<std::filesystem::path> files;
     try {
         // Enumeration/open also work through MO2 usvfs; avoid a separate attribute
         // probe which can reject a directory that only exists in the merged view.
-        for (const auto& entry : std::filesystem::recursive_directory_iterator(directory)) {
+        std::error_code openError;
+        auto entries = std::filesystem::recursive_directory_iterator(directory, openError);
+        if (openError) {
+            // The shipped morph links need no user-authored preset folder.
+            // Ignore only an absent root, never errors while traversing it.
+            if (optional && openError == std::errc::no_such_file_or_directory) return false;
+            return fail(directory.string(), openError.message());
+        }
+        for (const auto& entry : entries) {
             if (entry.is_symlink()) return fail(entry.path().string(), "symlink entries are unsupported");
             if (!entry.is_regular_file()) continue;
             auto extension = entry.path().extension().string();
@@ -181,7 +189,7 @@ bool Catalog::loadDirectory(const std::filesystem::path& directory) {
             if (extension == ".xml") files.push_back(entry.path());
             if (files.size() > maxPresets) return fail(directory.string(), "too many preset files");
         }
-        if (files.empty()) return fail(directory.string(), "no CLAW XML presets found");
+        if (files.empty()) return optional ? false : fail(directory.string(), "no CLAW XML presets found");
         std::sort(files.begin(), files.end());
         std::string xml(maxFileBytes + 1, '\0');
         for (const auto& file : files) {

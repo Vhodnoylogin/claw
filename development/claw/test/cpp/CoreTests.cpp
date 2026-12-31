@@ -418,6 +418,11 @@ int main() {
                 require(!catalog.loadDirectory(folder), "bad file silently ignored");
                 require(!catalog.valid() && !catalog.find("Other"), "catalog did not fail closed");
                 require(!catalog.loadDirectory(folder / "missing"), "missing directory accepted");
+                require(!catalog.diagnostics().empty(), "strict missing directory not reported");
+                require(!catalog.loadDirectory(folder / "missing", true) && !catalog.valid() &&
+                        catalog.diagnostics().empty(), "optional absent root emitted errors or stayed usable");
+                require(!catalog.loadDirectory(folder, true) && !catalog.valid() &&
+                        !catalog.diagnostics().empty(), "invalid optional preset ignored");
             } catch (...) { std::filesystem::remove_all(folder); throw; }
             std::filesystem::remove_all(folder);
         }}

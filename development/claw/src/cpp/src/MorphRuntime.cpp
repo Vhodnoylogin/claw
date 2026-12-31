@@ -337,7 +337,7 @@ void exchangeProviders() {
 }
 
 void loadConfiguration() {
-    try { catalog.loadDirectory(presetDirectory()); }
+    try { catalog.loadDirectory(presetDirectory(), true); }
     catch (const std::exception& error) { catalog.clear(); SKSE::log::error("CLAW preset path: {}", error.what()); }
     for (const auto& error : catalog.diagnostics()) SKSE::log::error("{}: {}", error.source, error.reason);
     SKSE::log::info("CLAW catalog contains {} presets", catalog.size());
