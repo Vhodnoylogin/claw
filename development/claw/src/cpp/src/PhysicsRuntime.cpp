@@ -339,18 +339,6 @@ std::optional<bool> physicsAliasVisible(const RE::NiAVObject& shape, const RE::N
     return std::nullopt;
 }
 
-const claw::PhysicsAliasAssetReadback& physicsAliasAssets(bool female) {
-    // Read through the game's effective loose Data files under MO2. Cache the
-    // outcome for the process, including a mismatch. Asset changes require a restart.
-    static std::array<std::optional<claw::PhysicsAliasAssetReadback>, 2> known;
-    auto& readback = known[female ? 1 : 0];
-    if (!readback) {
-        try { readback = claw::validateLoosePhysicsAliasAssets("Data", female); }
-        catch (const std::filesystem::filesystem_error&) { readback.emplace(claw::PhysicsAliasAssetReadback{{}, "Data path"}); }
-    }
-    return *readback;
-}
-
 std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor, const TargetModelSample& target, bool female) {
     if (!currentWorld().vr || &actor != RE::PlayerCharacter::GetSingleton()) return std::nullopt;
     const auto world = actor.GetBiped(false);
@@ -429,7 +417,7 @@ std::optional<claw::PhysicsAliasAdmission> observeVRPlayerAlias(RE::Actor& actor
     claw::PhysicsAliasObservation evidence{actor.GetFormID(), base ? base->GetFormID() : 0U, race ? race->GetFormID() : 0U,
         currentWorld().vr, complete, attached, separate, alternateEmpty, std::span(shapes).first(used), {}};
     if (complete && attached && alternateEmpty && bufferEmpty) {
-        const auto& assets = physicsAliasAssets(female);
+        const auto& assets = claw::playerBodyAssets(female);
         if (!assets.failure.empty()) SKSE::log::warn("CLAW VR player alias Data pin failed at {}", assets.failure);
         evidence.assets = assets.verified;
     }
@@ -2053,11 +2041,11 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 #endif
 }
 
-#if defined(CLAW_VR_CONTACTS)
 // Only native observer ownership ends at a world boundary. The provider
 // can retain its own containers. Keep every saved slot for full replacement.
 RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* actor, RE::BSFixedString expected,
         std::vector<RE::BSFixedString> nodes, std::vector<bool> ledger) {
+#if defined(CLAW_VR_CONTACTS)
     if (!actor || actor != RE::PlayerCharacter::GetSingleton() || expected.empty() ||
         ordinaryContactWorld(nullptr) != expected) return {};
     std::lock_guard lock(actors().mutex);
@@ -2075,8 +2063,12 @@ RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* acto
         if (!saved || !saved->complete) return {};
     } else if (std::any_of(nodes.begin(), nodes.end(), [](const auto& node) { return !node.empty(); })) return {};
     return RE::BSFixedString(rotatePhysicsSession(true, {}, epoch));
-}
+#else
+    // The same quest scripts ship with both VR choices. Standard never adopts a ledger.
+    (void)actor; (void)expected; (void)nodes; (void)ledger;
+    return {};
 #endif
+}
 
 bool contactRigAbsent(RE::StaticFunctionTag*, RE::Actor* actor) {
 #if defined(CLAW_VR_CONTACTS)
@@ -2128,9 +2120,7 @@ void registerPhysicsPapyrus(RE::BSScript::IVirtualMachine* vm) {
     vm->RegisterFunction("GetSessionToken", "CLAWPhysicsNative", physicsSession);
     vm->RegisterFunction("OrdinaryContactWorld", "CLAWPhysicsNative", ordinaryContactWorld);
     vm->RegisterFunction("BeginOrdinaryContactWorld", "CLAWPhysicsNative", beginOrdinaryContactWorld);
-#if defined(CLAW_VR_CONTACTS)
     vm->RegisterFunction("BeginLoadedPlayerWorld", "CLAWPhysicsNative", beginLoadedPlayerWorld);
-#endif
     vm->RegisterFunction("GetContactNodes", "CLAWPhysicsNative", physicsContactNodes);
     vm->RegisterFunction("BeginContactTransfer", "CLAWPhysicsNative", beginContactTransfer);
     vm->RegisterFunction("AdvanceContacts", "CLAWPhysicsNative", advanceContacts);

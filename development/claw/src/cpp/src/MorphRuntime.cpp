@@ -337,7 +337,7 @@ void exchangeProviders() {
 }
 
 void loadConfiguration() {
-    try { catalog.loadDirectory(presetDirectory()); }
+    try { catalog.loadDirectory(presetDirectory(), true); }
     catch (const std::exception& error) { catalog.clear(); SKSE::log::error("CLAW preset path: {}", error.what()); }
     for (const auto& error : catalog.diagnostics()) SKSE::log::error("{}: {}", error.source, error.reason);
     SKSE::log::info("CLAW catalog contains {} presets", catalog.size());
@@ -477,6 +477,24 @@ void refreshActor(RE::Actor* actor, bool force) {
         logError(*state, "actor has no readable NPC sex"); return;
     }
     const auto desiredSex = *actorSex;
+    if (state->sex != desiredSex && claw::mayReselectPlayerDefault(
+            actor == RE::PlayerCharacter::GetSingleton(), human, state->adoptedDefault, state->sex, desiredSex,
+            state->firstSeenBeast || state->beastWeight >= 0 || state->suppressed || state->sourceClaimed ||
+                !state->preset.empty() || !state->cache.empty(), pendingActorRequest(actor))) {
+        // Stage a new family and its sources together. Never reuse another body's
+        // traits or silently fall back to an unlinked policy on missing inputs.
+        State next;
+        next.sex = desiredSex;
+        if (adoptDefaults(actor, actor->GetFormID(), next) && next.adoptedDefault) {
+            revokeSourceBootstrap(*state);
+            state->sex = desiredSex;
+            state->link = std::move(next.link);
+            state->humanTraits = std::move(next.humanTraits);
+            state->humanTraitWarning.clear();
+            state->dirty = true;
+            SKSE::log::info("CLAW player initial body family selected again before first transformation");
+        }
+    }
     auto view = observePlayerBody(actor, *state, beast);
     const bool bindingMismatch = !state->link.bindingError(state->sex, desiredSex).empty();
     if (bindingMismatch) revokeSourceBootstrap(*state);

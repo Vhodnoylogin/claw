@@ -1,0 +1,198 @@
+{
+  "scenario": "Diagnostic builds only. Skyrim VR 1.4.15, VRIK, XP32, Autotest 0.9.0 with Geometry 1.1.4. Neither install has a loose 1stperson_werewolf_hands.nif. Start as a Nord. Use native Beast Form and inspect Body32 (CDD87/86). On race switch wait 14 seconds, then equip a second ARMO (802, ARMA 801) pointing both model fields to sex-specific CLAW meshes. Same record on Body32 in runs 1 and 2, Hands33 in run 3. No plugin or file switches in process.",
+  "legend": "Samples are game frame, CLAW status, VRIK body size setting, model index. Each geometry reports vertices, triangles, appCulled. Archive order is core then diagnostic add-on.",
+  "results": [
+    {
+      "run": "20261231-114938-8a37e2",
+      "result": "passed",
+      "reason": "",
+      "sex": "male",
+      "normalClose": true,
+      "restored": true,
+      "savesUnchanged": true,
+      "queueClosed": true,
+      "archives": [
+        "e22c844df884f54c159a7b037232679dbc962ddf07354eab422932c4eca74c50",
+        "d24a3d2b9a7623389e72eab013c1e7d4763caf946cb0def1ebe14d63028b88ac"
+      ],
+      "model": [
+        {
+          " (000CDD87)[0]/ (000CDD86) [75%]": [
+            1997,
+            2812,
+            false
+          ]
+        },
+        {
+          " (0C000801)[0]/ (0C000802) [75%]": [
+            1997,
+            2812,
+            false
+          ]
+        }
+      ],
+      "samples": [
+        [
+          3248,
+          4,
+          1.0,
+          0
+        ],
+        [
+          3472,
+          4,
+          1.0,
+          0
+        ],
+        [
+          3656,
+          4,
+          1.0,
+          1
+        ],
+        [
+          4029,
+          4,
+          1.0,
+          1
+        ],
+        [
+          4475,
+          4,
+          1.0,
+          1
+        ]
+      ]
+    },
+    {
+      "run": "20261231-115321-2484ae",
+      "result": "failed",
+      "reason": "Step deadline exceeded: human return",
+      "sex": "female",
+      "normalClose": true,
+      "restored": true,
+      "savesUnchanged": true,
+      "queueClosed": true,
+      "archives": [
+        "e22c844df884f54c159a7b037232679dbc962ddf07354eab422932c4eca74c50",
+        "d24a3d2b9a7623389e72eab013c1e7d4763caf946cb0def1ebe14d63028b88ac"
+      ],
+      "model": [
+        {
+          " (000CDD87)[1]/ (000CDD86) [75%]": [
+            1997,
+            2812,
+            false
+          ]
+        },
+        {
+          " (0C000801)[1]/ (0C000802) [75%]": [
+            1997,
+            2812,
+            false
+          ]
+        }
+      ],
+      "samples": [
+        [
+          3211,
+          4,
+          1.0,
+          0
+        ],
+        [
+          3432,
+          4,
+          1.0,
+          0
+        ],
+        [
+          3655,
+          4,
+          1.0,
+          0
+        ],
+        [
+          4028,
+          4,
+          1.0,
+          1
+        ],
+        [
+          4474,
+          4,
+          1.0,
+          1
+        ]
+      ]
+    },
+    {
+      "run": "20261231-115856-448bd6",
+      "result": "passed",
+      "reason": "",
+      "sex": "male",
+      "normalClose": true,
+      "restored": true,
+      "savesUnchanged": true,
+      "queueClosed": true,
+      "archives": [
+        "e22c844df884f54c159a7b037232679dbc962ddf07354eab422932c4eca74c50",
+        "8f4b86395ae7653f0f30e9cdcad1cc083367f2c80c833388ca3782537c66e0b8"
+      ],
+      "model": [
+        {
+          " (000CDD87)[0]/ (000CDD86) [75%]": [
+            1997,
+            2812,
+            false
+          ]
+        },
+        {
+          " (000CDD87)[0]/ (000CDD86) [75%]": [
+            1997,
+            2812,
+            false
+          ],
+          " (0C000801)[0]/ (0C000802) [75%]": [
+            1997,
+            2812,
+            false
+          ]
+        }
+      ],
+      "samples": [
+        [
+          3218,
+          4,
+          1.0,
+          0
+        ],
+        [
+          3444,
+          4,
+          1.0,
+          0
+        ],
+        [
+          3666,
+          4,
+          1.0,
+          1
+        ],
+        [
+          4043,
+          4,
+          1.0,
+          1
+        ],
+        [
+          4458,
+          4,
+          1.0,
+          1
+        ]
+      ]
+    }
+  ],
+  "verdict": "ARMA sex indices changed (0/1), but both sexes and both armor slots yielded the same 1997 vertices and 2812 triangles. The female disposable Nord changed sex after automatic binding, which independently caused a status timeout. These are diagnostic observations only."
+}

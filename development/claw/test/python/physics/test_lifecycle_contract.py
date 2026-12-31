@@ -303,7 +303,7 @@ class LifecycleSourceContracts(unittest.TestCase):
     def test_coordinator_start_is_explicit_and_register_qualify_pulse_remain_separate(self):
         control = source("CLAWPhysicsControl.psc")
         lookup = body(control, "GetHost")
-        self.assertIn('Game.GetFormFromFile(0x000800, "CLAW - Physics.esp")', lookup)
+        self.assertIn('Game.GetFormFromFile(0x000800, "CLAW - VR Body.esp")', lookup)
         self.assertNotIn("Start()", lookup)
         begin = body(control, "BeginSession")
         self.assertLess(begin.index('!optIn || evidence == ""'), begin.index("host.Start()"))

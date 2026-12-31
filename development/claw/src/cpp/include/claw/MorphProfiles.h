@@ -7,6 +7,14 @@
 namespace claw {
 inline constexpr auto morphProfilesRelativePath = "SKSE/Plugins/CLAW/MorphLinks.xml";
 
+// Character creation may publish the initial Nord before the player picks a sex.
+// Only a transient, unused automatic default belongs to this selection window.
+// Loaded and manually bound matrices never carry adoptedDefault.
+constexpr bool mayReselectPlayerDefault(bool player, bool human, bool adoptedDefault,
+        Sex bound, Sex current, bool used, bool pending) {
+    return player && human && adoptedDefault && bound != current && !used && !pending;
+}
+
 struct MorphFamilyProfile {
     std::string id, sourceFamily, sourceVersion, calibration;
     Sex sex{};

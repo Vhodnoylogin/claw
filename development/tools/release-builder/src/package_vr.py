@@ -95,7 +95,7 @@ def check_player_assets(binary, core):
             require(pins[path].encode() in binary, f"VR runtime does not recognize {path}")
 
 
-def runtime_metadata(path, core, *, contact_layout=None):
+def runtime_metadata(path, core, *, contact_layout=None, minor=15):
     """Check the physical DLL for one VR package without loading the plugin."""
     pack.x64_dll(path)
     binary = path.read_bytes()
@@ -115,8 +115,8 @@ def runtime_metadata(path, core, *, contact_layout=None):
     tools = open_tools(Path(__file__).with_name("package-distribution.py"))
     metadata = tools.pe_metadata(path)
     tools.check_edition(metadata, "VR")
-    require(metadata["pluginName"] == "CLAWDistribution" and metadata["pluginVersionPacked"] == 15 << 16,
-            "Expected CLAW 0.15.0 VR")
+    require(metadata["pluginName"] == "CLAWDistribution" and metadata["pluginVersionPacked"] == minor << 16,
+            f"Expected CLAW 0.{minor}.0 VR")
     return metadata
 
 

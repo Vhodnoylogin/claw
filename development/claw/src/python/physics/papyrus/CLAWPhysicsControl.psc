@@ -2,7 +2,7 @@ Scriptname CLAWPhysicsControl Hidden
 
 ; Finite coordinator API. Lookup alone has no start/assignment/qualification effect.
 CLAWPhysicsHost Function GetHost() Global
-  Return Game.GetFormFromFile(0x000800, "CLAW - Physics.esp") as CLAWPhysicsHost
+  Return Game.GetFormFromFile(0x000800, "CLAW - VR Body.esp") as CLAWPhysicsHost
 EndFunction
 
 Bool Function BeginSession(Bool optIn, String evidence) Global

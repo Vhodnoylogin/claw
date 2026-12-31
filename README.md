@@ -13,6 +13,12 @@ The effects require Skyrim SE 1.7.104 and a separate Faster HDT-SMP 4.1.1
 installation. Replace the old installation completely when updating or
 changing options. In Skyrim VR, leave both SE effects off.
 
+## 0.16.0 candidate
+
+The [candidate guide](development/docs/tests/candidate-0.16.0.md) covers
+automatic player selection, the two installer choices in VR and the
+changes to optional integrations. Keep the released 0.15.0 pair together.
+
 ## 0.15.0
 
 See the [headset results](development/docs/tests/release-0.15.0-rc4.md)

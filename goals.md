@@ -195,6 +195,35 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
           "Assess whether the same textures work on the permitted Elegant meshes."
         ]
       }
+    },
+    {
+      "id": "CLAW-016",
+      "goal": "Use one VR installation for both player bodies. Select by the actual player's sex at transformation without replacing files or adding equipment.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": ["VR 1.4.15"],
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/claw vr/test/resources/inspection/vr-addon/dispatch-016.json and player-selection-016.json. ARMA alone did not select the player geometry. The same VR Standard install passed disposable male and female games with five complete mesh inventories each and human calibration restored. A physical headset review is separate."
+    },
+    {
+      "id": "CLAW-017",
+      "goal": "Ship one ESP per archive. Detect OBody automatically and let the VR FOMOD choose only Standard or CBPC contacts.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
+      "status": "in_progress",
+      "completedOn": ""
+    },
+    {
+      "id": "CLAW-018",
+      "goal": "Check OStim Standalone VR and OCreatures compatibility individually. Record exact versions, requirements, asset conflicts, tested behavior and limits.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": ["VR 1.4.15"],
+      "source": "https://www.nexusmods.com/skyrimspecialedition/mods/200419?tab=posts&comment_id=182909796",
+      "status": "in_progress",
+      "completedOn": ""
     }
   ]
 }

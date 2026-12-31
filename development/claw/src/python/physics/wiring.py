@@ -208,6 +208,12 @@ def inspect_plugin(path):
     if header["flags"] or quest["flags"]:
         raise ValueError("Host must be an ordinary uncompressed ESP without ESL/master/deleted flags")
     masters = [v.rstrip(b"\0").decode() for k, v in header["fields"] if k == b"MAST"]
+    return inspect_quest(quest, masters)
+
+
+def inspect_quest(quest, masters):
+    if quest["type"] != b"QUST" or quest["flags"]:
+        raise ValueError("Expected an ordinary quest")
     fields = quest["fields"]
     allowed = {b"EDID", b"VMAD", b"FULL", b"DNAM", b"NEXT", b"ANAM", b"ALST", b"ALID", b"FNAM", b"ALFR", b"ALED"}
     if any(k not in allowed for k, _ in fields):
@@ -239,6 +245,11 @@ def inspect_plugin(path):
 def validate_plugin(path, value, *, ordinary=False):
     validate_recipe(value)
     result = inspect_plugin(path)
+    return validate_quest(result, value, ordinary=ordinary)
+
+
+def validate_quest(result, value, *, ordinary=False):
+    validate_recipe(value)
     quest_form = (len(value["masters"]) << 24) | 0x800
     def prop(name, kind, data):
         return {"name": name, "type": kind, "flags": 1, "data": data}
