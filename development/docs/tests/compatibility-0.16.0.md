@@ -1,4 +1,72 @@
-# CLAW 0.16.0 RC1 compatibility
+# CLAW 0.16.0 compatibility
+
+## RC2 results
+
+The [RC2 receipts](../../claw/test/resources/compatibility/rc2-016.json)
+identify the exact pair, installation choices, active plugin order, VFS
+providers, archive hashes and exclusions. Run `check_rc2_016.py --archives DIR`
+from `development/claw/test/python/integration` to check the pair and the
+scenario identities. This checks the evidence record without launching the game.
+
+Five SE and eleven VR sessions completed 1,853 steps. The early material
+sample below is a diagnostic. All sixteen closed normally and all saves
+were unchanged. Four other attempts are excluded. One failed preflight
+before queuing, two stopped before SKSE dispatch and one ended at a
+malformed camera probe. All admitted attempts restored the test setup.
+
+Only the core changed from RC1. Seven files changed, including the coat
+mapping, four motion configurations, the matching FSMP reader and the
+installed readme. The two ESPs are byte-identical to RC1. Wrye Bash 315
+read both RC2 headers at Form 44 and flagged the four 0.15.0 controls.
+The VR archive retained the same SHA-256. Earlier compatibility results
+below are labelled by candidate.
+
+- **SE movement.** In 3BA and HIMBO runs, four commanded 45-degree turns
+  per character produced measured changes of 37.44–51.68 degrees on the
+  parent spine, always in the commanded direction. The difference includes
+  animation. Each run provided 40 post-turn observations with the expected
+  live FSMP 4.1.1 constraints. The [stop comparison](../../claw/test/resources/physics/settling-016.md)
+  isolates horizontal settling and checks unchanged vertical response.
+  Only that comparison measures the improvement over RC1.
+- **Coats.** The existing ten optional sets now produce 62 regional
+  combinations in the mapping test, up from 43. The male SE character
+  retained Timber on the body and Valley Brown on the head after reloading.
+  The settled female SE and male VR trials retained Timber. All 13 managed
+  diffuse paths and live resource names matched before and after load.
+  Separate SE and VR profiles omitted the 90 optional diffuse files. All
+  13 surfaces used the base Elegant materials. An early female SE reading
+  had the intended resources before all material leases were established.
+  It is recorded separately from the settled test.
+- **VR body.** The same standard installation selected 22 male and 21 female
+  shapes. With CBBE `Breasts` at 0 and 1, all 12 sampled vertex displacements
+  matched the shipped female TRI within 0.000005 game units. In both runs
+  the camera stayed at 127.75 units above the actor root. With both hands
+  forward, the world camera angles were 0, −58.43 and −74.09 degrees.
+  These readings use the VRIK player body and camera in engine space.
+  They cannot establish sight lines, clipping in each eye or comfort
+  through a physical headset.
+- **Touch and reactivation.** In the dedicated CBPC run, the chest receiver
+  produced 0/3/0/3/0 callbacks in alternating far/near holds. In the two-cast
+  run it produced 0/2/0/3/0 then 0/3/0/3/0. Counts use the last second of each
+  hold. World Observer recorded at least one pose inside each interval and
+  one immediately before it. Both tracked controllers matched in engine
+  space within 0.001 units. The full observer windows contained 397, 0, 961
+  and 0 callbacks. The human windows contained no werewolf events and all
+  six VRIK settings returned to their initial values after each cast.
+- **NPC interaction.** The game loaded HIGGS 1.10.10, PLANCK 0.8.3 and CLAW.
+  HIGGS reported the intended NPC head only on the three grip samples.
+  During the hold, Y changed by +13.75 units at the controller, +9.27 at the
+  head and −0.53 at the pelvis. Both release samples had no grip.
+  This verifies the combined setup for this action. It does not isolate
+  PLANCK's individual contribution.
+
+The active test profiles reused installed dependencies. The inventory marks
+inputs without a separate source archive, including generated output, local
+test tools, VRIK calibration and the existing SE SKSE scripts. Archive hashes
+for those inputs were unavailable. The measured profiles and runtime file
+hashes define the scope of these checks. The physical headset review remains open.
+
+## RC1 coverage
 
 Tested on Skyrim SE 1.7.104 and Skyrim VR 1.4.15 using Autotest 0.9.0,
 Bridge 2.7.0 and the shared queue. VR used virtual controllers. The
@@ -17,13 +85,15 @@ closed normally. The cause of the crash remains unknown.
 
 ## Player guidance
 
+The first four rows describe RC1. The final row includes the RC2 game checks.
+
 | Mod | Observed result | Recommendation |
 | --- | --- | --- |
 | Growl 3.7.2 | In both games, selecting Werewolf retained the CLAW coat and the character returned to human form. SE recorded 49 physics observations. VR retained the 1.10 body scale. | Load Growl before CLAW. Werebear support was outside the test. |
 | Moonlight Tales Mini 1.25 | Its default appearance 16 equipped its own body. CLAW could not find the expected shapes in SE. VR had zero matching inventories across five samples. | Avoid combining the default appearance with CLAW. A separate control setting the appearance global to zero recovered the CLAW body in both games. The ring menu route is unverified. A compatibility option could leave body selection to CLAW. |
 | OBody NG 5.2.2 | SE assigned two different HIMBO presets to an eligible wild NPC in separate games. All seven RaceMenu reads per game matched. In VR the provider was waiting in the initial world. After reload a human NPC received CBBE Strong. | Use the built-in host. VR assignment to wild werewolves remains unconfirmed. |
 | Earn Your Shape 0.4.0 | The current human arm morph changed from zero to 0.008810 and 0.035469 and returned to zero after rollback. Beast biceps and triceps followed the latest value in both games. | The existing game interfaces suffice for this case. SE used 3BA, VR used the CBBE configuration. |
-| OStim Standalone 7.5.2a and VR 7.5.2a-2 | No overlapping file destinations or plugin records with either 0.15.0 or RC1. The separate startup check ended before transformation. | Ordinary coexistence is plausible. Full runtime behavior, scenes and third-party body swaps remain unverified. |
+| OStim Standalone 7.5.2a and VR 7.5.2a-2 | Both RC2 players transformed and returned while OStim was running and idle. | Ordinary transformations worked in the tested profile. No scene support, OCreatures or third-party mesh substitution was tested. |
 
 Growl and Moonlight Tales Mini were installed and loaded separately before
 `CLAW.esp`, followed by `CLAW - VR Body.esp` in VR. OBody loaded after the
@@ -32,7 +102,7 @@ Form 44 for the headers and armor addon 000CDD87. All four old ESPs triggered
 the control warning. The 40 core and two VR installer projections are
 offline coverage. The inventory identifies the selections actually installed.
 
-## VR measurements
+## RC1 VR measurements
 
 - One installation selected 22 male and 21 female shapes at five samples per
   character. With controllers lowered, both wrist nodes stayed about 3.5 game
@@ -55,17 +125,23 @@ offline coverage. The inventory identifies the selections actually installed.
 [The archive check](../../claw/test/resources/compatibility/ostim-files-016.json)
 covers the union of all FOMOD destinations, including renames and folders.
 OStim has 8,933 distinct destinations. The two CLAW packages together have
-69 for 0.15.0 and 68 for RC1. Neither set intersects OStim. The male NIF
+69 for 0.15.0 and 68 for each candidate. No destination or plugin record
+intersects OStim. The male NIF
 retains a hidden shape named `genitals`. The four body TRI files per version
 contain no `CLAWCrotch*` controls. CLAW supplies no dedicated scene support.
 
 To reproduce, run `ostim_files_016.py` with Python 3.11+, NumPy and 7-Zip.
 Pass the Standalone ZIP to `--standalone`, the VR overlay archive to `--vr`,
-the two CLAW archive directories to `--published` and `--rc1` and a scratch
-directory to `--work`. The checker validates the six archive hashes first.
+the CLAW archive directories to `--published`, `--rc1` and `--rc2` and a scratch
+directory to `--work`. The checker validates the eight archive hashes first.
 
 [One additional startup](../../claw/test/resources/compatibility/ostim-startup-016.json)
 was excluded from the main series. The game returned the expected quest
 at FE000801. An incorrect assertion expected FE001801. The session ended
-normally after 13 completed steps. The corrected scenario in `ostim_016.py`
-has only offline tests. OCreatures was absent. No adult add-on is included.
+normally after 13 completed steps. RC2 used the corrected `ostim_016.py`
+scenario with Pandora 5.0.0-beta output and Dyn FNIS AA functions 3.1.1.
+Both sessions resolved the quest by plugin and local form, verified that
+it was running and read matching DLL and API versions (0x07050021).
+The observed thread count was zero before transformation, as a werewolf
+and after returning. No scene was requested. OCreatures was absent.
+Neither CLAW package has a dependency on OStim.

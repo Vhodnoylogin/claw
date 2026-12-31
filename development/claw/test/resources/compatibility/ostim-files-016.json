@@ -114,5 +114,59 @@
       "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body.tri": 32,
       "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body.tri": 31
     }
+  },
+  "0.16.0-rc2": {
+    "archives": {
+      "CLAW-0.16.0-SE.7z": "0c187b54387de3cc01b3e0a3751ff33df99b020ab26094da0e38e0f3c45c7eaa",
+      "CLAW-VR-0.16.0.7z": "1f105684276d2e715b54d017b531802facbdb0451a78940f5d65d8d1f749a350"
+    },
+    "uniqueDestinations": 68,
+    "records": 3,
+    "sharedPaths": [],
+    "sharedRecords": [],
+    "models": {
+      "00 base/meshes/actors/werewolfbeast/character assets/femalebodywerewolf_0.nif": {
+        "shapes": 16,
+        "hiddenDetail": []
+      },
+      "00 base/meshes/actors/werewolfbeast/character assets/malebodywerewolf_0.nif": {
+        "shapes": 17,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      },
+      "40 motion/anatomy mesh/meshes/actors/werewolfbeast/character assets/femalebodywerewolf_0.nif": {
+        "shapes": 16,
+        "hiddenDetail": []
+      },
+      "40 motion/fsmp abdomen/meshes/actors/werewolfbeast/character assets/malebodywerewolf_0.nif": {
+        "shapes": 17,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      },
+      "shared/meshes/actors/character/character assets/1stperson_werewolf_hands.nif": {
+        "shapes": 43,
+        "hiddenDetail": [
+          "CLAW_M_genitals"
+        ]
+      },
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body_1.nif": {
+        "shapes": 21,
+        "hiddenDetail": []
+      },
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body_1.nif": {
+        "shapes": 22,
+        "hiddenDetail": [
+          "genitals"
+        ]
+      }
+    },
+    "positionMorphCounts": {
+      "00 base/meshes/actors/werewolfbeast/character assets/femalebodywerewolf.tri": 32,
+      "00 base/meshes/actors/werewolfbeast/character assets/malebodywerewolf.tri": 31,
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/female/body.tri": 32,
+      "shared/meshes/actors/werewolfbeast/claw/firstperson/male/body.tri": 31
+    }
   }
 }

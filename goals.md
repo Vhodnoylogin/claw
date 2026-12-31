@@ -14,9 +14,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "SE 1.7.104"
       ],
-      "status": "in_progress",
-      "completedOn": "",
-      "evidence": "development/claw/test/resources/physics/settling-016.json. After the inconclusive uniform 0.75 trial, a per-joint profile reduced horizontal residual motion in 1,620 isolated comparisons to RC1. Vertical traces were identical. Stock FSMP game verification is pending."
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/claw/test/resources/physics/settling-016.json and compatibility/rc2-016.json, 3ba-turns and himbo. Horizontal residuals decreased in 1,620 isolated comparisons. Vertical replays matched RC1. Stock FSMP 4.1.1 supplied the expected constraints and 40 motion samples per body across four observed turns each. The game trials do not measure subjective motion quality."
     },
     {
       "id": "CLAW-002",
@@ -27,9 +27,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "SE 1.7.104",
         "VR 1.4.15"
       ],
-      "status": "in_progress",
-      "completedOn": "",
-      "evidence": "CoatMappingTests.cpp covers 48 skin/hair groups x 256 saved identities. 62 distinct material pairs use the same 10 external sets. CoatLibraryTests.cpp checked 2K and 4K with 90 single omissions each. Game reload and missing-set checks remain open.",
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "CoatMappingTests.cpp covers 48 skin/hair groups x 256 identities and 62 regional pairs from 10 external sets. CoatLibraryTests.cpp checked 90 omissions each at 2K and 4K. development/claw/test/resources/compatibility/rc2-016.json records matching resources on 13 surfaces before and after reload in SE and VR, the mixed Timber and Valley Brown case in SE and base-only fallback in both editions.",
       "scope": "Game testing of the seven prototype coats and the Elegant texture comparison are postponed until after 0.16.0. See CLAW-015."
     },
     {
@@ -78,8 +78,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "in_progress",
+      "completedOn": "",
+      "evidence": "development/claw/test/resources/compatibility/rc2-016.json, cbbe-0 and cbbe-1. The tracked virtual headset covered forward reach and three pitches. Twelve player vertex changes matched the female TRI within 0.000005 game units. Physical headset visibility and comfort still require the owner."
     },
     {
       "id": "CLAW-007",
@@ -229,9 +230,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "targetVersion": "0.16.0",
       "gameVersions": ["VR 1.4.15"],
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/200419?tab=posts&comment_id=182909796",
-      "status": "in_progress",
-      "completedOn": "",
-      "evidence": "development/claw/test/resources/compatibility/ostim-files-016.json and ostim-startup-016.json. No file or form collisions for 0.15.0 or RC1. The RC1 startup diagnostic stopped at an incorrect light slot assertion before transformation. The game cycle remains unverified."
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/claw/test/resources/compatibility/ostim-files-016.json and rc2-016.json, ostim-male and ostim-female. Both VR players transformed and returned with OStim Standalone 7.5.2a and VR 7.5.2a-2. The quest was running, the runtime and API versions matched and the thread count was zero at all three observations in each run. No scenes, body replacement or OCreatures tested."
     },
     {
       "id": "CLAW-019",

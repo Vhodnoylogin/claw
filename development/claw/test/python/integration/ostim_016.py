@@ -1,4 +1,4 @@
-"""Optional idle-framework diagnostic. The corrected scenario has no game result yet."""
+"""Check the idle framework across one ordinary transformation in the pinned VR profile."""
 import json
 from pathlib import Path
 import sys

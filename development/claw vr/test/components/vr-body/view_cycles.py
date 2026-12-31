@@ -73,12 +73,16 @@ if __name__ == "__main__":
     print(json.dumps(scenario(sys.argv[1]), indent=2))
 
 def analyze(folder, mode):
+    return analyze_scenario(folder, mode, scenario(mode))
+
+
+def analyze_scenario(folder, mode, spec):
+    """Allow a host scenario to interleave additional read-only probes."""
     from reach_scene import heights, SETTINGS, verify_tracking
     from statistics import median
     def read(name):
         return json.loads((folder / name).read_bytes())
     state = read("state.json")
-    spec = scenario(mode)
     if (read("scenario.json") != spec or state["result"] != "passed" or
             state["gameTermination"]["kind"] != "normal_close" or state["gameTermination"]["exitCode"] != 0 or
             state["saveCustody"]["status"] != "unchanged" or not state["restored"] or state["restoreErrors"]):
@@ -90,11 +94,12 @@ def analyze(folder, mode):
         if step["args"].get("function") == "VrikGetSetting":
             group, key = name.rsplit(" ", 1)
             settings.setdefault(group, {})[key] = row["returned"]
-        if name.endswith("inventory"):
+        if name.endswith("inventory") and step["args"].get("extension") == "autotest.geometry":
             shapes = row["result"]["geometry"]["matches"]
             geometry[name] = sorted([x["name"], x["vertexCount"], x["triangleCount"]]
                                     for x in shapes if x["skinned"] and x["vertexCount"])
-        if name.endswith(("GetAppliedCoatPattern", "GetCoatPatternStatus", "GetBeastWeight", "GetHumanWeight")):
+        if name.startswith(("before ", "after ")) and name.endswith((
+                "GetAppliedCoatPattern", "GetCoatPatternStatus", "GetBeastWeight", "GetHumanWeight")):
             group, key = name.split()
             coat.setdefault(group, {})[key] = row["returned"]
         if step["tool"] == "driver":

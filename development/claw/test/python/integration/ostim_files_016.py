@@ -1,4 +1,4 @@
-"""Read-only compatibility check of the published pair and RC1 against two pinned OStim packages.
+"""Compare the published pair and both 0.16 candidates with two pinned OStim packages.
 
 Summing all FOMOD destinations gives a conservative union, not a request to
 install mutually exclusive options. No game behavior or scene is inferred.
@@ -63,7 +63,7 @@ class Plugin(record_reader.PluginFile):
         return row
 
 
-def compare(standalone, vr, published, rc1, workspace, tool):
+def compare(standalone, vr, published, rc1, workspace, tool, rc2=None):
     pinned(standalone, STANDALONE)
     pinned(vr, VR)
     with ZipFile(standalone) as z:
@@ -81,16 +81,17 @@ def compare(standalone, vr, published, rc1, workspace, tool):
             == {"ostim.esp"}, "Expected loose files and a single plugin")
     result = {"ostim": {"7.5.2a": STANDALONE, "vr7.5.2a-2": VR, "files": [len(entries), len(extension)],
                         "uniqueDestinations": len(both), "masters": masters, "records": len(ostim_keys)}}
-    candidate = json.loads((REPORT / "rc1-016.json").read_bytes())["packages"]
-    for version, folder, packages in (
-        ("0.15.0", published, BASES.values()),
-        ("0.16.0-rc1", rc1, [(key, item["sha256"]) for key, item in candidate.items()]),
-    ):
+    versions = [("0.15.0", published, BASES.values())]
+    for tag, folder in (("rc1", rc1), ("rc2", rc2)):
+        if folder is not None:
+            candidate = json.loads((REPORT / (tag + "-016.json")).read_bytes())["packages"]
+            versions.append(("0.16.0-" + tag, folder, [(k, v["sha256"]) for k, v in candidate.items()]))
+    for version, folder, packages in versions:
         paths, keys, models, morphs, hashes = set(), set(), {}, {}, {}
         for name, digest in packages:
             pinned(folder / name, digest)
             hashes[name] = digest
-            root = unpack(tool, folder / name, workspace / name)
+            root = unpack(tool, folder / name, workspace / (version + "-" + name))
             files = {normalize(p.relative_to(root).as_posix()): p for p in root.rglob("*") if p.is_file()}
             paths.update(destinations(ET.parse(root / CONFIG).getroot(), files))
             for rel, path in sorted(files.items()):
@@ -125,12 +126,12 @@ def compare(standalone, vr, published, rc1, workspace, tool):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("standalone", "vr", "published", "rc1", "work"):
+    for name in ("standalone", "vr", "published", "rc1", "rc2", "work"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--tool", default="7z")
     args = parser.parse_args()
     with TemporaryDirectory(dir=args.work) as tmp:
-        output = compare(args.standalone, args.vr, args.published, args.rc1, Path(tmp), args.tool)
+        output = compare(args.standalone, args.vr, args.published, args.rc1, Path(tmp), args.tool, args.rc2)
     require(output == json.loads((REPORT / "ostim-files-016.json").read_bytes()),
             "The archive comparison changed")
     print(json.dumps(output, indent=2))

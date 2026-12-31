@@ -30,7 +30,7 @@ class FileChecks(unittest.TestCase):
         self.assertEqual(start["result"], "failed")
         self.assertTrue(start["restored"] and start["queueClosed"])
         self.assertEqual(start["observed"]["formId"], diagnostic.MANAGER)
-        for label in ("0.15.0", "0.16.0-rc1"):
+        for label in ("0.15.0", "0.16.0-rc1", "0.16.0-rc2"):
             self.assertEqual(files[label]["sharedPaths"], [])
             self.assertEqual(files[label]["sharedRecords"], [])
             self.assertEqual(sorted(files[label]["positionMorphCounts"].values()), [31, 31, 32, 32])
