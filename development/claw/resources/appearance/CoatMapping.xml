@@ -1,4 +1,4 @@
-<CoatMapping schemaVersion="2" output="coat.selector"
+<CoatMapping schemaVersion="2" regionalSeed="reference" output="coat.selector"
   red="coat.red" green="coat.green" blue="coat.blue" seed="coat.variation"
   available="coat.colour-available" lightnessWeight="1" chromaWeight="128">
   <Range min="0" max="0.1" id="elegant-2k-2.1/black" material="randomized/black" />
@@ -67,6 +67,7 @@
   </Group>
   <SkinGroup id="deep">
     <Anchor red="0.207843137" green="0.152941176" blue="0.133333333"/>
+    <Variant id="elegant-2k-2.1/black"/>
     <Variant id="elegant-2k-2.1/valley-black"/>
   </SkinGroup>
   <SkinGroup id="dark">
@@ -75,10 +76,12 @@
   </SkinGroup>
   <SkinGroup id="tan">
     <Anchor red="0.443137255" green="0.341176471" blue="0.266666667"/>
+    <Variant id="elegant-2k-2.1/brown"/>
     <Variant id="elegant-2k-2.1/valley-brown"/>
   </SkinGroup>
   <SkinGroup id="warm">
     <Anchor red="0.568627451" green="0.466666667" blue="0.435294118"/>
+    <Variant id="elegant-2k-2.1/valley-brown"/>
     <Variant id="elegant-2k-2.1/brown"/>
   </SkinGroup>
   <SkinGroup id="medium">
@@ -87,10 +90,12 @@
   </SkinGroup>
   <SkinGroup id="grey-neutral">
     <Anchor red="0.521568627" green="0.521568627" blue="0.521568627"/>
+    <Variant id="elegant-2k-2.1/valley-grey"/>
     <Variant id="elegant-2k-2.1/grey"/>
   </SkinGroup>
   <SkinGroup id="fair-neutral">
     <Anchor red="0.662745098" green="0.662745098" blue="0.662745098"/>
+    <Variant id="elegant-2k-2.1/white"/>
     <Variant id="elegant-2k-2.1/valley-white"/>
   </SkinGroup>
   <SkinGroup id="pale">
@@ -103,11 +108,13 @@
     <Anchor red="0.062745098" green="0.070588235" blue="0.070588235"/>
     <Anchor red="0.078431373" green="0.078431373" blue="0.094117647"/>
     <Anchor red="0.101960784" green="0.109803922" blue="0.109803922"/>
+    <Variant id="elegant-2k-2.1/black"/>
     <Variant id="elegant-2k-2.1/valley-black"/>
   </HairGroup>
   <HairGroup id="auburn">
     <Anchor red="0.188235294" green="0.137254902" blue="0.129411765"/>
     <Anchor red="0.258823529" green="0.207843137" blue="0.176470588"/>
+    <Variant id="elegant-2k-2.1/valley-brown"/>
     <Variant id="elegant-2k-2.1/brown"/>
   </HairGroup>
   <HairGroup id="blond">
@@ -121,10 +128,12 @@
     <Anchor red="0.168627451" green="0.192156863" blue="0.200000000"/>
     <Anchor red="0.274509804" green="0.294117647" blue="0.333333333"/>
     <Anchor red="0.352941176" green="0.372549020" blue="0.411764706"/>
+    <Variant id="elegant-2k-2.1/valley-grey"/>
     <Variant id="elegant-2k-2.1/grey"/>
   </HairGroup>
   <HairGroup id="platinum">
     <Anchor red="0.360784314" green="0.345098039" blue="0.313725490"/>
+    <Variant id="elegant-2k-2.1/white"/>
     <Variant id="elegant-2k-2.1/valley-white"/>
   </HairGroup>
   <HairGroup id="white">

@@ -5,8 +5,10 @@ The FOMOD installs three XML files under `SKSE/Plugins/CLAW/`.
 The shipped candidate palette defines `SkinGroup` and `HairGroup` separately.
 Skin RGB selects the body diffuse. Hair RGB selects the head, fur and optional
 equipped VR ear diffuse. Both use separately installed Elegant textures with
-their original colours. The normalized saved reference seed selects a variant
-within each chosen group. Manual choices still select one full coat.
+their original colours. In 0.16.0 the saved reference seed selects the body
+and mane independently within the eligible groups. Manual choices still
+select one full coat. Updating the palette can change an existing automatic
+choice once. The random seed and save record format are unchanged.
 Mappings without the regional groups keep the previous combined-colour route.
 
 Schema 1 remains supported. Its scalar intervals also remain the schema-2
@@ -41,6 +43,22 @@ without a restriction retain their usual behaviour.
 The shipped rule reserves Black and Valley Black for a `black` hair group
 with `deep` or `dark` skin. It substitutes Valley Grey for restricted hair
 selections and Timber Dark for restricted body or seed selections.
+
+The 0.16.0 palette uses the same ten external material sets. Five skin
+groups and four hair groups have a second choice. Across the 48 skin and
+hair group pairs, 25 allow two combinations, 13 allow four and 10 keep
+one. That gives 62 distinct body and mane pairs across the palette, up
+from 43. These counts describe the selector with complete files. They
+do not imply 62 distinct texture sets or equal visual differences.
+If a chosen body set is incomplete, the actor keeps its installed material.
+If only the separate mane set is incomplete, the complete body set supplies
+the entire coat.
+
+Run the native `claw-coat-mapping` test for 256 persistent identities per
+skin and hair group pair. To test the exact optional textures, pass
+`CoatLibrary.xml` and the root of an installed Randomized mod to
+`claw-coat-library-tests.exe`. This reads the real DDS headers and masks
+one file at a time in the test callback. It never changes the installation.
 
 Missing/nonfinite/out-of-range required numeric outputs withhold automatic
 selection. A valid manual ID still wins without automatic inputs. Configuration

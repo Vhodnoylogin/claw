@@ -26,6 +26,58 @@ std::string colourManifest(std::string_view groups, std::string_view weights = {
         std::string(weights) + R"(><Range min="0" max=".5" id="test/a" material="installed"/>)" +
         R"(<Range min=".5" max="1" id="test/b" material="installed"/>)" + std::string(groups) + "</CoatMapping>";
 }
+void verifyPlayerPalette(const CoatMatrix& matrix, const CoatMapping& mapping, pugi::xml_node xml) {
+    using Pair = std::pair<std::string, std::string>;
+    const auto anchor = [](pugi::xml_node group) -> RGB {
+        const auto a = group.child("Anchor");
+        return {a.attribute("red").as_float(), a.attribute("green").as_float(), a.attribute("blue").as_float()};
+    };
+    const auto variants = [](pugi::xml_node group, bool allowBlack, const char* fallback) {
+        std::set<std::string> ids;
+        for (auto v : group.children("Variant")) {
+            const std::string id = v.attribute("id").value();
+            if (allowBlack || !id.ends_with("black")) ids.insert(id);
+        }
+        if (ids.empty()) ids.insert(fallback);
+        return ids;
+    };
+    unsigned groups{}, varying{}, fourWay{};
+    std::set<Pair> all;
+    for (auto skin : xml.children("SkinGroup")) for (auto hair : xml.children("HairGroup")) {
+        const std::string_view id = skin.attribute("id").value();
+        const bool allowBlack = (id == "deep" || id == "dark") &&
+            std::string_view(hair.attribute("id").value()) == "black";
+        const auto bodies = variants(skin, allowBlack, "elegant-2k-2.1/timber-dark");
+        const auto manes = variants(hair, allowBlack, "elegant-2k-2.1/valley-grey");
+        const Colours colours{anchor(skin), anchor(hair), true, true};
+        const auto choose = [&](std::uint64_t seed) {
+            const auto values = matrix.evaluate(colours, seed);
+            const auto body = mapping.selectForAppearance({}, values, colours, false, seed);
+            const auto mane = mapping.selectForAppearance({}, values, colours, true, seed);
+            require(body.pool == id && mane.pool == hair.attribute("id").value(), "seed changed a regional group");
+            require(bodies.contains(body.pattern) && manes.contains(mane.pattern), "out-of-range or restricted marking");
+            return Pair{body.pattern, mane.pattern};
+        };
+        std::set<Pair> seen;
+        for (unsigned i = 1; i <= 256; ++i) {
+            const auto seed = coatSeed(42, i);
+            const auto pair = choose(seed);
+            const AutomaticCoatRecord record{7, 9, 0, {i, seed, {std::string(id), pair.first}}};
+            const auto loaded = readAutomaticCoat(writeAutomaticCoat(record));
+            require(loaded.automatic == record.automatic && choose(loaded.automatic.seed) == pair,
+                    "co-save round trip changed a regional coat");
+            seen.insert(pair);
+        }
+        require(seen.size() == bodies.size() * manes.size(), "unreachable body and mane pairing");
+        ++groups;
+        varying += seen.size() > 1;
+        fourWay += seen.size() == 4;
+        all.insert(seen.begin(), seen.end());
+    }
+    std::cout << groups << " colour pairs, " << varying << " variable, " << fourWay
+              << " four-way, " << all.size() << " material pairs\n";
+    require(groups == 48 && varying == 38 && fourWay == 13 && all.size() == 62, "shipped regional variation lost");
+}
 void verifyReviewedProfile(const CoatMatrix& matrix, const char* mappingPath, const char* libraryPath) {
     const auto read = [](const char* path) {
         std::ifstream in(path, std::ios::binary);
@@ -208,6 +260,7 @@ int main(int argc, char** argv) {
         const std::string groupedXml((std::istreambuf_iterator<char>(groupedFile)), {});
         pugi::xml_document grouped;
         require(bool(grouped.load_string(groupedXml.c_str())), "shipped group XML unreadable");
+        verifyPlayerPalette(matrix, actual, grouped.document_element());
         for (const auto group : grouped.document_element().children("Group")) for (const auto anchor : group.children("Anchor")) {
             hair.hair = {anchor.attribute("red").as_float(), anchor.attribute("green").as_float(), anchor.attribute("blue").as_float()};
             for (const auto seed : {std::uint64_t{0}, UINT64_MAX})
@@ -259,20 +312,23 @@ int main(int argc, char** argv) {
             "hair groups lost neutral, warm, blond or grey discrimination");
         require(actual.selectRegional({}, true).pattern.empty(), "missing hair inputs selected a regional donor");
         const auto forAppearance = [&](const Colours& colours, bool hairRegion = false, std::uint64_t seed = middleSeed) {
-            return actual.selectForAppearance({}, matrix.evaluate(colours, seed), colours, hairRegion).pattern;
+            return actual.selectForAppearance({}, matrix.evaluate(colours, seed), colours, hairRegion, seed).pattern;
         };
         const auto deepSkin = paletteColour(67.F, 44.F, 33.F);
         const auto nextDarkSkin = paletteColour(79.F, 69.F, 64.F);
         constexpr std::string_view blackCoat = "elegant-2k-2.1/valley-black";
+        const auto black = [&](std::string_view coat) {
+            return coat == blackCoat || coat == "elegant-2k-2.1/black";
+        };
         constexpr std::string_view grayCoat = "elegant-2k-2.1/valley-grey";
         constexpr std::string_view softDark = "elegant-2k-2.1/timber-dark";
         for (const auto& skin : {deepSkin, nextDarkSkin}) {
-            require(forAppearance({skin, darkHairFixture, true, true}, true) == blackCoat,
+            require(black(forAppearance({skin, darkHairFixture, true, true}, true)),
                 "dark hair and dark skin lost their black regional selection");
             require(forAppearance({skin, blondFixture, true, true}, true) == "elegant-2k-2.1/timber",
                 "dark skin overrode a nonblack hair palette");
         }
-        require(forAppearance({deepSkin, darkHairFixture, true, true}) == blackCoat,
+        require(black(forAppearance({deepSkin, darkHairFixture, true, true})),
             "deep skin and black hair lost the black body coat");
         require(forAppearance({deepSkin, blondFixture, true, true}) == softDark &&
             forAppearance({deepSkin, {}, true, false}) == softDark,
@@ -297,8 +353,8 @@ int main(int argc, char** argv) {
         legacyXml.erase(restrictionStart, restrictionEnd + std::string_view{"</PairRestriction>"}.size() - restrictionStart);
         const auto previousMapping = CoatMapping::parse(legacyXml);
         const Colours mediumWithBlack{mediumSkin, darkHairFixture, true, true};
-        require(previousMapping.selectForAppearance({}, matrix.evaluate(mediumWithBlack, middleSeed), mediumWithBlack, true)
-                .pattern == blackCoat,
+        require(black(previousMapping.selectForAppearance({}, matrix.evaluate(mediumWithBlack, middleSeed),
+                    mediumWithBlack, true, middleSeed).pattern),
             "older regional palettes without a restriction changed");
         for (const auto& [from, to] : {std::pair{"skinGroups=\"deep dark\"", "skinGroups=\"invalid\""},
               std::pair{"hairGroups=\"black\"", "hairGroups=\"black black\""},
