@@ -168,7 +168,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "targetVersion": "0.16.0",
       "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
       "status": "in_progress",
-      "evidence": "dev/sse-form-version 547f508. Spriggit 0.41.0 rebuilt TES4/ARMA and TES4/QUST as 44, including both OBody flag values. Base YAML roundtrip matched. Against 0.15.0 RC5 only form versions, BODT to BOD2 and lengths changed for base and only TES4 version for enabled OBody. Wrye Bash and game checks pending.",
+      "evidence": "dev/sse-form-version 91b9450, form44-se.json. Fix 8077877 removes obsolete MO2T/MO3T from ARMA 000CDD87. Wrye Bash 315 cleared both warnings. SE 1.7.104 passed base (83 steps) and OBody NG 5.2.2 with SKSE Menu Framework 3.18 (85 steps twice). Quest running confirmed. VR and combined release candidate pending.",
       "completedOn": "",
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=posts&comment_id=182913252"
     },
