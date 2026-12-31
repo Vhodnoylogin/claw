@@ -101,13 +101,23 @@ def material_scenario():
         row["name"] = "repeat " + key
         return row
 
+    timer = repeat("active-vanilla-werewolf-timer")
+    timer["name"] = "first timer ended"
+
+    timer["assert"][-1]["equals"] = False
+
+    human = repeat("time 0.3605")
+    human["name"] = "human settled before second cast"
+    human["assert"][-1]["min"] = 0.369
+    steps.extend((human, timer))
+    steps.extend(repeat(key) for key in ("guard1", "guard2", "guard3"))
     steps.append(repeat("cast-vanilla-beast-form-once"))
     ready = repeat("human return")
     ready["name"] = "repeat wolf ready"
     ready["assert"][-1]["equals"] = 2
     steps.append(ready)
     settle = repeat("time 0.3605")
-    settle["assert"][-1]["min"] = 0.368
+    settle["assert"][-1]["min"] = 0.375
     steps.append(settle)
     steps.extend(audit("material repeat"))
     for key in ("active-vanilla-werewolf-timer", "observed-positive-game-days",
@@ -121,7 +131,12 @@ def audit_materials(folder):
     from coat_check_016 import steps_by_name, TEXTURES
     from qualification_016 import normalize
     spec = material_scenario()
-    result = height_016.bust.sex_dispatch.analyze_scenario(folder, spec, "female")
+    # Keep the full transition verdict separate from subsequent material observations.
+    result = dict(run=folder.name, steps=len(spec["steps"]))
+    try:
+        height_016.bust.sex_dispatch.analyze_scenario(folder, spec, "female")
+    except ValueError as error:
+        result["transitionFailure"] = str(error)
     data = steps_by_name(folder, spec)
     require(data["changed skin"]["returned"] == DARK and
             data["changed hair"]["returned"]["formId"].upper() == HAIR.upper(), "Colour input")
@@ -131,8 +146,8 @@ def audit_materials(folder):
         chunks = data[prefix + "GetCoatSurfaceAuditChunks"]["returned"]
         audit = json.loads("".join(chunks))
         require(audit["schema"] == 1 and audit["leaseRootCurrent"] and 0 <= audit["ageMs"] < 2000
-                and audit["sample"] > last, "Stale sample")
-        last = audit["sample"]
+                and int(audit["sample"]) > last, "Stale sample")
+        last = int(audit["sample"])
         surfaces = [row for row in audit["surfaces"] if row["managed"]]
         require(len(surfaces) == len(TEXTURES) and
                 {row["name"].casefold() for row in surfaces} == TEXTURES.keys(), "Surface roster")
@@ -143,5 +158,8 @@ def audit_materials(folder):
                     row["ownMaterial"] and row["ownDiffuse"], "Material mismatch")
             paths[row["name"]] = path
         result[phase] = dict(paths=paths, sample=last, decision=audit.get("coatDecision"))
+    result["humanRestored"] = data["player sex"]["actor"] == data["repeat returned sex"]["actor"]
     require(result["wolf"]["paths"] == result["later"]["paths"], "Coat changed")
+    result["changedOnRepeat"] = sorted(k for k, path in result["wolf"]["paths"].items()
+                                       if result["repeat"]["paths"][k] != path)
     return result

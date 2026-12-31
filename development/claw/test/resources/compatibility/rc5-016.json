@@ -1,0 +1,405 @@
+{
+  "archives": {
+    "CLAW-0.16.0-SE.7z": "0c187b54387de3cc01b3e0a3751ff33df99b020ab26094da0e38e0f3c45c7eaa",
+    "CLAW-VR-0.16.0.7z": "7993467cb80784f793e60a46522901a1aaf661d5f66906711a6bcd825e31a7d1"
+  },
+  "runs": {
+    "h02": {
+      "run": "20261231-211316-77a12c",
+      "steps": 307,
+      "scenarioSHA256": "3c5d98e912c70aeee20fa23eb34c2df26b0f99705aa749ea9b3bfaf363e71898",
+      "queueClosed": true,
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged",
+      "poses": {
+        "level": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 52.99834859851004,
+          "chestUp": 22.71630859375,
+          "chestScale": 1.100000023841858,
+          "neckForward": 24.560463191746667,
+          "neckUp": 18.3408203125,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.152905233449342,
+          "headUp": 1.09716796875,
+          "headScale": 1.100000023841858
+        },
+        "chin-up": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": -23.662922294584252,
+          "chestForward": 52.86270057516829,
+          "chestUp": 22.35546875,
+          "chestScale": 1.100000023841858,
+          "neckForward": 24.467367618712924,
+          "neckUp": 17.6123046875,
+          "neckScale": 1.100000023841858,
+          "headForward": 19.938739531984975,
+          "headUp": 9.29736328125,
+          "headScale": 1.100000023841858
+        },
+        "level-again": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 52.70638620629086,
+          "chestUp": 23.63916015625,
+          "chestScale": 1.100000023841858,
+          "neckForward": 24.242262116420317,
+          "neckUp": 19.4287109375,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.225168592272286,
+          "headUp": 2.11474609375,
+          "headScale": 1.100000023841858
+        },
+        "raised": {
+          "cameraHeight": 137.759765625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 47.04847735620223,
+          "chestUp": 27.564453125,
+          "chestScale": 1.100000023841858,
+          "neckForward": 20.798983322821616,
+          "neckUp": 15.9013671875,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.000544904865777,
+          "headUp": 0.0,
+          "headScale": 1.100000023841858
+        },
+        "standing": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 52.840510823352176,
+          "chestUp": 23.55322265625,
+          "chestScale": 1.100000023841858,
+          "neckForward": 24.417685112582188,
+          "neckUp": 19.1416015625,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.221003895416178,
+          "headUp": 1.87353515625,
+          "headScale": 1.100000023841858
+        },
+        "half": {
+          "cameraHeight": 99.259765625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 65.98657980334144,
+          "chestUp": 2.50634765625,
+          "chestScale": 1.100000023841858,
+          "neckForward": 37.77163806944476,
+          "neckUp": 7.95947265625,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.29056895387395,
+          "headUp": 0.146484375,
+          "headScale": 1.100000023841858
+        },
+        "low": {
+          "cameraHeight": 68.45947265625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 74.99848395893304,
+          "chestUp": -12.97216796875,
+          "chestScale": 1.100000023841858,
+          "neckForward": 58.6904601611121,
+          "neckUp": 10.68408203125,
+          "neckScale": 1.100000023841858,
+          "headForward": 41.986830242375426,
+          "headUp": 5.81982421875,
+          "headScale": 1.100000023841858
+        },
+        "half-return": {
+          "cameraHeight": 99.259765625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 66.46381685347937,
+          "chestUp": 2.625,
+          "chestScale": 1.100000023841858,
+          "neckForward": 38.350028850739996,
+          "neckUp": 7.97216796875,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.70373061403079,
+          "headUp": 0.3427734375,
+          "headScale": 1.100000023841858
+        },
+        "standing-return": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 53.85636838943791,
+          "chestUp": 22.7724609375,
+          "chestScale": 1.100000023841858,
+          "neckForward": 25.467371142415512,
+          "neckUp": 18.32470703125,
+          "neckScale": 1.100000023841858,
+          "headForward": 22.235349029892802,
+          "headUp": 1.23828125,
+          "headScale": 1.100000023841858
+        },
+        "chin-up-again": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": -23.662922294584252,
+          "chestForward": 54.49261750106815,
+          "chestUp": 22.240234375,
+          "chestScale": 1.100000023841858,
+          "neckForward": 26.110248758650307,
+          "neckUp": 17.634765625,
+          "neckScale": 1.100000023841858,
+          "headForward": 19.938739531984975,
+          "headUp": 9.29736328125,
+          "headScale": 1.100000023841858
+        },
+        "chin-down": {
+          "cameraHeight": 127.74951171875,
+          "worldPitchDegrees": 23.662922294584252,
+          "chestForward": 54.67894946425574,
+          "chestUp": 22.3291015625,
+          "chestScale": 1.100000023841858,
+          "neckForward": 26.346452324947936,
+          "neckUp": 17.751953125,
+          "neckScale": 1.100000023841858,
+          "headForward": 24.28551979056452,
+          "headUp": 0.0224609375,
+          "headScale": 1.100000023841858
+        }
+      },
+      "humanRestored": true,
+      "crouchTracks": true,
+      "motionGU": {
+        "L": 10.084834327780301,
+        "R": 10.020553332002107
+      }
+    },
+    "coat": {
+      "run": "20261231-211655-b6fd1e",
+      "steps": 116,
+      "scenarioSHA256": "55737d138bdc8988a969ae9fc4c73ecd50ba1835eecc519b506e1786fb19519e",
+      "queueClosed": true,
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged",
+      "phases": {
+        "baseline": {
+          "skin": -3755864,
+          "hair": "0x000A042C",
+          "appearance": "human colours captured",
+          "pattern": ""
+        },
+        "changed": {
+          "skin": -12179943,
+          "hair": "0x000A0431",
+          "appearance": "human colours captured",
+          "pattern": ""
+        },
+        "wolf": {
+          "skin": -3755864,
+          "hair": "0x000A0431",
+          "appearance": "applied private coat elegant-2k-2.1/timber-dark; regional head and fur elegant-2k-2.1/brown",
+          "pattern": "elegant-2k-2.1/timber-dark"
+        },
+        "later": {
+          "skin": -3755864,
+          "hair": "0x000A0431",
+          "appearance": "applied private coat elegant-2k-2.1/timber-dark; regional head and fur elegant-2k-2.1/brown",
+          "pattern": "elegant-2k-2.1/timber-dark"
+        },
+        "returned": {
+          "skin": -3755864,
+          "hair": "0x000A0431",
+          "appearance": "human colours captured",
+          "pattern": ""
+        }
+      },
+      "humanRestored": true
+    },
+    "control": {
+      "run": "20261231-212028-bc4f61",
+      "steps": 217,
+      "scenarioSHA256": "39e24effd8b7538285ef4b74329487ee127586ce764479ee94e187a61cf2f9bf",
+      "queueClosed": true,
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged",
+      "humanMotion": {
+        "standing": {
+          "cameraHeight": 119.5,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 20.130013078557887,
+          "chestUp": 31.3818359375,
+          "chestScale": 1.0,
+          "neckForward": 11.560764458881895,
+          "neckUp": 11.083984375,
+          "neckScale": 1.0,
+          "headForward": 11.998409787470573,
+          "headUp": 3.7001953125,
+          "headScale": 1.0
+        },
+        "half": {
+          "cameraHeight": 93.60009765625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 28.33694984659801,
+          "chestUp": 23.73828125,
+          "chestScale": 1.0,
+          "neckForward": 12.122951547362515,
+          "neckUp": 8.83642578125,
+          "neckScale": 1.0,
+          "headForward": 12.019090708644967,
+          "headUp": 1.44970703125,
+          "headScale": 1.0
+        },
+        "low": {
+          "cameraHeight": 65.60009765625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 35.923313454813524,
+          "chestUp": -3.9365234375,
+          "chestScale": 1.0,
+          "neckForward": 15.33016698403339,
+          "neckUp": 3.86083984375,
+          "neckScale": 1.0,
+          "headForward": 11.9993873851312,
+          "headUp": 0.0009765625,
+          "headScale": 1.0
+        },
+        "half-return": {
+          "cameraHeight": 93.60009765625,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 35.86757155826703,
+          "chestUp": 17.12646484375,
+          "chestScale": 1.0,
+          "neckForward": 13.850893860999754,
+          "neckUp": 16.93408203125,
+          "neckScale": 1.0,
+          "headForward": 13.046877881318101,
+          "headUp": 9.58935546875,
+          "headScale": 1.0
+        },
+        "standing-return": {
+          "cameraHeight": 119.5,
+          "worldPitchDegrees": 0.0,
+          "chestForward": 19.87197578706955,
+          "chestUp": 31.5458984375,
+          "chestScale": 1.0,
+          "neckForward": 11.539057052437363,
+          "neckUp": 11.146484375,
+          "neckScale": 1.0,
+          "headForward": 11.998406295498464,
+          "headUp": 3.7626953125,
+          "headScale": 1.0
+        }
+      },
+      "phases": {
+        "baseline": {
+          "skin": -3755864,
+          "hair": "0x000A042C",
+          "appearance": "human colours captured",
+          "pattern": ""
+        },
+        "changed": {
+          "skin": -3755864,
+          "hair": "0x000A042C",
+          "appearance": "human colours captured",
+          "pattern": ""
+        },
+        "wolf": {
+          "skin": -3755864,
+          "hair": "0x000A042C",
+          "appearance": "applied private coat elegant-2k-2.1/timber",
+          "pattern": "elegant-2k-2.1/timber"
+        },
+        "later": {
+          "skin": -3755864,
+          "hair": "0x000A042C",
+          "appearance": "applied private coat elegant-2k-2.1/timber",
+          "pattern": "elegant-2k-2.1/timber"
+        },
+        "returned": {
+          "skin": -3755864,
+          "hair": "0x000A042C",
+          "appearance": "human colours captured",
+          "pattern": ""
+        }
+      },
+      "humanRestored": true
+    },
+    "audit2": {
+      "run": "20261231-212804-2b429e",
+      "steps": 143,
+      "scenarioSHA256": "5d38d728b826323de8039785f57ca5b88f97d568f0ce3ee6e2333f89842d27f1",
+      "queueClosed": true,
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged",
+      "changedOnRepeat": [
+        "BODY"
+      ],
+      "transitionFailure": "Incomplete player model",
+      "wolf": {
+        "paths": {
+          "HEAD": "textures/diverseelegantwerewolves/valleybrown/head.dds",
+          "fur_arms": "textures/diverseelegantwerewolves/valleybrown/furarms.dds",
+          "ScalpFurBlend": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "body_CLAWChest": "textures/diverseelegantwerewolves/valleybrown/head.dds",
+          "FurfaceBlend": "textures/diverseelegantwerewolves/valleybrown/furface.dds",
+          "fur_tailtip": "textures/diverseelegantwerewolves/valleybrown/furtail.dds",
+          "fur_shoulders": "textures/diverseelegantwerewolves/valleybrown/furshoulders.dds",
+          "fur_face": "textures/diverseelegantwerewolves/valleybrown/furface.dds",
+          "fur_chest": "textures/diverseelegantwerewolves/valleybrown/furchest.dds",
+          "fur_belly": "textures/diverseelegantwerewolves/valleybrown/furbelly.dds",
+          "fur_back": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "ChestBlend": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "BODY": "textures/diverseelegantwerewolves/timberdark/body.dds"
+        },
+        "sample": 1,
+        "decision": {
+          "pattern": "elegant-2k-2.1/timber-dark",
+          "variation": 0.8659795
+        }
+      },
+      "later": {
+        "paths": {
+          "HEAD": "textures/diverseelegantwerewolves/valleybrown/head.dds",
+          "fur_arms": "textures/diverseelegantwerewolves/valleybrown/furarms.dds",
+          "ScalpFurBlend": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "body_CLAWChest": "textures/diverseelegantwerewolves/valleybrown/head.dds",
+          "FurfaceBlend": "textures/diverseelegantwerewolves/valleybrown/furface.dds",
+          "fur_tailtip": "textures/diverseelegantwerewolves/valleybrown/furtail.dds",
+          "fur_shoulders": "textures/diverseelegantwerewolves/valleybrown/furshoulders.dds",
+          "fur_face": "textures/diverseelegantwerewolves/valleybrown/furface.dds",
+          "fur_chest": "textures/diverseelegantwerewolves/valleybrown/furchest.dds",
+          "fur_belly": "textures/diverseelegantwerewolves/valleybrown/furbelly.dds",
+          "fur_back": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "ChestBlend": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "BODY": "textures/diverseelegantwerewolves/timberdark/body.dds"
+        },
+        "sample": 2,
+        "decision": {
+          "pattern": "elegant-2k-2.1/timber-dark",
+          "variation": 0.8659795
+        }
+      },
+      "repeat": {
+        "paths": {
+          "HEAD": "textures/diverseelegantwerewolves/valleybrown/head.dds",
+          "fur_arms": "textures/diverseelegantwerewolves/valleybrown/furarms.dds",
+          "ScalpFurBlend": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "body_CLAWChest": "textures/diverseelegantwerewolves/valleybrown/head.dds",
+          "FurfaceBlend": "textures/diverseelegantwerewolves/valleybrown/furface.dds",
+          "fur_tailtip": "textures/diverseelegantwerewolves/valleybrown/furtail.dds",
+          "fur_shoulders": "textures/diverseelegantwerewolves/valleybrown/furshoulders.dds",
+          "fur_face": "textures/diverseelegantwerewolves/valleybrown/furface.dds",
+          "fur_chest": "textures/diverseelegantwerewolves/valleybrown/furchest.dds",
+          "fur_belly": "textures/diverseelegantwerewolves/valleybrown/furbelly.dds",
+          "fur_back": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "ChestBlend": "textures/diverseelegantwerewolves/valleybrown/furback.dds",
+          "BODY": "textures/diverseelegantwerewolves/timber/body.dds"
+        },
+        "sample": 3,
+        "decision": {
+          "pattern": "elegant-2k-2.1/timber",
+          "variation": 0.8659795
+        }
+      },
+      "humanRestored": true
+    }
+  },
+  "unsuccessful": {
+    "run": "20261231-212356-3ba87e",
+    "reason": "Step deadline exceeded: repeat wolf ready",
+    "restored": true,
+    "queueClosed": true
+  }
+}

@@ -7,6 +7,16 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
   "dateZone": "Europe/Moscow",
   "goals": [
     {
+      "id": "CLAW-021",
+      "goal": "Verify persistent RaceMenu skin and hair across two VR transformations and a second New Game. Separate scripted tint loss from coat selection, preserve intentional edits.",
+      "createdOn": "2026-12-31",
+      "targetVersion": "0.16.0",
+      "gameVersions": ["VR 1.4.15"],
+      "status": "in_progress",
+      "completedOn": "",
+      "evidence": "development/docs/tests/rc5-0.16.0.md. Scripted skin reset and BODY diffuse change reproduced."
+    },
+    {
       "id": "CLAW-020",
       "goal": "Investigate left paw damage in VR. Compare target health for matched left and right strikes with and without VR Body and PLANCK. Separate input, hit events and damage.",
       "createdOn": "2026-12-31",
@@ -89,7 +99,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "in_progress",
       "completedOn": "",
-      "evidence": "development/claw/test/resources/compatibility/rc2-016.json, cbbe-0 and cbbe-1. The tracked virtual headset covered forward reach and three pitches. Twelve player vertex changes matched the female TRI within 0.000005 game units. VR height and rigid neck measurements are in development/claw/test/resources/compatibility/vr-motion-016.json. In a physical headset check vertical head lift separately from chin rotation, crouch and return after sustained movement. Physical headset visibility and comfort still require the owner."
+      "evidence": "development/claw/test/resources/compatibility/rc2-016.json, cbbe-0 and cbbe-1. The tracked virtual headset covered forward reach and three pitches. Twelve player vertex changes matched the female TRI within 0.000005 game units. VR height and rigid neck measurements are in development/claw/test/resources/compatibility/vr-motion-016.json. In a physical headset check vertical head lift separately from chin rotation, crouch and return after sustained movement. RC4 physical headset showed loss of the torso when looking down. RC5 reproduces a 22.16 GU increase in camera to Spine2 forward distance from standing to low crouch. See development/docs/tests/rc5-0.16.0.md. Keep this open for a pose-dependent fix and physical verification."
     },
     {
       "id": "CLAW-007",
