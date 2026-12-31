@@ -170,6 +170,21 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "status": "open",
       "completedOn": "",
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=posts&comment_id=182913252"
+    },
+    {
+      "id": "CLAW-015",
+      "goal": "Remove Elegant Werewolf Replacer (93336) as a required dependency of CLAW and VR Body.",
+      "createdOn": "2026-12-31",
+      "targetVersion": null,
+      "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
+      "status": "in_progress",
+      "completedOn": "",
+      "acceptance": [
+        "Build the default bodies, morphs and materials without Elegant source files or derived assets. Document provenance and check CLAW-013 separately.",
+        "Resolve every default texture and coat fallback without Elegant. Remove mandatory installer, guide and Nexus requirements after verification.",
+        "Test clean installs without Elegant in SE and VR for both sexes, player and NPC transformations, coat persistence, physics, hands and first-person visibility.",
+        "Keep any Elegant compatibility optional and verify its installation and removal independently."
+      ]
     }
   ]
 }
