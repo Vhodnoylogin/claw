@@ -1,12 +1,12 @@
 FormKey: 0CDD87:Skyrim.esm
 VersionControl: 943891
 EditorID: NakedTorsoWerewolfBeast
-FormVersion: 39
 Version2: 3
 BodyTemplate:
   FirstPersonFlags:
   - Body
   ArmorType: Clothing
+  ActsLike44: True
 Race: 0CDD84:Skyrim.esm
 Priority:
   Male: 0
