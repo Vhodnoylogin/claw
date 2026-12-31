@@ -22,6 +22,14 @@ std::string document(const std::string& rules) {
 int main() {
     try {
         using F = claw::MorphFunction;
+        for (const auto sex : {claw::Sex::male, claw::Sex::female}) {
+            const auto other = sex == claw::Sex::male ? claw::Sex::female : claw::Sex::male;
+            for (unsigned flags = 0; flags < 64; ++flags) {
+                const bool allowed = claw::mayReselectPlayerDefault(flags & 1, flags & 2, flags & 4,
+                    sex, flags & 8 ? other : sex, flags & 16, flags & 32);
+                require(allowed == (flags == 15), "initial player family selection escaped character creation");
+            }
+        }
         {
             std::vector<claw::MorphLinkRule> rules{
                 {"Size", "Z", 1.F, 1.F}, {"size", "A", .5F, 1.F},
