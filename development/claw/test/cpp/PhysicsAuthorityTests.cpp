@@ -387,6 +387,25 @@ void finiteObservationPathIsUnchanged() {
 }
 int main() {
     {
+        PhysicsBodyStamp human{30, 100, 0, false, true};
+        auto a = granted(human);
+        const auto old = a.revision();
+        assert(!a.reselectHumanSex({10, 21}, 1));
+        assert(!a.reselectHumanSex(owner, -1));
+        assert(!a.reselectHumanSex(owner, 0));
+        assert(a.reselectHumanSex(owner, 1));
+        assert(!a.publishable(owner, old));
+        human.sex = 1;
+        a.observe(human);
+        assert(a.renewable(owner));
+        assert(a.reselectHumanSex(owner, 0));
+        assert(a.admit(PhysicsAdmission::renewal, owner, 2));
+        assert(!a.reselectHumanSex(owner, 1));
+        a.reject(PhysicsRejection::identity);
+        assert(!a.reselectHumanSex(owner, 1));
+        assert(!granted().reselectHumanSex(owner, 1));
+    }
+    {
         using namespace claw::vr;
         std::array<std::string, templateSize> labels{};
         std::array<TemplateShape, templateSize> rows{};

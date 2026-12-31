@@ -1,0 +1,437 @@
+{
+  "archives": {
+    "CLAW-0.16.0-SE.7z": "0c187b54387de3cc01b3e0a3751ff33df99b020ab26094da0e38e0f3c45c7eaa",
+    "CLAW-VR-0.16.0.7z": "604fdc8c1bdbfc72e8b56cced8bf322e2617839534ebb4ed5f76a1d949f2b762"
+  },
+  "cbpc": "1.8.2",
+  "cbpcArchive": "952cc6a608fcb840b9bc43c8fb4afc5fc1e73d221df621825e8cade73232e757",
+  "option": "0.0.1",
+  "sessions": [
+    {
+      "id": "20261231-185732-d46054",
+      "mode": "queue",
+      "restored": true,
+      "saves": "unchanged",
+      "exit": 0,
+      "termination": "normal_close",
+      "steps": 275,
+      "scenarioSha256": "8cb68b4f438e32743da8f101a772f751bffa3cad069951e2bc1c2bdf3d460162",
+      "cameraHeightAndWorldEulerX": {
+        "level": [
+          127.7495,
+          0.0
+        ],
+        "chin-up": [
+          127.7495,
+          -23.6629
+        ],
+        "level-again": [
+          127.7495,
+          0.0
+        ],
+        "raised": [
+          137.7598,
+          0.0
+        ],
+        "standing": [
+          127.7495,
+          0.0
+        ],
+        "half": [
+          99.2598,
+          0.0
+        ],
+        "low": [
+          68.4595,
+          0.0
+        ],
+        "half-return": [
+          99.2598,
+          0.0
+        ],
+        "standing-return": [
+          127.7495,
+          0.0
+        ],
+        "chin-up-again": [
+          127.7495,
+          -23.6629
+        ]
+      },
+      "contactStatuses": [],
+      "humanRestored": true,
+      "crouchTracks": true,
+      "motionGU": {
+        "L": 7.8231884815370805,
+        "R": 7.823448491162753
+      },
+      "neck": {
+        "level": {
+          "samples": 3,
+          "nearestGU": 23.044631733452245,
+          "estimatedMaxDepthGU": 0.17298665498337074
+        },
+        "chin-up": {
+          "samples": 3,
+          "nearestGU": 21.80710147177499,
+          "estimatedMaxDepthGU": -10.735262983642276
+        },
+        "level-again": {
+          "samples": 3,
+          "nearestGU": 23.36504721027519,
+          "estimatedMaxDepthGU": 0.6182207955692659
+        },
+        "raised": {
+          "samples": 3,
+          "nearestGU": 16.08427884788956,
+          "estimatedMaxDepthGU": 8.533967018054955
+        },
+        "standing": {
+          "samples": 3,
+          "nearestGU": 23.274716005130756,
+          "estimatedMaxDepthGU": 1.1538168590152502
+        },
+        "half": {
+          "samples": 3,
+          "nearestGU": 30.410650120378,
+          "estimatedMaxDepthGU": -19.42775773443679
+        },
+        "low": {
+          "samples": 3,
+          "nearestGU": 60.37351995353422,
+          "estimatedMaxDepthGU": -50.94596450977751
+        },
+        "half-return": {
+          "samples": 3,
+          "nearestGU": 30.880505124406504,
+          "estimatedMaxDepthGU": -19.931460364349125
+        },
+        "standing-return": {
+          "samples": 3,
+          "nearestGU": 23.674968427250526,
+          "estimatedMaxDepthGU": -2.930081443069153
+        },
+        "chin-up-again": {
+          "samples": 3,
+          "nearestGU": 23.851952331350756,
+          "estimatedMaxDepthGU": -8.669248213832333
+        }
+      }
+    },
+    {
+      "id": "20261231-190206-7f9b40",
+      "mode": "queue",
+      "restored": true,
+      "saves": "unchanged",
+      "exit": 0,
+      "termination": "normal_close",
+      "steps": 307,
+      "scenarioSha256": "3c5d98e912c70aeee20fa23eb34c2df26b0f99705aa749ea9b3bfaf363e71898",
+      "cameraHeightAndWorldEulerX": {
+        "level": [
+          127.7495,
+          0.0
+        ],
+        "chin-up": [
+          127.7495,
+          -23.6629
+        ],
+        "level-again": [
+          127.7495,
+          0.0
+        ],
+        "raised": [
+          137.7598,
+          0.0
+        ],
+        "standing": [
+          127.7495,
+          0.0
+        ],
+        "half": [
+          99.2598,
+          0.0
+        ],
+        "low": [
+          68.4595,
+          0.0
+        ],
+        "half-return": [
+          99.2598,
+          0.0
+        ],
+        "standing-return": [
+          127.7495,
+          0.0
+        ],
+        "chin-up-again": [
+          127.7495,
+          -23.6629
+        ],
+        "chin-down": [
+          127.7495,
+          23.6629
+        ]
+      },
+      "contactStatuses": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "humanRestored": true,
+      "crouchTracks": true,
+      "motionGU": {
+        "L": 10.228487723334704,
+        "R": 10.229066930416092
+      },
+      "neck": {
+        "level": {
+          "samples": 3,
+          "nearestGU": 23.10585631852617,
+          "estimatedMaxDepthGU": 0.47601520822733856
+        },
+        "chin-up": {
+          "samples": 3,
+          "nearestGU": 21.793417294527593,
+          "estimatedMaxDepthGU": -10.477237062164264
+        },
+        "level-again": {
+          "samples": 3,
+          "nearestGU": 24.0129043024769,
+          "estimatedMaxDepthGU": 0.26894128704111037
+        },
+        "raised": {
+          "samples": 3,
+          "nearestGU": 22.86731463157169,
+          "estimatedMaxDepthGU": 7.832471760255361
+        },
+        "standing": {
+          "samples": 3,
+          "nearestGU": 22.70048211460779,
+          "estimatedMaxDepthGU": 1.9330818373802683
+        },
+        "half": {
+          "samples": 3,
+          "nearestGU": 30.100356083695353,
+          "estimatedMaxDepthGU": -18.59490389290764
+        },
+        "low": {
+          "samples": 3,
+          "nearestGU": 60.79595050501921,
+          "estimatedMaxDepthGU": -51.42293081377674
+        },
+        "half-return": {
+          "samples": 3,
+          "nearestGU": 30.19474869100112,
+          "estimatedMaxDepthGU": -18.897464757573335
+        },
+        "standing-return": {
+          "samples": 3,
+          "nearestGU": 24.790959791484703,
+          "estimatedMaxDepthGU": -1.2752800914353972
+        },
+        "chin-up-again": {
+          "samples": 3,
+          "nearestGU": 23.802823659819005,
+          "estimatedMaxDepthGU": -12.442871158286557
+        },
+        "chin-down": {
+          "samples": 3,
+          "nearestGU": 23.68430298871809,
+          "estimatedMaxDepthGU": 16.82579763548526
+        }
+      }
+    }
+  ],
+  "cbpcDll": "d444361856d34ce0cc4538e71b357a4355b49d25ac89e34d9bea9987e8f22b1f",
+  "providers": 217,
+  "mods": [
+    "CLAW 016 RC3 Motion Body",
+    "CBPC - Physics with Collisions",
+    "CLAW 016 RC2 VR Core CBBE",
+    "Caliente's Beautiful Bodies Enhancer -CBBE-",
+    "BodySlide and Outfit Studio",
+    "VRIK Player Avatar - Config",
+    "Autotest GEOMETRY VR",
+    "Skyrim Autotest VR",
+    "DevBench 1.44.0",
+    "Elegant Werewolf Player Only Addon 4K - CLAW VR",
+    "Elegant Werewolf Replacer with Player Only and Randomized Options",
+    "VRIK Player Avatar",
+    "Skyrim VR Tools",
+    "XP32 Maximum Skeleton Special Extended",
+    "RacemenuVR",
+    "RaceMenu 0.4.20.0 - VR resources",
+    "Realm of Lorkhan - Freeform Alternate Start",
+    "SkyUI - VR",
+    "Crash Logger",
+    "Skyrim VR ESL Support",
+    "VR Address Library for SKSEVR",
+    "Skyrim Script Extender for VR (SKSEVR)"
+  ],
+  "plugins": [
+    "XPMSE.esp",
+    "RaceMenu.esp",
+    "RaceMenuPlugin.esp",
+    "SkyUI_SE.esp",
+    "Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+    "vrik.esp",
+    "CBBE.esp",
+    "RaceMenuMorphsCBBE.esp",
+    "CLAW.esp",
+    "CLAW - VR Body.esp"
+  ],
+  "observer": "Autotest CBPC 1.1.3 with private manifest requiring the installed 1.8.2 hash",
+  "observerSha256": {
+    "SKSE/AutotestPlugins/autotest.cbpc.vr.json": "8c3ff5a8c1c5e9579e751093ca0ebec52fee0b9593923d2efc71c87be5426081",
+    "SKSE/Plugins/AutotestCBPC.dll": "6a5093419ecaa199f87ed7c70ee04ad24d2c6d0ba76e50fe3dc73640785efe3e"
+  },
+  "contacts": [
+    {
+      "run": "20261231-190721-aeb735",
+      "steps": 171,
+      "windowTotals": [
+        366
+      ],
+      "holds": [
+        {
+          "label": "hold 0",
+          "fresh": 52,
+          "chest": 0
+        },
+        {
+          "label": "hold 1",
+          "fresh": 78,
+          "chest": 3
+        },
+        {
+          "label": "hold 2",
+          "fresh": 65,
+          "chest": 0
+        },
+        {
+          "label": "hold 3",
+          "fresh": 94,
+          "chest": 3
+        },
+        {
+          "label": "hold 4",
+          "fresh": 77,
+          "chest": 0
+        }
+      ],
+      "chestControlPassed": true,
+      "windowSequences": [
+        0,
+        52,
+        130,
+        195,
+        289,
+        366
+      ],
+      "tracking": {
+        "bothHandsSamples": 22,
+        "samplesInScoringWindows": [
+          4,
+          4,
+          3,
+          3,
+          3
+        ],
+        "maxWandErrorGU": 0.000871,
+        "rightWandToHmdGU": [
+          51.273,
+          30.133,
+          51.273,
+          30.133,
+          51.273
+        ]
+      },
+      "scenarioSha256": "38ee4dfafe3ed1aeda71752bddbd87f2f7e6e4285385482d6fb9dd320d6dcf86",
+      "mode": "queue",
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged"
+    },
+    {
+      "run": "20261231-191015-1aae6e",
+      "steps": 176,
+      "holds": [
+        {
+          "label": "hold 0",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 1",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 2",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 3",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 4",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        }
+      ],
+      "windowSequences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tracking": {
+        "bothHandsSamples": 23,
+        "samplesInScoringWindows": [
+          5,
+          3,
+          4,
+          3,
+          3
+        ],
+        "maxWandErrorGU": 0.000871,
+        "rightWandToHmdGU": [
+          51.273,
+          30.133,
+          51.273,
+          30.133,
+          51.273
+        ]
+      },
+      "scenarioSha256": "1aceb3dfa0a1a0a9c5127003c5e2a2cd43a4b49e9e64716a9d3ba8cb082851fe",
+      "mode": "queue",
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged"
+    }
+  ]
+}

@@ -599,6 +599,25 @@ void deferPhysicsTargetModel(RE::FormID id) {
 
 // Called only on existing main-task paths, and only for one of the sixteen
 // physical registrations/pending requests/cleanup contexts. Virgin State is cheap.
+#if defined(CLAW_VR_CONTACTS)
+static void followInitialPlayerSex(RE::Actor* actor, State& state, PhysicsBinding& binding) {
+    if (!currentWorld().vr || actor != RE::PlayerCharacter::GetSingleton() ||
+        !binding.active || binding.pointer != actor || binding.runtime != state.runtimeSerial ||
+        binding.world != currentWorld().epoch || !boundTo(state, actor) || state.quarantined ||
+        !state.adoptedDefault || state.firstSeenBeast || state.beastWeight >= 0 ||
+        binding.snapshot || binding.transfer || binding.fitPending || binding.poseRoute ||
+        binding.ready || !binding.capsules.empty() || !actor->GetRace() ||
+        !actor->GetRace()->HasKeywordString("ActorTypeNPC") || actor->GetRace() == actors().beastRace()) return;
+    const auto sex = npcSex(actor->GetActorBase());
+    if (!sex || binding.female == (*sex == claw::Sex::female)) return;
+    const bool female = *sex == claw::Sex::female;
+    if (!state.physicsAuthority.reselectHumanSex(physicsOwner(state), female ? 1 : 0)) return;
+    binding.female = female;
+    binding.authorityRevision = state.physicsAuthority.revision();
+    SKSE::log::info("CLAW VR initial human contact binding updated before first transformation");
+}
+#endif
+
 bool observePhysicsContext(RE::Actor* actor, State& state) {
     if (!state.physicsAuthority.engaged()) return true;
     const auto binding = physicsBindings.find(actor->GetFormID());
@@ -640,6 +659,9 @@ bool observePhysicsContext(RE::Actor* actor, State& state) {
         SKSE::log::info("CLAW physics graph {:08X} raceWolf={} loaded={} changedRoot={} changedParts={}",
             actor->GetFormID(), stamp.beast, stamp.loaded, !priorStamp || stamp.root != priorStamp->root,
             !priorStamp || stamp.partClones != priorStamp->partClones);
+#endif
+#if defined(CLAW_VR_CONTACTS)
+    if (binding != physicsBindings.end()) followInitialPlayerSex(actor, state, binding->second);
 #endif
     state.physicsAuthority.observe(stamp); // Old root and every part remain retained through comparison.
     auto& lease = physicsRoots[actor->GetFormID()];
@@ -1225,6 +1247,9 @@ void observePhysics(RE::Actor* actor, bool retryPose) {
         const auto* base = observedBase;
         if (!base) return "identity";
         if (!std::isfinite(rawWeight) || rawWeight < 0 || rawWeight > 100) return "weight";
+#if defined(CLAW_VR_CONTACTS)
+        followInitialPlayerSex(actor, *state, binding);
+#endif
         if (base->GetSex() != (binding.female ? RE::SEX::kFemale : RE::SEX::kMale)) return "identity";
         return {};
     }();

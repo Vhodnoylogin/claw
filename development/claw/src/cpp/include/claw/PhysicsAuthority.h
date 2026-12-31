@@ -49,6 +49,15 @@ public:
     const PhysicsBodyStamp* stamp() const { return stamp_.get(); }
     bool rejected() const { return rejection_ != 0; }
 
+    // Only the unmaterialized player binding may follow initial character creation.
+    bool reselectHumanSex(PhysicsOwner owner, int sex) {
+        if (!renewable(owner) || !stamp_ || stamp_->beast ||
+            (sex != 0 && sex != 1) || stamp_->sex != 1 - sex) return false;
+        stamp_->sex = sex;
+        advance();
+        return !exhausted_;
+    }
+
     void observe(PhysicsBodyStamp current) {
         // The adapter admits at most sixteen physical contexts. Virgin actors
         // and retired tombstones retain no per-slot allocation.

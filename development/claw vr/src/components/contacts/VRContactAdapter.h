@@ -7,31 +7,57 @@
 #include <SKSE/SKSE.h>
 
 namespace claw::vr {
+inline bool hasContactAPI(RE::BSScript::IVirtualMachine& vm) {
+    using namespace RE::BSScript;
+    using T = TypeInfo::RawType;
+    RE::BSTSmartPointer<ObjectTypeInfo> info;
+    if (!vm.GetScriptObjectType(RE::BSFixedString{"CBPCPluginScript"}, info) ||
+        !info || !info->IsLinkedValid()) return false;
+    const auto matches = [&](const char* name, std::initializer_list<T> params) {
+        const auto* globals = info->GetGlobalFuncIter();
+        if (!globals) return false;
+        for (std::uint32_t i = 0; i < info->GetNumGlobalFuncs(); ++i) {
+            const auto& fn = globals[i].func;
+            if (!fn || fn->GetName() != name) continue;
+            if (!fn->GetIsNative() || !fn->GetIsStatic() || !fn->GetReturnType().IsBool() ||
+                fn->GetParamCount() != params.size()) return false;
+            std::uint32_t index = 0;
+            for (const auto expected : params) {
+                RE::BSFixedString label;
+                TypeInfo type;
+                fn->GetParam(index++, label, type);
+                if (type.GetUnmangledRawType() != expected) return false;
+                if (expected == T::kObject && (!type.GetTypeInfo() ||
+                    std::string_view(type.GetTypeInfo()->GetName()) != "Actor")) return false;
+            }
+            return true;
+        }
+        return false;
+    };
+    return matches("DetachCollider", {T::kObject,T::kString,T::kInt,T::kInt,T::kBool}) &&
+           matches("AttachColliderSphere", {T::kObject,T::kString,T::kFloatArray,T::kFloat,T::kFloat,T::kInt,T::kBool}) &&
+           matches("AttachColliderCapsule", {T::kObject,T::kString,T::kFloatArray,T::kFloat,
+                                            T::kFloatArray,T::kFloat,T::kFloat,T::kInt,T::kBool});
+}
+
 inline bool providerAvailable() {
-    const auto module = GetModuleHandleW(L"cbp.dll");
-    if (!module) return false;
-    // MO2 resolves Data to the effective files. Verify the loaded DLL as well
-    // as its VFS path. Reloading a mod mid-process is not a supported profile.
-    static const bool accepted = [module] {
+    if (!GetModuleHandleW(L"cbp.dll")) return false;
+    auto* vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+    if (!vm) return false;
+    static const bool accepted = [vm] {
+        if (!hasContactAPI(*vm)) {
+            SKSE::log::warn("CLAW VR contacts disabled: incompatible CBPCPluginScript API");
+            return false;
+        }
         struct Hash {
             BCRYPT_ALG_HANDLE handle{};
             ~Hash() { if (handle) BCryptCloseAlgorithmProvider(handle, 0); }
         } hash;
-        std::array<wchar_t, 32768> path{};
-        const auto size = GetModuleFileNameW(module, path.data(), static_cast<DWORD>(path.size()));
-        if (!size || size >= path.size() ||
-            BCryptOpenAlgorithmProvider(&hash.handle, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0) return false;
-        // Both VR builds use the same Papyrus and receiver configuration.
-        // Require the loaded image and the virtual file to match the SAME build.
-        constexpr ContactAssetPin vr173{"SKSE/Plugins/cbp.dll",
-            "65e12863455707bbaa61eba267fda0818de476a0c5cfcbb30927c4029f906b24", 1174016};
-        const auto matchesProvider = [&](const ContactAssetPin& pin) {
-            return matchesPhysicsAliasFile(hash.handle, path.data(), pin.size, pin.digest) &&
-                   matchesPhysicsAliasFile(hash.handle, std::filesystem::path("Data") / pin.path, pin.size, pin.digest);
-        };
-        if (!matchesProvider(pins[0]) && !matchesProvider(vr173)) return false;
+        if (BCryptOpenAlgorithmProvider(&hash.handle, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0) return false;
         for (const auto& pin : pins) {
-            if (&pin == &pins[0]) continue;
+            // Older generated layouts include provider files. Only pin CLAW assets.
+            const std::string_view path{pin.path};
+            if (!path.starts_with("Meshes/") && !path.ends_with("_CLAWVRContacts.txt")) continue;
             if (!matchesPhysicsAliasFile(hash.handle, std::filesystem::path("Data") / pin.path, pin.size, pin.digest)) {
                 SKSE::log::warn("CLAW VR contacts disabled: unsupported input {}", pin.path);
                 return false;

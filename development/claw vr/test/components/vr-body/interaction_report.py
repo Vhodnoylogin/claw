@@ -50,10 +50,10 @@ def player_windows(samples, game):
     return windows
 
 
-def analyze(folder, mode):
+def analyze(folder, mode, observer_version="1.1.2"):
     def get(file):
         return json.loads((folder / file).read_bytes())
-    spec = scenario(mode)
+    spec = scenario(mode, observer_version)
     state = get("state.json")
     if (get("scenario.json") != spec or state["result"] != "passed" or not state["restored"]
             or state["restoreErrors"] or state["saveCustody"]["status"] != "unchanged"
@@ -118,4 +118,4 @@ def analyze(folder, mode):
 
 
 if __name__ == "__main__":
-    print(json.dumps(analyze(Path(sys.argv[1]), sys.argv[2]), indent=2))
+    print(json.dumps(analyze(Path(sys.argv[1]), *sys.argv[2:]), indent=2))

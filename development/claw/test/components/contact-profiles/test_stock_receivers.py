@@ -118,6 +118,8 @@ class StockReceiverTests(unittest.TestCase):
                     receivers.provider_inputs(provider, names, (foreign,))
                 self.assertEqual(receivers.provider_inputs(provider, names, ()), initial)
                 (provider / 'SKSE/Plugins/cbp.dll').write_bytes(b'other provider')
+                current = receivers.provider_inputs(provider, names, (), reference_build=False)
+                self.assertNotEqual(initial, current)
                 with self.assertRaisesRegex(ValueError, 'Expected reviewed stock CBPC'):
                     receivers.provider_inputs(provider, names, ())
 
