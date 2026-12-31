@@ -130,7 +130,7 @@ def beast_view_checks(rows, view, *, baseline=False):
                  headAboveDistance=above, playerHeight=4., vrScale=70.)
     # Papyrus returns a float even though the native VRIK interface uses doubles.
     wolf = dict(human, bodySize=struct.unpack('<f', struct.pack('<f', 1.1))[0],
-                headInFrontDistance=max(16., front), headAboveDistance=max(23., above))
+                headInFrontDistance=max(12., front), headAboveDistance=max(23., above))
     if baseline:
         wolf = human
     phases = {'human-error': human, 'GetBeastWeight': wolf, 'input cleared': human,

@@ -62,10 +62,10 @@ public:
             declined_ = true;
             return Result::unavailable;
         }
-        // The 16/23 fit is a floor, not an instruction to bring a deliberately
+        // The 12/23 fit is a floor, not an instruction to bring a deliberately
         // more distant body closer. Keep tracking height independent of the shoulders.
         // Neither playerHeight nor vrScale may be used as transient settings.
-        applied_ = {std::min(2.0, size * 1.10), std::max(16.0, front), std::max(23.0, above), heightLock};
+        applied_ = {std::min(2.0, size * 1.10), std::max(12.0, front), std::max(23.0, above), heightLock};
         active_ = true;
         for (std::size_t i = 0; i < keys.size(); ++i) {
             if (applied_[i] == original_[i]) continue;
