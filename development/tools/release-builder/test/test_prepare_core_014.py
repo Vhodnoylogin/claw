@@ -297,17 +297,29 @@ class PreviewTests(unittest.TestCase):
             for target, version in ((runtime, minor << 16), (reader, patch_level << 4)):
                 target.write_bytes(fixture(name=target.stem, plugin=version))
             if (minor, patch_level) == (15, 4):
-                self.assertEqual(len(core.check_rc_binaries(runtime, reader, damped=True)), 2)
+                self.assertEqual(len(core.check_rc_binaries(runtime, reader, core_minor=15)), 2)
             else:
                 with self.assertRaisesRegex(ValueError, "Expected"):
-                    core.check_rc_binaries(runtime, reader, damped=True)
+                    core.check_rc_binaries(runtime, reader, core_minor=15)
         for target, version in ((runtime, 15 << 16), (reader, 4 << 4)):
             for changes in (dict(edition=None), dict(edition=2), dict(edition=3), dict(edition=7),
                             dict(extended=2), dict(flags=0), dict(minimum=1), dict(version=0x01070680)):
                 target.write_bytes(fixture(name=target.stem, plugin=version, **changes))
                 with self.subTest(target=target.stem, changes=changes), self.assertRaisesRegex(ValueError, "SE DLL"):
-                    core.check_rc_binaries(runtime, reader, damped=True)
+                    core.check_rc_binaries(runtime, reader, core_minor=15)
             target.write_bytes(fixture(name=target.stem, plugin=version))
+
+    def test_settling_requires_current_reader_and_distribution(self):
+        fixture = run_path(str(Path(__file__).with_name("test_distribution_package.py")))["current_dll"]
+        runtime, reader = self.args.runtime, self.args.reader
+        for minor, patch in ((15, 5), (16, 4), (16, 5)):
+            runtime.write_bytes(fixture(name=runtime.stem, plugin=minor << 16))
+            reader.write_bytes(fixture(name=reader.stem, plugin=patch << 4))
+            if (minor, patch) == (16, 5):
+                self.assertEqual(len(core.check_rc_binaries(runtime, reader, core_minor=16)), 2)
+            else:
+                with self.assertRaisesRegex(ValueError, "Expected"):
+                    core.check_rc_binaries(runtime, reader, core_minor=16)
 
     def test_zero_gravity_and_wrong_weight_cannot_replace_installer_routes(self):
         catalog = {(row["male"], variant): row for row in core.read(core.STOCK / "ROUTE-PINS.json")
@@ -336,13 +348,20 @@ class PreviewTests(unittest.TestCase):
         damped = {p["xml"]: p["dampedXml"] for p in catalog.values() if "dampedXml" in p}
         revised = {k: {"sha256": damped[m["sha256"]]} for k, m in members.items() if k.endswith(".xml")}
         self.assertEqual(len(set(x["sha256"] for x in revised.values())), 4)
-        core.check_reader_routes(routes, members | revised, damped=True)
+        core.check_reader_routes(routes, members | revised, core_minor=15)
+        settled = {p["xml"]: p["settledXml"] for p in catalog.values() if "settledXml" in p}
+        self.assertEqual(len(set(settled.values())), 4)
+        current = {k: {"sha256": settled[members[k]["sha256"]]} for k in revised}
+        core.check_reader_routes(routes, members | current, core_minor=16)
+        for path in current:
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Unexpected motion data"):
+                core.check_reader_routes(routes, members | current | {path: revised[path]}, core_minor=16)
         with self.assertRaisesRegex(ValueError, "Unexpected motion data"):
             core.check_reader_routes(routes, members | revised)
         for path in revised:
             for xml in (members[path]["sha256"], catalog[False, "fsmp-breast-zero"]["dampedXml"]):
                 with self.subTest(path=path, xml=xml), self.assertRaisesRegex(ValueError, "Unexpected motion data"):
-                    core.check_reader_routes(routes, members | revised | {path: {"sha256": xml}}, damped=True)
+                    core.check_reader_routes(routes, members | revised | {path: {"sha256": xml}}, core_minor=15)
         for path in base:
             with self.subTest(base=path), patch.dict(members, {path: {"sha256": "f" * 64}}):
                 with self.assertRaisesRegex(ValueError, "Static fallback"):

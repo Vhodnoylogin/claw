@@ -310,9 +310,13 @@ def damp_motion(stage):
     return changed
 
 
-def check_reader_routes(routes, members, *, damped=False):
+MOTION_RELEASES = {14: ("xml", 3), 15: ("dampedXml", 4), 16: ("settledXml", 5)}
+
+
+def check_reader_routes(routes, members, *, core_minor=14):
     """Join the installed XML and both NIF endpoints to the reader's compiled table."""
     table = (STOCK / "RoutePins.inc").read_text(encoding="utf-8")
+    key_xml, _ = MOTION_RELEASES[core_minor]
     source = (STOCK / "Plugin.cpp").read_text(encoding="utf-8")
     static = [members[f"00 Base/{MESH}/{sex}bodywerewolf_0.nif"]["sha256"] for sex in ("male", "female")]
     require(re.search(r'const auto baseline = male \? "' + static[0] + r'"\s*:\s*"' + static[1] + '"', source),
@@ -331,7 +335,6 @@ def check_reader_routes(routes, members, *, damped=False):
             endpoints = [files[f"{GRAVITY}/{sex}bodywerewolf_{i}.nif"] for i in (0, 1)]
             hashes = [members[p]["sha256"] for p in [config, *endpoints]]
             route = variants[sex == "male", variant]
-            key_xml = "dampedXml" if damped else "xml"
             require(mask == route["roleMask"] and hashes == [route[k] for k in (key_xml, "nif0", "nif1")],
                     f"Unexpected motion data for {key} {sex}")
             entry = "RoutePin{" + ", ".join([str(sex == "male").lower(), str(mask),
@@ -340,7 +343,7 @@ def check_reader_routes(routes, members, *, damped=False):
             counts += 1
     require(counts == 5, "Missing stock anatomy routes")
 
-def check_rc_binaries(runtime, reader, *, damped=False, core_minor=None):
+def check_rc_binaries(runtime, reader, *, core_minor=14):
     """Read the real SKSE exports without loading either DLL."""
     tools = run_path(str(Path(__file__).with_name("package-distribution.py")))
     result = {}
@@ -348,15 +351,13 @@ def check_rc_binaries(runtime, reader, *, damped=False, core_minor=None):
         record = tools["pe_metadata"](path)
         require(record and record["pluginName"] == path.stem, f"Unexpected SKSE identity: {path.name}")
         result[path.stem] = record
-    if core_minor is None:
-        core_minor = 15 if damped else 14
-    reader_patch = 4 if damped else 3
+    _, reader_patch = MOTION_RELEASES[core_minor]
     require(result[runtime.stem]["pluginVersionPacked"] == core_minor << 16,
             f"Expected CLAW 0.{core_minor}.0 in SKSE metadata")
     require(result[reader.stem]["pluginVersionPacked"] == reader_patch << 4,
             f"Expected provider-gated FSMP reader 0.0.{reader_patch}")
     for record in result.values():
-        if damped:
+        if core_minor >= 15:
             tools["check_edition"](record, "SE")
             continue
         # Only the historical 0.14.0 pair was shipped with an explicit runtime list.
@@ -503,7 +504,8 @@ def build(spec, output, expected=None):
     text_key = "readmePrefix" if preview else "readme"
     instructions = pinned(spec[text_key]).read_bytes()
     damped = spec["version"].startswith("0.15.")
-    metadata = {} if preview else check_rc_binaries(replacements[NATIVE], replacements[READER], damped=damped)
+    minor = 15 if damped else 14
+    metadata = {} if preview else check_rc_binaries(replacements[NATIVE], replacements[READER], core_minor=minor)
     with TemporaryDirectory(dir=output.parent) as td:
         stage, checked, reference = (Path(td) / name for name in ("stage", "checked", "reference"))
         names = archive_inventory(tool, template)
@@ -549,7 +551,7 @@ def build(spec, output, expected=None):
                 "Unreviewed path or payload difference")
         route_table = check_installer(stage, expected_tree, changed)
         if not preview:
-            check_reader_routes(route_table, expected_tree, damped=damped)
+            check_reader_routes(route_table, expected_tree, core_minor=minor)
         if expected is not None:
             known = pinned(expected["image"])
             report = read(pinned(expected["manifest"]))

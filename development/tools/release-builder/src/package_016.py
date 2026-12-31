@@ -1,5 +1,6 @@
 """Build the matched 0.16.0 pair. One Form 44 ESP per archive, one install for both player sexes."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
 from runpy import run_path
 from shutil import copyfile
@@ -43,6 +44,7 @@ def refresh(path):
                             "separate integration plugin, keep that profile and use a fresh save for this version.")
         data = data.replace("In 0.15.0 the belly and chest settle more gently after movement. "
                             "The resting shape and the amount of sag are unchanged.",
+                            "With FSMP enabled, side-to-side movement settles sooner after a stop or turn.\n"
                             "Each effect uses a complete body selected at startup. Resting sag is unchanged.")
     elif path.name == "CLAW-VR.txt":
         data = data.replace("Select the sex of the player in this profile.",
@@ -149,6 +151,45 @@ def check_vr(stage, members):
     return dict(skseMetadata=meta, installedSha256=profiles, contactLayout=RECIPE["layout"])
 
 
+def settle_xml(data, male):
+    """Retain all vertical, angular and coupling terms from the 0.15.0 input."""
+    rig = ET.fromstring(data)
+    for joint in rig.findall("generic-constraint"):
+        spring = joint.find("linearStiffness")
+        if float(spring.get("x")) == 0:
+            continue
+        node = joint.get("bodyB")
+        damping = "0.9"
+        if not male and node == "CLAW Belly Motion":
+            spring.attrib.update(x="15.0", y="17.0")
+            damping = "0.85"
+        elif node == "CLAW Belly Lower Motion":
+            damping = "0.8"
+        else:
+            require(node in (("CLAW Belly Motion",) if male else ("NPC L Breast P1", "NPC R Breast P1")),
+                    f"Unexpected horizontal spring {node}")
+        joint.find("linearDamping").attrib.update(x=damping, y=damping)
+    return ET.tostring(rig, encoding="utf-8", xml_declaration=True) + b"\n"
+
+
+def settle_motion(stage, reader):
+    pins = {p["dampedXml"]: p for p in pack.read(pack.STOCK / "ROUTE-PINS.json") if "settledXml" in p}
+    binary = reader.read_bytes()
+    changed = set()
+    for path in (stage / "40 Motion").rglob("*.xml"):
+        data = path.read_bytes()
+        route = pins.pop(sha256(data).hexdigest(), None)
+        require(route, f"Unexpected or repeated 0.15.0 motion profile {path.name}")
+        tuned = settle_xml(data, route["male"])
+        digest = sha256(tuned).hexdigest()
+        require(digest == route["settledXml"] and digest.encode("ascii") in binary,
+                f"Missing reviewed XML or compiled reader route for {path.name}")
+        path.write_bytes(tuned)
+        changed.add(path.relative_to(stage).as_posix())
+    require(len(changed) == 4 and not pins, "Incomplete horizontal motion profiles")
+    return changed
+
+
 def assemble(stage, parent, core, plugins, binaries):
     mod, prefix = (CORE, "00 Base/") if core else (vr.ADDON, "shared/")
     script_prefix = "10 Native/" if core else prefix
@@ -158,6 +199,10 @@ def assemble(stage, parent, core, plugins, binaries):
     new = {prefix + mod: plugins / mod, script_prefix + seq: plugins / Path(seq).name}
     if core:
         new[COATS + "CoatMapping.xml"] = pack.MAIN / "resources/appearance/CoatMapping.xml"
+        reader = binaries / "Reader"
+        new[pack.READER] = reader / "Release" / "CLAWStockFsmpMatrixReader.dll"
+        require(pack.content(new[pack.READER])["sha256"] == pack.read(reader / "BUILD.json")["sha256"],
+                "Reader build receipt mismatch")
         removed = {"30 OBody Source/" + OBODY["PLUGIN"], "30 OBody Source/Scripts/CLAWOBodySourceHost.pex"}
         scripts = {"Scripts/CLAWOBodySourceHost.pex", "Scripts/CLAWDistributionNative.pex"}
         dlls = {pack.NATIVE: "SE"}
@@ -175,8 +220,9 @@ def assemble(stage, parent, core, plugins, binaries):
         dst = stage / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         copyfile(new.get(name, parent / name), dst)
-    generated = set()
-    if not core:
+    if core:
+        generated = settle_motion(stage, stage / pack.READER)
+    else:
         import player_mesh
         # The fixed VR path is shared by both installs. Keep the two ARMA
         # endpoints intact for the engine and for model identity checks.
@@ -187,7 +233,7 @@ def assemble(stage, parent, core, plugins, binaries):
             (stage / "shared" / vr.resource_paths(sex, 1)).read_bytes() for sex in ("male", "female")
         ]))
         require(pack.content(template)["sha256"] == PLAYER_TEMPLATE, "Player body template changed")
-        generated.add(path)
+        generated = {path}
     installer(stage, core)
     docs = [INFO, *(["README.md"] if core else ["shared/" + vr.NOTICE, "contacts/" + CONTACT_DOC])]
     for path in docs:
@@ -203,8 +249,8 @@ def assemble(stage, parent, core, plugins, binaries):
         audit = run_path(str(Path(__file__).with_name("package-source-build.py")))["audit_external_coats"]
         audit({COATS + name: (stage / COATS / name).read_bytes() for name in ("CoatMapping.xml", "CoatLibrary.xml")})
         routes = pack.check_installer(stage, members, members, host_member=None)
-        pack.check_reader_routes(routes, members, damped=True)
-        metadata = pack.check_rc_binaries(stage / pack.NATIVE, stage / pack.READER, damped=True, core_minor=16)
+        pack.check_reader_routes(routes, members, core_minor=16)
+        metadata = pack.check_rc_binaries(stage / pack.NATIVE, stage / pack.READER, core_minor=16)
         extra = dict(skseMetadata=metadata, motionRoutes=routes)
     else:
         extra = check_vr(stage, members)

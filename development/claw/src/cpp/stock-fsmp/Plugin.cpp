@@ -1083,14 +1083,14 @@ void skseMessage(SKSE::MessagingInterface::Message* msg)
 }  // namespace
 
 SKSE_EXPORT constexpr auto CLAWPlugin_Edition = claw::Edition::se;
-SKSE_PLUGIN_VERSION = claw::pluginVersion(name, {0, 0, 4, 0});
+SKSE_PLUGIN_VERSION = claw::pluginVersion(name, {0, 0, 5, 0});
 
 SKSE_PLUGIN_QUERY(const SKSE::QueryInterface* s, SKSE::PluginInfo* info)
 {
     if (!info || !claw::acceptsQuery(s, CLAWPlugin_Edition)) return false;
     info->infoVersion = SKSE::PluginInfo::kVersion;
     info->name = name.data();
-    info->version = 4;
+    info->version = 5;
     return true;
 }
 

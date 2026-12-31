@@ -16,7 +16,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "in_progress",
       "completedOn": "",
-      "evidence": "dev/motion-settling f7b9b65, turn-016.md. Changing horizontal damping to 0.75 showed no consistent benefit. RC1 retains 0.65. Further tuning remains open."
+      "evidence": "development/claw/test/resources/physics/settling-016.json. After the inconclusive uniform 0.75 trial, a per-joint profile reduced horizontal residual motion in 1,620 isolated comparisons to RC1. Vertical traces were identical. Stock FSMP game verification is pending."
     },
     {
       "id": "CLAW-002",

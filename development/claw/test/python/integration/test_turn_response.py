@@ -1,5 +1,5 @@
 import unittest
-from turn_response import local, scenario, sample, NODES, PAIRS
+from turn_response import local, scenario, sample, NODES, PAIRS, TUNING_016
 
 
 class TurnReadback(unittest.TestCase):
@@ -26,6 +26,18 @@ class TurnReadback(unittest.TestCase):
         bodies[1]["runtimeHandle"] = 42
         with self.assertRaises(ValueError):
             sample(result, .75)
+        bodies[1]["runtimeHandle"] = 8
+        for link in links:
+            d, x, y = TUNING_016[link["a"]["bodyIndex"], link["b"]["bodyIndex"]]
+            link.update(damping=[d, d, .8], stiffness=[x, y, 0])
+        self.assertEqual(sample(result, "0.16.0")[0], 1)
+        links[0]["stiffness"][0] = 13
+        with self.assertRaisesRegex(ValueError, "horizontal stiffness"):
+            sample(result, "0.16.0")
+        links[0]["stiffness"][0] = 15
+        links[-1]["damping"][0] = .8
+        with self.assertRaisesRegex(ValueError, "tuning"):
+            sample(result, "0.16.0")
 
     def test_turns(self):
         steps = scenario()["steps"]
