@@ -1,7 +1,7 @@
 """Separate vertical tracking from neck pitch and measure P1 motion in parent space."""
 from copy import deepcopy
 import json
-from math import cos, sin, radians, dist
+from math import atan2, degrees, cos, sin, radians, dist
 from statistics import median
 
 import bust_016 as bust
@@ -12,13 +12,16 @@ POSES = (("level", 1.65, 0), ("chin-up", 1.65, 25), ("level-again", 1.65, 0),
          ("chin-up-again", 1.65, 25))
 
 
-def scenario():
+CONTROL = (("chin-down", 1.65, -25),)
+
+
+def scenario(control=False):
     spec = bust.scenario(1.)
     steps = spec["steps"]
     start, stop, tail = [next(i for i, step in enumerate(steps) if step["name"] == key)
                          for key in ("pitch 0 pose", "pitch 60 pose", "active-vanilla-werewolf-timer")]
     rows = []
-    for name, h, pitch in POSES:
+    for name, h, pitch in POSES + (CONTROL if control else ()):
         seq = deepcopy(steps[start:stop])
         for step in seq:
             step["name"] = step["name"].replace("pitch 0", name)
@@ -31,6 +34,11 @@ def scenario():
         for hand in ("left", "right"):
             frame[hand]["matrix"][7] = h - .43
         rows.extend(seq)
+        if control:
+            query = deepcopy(next(s for s in steps if s["name"] == "wolf 0.3575 status"))
+            query["name"] = name + " contacts"
+            query["args"].update(script="CLAWPhysicsControl", args=[0])
+            rows.append(query)
     steps[start:tail] = rows
     spec["name"] = "CLAW 016 independent pitch and height checks"
     return spec
@@ -41,14 +49,22 @@ def local_position(child, parent):
     return [sum(x * y for x, y in zip(axis, offset, strict=True)) for axis in zip(*parent["rotation"])]
 
 
-def analyze(folder):
-    spec = scenario()
+def analyze(folder, control=False):
+    spec = scenario(control)
     body = bust.sex_dispatch.analyze_scenario(folder, spec, "female")
     data = {s["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes())
             for i, s in enumerate(spec["steps"])}
+    bust.require(data["family"]["returned"] == "CLAW.CBBE.2.0.3.Geometry1" and
+                 all(data[k]["returned"] == 1 for k in ("human source", "wolf source", "wolf output", "wolf readback"))
+                 and data["human output"]["returned"] == 0, "Maximum CBBE morph or human reset missing")
     last, identity = body["frames"][-1], None
+    for shape in bust.POINTS:
+        stream = data["stream " + shape]["result"]
+        bust.require(stream["producerFrame"] > last and stream["actor"]["form"] == 20, "Stale mesh")
+        last = stream["producerFrame"]
+        bust.stream(stream["geometry"], shape)
     poses, offsets = {}, {"L": [], "R": []}
-    for name, _, pitch in POSES:
+    for name, _, pitch in POSES + (CONTROL if control else ()):
         frame = next(s["args"]["frame"] for s in spec["steps"] if s["name"] == name + " pose")
         for pos in ("begin", "end"):
             bust.reach_scene.verify_tracking(frame, data[name + " " + pos]["frame"])
@@ -69,9 +85,57 @@ def analyze(folder):
             nodes = {n["name"]: n["world"] for n in geo["nodes"]}
             for side in offsets:
                 offsets[side].append(local_position(nodes[f"NPC {side} Breast P1"], nodes[f"NPC {side} PreBreast P1"]))
-        bust.require(samples and all(abs(s["worldPitchDegrees"] - pitch) < 3 for s in samples), name)
+        # DevBench reports Euler rotation about the world X axis. Tracking is actor-relative.
+        heading = radians(data[name + " heading"]["returned"])
+        angle = radians(pitch)
+        expected = degrees(atan2(cos(heading) * sin(angle), cos(angle)))
+        bust.require(samples and all(abs(s["worldPitchDegrees"] - expected) < 3 for s in samples), name)
         poses[name] = {k: median(s[k] for s in samples) for k in samples[0]}
     heights = [poses[name]["cameraHeight"] for name, _, _ in POSES[4:9]]
-    return dict(poses=poses, humanRestored=body["humanRestored"],
+    statuses = [data[name + " contacts"]["returned"] for name in poses] if control else []
+    return dict(poses=poses, contactStatuses=statuses, humanRestored=body["humanRestored"],
                 crouchTracks=heights[0] > heights[1] > heights[2] < heights[3] < heights[4],
                 motionGU={side: max(dist(a, b) for a in rows for b in rows) for side, rows in offsets.items()})
+
+
+def rigid_neck(mesh, tri, folder, control=False):
+    """PyNifly Body_1.nif and dict(trip_records(Body.tri)[1]). No stereo visibility inference."""
+    import numpy as np
+
+    neck = "NPC Neck [Neck]"
+    points = []
+    for shape in mesh.shapes:
+        if shape.flags & 1:
+            continue
+        ids = [i for i, weight in shape.bone_weights.get(neck, []) if weight >= .99999]
+        if not ids:
+            continue
+        bind = shape.get_shape_skin_to_bone(neck)
+        vertices = np.array(shape.verts, dtype=float)
+        for key, factor, rows in tri.get(shape.name, []):
+            if key == "CLAWTorsoBreastSize":
+                for i, *delta in rows:
+                    vertices[i] += np.array(delta) * factor
+        points.extend(vertices[ids] @ np.array(bind.rotation).T * bind.scale + np.array(bind.translation))
+    bust.require(len(points) == 805, "Different neck weights")
+    steps = scenario(control)["steps"]
+    data = {s["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes()) for i, s in enumerate(steps)}
+    result = {}
+    for name, _, pitch in POSES + (CONTROL if control else ()):
+        heading = data[name + " heading"]["returned"]
+        yaw, tilt = radians(heading), radians(pitch)
+        forward = np.array([sin(yaw) * cos(tilt), cos(yaw) * cos(tilt), sin(tilt)])
+        rows = []
+        for i in range(3):
+            prefix = f"{name} {i} "
+            geo = data[prefix + "inventory"]["result"]["geometry"]
+            before, after = data[prefix + "before"], data[prefix + "after"]
+            if not bust.headset_pose.geometry_window(heading, before, geo, after):
+                continue
+            camera = np.mean([[c["cam" + axis] for axis in "XYZ"] for c in (before, after)], axis=0)
+            node, = [n["world"] for n in geo["nodes"] if n["name"] == neck]
+            delta = np.asarray(points) @ np.array(node["rotation"]).T * node["scale"] + node["translation"] - camera
+            rows.append((float(np.linalg.norm(delta, axis=1).min()), float((delta @ forward).max())))
+        result[name] = dict(samples=len(rows), nearestGU=min(r[0] for r in rows),
+                            estimatedMaxDepthGU=max(r[1] for r in rows))
+    return result

@@ -1,5 +1,31 @@
 # CLAW 0.16.0 compatibility
 
+## RC3b VR review
+
+The [receipts](../../claw/test/resources/compatibility/vr-motion-016.json)
+cover the CBPC choice on Skyrim VR 1.4.15 with CBPC 1.8.2. Bridge resolved
+FOMOD 0.0.1. All 22 installed payload hashes matched. Bridge's Nexus
+identity checks remained unverified for this local archive. The core is
+byte-identical to RC2.
+
+Two female CBBE trials used maximum Breasts, a virtual HMD and tracked
+controllers. Both restored the original human settings. In both runs the
+camera height above the actor root went from 127.75 to 99.26 to 68.46 GU
+and back when lowering the headset from 1.65 to 1.28 to 0.88 m and returning.
+Height was unchanged when pitching up. The second trial also pitched down.
+Maximum pairwise change in each Breast P1 position relative to PreBreast
+was 7.82 GU in the first run and 10.23 GU in the second. These measurements
+do not assess visual quality or isolate solver motion from animation.
+
+Use height_016.analyze and rigid_neck with control=False for the first
+trial and True for the second. The latter reconstructs 805 rigid vertices
+from the female Body_1 NIF, TRI and sampled neck transform. At 25 degrees
+up they remained behind the estimated camera plane. Raising the HMD
+vertically to 1.78 m at level pitch put some points up to 8.54 GU ahead
+of that plane. This does not establish visibility. Blended vertices,
+occlusion, the two eye projections, near clipping and prolonged walking
+still require inspection. Keep CLAW-006 open.
+
 ## RC2 results
 
 The [RC2 receipts](../../claw/test/resources/compatibility/rc2-016.json)
@@ -22,7 +48,7 @@ The VR archive retained the same SHA-256. Earlier compatibility results
 below are labelled by candidate.
 
 - **SE movement.** In 3BA and HIMBO runs, four commanded 45-degree turns
-  per character produced measured changes of 37.44–51.68 degrees on the
+  per character produced measured changes of 37.44вЂ“51.68 degrees on the
   parent spine, always in the commanded direction. The difference includes
   animation. Each run provided 40 post-turn observations with the expected
   live FSMP 4.1.1 constraints. The [stop comparison](../../claw/test/resources/physics/settling-016.md)
@@ -41,7 +67,7 @@ below are labelled by candidate.
   shapes. With CBBE `Breasts` at 0 and 1, all 12 sampled vertex displacements
   matched the shipped female TRI within 0.000005 game units. In both runs
   the camera stayed at 127.75 units above the actor root. With both hands
-  forward, the world camera angles were 0, −58.43 and −74.09 degrees.
+  forward, the world camera angles were 0, в€’58.43 and в€’74.09 degrees.
   These readings use the VRIK player body and camera in engine space.
   They cannot establish sight lines, clipping in each eye or comfort
   through a physical headset.
@@ -56,7 +82,7 @@ below are labelled by candidate.
 - **NPC interaction.** The game loaded HIGGS 1.10.10, PLANCK 0.8.3 and CLAW.
   HIGGS reported the intended NPC head only on the three grip samples.
   During the hold, Y changed by +13.75 units at the controller, +9.27 at the
-  head and −0.53 at the pelvis. Both release samples had no grip.
+  head and в€’0.53 at the pelvis. Both release samples had no grip.
   This verifies the combined setup for this action. It does not isolate
   PLANCK's individual contribution.
 
@@ -118,7 +144,7 @@ offline coverage. The inventory identifies the selections actually installed.
   does not necessarily represent one distinct physical collision.
 - HIGGS 1.10.10 and PLANCK 0.8.3 registered a grip on the NPC head in three
   consecutive samples and then a release. During movement the head moved
-  9.03 units along Y, the pelvis moved −0.02 and the controller moved 13.75.
+  9.03 units along Y, the pelvis moved в€’0.02 and the controller moved 13.75.
 
 ## OStim evidence boundary
 

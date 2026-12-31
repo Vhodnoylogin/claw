@@ -8,11 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reach_scene import scenario as reach
 
 
-def scenario(mode):
+def scenario(mode, observer_version="1.1.2"):
     if mode == "reactivate":
         from view_cycles import scenario as cycles
         spec = cycles("repeat")
-        holds = scenario("cbpc")["steps"][29:-16]
+        holds = scenario("cbpc", observer_version)["steps"][29:-16]
         assert holds[0]["name"] == "arm" and holds[-1]["name"] == "hold 4"
         out = []
 
@@ -59,7 +59,7 @@ def scenario(mode):
                       "assert": [dict(path=k, equals=v) for k, v in checks.items()]})
 
     def listen(label):
-        args = dict(extension="autotest.cbpc", version="1.1.2", operation="sample", request=dict(targetFormId=20))
+        args = dict(extension="autotest.cbpc", version=observer_version, operation="sample", request=dict(targetFormId=20))
         add(label, "test-extension", args, {"result.actor.form": 20, "result.cbpc.sinkReady": True,
                                            "result.cbpc.moduleLoaded": True})
 
