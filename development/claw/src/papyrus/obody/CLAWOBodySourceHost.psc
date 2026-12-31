@@ -1,6 +1,6 @@
 Scriptname CLAWOBodySourceHost extends Quest
 
-; Set only by an explicit install choice or Enable(). No independent wolf presets.
+; The quest lives in CLAW.esp. Check the current install even on an older save.
 Bool Property IntegrationOptIn = False Auto
 String lastResult = "disabled"
 
@@ -53,7 +53,7 @@ Int Function GetProviderStatus()
 EndFunction
 
 Bool Function Eligible(Actor target)
-    If !IntegrationOptIn || !IsRunning() || !target || !target.Is3DLoaded() || CLAWDistributionNative.GetOBodySourceStatus() != 4
+    If !IntegrationOptIn || !IsRunning() || Game.GetModByName("OBody.esp") == 255 || !target || !target.Is3DLoaded() || CLAWDistributionNative.GetOBodySourceStatus() != 4
         Return False
     EndIf
     Race beast = Game.GetFormFromFile(0xCDD84, "Skyrim.esm") as Race

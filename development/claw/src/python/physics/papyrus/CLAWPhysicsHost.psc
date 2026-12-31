@@ -5,7 +5,7 @@ Scriptname CLAWPhysicsHost extends Quest
 ; Configuration is copied once. Keep the quest/aliases alive until all ledgers clear.
 CLAWPhysicsActor[] Property ActorSlots Auto
 Bool Property IntegrationOptIn = False Auto
-; Set only in the optional, provider-qualified release contact host ESP.
+; The VR Body quest is shared. Standard has no compiled contact model.
 Bool Property OrdinaryContactsInstalled = False Auto
 Int _ordinaryAttempts = 0
 String _ordinaryRuntime = ""
@@ -50,6 +50,9 @@ Bool Function SavedOrdinaryPlayer()
 EndFunction
 
 Function ScheduleOrdinaryContacts(Bool loadedPlayer = False)
+  If CLAWPhysicsNative.GetModelIdentity() == ""
+    Return
+  EndIf
   _resumePlayer = loadedPlayer
   If OrdinaryContactsInstalled
     _ordinaryAttempts = 0
@@ -59,6 +62,9 @@ EndFunction
 
 Event OnUpdate()
   If !OrdinaryContactsInstalled
+    Return
+  EndIf
+  If CLAWPhysicsNative.GetModelIdentity() == ""
     Return
   EndIf
   _ordinaryAttempts += 1

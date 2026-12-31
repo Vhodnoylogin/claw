@@ -2053,11 +2053,11 @@ std::vector<std::int32_t> advanceContacts(RE::StaticFunctionTag*, RE::BGSRefAlia
 #endif
 }
 
-#if defined(CLAW_VR_CONTACTS)
 // Only native observer ownership ends at a world boundary. The provider
 // can retain its own containers. Keep every saved slot for full replacement.
 RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* actor, RE::BSFixedString expected,
         std::vector<RE::BSFixedString> nodes, std::vector<bool> ledger) {
+#if defined(CLAW_VR_CONTACTS)
     if (!actor || actor != RE::PlayerCharacter::GetSingleton() || expected.empty() ||
         ordinaryContactWorld(nullptr) != expected) return {};
     std::lock_guard lock(actors().mutex);
@@ -2075,8 +2075,12 @@ RE::BSFixedString beginLoadedPlayerWorld(RE::StaticFunctionTag*, RE::Actor* acto
         if (!saved || !saved->complete) return {};
     } else if (std::any_of(nodes.begin(), nodes.end(), [](const auto& node) { return !node.empty(); })) return {};
     return RE::BSFixedString(rotatePhysicsSession(true, {}, epoch));
-}
+#else
+    // The same quest scripts ship with both VR choices. Standard never adopts a ledger.
+    (void)actor; (void)expected; (void)nodes; (void)ledger;
+    return {};
 #endif
+}
 
 bool contactRigAbsent(RE::StaticFunctionTag*, RE::Actor* actor) {
 #if defined(CLAW_VR_CONTACTS)
@@ -2128,9 +2132,7 @@ void registerPhysicsPapyrus(RE::BSScript::IVirtualMachine* vm) {
     vm->RegisterFunction("GetSessionToken", "CLAWPhysicsNative", physicsSession);
     vm->RegisterFunction("OrdinaryContactWorld", "CLAWPhysicsNative", ordinaryContactWorld);
     vm->RegisterFunction("BeginOrdinaryContactWorld", "CLAWPhysicsNative", beginOrdinaryContactWorld);
-#if defined(CLAW_VR_CONTACTS)
     vm->RegisterFunction("BeginLoadedPlayerWorld", "CLAWPhysicsNative", beginLoadedPlayerWorld);
-#endif
     vm->RegisterFunction("GetContactNodes", "CLAWPhysicsNative", physicsContactNodes);
     vm->RegisterFunction("BeginContactTransfer", "CLAWPhysicsNative", beginContactTransfer);
     vm->RegisterFunction("AdvanceContacts", "CLAWPhysicsNative", advanceContacts);
