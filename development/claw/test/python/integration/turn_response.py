@@ -6,6 +6,10 @@ from pathlib import Path
 from statistics import median
 
 PAIRS = {"upper": (0, 2), "lower": (1, 3), "left": (4, 6), "right": (5, 7)}
+# Female 3BA fixture at unit scale. Secondary links retain their original damping.
+TUNING_016 = {(0, 2): (.85, 15, 17), (1, 3): (.8, 13, 15),
+              (4, 6): (.9, 18, 20), (5, 7): (.9, 18, 20),
+              (1, 2): (.65, 0, 0), (2, 3): (.65, 0, 0)}
 NODES = ("NPC Spine [Spn0]", "NPC Pelvis [Pelv]", "CLAW Belly Motion",
          "CLAW Belly Lower Motion", "NPC L PreBreast P1", "NPC R PreBreast P1",
          "NPC L Breast P1", "NPC R Breast P1")
@@ -37,8 +41,13 @@ def sample(result, xy):
     require(len(links) == 6 and {(c["a"]["bodyIndex"], c["b"]["bodyIndex"]) for c in links}
             == set(PAIRS.values()) | {(1, 2), (2, 3)}, "Different links")
     for c in links:
+        target = xy
+        if xy == "0.16.0":
+            target, kx, ky = TUNING_016[c["a"]["bodyIndex"], c["b"]["bodyIndex"]]
+            require(all(abs(a-b) < 1e-5 for a, b in zip(c["stiffness"][:2], [kx, ky], strict=True)),
+                    "Unexpected horizontal stiffness")
         require(c["enabled"] and all(abs(x-y) < 1e-6 for x, y in zip(
-            c["damping"][:3], [xy, xy, .8], strict=True)), "Unexpected tuning")
+            c["damping"][:3], [target, target, .8], strict=True)), "Unexpected tuning")
     pos = {key: local(bodies[a]["post"], bodies[b]["post"]) for key, (a,b) in PAIRS.items()}
     require(all(math.isfinite(v) for row in pos.values() for v in row), "Invalid position")
     return f["post"]["observedNs"], pos
@@ -96,5 +105,6 @@ def summarize(folder, xy):
 
 if __name__ == "__main__":
     import sys
-    result = scenario() if sys.argv[1:] == ["--scenario"] else summarize(Path(sys.argv[1]), float(sys.argv[2]))
+    result = scenario() if sys.argv[1:] == ["--scenario"] else summarize(
+        Path(sys.argv[1]), "0.16.0" if sys.argv[2] == "0.16.0" else float(sys.argv[2]))
     print(json.dumps(result, indent=2))

@@ -41,3 +41,8 @@ A Morphbench export is an authoring input. It still needs review, an explicit
 digest for the selected NIF pair, a companion rebuild, and a fresh in-game
 measurement. A hash mismatch disables the transfer, even for equivalent XML.
 The tail-only path does not require this transfer.
+
+Reader 0.0.5 adds four approved 0.16.0 profiles. The package builder reads
+the reader's Release directory and BUILD.json under binaries/Reader, checks
+the exported version and finds each settledXml digest in the DLL. Profile
+selection, provider requirements and the base mesh fallback are unchanged.

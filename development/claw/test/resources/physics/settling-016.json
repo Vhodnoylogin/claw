@@ -1,0 +1,126 @@
+{
+  "renderHz": [
+    30,
+    36,
+    40,
+    45,
+    50,
+    60,
+    72,
+    75,
+    90,
+    100,
+    120,
+    144,
+    165,
+    200,
+    240
+  ],
+  "speedGUPerSecond": [
+    -8.0,
+    -4.0,
+    -1.25,
+    1.25,
+    4.0,
+    8.0
+  ],
+  "substepCapSeconds": 0.016666666666666666,
+  "tailStartSeconds": 0.25,
+  "excursionThresholdGU": 0.002,
+  "verticalReplayHz": [
+    60,
+    90,
+    120
+  ],
+  "results": {
+    "Anatomy abdomen": [
+      {
+        "node": "CLAW Belly Motion",
+        "comparisons": 180,
+        "minPeakRatio": 0.84088,
+        "maxPeakRatio": 0.99556,
+        "maxTailPeakRatio": 0.86654,
+        "maxTailNormRatio": 0.80941,
+        "maxLastExcursionRatio": 0.96
+      },
+      {
+        "node": "CLAW Belly Lower Motion",
+        "comparisons": 180,
+        "minPeakRatio": 0.82987,
+        "maxPeakRatio": 0.99572,
+        "maxTailPeakRatio": 0.86298,
+        "maxTailNormRatio": 0.76516,
+        "maxLastExcursionRatio": 0.96685
+      }
+    ],
+    "Anatomy abdomen-breast": [
+      {
+        "node": "CLAW Belly Motion",
+        "comparisons": 180,
+        "minPeakRatio": 0.84088,
+        "maxPeakRatio": 0.99556,
+        "maxTailPeakRatio": 0.86654,
+        "maxTailNormRatio": 0.80941,
+        "maxLastExcursionRatio": 0.96
+      },
+      {
+        "node": "CLAW Belly Lower Motion",
+        "comparisons": 180,
+        "minPeakRatio": 0.82987,
+        "maxPeakRatio": 0.99572,
+        "maxTailPeakRatio": 0.86298,
+        "maxTailNormRatio": 0.76516,
+        "maxLastExcursionRatio": 0.96685
+      },
+      {
+        "node": "NPC L Breast P1",
+        "comparisons": 180,
+        "minPeakRatio": 0.77681,
+        "maxPeakRatio": 0.99333,
+        "maxTailPeakRatio": 0.63604,
+        "maxTailNormRatio": 0.61694,
+        "maxLastExcursionRatio": 0.9375
+      },
+      {
+        "node": "NPC R Breast P1",
+        "comparisons": 180,
+        "minPeakRatio": 0.77681,
+        "maxPeakRatio": 0.99333,
+        "maxTailPeakRatio": 0.63604,
+        "maxTailNormRatio": 0.61694,
+        "maxLastExcursionRatio": 0.9375
+      }
+    ],
+    "Anatomy breast": [
+      {
+        "node": "NPC L Breast P1",
+        "comparisons": 180,
+        "minPeakRatio": 0.77681,
+        "maxPeakRatio": 0.99333,
+        "maxTailPeakRatio": 0.63604,
+        "maxTailNormRatio": 0.61694,
+        "maxLastExcursionRatio": 0.9375
+      },
+      {
+        "node": "NPC R Breast P1",
+        "comparisons": 180,
+        "minPeakRatio": 0.77681,
+        "maxPeakRatio": 0.99333,
+        "maxTailPeakRatio": 0.63604,
+        "maxTailNormRatio": 0.61694,
+        "maxLastExcursionRatio": 0.9375
+      }
+    ],
+    "FSMP Abdomen": [
+      {
+        "node": "CLAW Belly Motion",
+        "comparisons": 180,
+        "minPeakRatio": 0.89064,
+        "maxPeakRatio": 0.96659,
+        "maxTailPeakRatio": 0.94673,
+        "maxTailNormRatio": 0.74684,
+        "maxLastExcursionRatio": 0.81208
+      }
+    ]
+  }
+}
