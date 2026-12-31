@@ -1,0 +1,93 @@
+{
+  "edition": "Skyrim VR 1.4.15.0 virtual Vive",
+  "scope": "Feature test, no NPC preset assignment or headset assessment. Reused installed dependencies and VR Body dev.1.",
+  "archive": "CLAW-0.16.0-form44b.7z",
+  "sha256": "97e740c9cecd0252371908899873e52debb5a2841b06cb0edc82bdeee44aa851",
+  "FOMOD": [
+    "0.0.0",
+    "1.0.1",
+    "2.0.4",
+    "3.0.0",
+    "4.0.0",
+    "4.1.0"
+  ],
+  "OBody": "4.4.3",
+  "SKSEMenuFramework": "3.14.1",
+  "Autotest": "0.7.0",
+  "Bridge": "2.7.0",
+  "runs": [
+    {
+      "id": "20261231-043511-c4e1ec",
+      "steps": 44,
+      "verifiedPaths": 54,
+      "quest": {
+        "editorId": "CLAWOBodySourceHostQuest",
+        "formId": "0x0D000800",
+        "formType": "77",
+        "name": "CLAW stock OBody source integration",
+        "scriptType": "CLAWOBodySourceHost"
+      },
+      "running": null,
+      "status": [
+        5,
+        2,
+        5
+      ],
+      "shapes": 22,
+      "exitCode": 0,
+      "restored": true,
+      "saves": "unchanged",
+      "ticketClosed": true
+    },
+    {
+      "id": "20261231-043908-47a747",
+      "steps": 45,
+      "verifiedPaths": 54,
+      "quest": {
+        "editorId": "CLAWOBodySourceHostQuest",
+        "formId": "0x0D000800",
+        "formType": "77",
+        "name": "CLAW stock OBody source integration",
+        "scriptType": "CLAWOBodySourceHost"
+      },
+      "running": true,
+      "status": [
+        5,
+        2,
+        5
+      ],
+      "shapes": 22,
+      "exitCode": 0,
+      "restored": true,
+      "saves": "unchanged",
+      "ticketClosed": true
+    }
+  ],
+  "pins": {
+    "CLAW - VR Body.esp": "d59b68a4f6b2217e2d22ca9d7cb4fb6a00bbf7aa49fed6399ba2f6c4ddb1c952",
+    "SKSE/Plugins/CLAWDistribution.dll": "46595333ef760b3e1a13a4f2f6697d8ac44dce80b15a0d52d6a8745a1e142f51",
+    "OBody.esp": "6d0a5a44d38d64d2e8dbacf8523cd50d2fccad58b7587ac170a6dca0e5b66fca",
+    "SKSE/Plugins/OBody.dll": "c79b6276be2c049fe84d3805ba6b8998025ce4753f7f5efff96f7c75f7fb3fdc",
+    "CLAW - OBody Integration.esp": "35bec30d45f934c32457af11931a8f01fc0755d66aac9b029195b6110ac94a72",
+    "CLAW.esp": "981212fe50388ab466da3ff2e5c4ff85fe806d1c282a90776a247457dbbd1597"
+  },
+  "VRBodySHA256": "4ae501bb750efe956f0732cf79789198bf640db762c14da51af0d1022d571edc",
+  "VRBodyOptions": [
+    "0.0.0",
+    "0.1.0"
+  ],
+  "testMods": [],
+  "profilePlugins": [
+    "*XPMSE.esp",
+    "*RaceMenu.esp",
+    "*RaceMenuPlugin.esp",
+    "*SkyUI_SE.esp",
+    "*Realm of Lorkhan - Custom Alternate Start - Choose your own adventure.esp",
+    "CoopPlayerOnlyWerewolf.esp",
+    "*vrik.esp",
+    "*CLAW.esp",
+    "*CLAW - VR Body.esp",
+    "*OBody.esp",
+    "*CLAW - OBody Integration.esp"
+  ]
+}

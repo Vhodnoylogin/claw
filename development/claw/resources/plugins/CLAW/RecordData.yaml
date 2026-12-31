@@ -6,7 +6,6 @@ GameRelease: SkyrimSE
 ModHeader:
   Flags:
   - Small
-  FormVersion: 39
   Author: Claude
   MasterReferences:
   - Master: Skyrim.esm

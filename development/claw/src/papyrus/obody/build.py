@@ -26,7 +26,7 @@ def sha(data):
 def records(enabled):
     return {
         'RecordData.yaml': {'SpriggitSource': {'PackageName': 'Spriggit.Yaml.Skyrim', 'Version': .41},
-            'ModKey': PLUGIN, 'GameRelease': 'SkyrimSE', 'ModHeader': {'FormVersion': 39,
+            'ModKey': PLUGIN, 'GameRelease': 'SkyrimSE', 'ModHeader': {'FormVersion': 44,
             'Author': 'CLAW', 'Description': 'Optional stock OBody source generation for fresh unassigned beast actors',
             'MasterReferences': [{'Master': name, 'FileSize': 0} for name in MASTERS]}},
         'spriggit-meta.json': {'PackageName': 'Spriggit.Yaml.Skyrim', 'Version': '0.41.0',
