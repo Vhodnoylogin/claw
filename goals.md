@@ -15,7 +15,8 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "SE 1.7.104"
       ],
       "status": "in_progress",
-      "completedOn": ""
+      "completedOn": "",
+      "evidence": "dev/motion-settling f7b9b65, turn-016.md. Changing horizontal damping to 0.75 showed no consistent benefit. RC1 retains 0.65. Further tuning remains open."
     },
     {
       "id": "CLAW-002",
@@ -27,7 +28,8 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "VR 1.4.15"
       ],
       "status": "planned",
-      "completedOn": ""
+      "completedOn": "",
+      "scope": "Game testing of the seven prototype coats and the Elegant texture comparison are postponed until after 0.16.0. See CLAW-015."
     },
     {
       "id": "CLAW-003",
@@ -38,8 +40,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "SE 1.7.104",
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/docs/tests/compatibility-0.16.0.md and rc1-016.json, rc1ey-current in SE and VR. EYS 0.4.0 changed the current source twice. Both games used the latest value and reverted after load."
     },
     {
       "id": "CLAW-004",
@@ -50,8 +53,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "SE 1.7.104",
         "VR 1.4.15"
       ],
-      "status": "planned",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1gr-manager, rc1mt-stock, rc1mt-manager and rc1mt-off. Growl 3.7.2 passed the werewolf path. Moonlight Tales Mini 1.25 conflicts by default. Directly disabling its appearance recovered both editions. No patch or verified menu route."
     },
     {
       "id": "CLAW-005",
@@ -61,8 +65,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": [
         "VR 1.4.15"
       ],
-      "status": "in_progress",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1-reach. Left and right VR wrists tracked low controllers in both postures within 3.52 game units vertically. Physical fingertip contact was not measured."
     },
     {
       "id": "CLAW-006",
@@ -85,7 +90,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "completed",
       "completedOn": "2026-12-31",
-      "evidence": "dev/vr-floor-reach a33c4e0 lifecycle-016.json"
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1-repeat. Both cycles returned six VRIK settings to the human values."
     },
     {
       "id": "CLAW-008",
@@ -97,8 +102,8 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "completed",
       "completedOn": "2026-12-31",
-      "evidence": "dev/vr-floor-reach f4fb940 interaction-016.json",
-      "scope": "Chest receiver with near and far controls. Reactivation after a second cast remains unverified due to combat."
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1cb-cbpc and rc1cb-reactivate with CBPC 1.7.3.",
+      "scope": "Two casts with near and far chest controls, 429 and 908 callbacks captured, zero in both human windows."
     },
     {
       "id": "CLAW-009",
@@ -110,7 +115,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "completed",
       "completedOn": "2026-12-31",
-      "evidence": "dev/vr-floor-reach f4fb940 interaction-016.json"
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1npc-npc. HIGGS 1.10.10 and PLANCK 0.8.3 registered a head grip, relative movement and release."
     },
     {
       "id": "CLAW-010",
@@ -122,7 +127,7 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       ],
       "status": "completed",
       "completedOn": "2026-12-31",
-      "evidence": "dev/vr-floor-reach a33c4e0 lifecycle-016.json"
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1-wolf and rc1-human. Both loads changed the world generation in the same process and retained the expected form."
     },
     {
       "id": "CLAW-011",
@@ -167,9 +172,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "createdOn": "2026-12-31",
       "targetVersion": "0.16.0",
       "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
-      "status": "in_progress",
-      "evidence": "dev/sse-form-version 91b9450, form44-se.json. Fix 8077877 removes obsolete MO2T/MO3T from ARMA 000CDD87. Wrye Bash 315 cleared both warnings. SE 1.7.104 passed base (83 steps) and OBody NG 5.2.2 with SKSE Menu Framework 3.18 (85 steps twice). Quest running confirmed. VR 1.4.15 virtual Vive, dev/sse-form-version 78767e2 form44-vr.json. Both ESPs passed together twice with OBody 4.4.3, 44 and 45 steps, including quest running on repeat. Combined candidate and VR without OBody pending.",
-      "completedOn": "",
+      "status": "completed",
+      "evidence": "development/docs/tests/compatibility-0.16.0.md and rc1-016.json. Wrye Bash 315 flagged all four 0.15.0 controls and neither RC1 plugin. Both retained ESPs use Form 44. SE and VR were checked with and without OBody. The former integration quest is in CLAW.esp.",
+      "completedOn": "2026-12-31",
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=posts&comment_id=182913252"
     },
     {
@@ -212,8 +217,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "createdOn": "2026-12-31",
       "targetVersion": "0.16.0",
       "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
-      "status": "in_progress",
-      "completedOn": ""
+      "status": "completed",
+      "completedOn": "2026-12-31",
+      "evidence": "development/docs/tests/compatibility-0.16.0.md, rc1-016.json. One ESP per RC1 archive. Both VR options were used in game. OBody detected in both games, wild NPC assignment directly observed only in SE."
     },
     {
       "id": "CLAW-018",
@@ -223,7 +229,8 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "gameVersions": ["VR 1.4.15"],
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/200419?tab=posts&comment_id=182909796",
       "status": "in_progress",
-      "completedOn": ""
+      "completedOn": "",
+      "evidence": "development/claw/test/resources/compatibility/ostim-files-016.json and ostim-startup-016.json. No file or form collisions for 0.15.0 or RC1. The RC1 startup diagnostic stopped at an incorrect light slot assertion before transformation. The game cycle remains unverified."
     },
     {
       "id": "CLAW-019",

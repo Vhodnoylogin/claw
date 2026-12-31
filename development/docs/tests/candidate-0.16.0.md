@@ -1,5 +1,8 @@
 # CLAW 0.16.0 candidate
 
+See [compatibility and test results](compatibility-0.16.0.md) for the tested
+versions, the Moonlight Tales Mini conflict and outstanding checks.
+
 Use a separate profile and a new save for testing. Keep old saves with
 their original installation if they use either retired integration ESP.
 Removing an active quest from an existing save has not been qualified.
