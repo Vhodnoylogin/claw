@@ -35,4 +35,39 @@ origin of every distributed derivative, including geometry and morphs.
    on disposable saves. Verify fallback after reload, then update FOMOD,
    installation guide and Nexus requirements together.
 
-No default asset source has been selected or qualified yet.
+## Stock asset inspection, 2026-12-31
+
+Wrye Bash 315 read the installed Skyrim - Meshes0.bsa and Meshes1.bsa
+for SE and VR. Both copies of actors/werewolfbeast/character assets/
+malebodywerewolf_1.nif have SHA-256
+`f2f2bb21ea1a7ef4e41438176f7c60c696ddc01200c4097c0ed54c522a7cc2f1`.
+No separate female body was found in that directory. All 13 distinct
+nonempty texture paths returned by the MorphBench 0.11.0 PyNifly reader
+resolve in each edition's stock texture BSAs.
+
+| Shape | Vertices | Triangles | Bones |
+|---|---:|---:|---:|
+| WereWolfLow01:0 | 2480 | 3835 | 58 |
+| WereWolfLow01:1 | 2331 | 3117 | 31 |
+| WereWolfLowHead01 | 1774 | 2610 | 11 |
+| WereWolfTeeth | 827 | 1322 | 2 |
+| EyesMaleWerewolfBeast | 76 | 116 | 1 |
+
+Prototype against the installed body first. Both torso shapes reference
+hands and forearms. The first references fingers, with left/right
+abbreviations opposite the long names. Resolve by full name and check
+actual motion. Neither torso lists breast or belly bones. Separate head,
+teeth and eyes permit a first-person visibility experiment. Verify neck
+coverage before adopting it. Generate new deltas for both torso layers
+and check seams before adding female-specific weighting. No in-game stock
+body result or redistribution clearance is implied.
+
+## Elegant compatibility
+
+Credit Wolflady500 and KaienHash. The project may keep the two approved
+source meshes and distribute necessary modified geometry under the existing
+arrangement. Players supply Elegant textures separately. Never bundle them.
+The author accepted the corrected package on 2026-11-11. This does not
+establish permission for DP or a standalone replacement based on Elegant.
+See [source terms](../../claw/resources/donors/README.md) and
+[current permissions](https://www.nexusmods.com/skyrimspecialedition/mods/93336).
