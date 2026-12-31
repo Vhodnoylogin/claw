@@ -1,4 +1,5 @@
 #include "claw/CoatLibrary.h"
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -148,7 +149,30 @@ int main(int argc, char** argv) {
         });
         require(!partial, "One damaged map admitted a partial coat");
 
-        if (argc > 1) {
+        if (argc == 3) {
+            std::ifstream input(argv[1], std::ios::binary);
+            require(bool(input), "Player catalog unavailable");
+            const auto real = CoatLibrary::parse(std::string((std::istreambuf_iterator<char>(input)), {}));
+            require(real.names().size() == 10, "Expected ten Randomized coats");
+            for (const auto& id : real.names()) {
+                const auto* p = real.find(id);
+                require(p && p->textures.size() == 9, "Invalid Randomized coat");
+                const auto check = [&](std::string_view omitted) {
+                    return coatPatternDimensions(*p, [&](const CoatTexture& texture) -> std::optional<CoatDDSInfo> {
+                        if (texture.path == omitted) return std::nullopt;
+                        const auto path = std::filesystem::path(argv[2]) / texture.path;
+                        std::ifstream file(path, std::ios::binary);
+                        std::array<char, 148> bytes{};
+                        file.read(bytes.data(), bytes.size());
+                        return coatDDSMatches(std::filesystem::file_size(path), std::span(bytes).first(file.gcount()));
+                    });
+                };
+                require(check({}).has_value(), "Complete player coat rejected");
+                for (const auto& [_, map] : p->textures)
+                    require(!check(map.path), "Missing player map accepted");
+            }
+            std::cout << "10 complete player coats and 90 single omissions checked\n";
+        } else if (argc > 1) {
             std::ifstream input(argv[1], std::ios::binary); require(bool(input), "Real local XML unavailable");
             const std::string actual((std::istreambuf_iterator<char>(input)), {});
             const auto real = CoatLibrary::parse(actual); require(real.names().size() == 34, "Real Elegant library count changed");

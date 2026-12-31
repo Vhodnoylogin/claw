@@ -947,11 +947,20 @@ def audit_external_coats(entries):
             raise ValueError("Coat colour groups and logical choices do not agree")
         if bool(skin_groups) != bool(hair_groups):
             raise ValueError("Regional coats require skin and hair palettes")
+        seed = mapping.get("regionalSeed")
+        if seed is not None and (seed != "reference" or not skin_groups):
+            raise ValueError("Invalid regional seed mode")
+        by_id = {row.get("id"): row.get("material") for row in records if row.tag != "Alias"}
         for palette in (skin_groups, hair_groups):
             regional = [row.get("id") for group in palette for row in group.findall("Variant")]
-            if (len(regional) != len(set(regional)) or not set(regional) <= choices or
+            if ((seed is None and len(regional) != len(set(regional))) or not set(regional) <= choices or
                     any(not group.findall("Anchor") or not group.findall("Variant") for group in palette)):
                 raise ValueError("Invalid regional coat groups")
+            if seed:
+                for group in palette:
+                    names = [by_id[row.get("id")] for row in group.findall("Variant")]
+                    if len(names) != len(set(names)):
+                        raise ValueError("Duplicate regional coat material")
         for group in groups + skin_groups + hair_groups:
             for anchor in group.findall("Anchor"):
                 if (set(anchor.attrib) != {"red", "green", "blue"} or
@@ -968,16 +977,16 @@ def audit_external_coats(entries):
                 ids = restriction.attrib[name].split()
                 if not ids or len(ids) != len(set(ids)) or not set(ids) <= {group.get("id") for group in palette}:
                     raise ValueError("Unknown or duplicate coat pair group")
-            ids_to_materials = {row.get("id"): row.get("material") for row in records if row.tag != "Alias"}
             restricted = []
             for row in restriction:
                 if row.tag != "Pattern" or len(row) or set(row.attrib) != {"id"} or row.get("id") not in choices:
                     raise ValueError("Invalid restricted coat pattern")
-                restricted.append(ids_to_materials[row.get("id")])
-            fallbacks = {ids_to_materials.get(restriction.attrib[name]) for name in ("bodyFallback", "hairFallback")}
+                restricted.append(by_id[row.get("id")])
+            fallbacks = {by_id.get(restriction.attrib[name]) for name in ("bodyFallback", "hairFallback")}
             if len(restricted) != len(set(restricted)) or None in fallbacks or fallbacks.intersection(restricted):
                 raise ValueError("Invalid coat pair fallback or duplicate restriction")
-    elif mapping.get("schemaVersion") != "1" or groups or skin_groups or hair_groups or restrictions:
+    elif (mapping.get("schemaVersion") != "1" or groups or skin_groups or hair_groups or restrictions
+          or "regionalSeed" in mapping.attrib):
         raise ValueError("Unsupported coat mapping schema")
 
 

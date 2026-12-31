@@ -27,8 +27,9 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
         "SE 1.7.104",
         "VR 1.4.15"
       ],
-      "status": "planned",
+      "status": "in_progress",
       "completedOn": "",
+      "evidence": "CoatMappingTests.cpp covers 48 skin/hair groups x 256 saved identities. 62 distinct material pairs use the same 10 external sets. CoatLibraryTests.cpp checked 2K and 4K with 90 single omissions each. Game reload and missing-set checks remain open.",
       "scope": "Game testing of the seven prototype coats and the Elegant texture comparison are postponed until after 0.16.0. See CLAW-015."
     },
     {

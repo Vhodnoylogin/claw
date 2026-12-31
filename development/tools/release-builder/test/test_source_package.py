@@ -200,6 +200,27 @@ class SourcePackageTests(unittest.TestCase):
                     package.build(**self.arguments())
         self.write(relative, valid)
 
+    def test_regional_variant_reuse_requires_saved_seed_and_unique_materials_within_group(self):
+        prefix = "00 Base/" + package.APPEARANCE_PATH
+        files = {prefix + name: (ROOT / "resources/appearance" / name).read_bytes()
+                 for name in ("CoatLibrary.xml", "CoatMapping.xml")}
+        package.audit_external_coats(files)
+        key = prefix + "CoatMapping.xml"
+        for case in ("missing", "unknown", "duplicate", "alias"):
+            with self.subTest(case=case):
+                tree = ET.fromstring(files[key])
+                group = tree.find("HairGroup[@id='grey']")
+                if case == "missing":
+                    del tree.attrib["regionalSeed"]
+                elif case == "unknown":
+                    tree.set("regionalSeed", "random")
+                elif case == "duplicate":
+                    group.append(copy.deepcopy(group.find("Variant")))
+                else:
+                    group.find("Variant").set("id", tree.find("Alias").get("id"))
+                with self.assertRaisesRegex(ValueError, "regional"):
+                    package.audit_external_coats({**files, key: ET.tostring(tree)})
+
     def test_full_package_has_literal_minimal_twenty_selections_and_no_development_payload(self):
         result = package.build(**self.arguments())
         self.assertEqual([check_installed_parts(self, row) for row in result["selections"]], [18, 20]*10)

@@ -1,6 +1,7 @@
 """Build the matched 0.16.0 pair. One Form 44 ESP per archive, one install for both player sexes."""
 import argparse
 from pathlib import Path
+from runpy import run_path
 from shutil import copyfile
 import struct
 import sys
@@ -21,11 +22,19 @@ SEQUENCE = "SEQ/CLAW - VR Body.seq"
 PLAYER_TEMPLATE = "48cc37cae134a3dbdfa97ec6c2047fbb1d3db5b34e6647e232ff4e96d2dcad0c"
 SCRIPTS = {k for k in RECIPE["contacts"] if k.startswith("Scripts/")}
 CONTACT_FILES = {k: v for k, v in RECIPE["contacts"].items() if k.endswith((".txt", ".nif"))}
+COATS = "00 Base/SKSE/Plugins/CLAW/"
 
 
 def refresh(path):
     data = path.read_text(encoding="utf-8")
     if path.name == "README.md":
+        data = data.replace("The werewolf chest now belongs to the torso. Head visibility can change\n"
+                            "independently of the chest. Skin tone\n"
+                            "influences the body coat. Hair colour influences the head and fur.",
+                            "Werewolves with similar skin and hair colours can now have different markings.\n"
+                            "Skin tone guides the body coat. Hair colour guides the head and fur.\n"
+                            "CLAW keeps the same markings for the same saved character and colours.\n"
+                            "Automatic markings can change once when upgrading from the older palette.")
         data = data.replace("**Use OBody presets for wild werewolves** requires OBody and its dependencies.\n"
                             "Leave this option unchecked to use the available parameters for those actors.",
                             "If you use OBody NG, CLAW automatically asks it for presets for eligible wild\n"
@@ -148,6 +157,7 @@ def assemble(stage, parent, core, plugins, binaries):
     require((plugins / Path(seq).name).read_bytes() == struct.pack("<I", start), "Wrong quest startup record")
     new = {prefix + mod: plugins / mod, script_prefix + seq: plugins / Path(seq).name}
     if core:
+        new[COATS + "CoatMapping.xml"] = pack.MAIN / "resources/appearance/CoatMapping.xml"
         removed = {"30 OBody Source/" + OBODY["PLUGIN"], "30 OBody Source/Scripts/CLAWOBodySourceHost.pex"}
         scripts = {"Scripts/CLAWOBodySourceHost.pex", "Scripts/CLAWDistributionNative.pex"}
         dlls = {pack.NATIVE: "SE"}
@@ -190,6 +200,8 @@ def assemble(stage, parent, core, plugins, binaries):
             and members[prefix+mod]["sha256"] == PLUGINS[mod], "Unexpected plugin")
     require(ET.parse(stage / INFO).findtext("Version") == VERSION, "Wrong installer version")
     if core:
+        audit = run_path(str(Path(__file__).with_name("package-source-build.py")))["audit_external_coats"]
+        audit({COATS + name: (stage / COATS / name).read_bytes() for name in ("CoatMapping.xml", "CoatLibrary.xml")})
         routes = pack.check_installer(stage, members, members, host_member=None)
         pack.check_reader_routes(routes, members, damped=True)
         metadata = pack.check_rc_binaries(stage / pack.NATIVE, stage / pack.READER, damped=True, core_minor=16)
