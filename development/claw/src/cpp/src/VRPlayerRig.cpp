@@ -5,6 +5,7 @@
 #include "VRContactAssets.h"
 #endif
 #include "claw/VRPlayerBodyRoute.h"
+#include "claw/VRPlayerTemplate.h"
 #include "claw/VRBeastView.h"
 #include <algorithm>
 #include <array>
@@ -57,6 +58,69 @@ struct VRBodyRetention {
     std::array<RE::NiPointer<RE::BSGeometry>, claw::targetModelRoles.size()> worldRoles;
 };
 auto& vrBodyRetention = *new VRBodyRetention();
+
+// Skyrim VR resolves the player's beast slot through one shared NIF even
+// when its ARMA has two model paths. Specialize only the attached player
+// clone on the main task. The engine's resource and NPCs stay untouched.
+void selectPlayerBody(RE::Actor& actor) {
+    using namespace claw::vr;
+    constexpr auto slot = RE::BIPED_OBJECTS::kBody;
+    const auto* base = actor.GetActorBase();
+    const auto sex = npcSex(base);
+    if (!sex || actor.GetFormID() != 0x14 || base->GetFormID() != 7 || !actor.GetRace() ||
+        actor.GetRace()->GetFormID() != 0xCDD84 || !actor.Is3DLoaded()) return;
+    const bool female = *sex == Sex::female;
+    const auto biped = actor.GetBiped(false);
+    const auto first = actor.GetBiped(true);
+    if (!biped || !first || first == biped || biped->actorRef.get().get() != &actor) return;
+    const auto& body = biped->objects[slot];
+    auto* node = body.partClone ? body.partClone->AsNode() : nullptr;
+    if (!node || node->GetChildren().size() < templateSize || node->GetChildren().size() > 64) return;
+    const auto* world = actor.Get3D(false);
+    if (!world || !actor.loadedData || actor.loadedData->data3D.get() != world ||
+        !actor.Get3D(true) || actor.Get3D(true) == world || !reciprocalPoseRoute(node, world) ||
+        !body.item || body.item->GetFormID() != 0xCDD86 || !body.addon || body.addon->GetFormID() != 0xCDD87 ||
+        biped->bufferedObjects[slot].partClone || first->objects[slot].partClone ||
+        first->bufferedObjects[slot].partClone) return;
+    std::array<TemplateShape, templateSize> rows{};
+    std::array<RE::NiPointer<RE::BSGeometry>, templateSize> refs{};
+    std::size_t n{};
+    for (const auto& child : node->GetChildren()) {
+        if (!child) continue;
+        auto* g = child->AsGeometry();
+        if (!g || g->parent != node || n == refs.size()) return;
+        rows[n] = {boundedPhysicsAliasText(g->name.c_str()), physicsAliasBodyTri(g)};
+        // Sparse arrays can keep their old capacity after selection.
+        if (!rows[n].name.starts_with("CLAW_")) return;
+        refs[n++].reset(g);
+    }
+    const auto selection = selectPlayerShapes(female, std::span(rows).first(n));
+    if (!selection) return;
+    const auto& assets = playerBodyAssets(female);
+    if (!assets.failure.empty()) {
+        SKSE::log::warn("CLAW VR body refused modified input {}", assets.failure);
+        return;
+    }
+    // Allocate canonical names before mutating anything. Keep every child alive
+    // until the graph is committed or the original hidden set is reattached.
+    std::array<RE::BSFixedString, templateSize> names{};
+    for (std::size_t i = 0; i < n; ++i) if ((*selection)[i].keep)
+        names[i] = RE::BSFixedString((*selection)[i].name.data());
+    for (std::size_t i = 0; i < n; ++i) if (!(*selection)[i].keep) {
+        node->DetachChild(refs[i].get());
+        if (refs[i]->parent) {
+            for (std::size_t j = 0; j < i; ++j)
+                if (!(*selection)[j].keep && !refs[j]->parent) node->AttachChild(refs[j].get(), true);
+            SKSE::log::warn("CLAW VR player selection rolled back");
+            return;
+        }
+    }
+    for (std::size_t i = 0; i < n; ++i) if ((*selection)[i].keep) {
+        refs[i]->name = names[i];
+        refs[i]->SetAppCulled(!(*selection)[i].visible);
+    }
+    SKSE::log::info("CLAW VR player selected {} body on attached clone", female ? "female" : "male");
+}
 
 claw::VRBodyInput vrBodyInput(RE::Actor* actor, const State& state, bool beast, const TargetModelSample* worldModel) {
     if (!REL::Module::IsVR() || actor != RE::PlayerCharacter::GetSingleton()) return {};
@@ -347,7 +411,7 @@ public:
             if (!intact(p)) release();
             return;
         }
-        SKSE::log::warn("CLAW VR player view validated shapes={}",count);
+        SKSE::log::info("CLAW VR player view validated shapes={}",count);
 #if defined(CLAW_TRACE_VR_POSE_ACK)
         for (const auto& child : part->AsNode()->GetChildren()) {
             if (child) SKSE::log::info("CLAW view clone={} shape={} hidden={}",
@@ -433,7 +497,10 @@ PlayerView observePlayerBody(RE::Actor* actor, State& state, bool beast) {
     PlayerView view;
     if (REL::Module::IsVR() && actor == RE::PlayerCharacter::GetSingleton()) {
         if (!state.vrBody) state.vrBody = std::make_unique<claw::VRBodyState>();
-        if (beast) view.model = sampleTargetModel(actor);
+        if (beast) {
+            selectPlayerBody(*actor);
+            view.model = sampleTargetModel(actor);
+        }
         auto& policy = *state.vrBody;
         const auto graphTransition = policy.observe(vrBodyInput(actor, state, beast, view.model ? &*view.model : nullptr));
         if (graphTransition.changed || vrBodyRetention.runtime != state.runtimeSerial || vrBodyRetention.world != currentWorld().epoch) {

@@ -1,6 +1,8 @@
 #include "claw/PhysicsAuthority.h"
 #include "claw/PhysicsContactRoute.h"
 #include "claw/PhysicsObserver.h"
+#include "claw/VRPlayerTemplate.h"
+#include <string>
 #undef NDEBUG
 #include <array>
 #include <cassert>
@@ -164,8 +166,8 @@ void fixedProfileAliasRejectsPartialOrForeignEvidence() {
     observation.player = 0xFF000800;
     assert(status() == PhysicsAliasAdmission::actorOrRouteMismatch);
     observation = original;
-    for (auto member : {&PhysicsAliasAssetPins::lowNif, &PhysicsAliasAssetPins::highNif, &PhysicsAliasAssetPins::legacyNif,
-                        &PhysicsAliasAssetPins::tri}) {
+    for (auto member : {&PhysicsAliasAssetPins::lowNif, &PhysicsAliasAssetPins::highNif,
+                        &PhysicsAliasAssetPins::legacyNif, &PhysicsAliasAssetPins::tri}) {
         observation.assets.*member = "wrong-digest";
         assert(status() == PhysicsAliasAdmission::assetMismatch);
         observation = original;
@@ -384,6 +386,44 @@ void finiteObservationPathIsUnchanged() {
 }
 }
 int main() {
+    {
+        using namespace claw::vr;
+        std::array<std::string, templateSize> labels{};
+        std::array<TemplateShape, templateSize> rows{};
+        std::size_t n{};
+        for (const bool female : {false, true}) for (const auto& row : playerAliasContactShapes) {
+            if (!(female ? row.female : row.male).vertices) continue;
+            labels[n] = std::string(female ? "CLAW_F_" : "CLAW_M_") + std::string(row.name);
+            rows[n] = {labels[n], playerAliasContactTri(female)};
+            ++n;
+        }
+        assert(n == templateSize);
+        std::ranges::reverse(rows);
+        for (const bool female : {false, true}) {
+            auto result = selectPlayerShapes(female, rows);
+            assert(result);
+            std::size_t kept{}, visible{};
+            for (std::size_t i = 0; i < n; ++i) {
+                assert((*result)[i].keep == rows[i].name.starts_with(female ? "CLAW_F_" : "CLAW_M_"));
+                if ((*result)[i].keep) {
+                    ++kept;
+                    visible += (*result)[i].visible;
+                    assert((*result)[i].name == rows[i].name.substr(7));
+                }
+            }
+            assert(kept == (female ? 21u : 22u) && visible == 10);
+            assert(!selectPlayerShapes(female, std::span(rows).first(n-1)));
+            auto bad = rows;
+            bad[1] = bad[0];
+            assert(!selectPlayerShapes(female, bad));
+            bad = rows;
+            bad[0].tri = playerAliasContactTri(false);
+            assert(!selectPlayerShapes(female, bad));
+            bad = rows;
+            bad[0].name = "CLAW_F_genitals";
+            assert(!selectPlayerShapes(female, bad));
+        }
+    }
     struct Section { unsigned vertices, triangles, strips; bool triList; };
     std::array sections{Section{0, 0, 0, true}, Section{1056, 704, 0, true}};
     assert(claw::indexedPhysicsTriangles(sections) == 704);

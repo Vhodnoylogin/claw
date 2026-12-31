@@ -34,7 +34,7 @@ constexpr PhysicsAliasAssetPins playerAliasContactPins(bool female) {
                              "34c280773d04449eb62b92e64e4f87fa4fac11e0115e895e8ff43050aca849d0";
     const auto tri = female ? "b7a700cddc5cabc31068675f020e1d4bba4c9cdda2847dfc6d9fbb692c8fe845" :
                              "71dec56941e491d49f05e81010c04cf41fb86a75bca28a6ce5984f75df062849";
-    return {nif, nif, nif, tri};
+    return {nif, nif, "48cc37cae134a3dbdfa97ec6c2047fbb1d3db5b34e6647e232ff4e96d2dcad0c", tri};
 }
 
 inline constexpr std::string_view playerAliasContactModel =
@@ -67,7 +67,7 @@ struct PhysicsAliasShapeSpec {
     bool visible;
 };
 
-// The original fixed-profile aliases share a visible roster. The male alias
+// The two player bodies share a visible roster. The male body
 // also retains a culled genitals shape. All rows refer to active Body32 only.
 inline constexpr std::array<PhysicsAliasShapeSpec, 22> playerAliasContactShapes{{
     {"body", {18359, 34195, 65}, {18359, 34195, 65}, true},

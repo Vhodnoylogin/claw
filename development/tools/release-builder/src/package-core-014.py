@@ -200,7 +200,7 @@ def se_installer(folder, *, matched=False):
     return removed
 
 
-def check_installer(folder, members, changed):
+def check_installer(folder, members, changed, *, host_member="CLAW - OBody Integration.esp"):
     module = ET.parse(folder / "fomod/ModuleConfig.xml")
     require(module.find("./moduleDependencies[@operator='And']/fileDependency[@file='RaceMenu.esp'][@state='Active']") is not None,
             "Missing RaceMenu hard gate")
@@ -260,15 +260,20 @@ def check_installer(folder, members, changed):
     motion = {name for name in members if name.startswith("40 Motion/")}
     require(motion == {name for files in routes.values() for name in files.values() if name.startswith("40 Motion/")},
             "Unexpected unused motion resource")
+    hosts = (False, True) if host_member else (False,)
     for switches, files in routes.items():
-        for male, female, host in product(("HIMBO", "Vanilla"), ("CBBE", "3BA", "BHUNP", "UNP", "Vanilla"), (False, True)):
+        for male, female, host in product(("HIMBO", "Vanilla"), ("CBBE", "3BA", "BHUNP", "UNP", "Vanilla"), hosts):
             installed = install_selection(module, members, switches, male, female, host)
             require(all(installed.get(dest) == src for dest, src in files.items()) and
                     {v for v in installed.values() if v in motion} == set(files.values()) & motion,
                     "Resolved FOMOD installation differs from its gravity route")
             require(installed.get("SKSE/Plugins/CLAW/MorphLinks.xml") ==
                     f"20 Human Family/{male}-and-{female}/SKSE/Plugins/CLAW/MorphLinks.xml"
-                    and ("CLAW - OBody Integration.esp" in installed) == host, "Incorrect human family or host")
+                    and (host_member in installed) == host, "Incorrect human family or host")
+            if not host_member:
+                require("Scripts/CLAWOBodySourceHost.pex" in installed and "SEQ/CLAW.seq" in installed
+                        and {k for k in installed if k.lower().endswith(".esp")} == {"CLAW.esp"},
+                        "Missing integrated OBody host or additional plugin")
     return {"/".join(k): v for k, v in routes.items()}
 
 
@@ -335,7 +340,7 @@ def check_reader_routes(routes, members, *, damped=False):
             counts += 1
     require(counts == 5, "Missing stock anatomy routes")
 
-def check_rc_binaries(runtime, reader, *, damped=False):
+def check_rc_binaries(runtime, reader, *, damped=False, core_minor=None):
     """Read the real SKSE exports without loading either DLL."""
     tools = run_path(str(Path(__file__).with_name("package-distribution.py")))
     result = {}
@@ -343,7 +348,9 @@ def check_rc_binaries(runtime, reader, *, damped=False):
         record = tools["pe_metadata"](path)
         require(record and record["pluginName"] == path.stem, f"Unexpected SKSE identity: {path.name}")
         result[path.stem] = record
-    core_minor, reader_patch = (15, 4) if damped else (14, 3)
+    if core_minor is None:
+        core_minor = 15 if damped else 14
+    reader_patch = 4 if damped else 3
     require(result[runtime.stem]["pluginVersionPacked"] == core_minor << 16,
             f"Expected CLAW 0.{core_minor}.0 in SKSE metadata")
     require(result[reader.stem]["pluginVersionPacked"] == reader_patch << 4,

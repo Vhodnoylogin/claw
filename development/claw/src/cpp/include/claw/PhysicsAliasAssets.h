@@ -16,7 +16,7 @@ namespace claw {
 
 inline bool matchesPhysicsAliasFile(BCRYPT_ALG_HANDLE provider, const std::filesystem::path& path,
         std::size_t bytes, std::string_view expected) {
-    constexpr std::size_t digestSize = 32, maxAssetBytes = 10 * 1024 * 1024;
+    constexpr std::size_t digestSize = 32, maxAssetBytes = 18 * 1024 * 1024;
     if (!provider || !bytes || bytes > maxAssetBytes || expected.size() != 2 * digestSize) return false;
     std::ifstream file(path, std::ios::binary | std::ios::ate);
     if (!file || file.tellg() != static_cast<std::streamoff>(bytes) || !file.seekg(0)) return false;
@@ -64,11 +64,25 @@ inline PhysicsAliasAssetReadback validateLoosePhysicsAliasAssets(const std::file
     if (!matchesPhysicsAliasFile(provider.value, alias / "body_1.nif", nifBytes, expected.highNif))
         return {{}, "Body_1.nif"};
     if (!matchesPhysicsAliasFile(provider.value,
-            data / "meshes/actors/character/character assets/1stperson_werewolf_hands.nif", nifBytes, expected.legacyNif))
+            data / "meshes/actors/character/character assets/1stperson_werewolf_hands.nif", 17871914U, expected.legacyNif))
         return {{}, "1stperson_werewolf_hands.nif"};
     if (!matchesPhysicsAliasFile(provider.value, alias / "body.tri", triBytes, expected.tri))
         return {{}, "Body.tri"};
     return {expected, {}};
+}
+
+// Probe each sex once, including failures. Changing installed files requires a restart.
+inline const PhysicsAliasAssetReadback& playerBodyAssets(bool female) {
+    const auto read = [](bool sex) {
+        try { return validateLoosePhysicsAliasAssets("Data", sex); }
+        catch (const std::filesystem::filesystem_error&) { return PhysicsAliasAssetReadback{{}, "Data path"}; }
+    };
+    if (female) {
+        static const auto result = read(true);
+        return result;
+    }
+    static const auto result = read(false);
+    return result;
 }
 
 } // namespace claw
