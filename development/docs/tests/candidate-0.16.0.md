@@ -1,8 +1,32 @@
-# CLAW 0.16.0 candidate
+# CLAW 0.16.0 RC2
 
 See [compatibility and test results](compatibility-0.16.0.md) for the tested
 versions, the Moonlight Tales Mini conflict and outstanding checks.
 
+## Changes for players
+
+**CLAW core.** Werewolves can show more combinations of head and body
+colours with the existing optional coats. The mapping covers 62 combinations,
+up from 43. If the optional textures are missing, CLAW uses the base Elegant
+materials. In SE, breast and abdomen motion settles sooner after turns while
+keeping the same resting sag. OBody NG users can remove the extra installer
+step. CLAW detects OBody automatically.
+
+**VR Body.** A single installation works for male and female characters.
+Transforming selects the body for the current character. Choose the standard
+body or add CBPC touch detection during installation. The add-on uses one
+ESP for either choice. The basic transformation also worked with OStim idle
+in the tested profile. OStim scenes are outside the scope of this release.
+
+**Both archives.** The plugins now use Form 44. The matching 0.16.0 core
+is required for VR Body. Elegant Werewolf Replacer is still required.
+The first-person view with a large female chest awaits a physical headset
+check. Virtual controller tests verified the morph and camera positions.
+
+## Upgrading
+
+Replace the previous installations completely so that old files cannot
+override the new ones. Do not mix the 0.15.0 and 0.16.0 archives.
 Use a separate profile and a new save for testing. Keep old saves with
 their original installation if they use either retired integration ESP.
 Removing an active quest from an existing save has not been qualified.
@@ -74,10 +98,18 @@ not measured.
 
 Use `plugins_016.py` and `package_016.py` in
 `development/tools/release-builder/src`. The inputs are the original
-0.15.0 archives, the compiled records and scripts, and three Release DLLs
-in SE, VR and Contacts subdirectories. Use Python with NumPy for the NIF
+0.15.0 archives, compiled records and scripts, and four Release DLLs.
+Under the binaries directory place `CLAWDistribution.dll` in each of `SE`,
+`VR` and `Contacts`. Provide `Reader/Release/CLAWStockFsmpMatrixReader.dll`
+and the matching `Reader/BUILD.json`. Use Python with NumPy for the NIF
 builder. The packer checks all 40 core selections and both VR selections.
 It unpacks each result and compares every file with its staged SHA-256.
+
+Run `python -B development/claw/test/python/integration/check_rc2_016.py --archives DIR`
+from the repository root to compare the two archives and scenario definitions
+with the [recorded RC2 checks](../../claw/test/resources/compatibility/rc2-016.json).
+The packer's manifest describes the build before game testing. The test
+record stores the subsequent measurements and exclusions separately.
 
 Run `check_wrye_forms.py` on the extracted pair with the original packages
 as positive warning controls. In the VR test components use
