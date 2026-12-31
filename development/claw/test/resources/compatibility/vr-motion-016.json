@@ -288,5 +288,150 @@
     "RaceMenuMorphsCBBE.esp",
     "CLAW.esp",
     "CLAW - VR Body.esp"
+  ],
+  "observer": "Autotest CBPC 1.1.3 with private manifest requiring the installed 1.8.2 hash",
+  "observerSha256": {
+    "SKSE/AutotestPlugins/autotest.cbpc.vr.json": "8c3ff5a8c1c5e9579e751093ca0ebec52fee0b9593923d2efc71c87be5426081",
+    "SKSE/Plugins/AutotestCBPC.dll": "6a5093419ecaa199f87ed7c70ee04ad24d2c6d0ba76e50fe3dc73640785efe3e"
+  },
+  "contacts": [
+    {
+      "run": "20261231-190721-aeb735",
+      "steps": 171,
+      "windowTotals": [
+        366
+      ],
+      "holds": [
+        {
+          "label": "hold 0",
+          "fresh": 52,
+          "chest": 0
+        },
+        {
+          "label": "hold 1",
+          "fresh": 78,
+          "chest": 3
+        },
+        {
+          "label": "hold 2",
+          "fresh": 65,
+          "chest": 0
+        },
+        {
+          "label": "hold 3",
+          "fresh": 94,
+          "chest": 3
+        },
+        {
+          "label": "hold 4",
+          "fresh": 77,
+          "chest": 0
+        }
+      ],
+      "chestControlPassed": true,
+      "windowSequences": [
+        0,
+        52,
+        130,
+        195,
+        289,
+        366
+      ],
+      "tracking": {
+        "bothHandsSamples": 22,
+        "samplesInScoringWindows": [
+          4,
+          4,
+          3,
+          3,
+          3
+        ],
+        "maxWandErrorGU": 0.000871,
+        "rightWandToHmdGU": [
+          51.273,
+          30.133,
+          51.273,
+          30.133,
+          51.273
+        ]
+      },
+      "scenarioSha256": "38ee4dfafe3ed1aeda71752bddbd87f2f7e6e4285385482d6fb9dd320d6dcf86",
+      "mode": "queue",
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged"
+    },
+    {
+      "run": "20261231-191015-1aae6e",
+      "steps": 176,
+      "holds": [
+        {
+          "label": "hold 0",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 1",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 2",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 3",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        },
+        {
+          "label": "hold 4",
+          "chest": 0,
+          "events": [],
+          "nodes": [],
+          "status": 0
+        }
+      ],
+      "windowSequences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tracking": {
+        "bothHandsSamples": 23,
+        "samplesInScoringWindows": [
+          5,
+          3,
+          4,
+          3,
+          3
+        ],
+        "maxWandErrorGU": 0.000871,
+        "rightWandToHmdGU": [
+          51.273,
+          30.133,
+          51.273,
+          30.133,
+          51.273
+        ]
+      },
+      "scenarioSha256": "1aceb3dfa0a1a0a9c5127003c5e2a2cd43a4b49e9e64716a9d3ba8cb082851fe",
+      "mode": "queue",
+      "restored": true,
+      "exit": 0,
+      "saves": "unchanged"
+    }
   ]
 }

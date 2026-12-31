@@ -139,3 +139,56 @@ def rigid_neck(mesh, tri, folder, control=False):
         result[name] = dict(samples=len(rows), nearestGU=min(r[0] for r in rows),
                             estimatedMaxDepthGU=max(r[1] for r in rows))
     return result
+
+
+def contact_scenario():
+    """Reuse the male hand path to compare the same probe with maximum CBBE."""
+    from interaction_scene import scenario as interaction
+
+    spec = interaction("cbpc", "1.1.3")
+    reference = scenario(True)["steps"]
+    steps = spec["steps"]
+    first = next(i for i, step in enumerate(steps) if step["name"] == "humanidle pose")
+    last = next(i for i, step in enumerate(steps) if step["name"] == "guard1")
+    start = next(i for i, step in enumerate(reference) if step["name"] == "change disposable human")
+    stop = next(i for i, step in enumerate(reference) if step["name"] == "guard1")
+    steps[first:last] = reference[start:stop]
+    query = next(step for step in reference if step["name"] == "level contacts")
+    for i in reversed(range(len(steps))):
+        if steps[i]["name"].startswith("hold "):
+            steps.insert(i + 1, dict(deepcopy(query), name=steps[i]["name"] + " status"))
+    return spec
+
+
+def contact_report(folder):
+    import controller_check_016
+    from interaction_report import verify_tracking
+    from probe_windows import held_batches
+
+    spec = contact_scenario()
+    state = json.loads((folder / "state.json").read_bytes())
+    bust.require(json.loads((folder / "scenario.json").read_bytes()) == spec and
+                 state["result"] == "passed" and state["restored"] and not state["restoreErrors"] and
+                 state["saveCustody"]["status"] == "unchanged" and state["gameTermination"]["kind"] == "normal_close"
+                 and state["gameTermination"]["exitCode"] == 0, "Incomplete contact test")
+    values = {step["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes())
+              for i, step in enumerate(spec["steps"])}
+    bust.require(values["player sex"]["actor"]["sex"] == "female" and values["human source"]["returned"] == 1,
+                 "Wrong character or input")
+    samples = []
+    for step in spec["steps"]:
+        name, args = step["name"], step["args"]
+        if name.endswith(" move"):
+            verify_tracking(args["frame"], values["tracked " + name.split()[0]]["frame"])
+        if args.get("extension") == "autotest.cbpc":
+            samples.append((name, args["request"], values[name]["result"]))
+    labels = [f"hold {i}" for i in range(5)]
+    hits = []
+    for label, _, events in held_batches(samples, labels, 1_000_000_000):
+        hits.append(dict(label=label, chest=sum(e["stringArg"] == "CLAWContactChestReceiver" for e in events),
+                         events=sorted(set(e["name"] for e in events)), nodes=sorted(set(e["stringArg"] for e in events)),
+                         status=values[label + " status"]["returned"]))
+    bust.require([row["label"] for row in hits] == labels, "Missing hold")
+    return dict(run=folder.name, steps=len(spec["steps"]), holds=hits,
+                windowSequences=[sample["cbpc"]["sequence"] for _, _, sample in samples],
+                tracking=controller_check_016.verify(folder, spec, "cbpc"))
