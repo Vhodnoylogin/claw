@@ -1,5 +1,7 @@
 # CLAW development roadmap
 
+See [current goals](../../../goals.md) for release scope and progress.
+
 ## 0.9.0: core mechanics and external artwork
 
 Read the ten optional coat sets from Elegant Randomized through the game data
