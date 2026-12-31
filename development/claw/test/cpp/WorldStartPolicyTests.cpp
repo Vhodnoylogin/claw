@@ -139,6 +139,29 @@ int main() {
         assert(observe(policy, world) == Check::firstObservation);
     }
 
+    {
+        Policy policy;
+        menus(policy);
+        auto next = world;
+        for (unsigned cycle = 0; cycle < 3; ++cycle) {
+            assert(observe(policy, next) == Check::firstObservation);
+            assert(observe(policy, next) == Check::ready);
+            const auto old = policy.revision();
+            assert(policy.commit(next, old, true));
+            assert(!policy.returnToMain(false));
+            assert(policy.returnToMain(true));
+            ++next.epoch;
+            policy.characterCreated(); // Too early.
+            menus(policy);
+            assert(observe(policy, next) == Check::awaitingMenus);
+            policy.characterCreated();
+            assert(policy.observe(next, old, true) == Check::stale);
+            auto load = policy;
+            assert(load.disarm(Disarm::preLoad));
+            assert(!load.returnToMain(true));
+            assert(observe(load, next) == Check::disarmed);
+        }
+    }
     constexpr std::array disarms{Disarm::preLoad, Disarm::serializationLoad, Disarm::revert,
         Disarm::refusedPostLoad, Disarm::authoritativeWorld};
     for (const auto reason : disarms) for (const unsigned observations : {0U, 1U, 2U}) {

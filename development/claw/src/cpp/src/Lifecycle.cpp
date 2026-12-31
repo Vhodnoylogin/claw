@@ -186,14 +186,22 @@ public:
     RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override {
         // Event payload -> pure history only. Engine readiness is read by the
         // existing timer's main task, never by this callback or the timer thread.
-        if (session.vr && event && (event->menuName == "Main Menu" || event->menuName == "Loading Menu")) {
+        if (session.vr && event && (event->menuName == "Main Menu" || event->menuName == "Loading Menu" || event->menuName == "RaceSex Menu")) {
             claw::InitialWorldStage stage;
             claw::InitialWorldDisarm reason;
             bool changed{};
             {
                 std::lock_guard lock(initialWorldMutex);
                 const auto revision = initialWorld.revision();
-                initialWorld.menu(event->menuName == "Main Menu" ? claw::InitialWorldMenu::main : claw::InitialWorldMenu::loading, event->opening);
+                const bool main = event->menuName == "Main Menu";
+                if (event->menuName == "RaceSex Menu") {
+                    if (!event->opening) initialWorld.characterCreated();
+                } else if (main && event->opening && initialWorld.returnToMain(session.enabled.load())) {
+                    session.enabled = false;
+                    ++session.epoch;
+                } else {
+                    initialWorld.menu(main ? claw::InitialWorldMenu::main : claw::InitialWorldMenu::loading, event->opening);
+                }
                 changed = initialWorld.revision() != revision;
                 stage = initialWorld.stage(); reason = initialWorld.disarmReason();
             }

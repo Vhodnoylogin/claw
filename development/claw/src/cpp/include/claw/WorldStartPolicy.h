@@ -80,7 +80,7 @@ struct InitialWorldObservation {
 
 // A process's initial VR world can lack the quest-specific NewGame message.
 // This fallback is deliberately unavailable after any load/revert uncertainty.
-// DataLoaded and menu reopening cannot reset or rearm it.
+// A subsequent menu cycle also needs explicit character creation.
 class InitialWorldPolicy {
 public:
     constexpr bool pending() const { return disarm_ == InitialWorldDisarm::none; }
@@ -93,6 +93,20 @@ public:
         disarm_ = reason;
         changed();
         return true;
+    }
+    constexpr bool returnToMain(bool active) {
+        if (!active || disarm_ != InitialWorldDisarm::committed) return false;
+        stage_ = InitialWorldStage::mainOpen;
+        disarm_ = InitialWorldDisarm::none;
+        requireCreation_ = true;
+        changed();
+        return true;
+    }
+    constexpr void characterCreated() {
+        if (pending() && requireCreation_ && stage_ == InitialWorldStage::complete) {
+            requireCreation_ = false;
+            changed();
+        }
     }
     constexpr void menu(InitialWorldMenu menu, bool opening) {
         if (!pending()) return;
@@ -139,7 +153,7 @@ private:
     constexpr InitialWorldCheck check(const InitialWorldObservation& value, std::uint64_t revision, bool current) const {
         if (!pending()) return InitialWorldCheck::disarmed;
         if (!current || revision != revision_) return InitialWorldCheck::stale;
-        if (stage_ != InitialWorldStage::complete) return InitialWorldCheck::awaitingMenus;
+        if (requireCreation_ || stage_ != InitialWorldStage::complete) return InitialWorldCheck::awaitingMenus;
         if (!value.vr) return InitialWorldCheck::notVR;
         if (!value.uiAvailable) return InitialWorldCheck::noUI;
         if (value.blockedMenu) return InitialWorldCheck::blockedMenu;
@@ -155,6 +169,7 @@ private:
     InitialWorldStage stage_{InitialWorldStage::awaitingMain};
     InitialWorldDisarm disarm_{InitialWorldDisarm::none};
     std::uint64_t revision_{};
+    bool requireCreation_{};
     unsigned matches_{};
     InitialWorldObservation previous_;
 };
