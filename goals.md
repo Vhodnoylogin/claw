@@ -167,12 +167,14 @@ Keep IDs stable. Dates use YYYY-MM-DD in the owner's local time. Leave completed
       "createdOn": "2026-12-31",
       "targetVersion": "0.16.0",
       "gameVersions": ["SE 1.7.104", "VR 1.4.15"],
-      "status": "open",
+      "status": "in_progress",
+      "evidence": "dev/sse-form-version 547f508. Spriggit 0.41.0 rebuilt TES4/ARMA and TES4/QUST as 44, including both OBody flag values. Base YAML roundtrip matched. Against 0.15.0 RC5 only form versions, BODT to BOD2 and lengths changed for base and only TES4 version for enabled OBody. Wrye Bash and game checks pending.",
       "completedOn": "",
       "source": "https://www.nexusmods.com/skyrimspecialedition/mods/194798?tab=posts&comment_id=182913252"
     },
     {
       "id": "CLAW-015",
+      "design": "development/docs/core/independent-body.md",
       "goal": "Remove Elegant Werewolf Replacer (93336) as a required dependency of CLAW and VR Body.",
       "createdOn": "2026-12-31",
       "targetVersion": null,
