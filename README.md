@@ -3,7 +3,8 @@
 CLAW uses human body shape, weight and appearance to customize each werewolf.
 It supports male and female characters, including NPCs.
 
-**[Download 0.15.0 for Skyrim SE and VR](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.15.0)**
+**[Skyrim SE 0.16.0](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.16.0)**
+· **[Skyrim VR 0.15.0 pair](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.15.0)**
 · [English](development/claw/README.md) · [Русский](development/claw/README.ru.md)
 · [Modder guide](development/docs/core/modder-guide.md)
 
@@ -13,14 +14,17 @@ The effects require Skyrim SE 1.7.104 and a separate Faster HDT-SMP 4.1.1
 installation. Replace the old installation completely when updating or
 changing options. In Skyrim VR, leave both SE effects off.
 
-## 0.16.0 RC2
+## 0.16.0 for Skyrim SE
 
-The core adds more coat combinations and faster settling after turns in SE.
-VR Body selects the player's body at transformation. Each archive supplies
-one ESP. Read the [installation and upgrade notes](development/docs/tests/candidate-0.16.0.md)
-before testing. The [game checks](development/docs/tests/compatibility-0.16.0.md)
-cover both editions. A physical headset review is still pending.
-Keep the released 0.15.0 pair together.
+The existing optional coats now yield 62 head and body combinations, up from 43.
+Breast and abdomen motion settles sooner after turns with the same resting shape.
+CLAW.esp uses Form 44 and detects OBody NG automatically. Elegant is still required.
+
+Replace the old installation completely. If your save uses the old OBody
+Integration ESP, keep that save with its original profile and start a new
+game for 0.16.0. Removing a running quest from a save is untested.
+See the [game checks](development/docs/tests/compatibility-0.16.0.md).
+VR users should keep both 0.15.0 packages until the separate VR release.
 
 ## 0.15.0
 
@@ -89,6 +93,14 @@ Find the project on [GitHub Releases](https://github.com/Vhodnoylogin/claw/relea
 and [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/194798).
 
 ## License
+
+Copyright (c) 2026 CLAW contributors. The distributed SKSE plugins built
+with CommonLibSSE-NG are free software. You can redistribute and modify
+them under the [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html)
+as published by the Free Software Foundation, version 3 or any later version.
+They come WITHOUT ANY WARRANTY, including the implied warranties of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the archive's
+NOTICES directory for dependency licenses and exceptions.
 
 CLAW's own code is available under MIT. Original assets and documentation
 are available under CC BY-SA 4.0. Both are free of charge. Resources from
