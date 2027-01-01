@@ -1,0 +1,29 @@
+CLAW core
+Copyright (c) 2026 CLAW contributors
+
+The combined native SKSE plugins are free software. You may redistribute
+and modify them under the GNU General Public License as published by the
+Free Software Foundation, version 3 or any later version (GPL-3.0-or-later).
+They come WITHOUT ANY WARRANTY, including the implied warranties of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See ../../LICENSE
+or https://www.gnu.org/licenses/gpl-3.0.html for the full terms.
+Keep the corresponding source and dependency notices with redistributions
+as required by the applicable licenses.
+
+The core uses CommonLibSSE-NG. For OBody NG interoperability see
+src/cpp/OBODY-API-NOTICE.md. Preserve the upstream API notices.
+For Faster HDT-SMP and Bullet see src/cpp/stock-fsmp/upstream/
+(FSMP-LICENSE, FSMP-EXCEPTIONS and Bullet-LICENSE). Exceptions are
+specific to their licensors and do not extend to CLAW as a whole.
+The test harness in test/python/autotest has its own LICENSE.
+
+Original CLAW source remains separately available under MIT. Original
+assets, authored data and documentation are CC BY-SA 4.0. Full grants
+and attribution requirements are in ../docs/licensing.md.
+
+Third-party resources retain their own terms. See
+resources/donors/README.md for the permission record.
+Wolflady500 allowed public hosting of the two Elegant donor meshes only.
+Install Elegant textures separately. Groovtama permits modified XPMSSE
+skeletons in mods but prohibits repackaging XPMSSE as a replacement.
+Neither permission makes those assets GPL, MIT or CC BY-SA.

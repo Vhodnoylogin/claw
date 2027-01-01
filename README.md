@@ -4,9 +4,9 @@ CLAW uses human body shape, weight and appearance to customize each werewolf.
 It supports male and female characters, including NPCs.
 
 **[Skyrim SE 0.16.0](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.16.0)**
-· **[Skyrim VR 0.15.0 pair](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.15.0)**
-· [English](development/claw/README.md) · [Русский](development/claw/README.ru.md)
-· [Modder guide](development/docs/core/modder-guide.md)
+В· **[Skyrim VR 0.15.0 pair](https://github.com/Vhodnoylogin/claw/releases/tag/claw%2F0.15.0)**
+В· [English](development/claw/README.md) В· [Р СѓСЃСЃРєРёР№](development/claw/README.ru.md)
+В· [Modder guide](development/docs/core/modder-guide.md)
 
 The FOMOD offers two independent player effects. Abdomen motion works on
 both bodies. Breast motion works on the female body. Both default to off.
@@ -104,4 +104,7 @@ NOTICES directory for dependency licenses and exceptions.
 
 CLAW's own code is available under MIT. Original assets and documentation
 are available under CC BY-SA 4.0. Both are free of charge. Resources from
-other mods remain subject to their authors' terms. See [LICENSE](LICENSE).
+other mods remain subject to their authors' terms. See the [GPL text](LICENSE), [original grants](development/docs/licensing.md)
+and individual notices for [CLAW](development/claw/LICENSE),
+[VR Body](development/claw%20vr/LICENSE) and the
+[Morphbench editor](development/morphbench-plugin/LICENSE).
