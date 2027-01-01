@@ -23,24 +23,6 @@ SEQUENCE = "SEQ/CLAW - VR Body.seq"
 PLAYER_TEMPLATE = "48cc37cae134a3dbdfa97ec6c2047fbb1d3db5b34e6647e232ff4e96d2dcad0c"
 SCRIPTS = {k for k in RECIPE["contacts"] if k.startswith("Scripts/")}
 CONTACT_FILES = {k: v for k, v in RECIPE["contacts"].items() if k.endswith((".txt", ".nif"))}
-SKELETON = "Meshes/Actors/WerewolfBeast/Character Assets/skeleton.nif"
-ORIGINAL_RIG = CONTACT_FILES[SKELETON]
-CONTACT_FILES[SKELETON] = "356db164c10b90e4064c3721d5ad369f1319b46b50245ef8a43da626a55b5161"
-
-
-def fix_paw_aliases(path):
-    # Only the fifteen childless left finger aliases, never the weighted RF nodes.
-    data = path.read_bytes()
-    require(sha256(data).hexdigest() == ORIGINAL_RIG, "Unexpected contact skeleton")
-    for digit in range(5):
-        for joint in range(3):
-            name = f"NPC L Finger{digit}{joint} [LF{digit}{joint}]".encode()
-            require(data.count(name) == 1, "Missing or ambiguous finger alias")
-            data = data.replace(name, name.replace(b"[LF", b"[XF"))
-    require(sha256(data).hexdigest() == CONTACT_FILES[SKELETON], "Unexpected rig change")
-    path.write_bytes(data)
-
-
 MOTION = "SKSE/Plugins/CBPCMasterConfig_CLAWVRMotion.txt"
 # Use the player's CBPC Breast preset. Only these bones carry first-person chest weights.
 MOTION_DATA = ("[ConfigMap]\n" + "".join(
@@ -260,8 +242,7 @@ def assemble(stage, parent, core, plugins, binaries):
         ]))
         require(pack.content(template)["sha256"] == PLAYER_TEMPLATE, "Player body template changed")
         (stage / "contacts" / MOTION).write_bytes(MOTION_DATA)
-        fix_paw_aliases(stage / 'contacts' / SKELETON)
-        generated = {path, 'contacts/' + SKELETON, 'contacts/' + MOTION}
+        generated = {path, "contacts/" + MOTION}
     installer(stage, core)
     docs = [INFO, *(["README.md"] if core else ["shared/" + vr.NOTICE, "contacts/" + CONTACT_DOC])]
     for path in docs:

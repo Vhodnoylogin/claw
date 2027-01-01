@@ -15,19 +15,27 @@ POSES = (("level", 1.65, 0), ("chin-up", 1.65, 25), ("level-again", 1.65, 0),
 CONTROL = (("chin-down", 1.65, -25),)
 
 
-def scenario(control=False, with_holds=False):
+DEEP = (("deep", 1.65, -72), ("down-low", .88, -72), ("down-return", 1.65, -72))
+LOWER = {"pelvis": "NPC Pelvis [Pelv]", "leftFoot": "NPC L Foot [Lft ]", "rightFoot": "NPC R Foot [Rft ]"}
+
+
+def scenario(control=False, with_holds=False, deep=False):
     spec = bust.scenario(1.)
     steps = spec["steps"]
     start, stop, tail = [next(i for i, step in enumerate(steps) if step["name"] == key)
                          for key in ("pitch 0 pose", "pitch 60 pose", "active-vanilla-werewolf-timer")]
     rows = []
-    for name, h, pitch in POSES + (CONTROL if control else ()):
+    for name, h, pitch in POSES + (CONTROL if control else ()) + (DEEP if deep else ()):
         seq = deepcopy(steps[start:stop])
         for step in seq:
             step["name"] = step["name"].replace("pitch 0", name)
             if step["name"].endswith(" inventory"):
                 nodes = step["args"]["request"]["selection"]["nodes"]
                 nodes.extend(f"NPC {side} {bone} P1" for side in "LR" for bone in ("Breast", "PreBreast"))
+                if deep:
+                    nodes.extend(LOWER.values())
+                    nodes.extend(f"NPC {side} Finger{i} [RF{i}]" for side in "LR"
+                                 for i in ("10", "11", "12", "30", "31", "32"))
         frame = seq[0]["args"]["frame"]
         c, s = cos(radians(pitch)), sin(radians(pitch))
         frame["hmd"]["matrix"] = [1, 0, 0, 0, 0, c, -s, h, 0, s, c, 0]
@@ -61,8 +69,8 @@ def local_position(child, parent):
     return [sum(x * y for x, y in zip(axis, offset, strict=True)) for axis in zip(*parent["rotation"])]
 
 
-def analyze(folder, control=False, with_holds=False):
-    spec = scenario(control, with_holds)
+def analyze(folder, control=False, with_holds=False, deep=False):
+    spec = scenario(control, with_holds, deep)
     body = bust.sex_dispatch.analyze_scenario(folder, spec, "female")
     data = {s["name"]: json.loads((folder / f"step-{i:03}.json").read_bytes())
             for i, s in enumerate(spec["steps"])}
@@ -76,7 +84,7 @@ def analyze(folder, control=False, with_holds=False):
         last = stream["producerFrame"]
         bust.stream(stream["geometry"], shape)
     poses, offsets = {}, {"L": [], "R": []}
-    for name, _, pitch in POSES + (CONTROL if control else ()):
+    for name, _, pitch in POSES + (CONTROL if control else ()) + (DEEP if deep else ()):
         frame = next(s["args"]["frame"] for s in spec["steps"] if s["name"] == name + " pose")
         for pos in ("begin", "end"):
             bust.reach_scene.verify_tracking(frame, data[name + " " + pos]["frame"])
@@ -95,6 +103,11 @@ def analyze(folder, control=False, with_holds=False):
                 continue
             samples.append(measure)
             nodes = {n["name"]: n["world"] for n in geo["nodes"]}
+            if deep:
+                before, after = ([data[key + pos]["cam" + a] for a in "XYZ"] for pos in ("before", "after"))
+                for label, bone in LOWER.items():
+                    measure.update(bust.headset_pose.offset(label, before, nodes[bone]["translation"], after,
+                                                            radians(data[name + " heading"]["returned"])))
             for side in offsets:
                 offsets[side].append(local_position(nodes[f"NPC {side} Breast P1"], nodes[f"NPC {side} PreBreast P1"]))
         # DevBench reports Euler rotation about the world X axis. Tracking is actor-relative.
@@ -105,6 +118,10 @@ def analyze(folder, control=False, with_holds=False):
         poses[name] = {k: median(s[k] for s in samples) for k in samples[0]}
     heights = [poses[name]["cameraHeight"] for name, _, _ in POSES[4:9]]
     statuses = [data[name + " contacts"]["returned"] for name in poses] if control else []
+    if deep and control:
+        bust.require(all(value > 0 for value in statuses), "Contact provider inactive during pose sweep")
+        bust.require(abs(data["wolf 0.3605 rig"]["returned"] - 1.1) < .001,
+                     "Wolf view calibration did not engage")
     return dict(poses=poses, contactStatuses=statuses, humanRestored=body["humanRestored"],
                 crouchTracks=heights[0] > heights[1] > heights[2] < heights[3] < heights[4],
                 motionGU={side: max(dist(a, b) for a in rows for b in rows) for side, rows in offsets.items()})

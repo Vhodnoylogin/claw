@@ -136,11 +136,11 @@ private:
     static Values fit(Values original, double height) {
         auto [size, front, above, heightLock] = original;
         // Higher vertical separation pushes the torso backwards as the
-        // neck rotates. Blend the two measured fits over the tracked descent.
+        // neck rotates. Reduce standing offset without moving the low endpoint.
         const double drop = height > 0 ? std::clamp((128.0 - height) / 60.0, 0.0, 1.0) : 0;
         if (front <= 12 && above <= 23) {
-            front = std::max(2.0, front - 4.0 - std::round(drop * 16) / 4);
-            above = 23.0 - std::round(drop * 32) / 2;
+            front = std::max(2.0, front - 6.0 - std::round(drop * 8) / 4);
+            above = 17.0 - std::round(drop * 20) / 2;
         } else above = std::max(23.0, above);
         return {std::min(2.0, size * 1.10), front, above, heightLock};
     }
