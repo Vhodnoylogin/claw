@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from body_resource import dependencies, safe_output, sha256
-from rig_lookup import (LEFT_ARM, alias_plan, arm_report, body_influences, choose, finger_report,
+from rig_lookup import (LEFT_ARM, LEFT_FINGERS, alias_plan, arm_report, body_influences, choose, finger_report,
                         graph, patch_alias_strings, renamed_graph, trace_left_arm)
 
 
@@ -43,13 +43,24 @@ def check_arm_patch(original, candidate, parents, plan):
                 raise ValueError('Unexpected arm lookup outcome')
 
 
+def finger_plan(parents, weights):
+    plan = [row for row in alias_plan(parents, weights)
+            if (row['before'], row['fallback']) in LEFT_FINGERS]
+    if len(plan) != len(LEFT_FINGERS):
+        raise ValueError('Expected all fifteen empty left finger aliases')
+    return plan
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skeleton', required=True, type=Path)
     parser.add_argument('--skeleton-sha256', required=True)
     parser.add_argument('--body', required=True, action='append', type=Path)
     parser.add_argument('--reference', type=Path)
-    parser.add_argument('--arm-only', action='store_true',
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--fingers-only', action='store_true',
+                      help='Preserve the working arm and isolate the fifteen left finger aliases')
+    mode.add_argument('--arm-only', action='store_true',
                         help='Isolate the four reviewed XP32 arm aliases and preserve finger lookup')
     parser.add_argument('--pynifly')
     parser.add_argument('--morphbench')
@@ -66,12 +77,15 @@ def main():
     skeleton = api.NifFile(str(args.skeleton))
     bodies = [api.NifFile(str(p)) for p in args.body]
     parents, weights = graph(skeleton), body_influences(bodies)
-    plan = alias_plan(parents, weights)
+    plan = finger_plan(parents, weights) if args.fingers_only else alias_plan(parents, weights)
     if args.arm_only:
         plan = [row for row in plan if (row['before'], row['fallback']) in LEFT_ARM]
     planned_graph = renamed_graph(parents, plan)
     before, planned = arm_report(parents, weights), arm_report(planned_graph, weights)
-    if any(row['selected'] != row['fallback'] or not row['selectedSubtreeInfluences'] for row in planned):
+    if args.fingers_only:
+        if before != planned:
+            raise ValueError('Finger edit changed arm lookup')
+    elif any(row['selected'] != row['fallback'] or not row['selectedSubtreeInfluences'] for row in planned):
         raise ValueError('Planned arm still misses a weighted beast branch')
     if args.arm_only:
         if finger_report(parents, weights) != finger_report(planned_graph, weights):
@@ -119,6 +133,8 @@ def main():
     if args.arm_only:
         report.update(status='offline-arm-only-diagnostic', checkedSubsets=16,
                       unchangedFingerSelection=True, byteOffsets=ARM_OFFSETS)
+    if args.fingers_only:
+        report.update(status='offline-fingers-only-diagnostic', unchangedArmSelection=True)
     if args.reference:
         ref = api.NifFile(str(args.reference))
         report['referenceArm'] = arm_report(graph(ref), weights)

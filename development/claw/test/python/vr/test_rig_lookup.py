@@ -5,10 +5,24 @@ import unittest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[3] / 'src/python/vr')))
 from rig_lookup import LEFT_ARM, alias_plan, renamed_graph, trace_left_arm
-from prepare_ik_aliases import _complete_path, check_arm_patch
+from prepare_ik_aliases import _complete_path, check_arm_patch, finger_plan
+from rig_lookup import LEFT_FINGERS, finger_report
 
 
 class RigLookupTests(unittest.TestCase):
+    def test_fingers_only_preserves_arm_and_rejects_partial_skeleton(self):
+        parents, weights = self.fixture()
+        for i, (alias, bone) in enumerate(LEFT_FINGERS):
+            parents[bone] = LEFT_FINGERS[i-1][1] if i % 3 else LEFT_ARM[-1][1]
+            parents[alias] = bone
+            weights[bone] = 1
+        repaired = renamed_graph(parents, finger_plan(parents, weights))
+        self.assertEqual(trace_left_arm(parents), trace_left_arm(repaired))
+        self.assertTrue(all(r['selectedSubtreeInfluences'] for r in finger_report(repaired, weights)))
+        del parents[LEFT_FINGERS[-1][0]]
+        with self.assertRaisesRegex(ValueError, 'fifteen'):
+            finger_plan(parents, weights)
+
     def fixture(self):
         parents = {'NPC Spine2 [Spn2]': None}
         last = 'NPC Spine2 [Spn2]'
