@@ -1,0 +1,13 @@
+SpriggitSource:
+  PackageName: Spriggit.Yaml.Skyrim
+  Version: 0.41
+ModKey: test_CLAWLPRegression.esp
+GameRelease: SkyrimSE
+ModHeader:
+  Stats:
+    Version: 1.7
+  Author: Living Physique test fixture
+  Description: Offline-built actor API witnesses. Nonrelease; disposable game only.
+  MasterReferences:
+  - Master: Skyrim.esm
+    FileSize: 0

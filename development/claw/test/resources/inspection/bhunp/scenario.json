@@ -24,7 +24,7 @@
   "humanTwins": false,
   "maximumCreatedActors": 6,
   "maximumCreations": 6,
-  "completeOBodyBaseMappings": 12,
+  "presetAssignment": "Select each actor's humanPreset through the installed player tools and verify it before transformation.",
   "maximumFixtures": 12,
   "ownedSaveParticipants": 6,
   "selectedFamilies": {
@@ -145,16 +145,10 @@
     "Return all six to their retained actual human race and verify source/key preservation",
     "Normal game-menu exit, native restoration and independent custody/profile restoration"
   ],
-  "femaleSourceContract": "47 actual ordinary BHUNP V4 TRI keys, plus explicitly available typed traits and actor weight",
-  "fixtureCopies": [
-    {
-      "source": "CLAW-BHUNP-Technical.xml",
-      "destination": "CalienteTools/BodySlide/SliderPresets/CLAW BHUNP Technical.xml"
-    },
-    {
-      "source": "OBody_presetDistributionConfig.json",
-      "destination": "SKSE/Plugins/OBody_presetDistributionConfig.json"
-    }
+  "femaleSourceContract": "62 preset keys per endpoint including 15 explicit zero controls. Measure the actual TRI keys, typed traits and actor weight separately.",
+  "presetFiles": [
+    "CalienteTools/BodySlide/SliderPresets/CLAW BHUNP Male Controls.xml",
+    "CalienteTools/BodySlide/SliderPresets/CLAW BHUNP Technical.xml"
   ],
   "legacySnapshotRows": "Legacy zero-gain rows only enumerate and preserve sources; they do not validate modern matrix math. Acceptance uses all30male/31female native-evaluator outputs.",
   "noClaims": [

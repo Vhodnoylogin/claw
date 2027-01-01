@@ -1,0 +1,6 @@
+{
+  "name": "test_CLAW - FSMP Female Probe",
+  "actors": "test_CLAW - Physics Probe.esp",
+  "source": "plugins/test_CLAW - Physics Probe",
+  "initiallyDisabled": true
+}

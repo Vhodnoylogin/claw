@@ -1,0 +1,6 @@
+{
+  "name": "test_CLAW - FSMP Binding Probe",
+  "actors": "test_CLAWFSMPBinding.esp",
+  "actorsFrom": "living-physique",
+  "initiallyDisabled": true
+}

@@ -1,0 +1,6 @@
+{
+  "name": "test_CLAW - External Coat Actors",
+  "actors": "test_CLAWExternalCoats.esp",
+  "actorsFrom": "living-physique",
+  "initiallyDisabled": false
+}

@@ -1,0 +1,189 @@
+FormKey: 000801:test_CLAWLPRegression.esp
+EditorID: CLAWProbeControl
+ObjectBounds:
+  First: -22, -14, 0
+  Second: 22, 14, 128
+Configuration:
+  Flags:
+  - Essential
+  - AutoCalcStats
+  Level:
+    MutagenObjectType: NpcLevel
+    Level: 1000
+  CalcMinLevel: 6
+  CalcMaxLevel: 30
+  SpeedMultiplier: 100
+  DispositionBase: 35
+Voice: 013AD2:Skyrim.esm
+Race: 013749:Skyrim.esm
+AIData:
+  Confidence: Brave
+  EnergyLevel: 50
+  Responsibility: NoCrime
+  Mood: Disgusted
+  Assistance: HelpsAllies
+Keywords:
+- 012EFD:Skyrim.esm
+Class: 10FC39:Skyrim.esm
+Name:
+  TargetLanguage: English
+  Value: CLAW FIXTURE CONTROL
+PlayerSkills:
+  SkillValues:
+  - Key: OneHanded
+    Value: 20
+  - Key: TwoHanded
+    Value: 15
+  - Key: Archery
+    Value: 35
+  - Key: Block
+    Value: 18
+  - Key: Smithing
+    Value: 15
+  - Key: HeavyArmor
+    Value: 15
+  - Key: LightArmor
+    Value: 28
+  - Key: Pickpocket
+    Value: 20
+  - Key: Lockpicking
+    Value: 20
+  - Key: Sneak
+    Value: 28
+  - Key: Alchemy
+    Value: 20
+  - Key: Speech
+    Value: 21
+  - Key: Alteration
+    Value: 15
+  - Key: Conjuration
+    Value: 15
+  - Key: Destruction
+    Value: 15
+  - Key: Illusion
+    Value: 15
+  - Key: Restoration
+    Value: 15
+  - Key: Enchanting
+    Value: 15
+  SkillOffsets:
+  - Key: OneHanded
+    Value: 0
+  - Key: TwoHanded
+    Value: 0
+  - Key: Archery
+    Value: 0
+  - Key: Block
+    Value: 0
+  - Key: Smithing
+    Value: 0
+  - Key: HeavyArmor
+    Value: 0
+  - Key: LightArmor
+    Value: 0
+  - Key: Pickpocket
+    Value: 0
+  - Key: Lockpicking
+    Value: 0
+  - Key: Sneak
+    Value: 0
+  - Key: Alchemy
+    Value: 0
+  - Key: Speech
+    Value: 0
+  - Key: Alteration
+    Value: 0
+  - Key: Conjuration
+    Value: 0
+  - Key: Destruction
+    Value: 0
+  - Key: Illusion
+    Value: 0
+  - Key: Restoration
+    Value: 0
+  - Key: Enchanting
+    Value: 0
+  Health: 92
+  Magicka: 50
+  Stamina: 83
+HeadParts:
+- 08555F:Skyrim.esm
+- 0F1A9A:Skyrim.esm
+- 053917:Skyrim.esm
+- 0C710A:Skyrim.esm
+HairColor: 0A0437:Skyrim.esm
+CombatStyle: 03BE1D:Skyrim.esm
+GiftFilter: 0A0E59:Skyrim.esm
+NAM5: 255
+Height: 1
+Weight: 100
+SoundLevel: Normal
+DefaultPackageList: 08AFBA:Skyrim.esm
+CrimeFaction: 0267EA:Skyrim.esm
+HeadTexture: 0F2054:Skyrim.esm
+TextureLighting: '#00816B5A'
+FaceMorph:
+  NoseLongVsShort: -0.5
+  NoseUpVsDown: -0.3
+  JawNarrowVsWide: -0.9
+  JawForwardVsBack: 0.1
+  CheeksUpVsDown: 0.3
+  CheeksForwardVsBack: 0.5
+  EyesUpVsDown: 0.1
+  EyesInVsOut: -0.5
+  BrowsUpVsDown: -0.4
+  BrowsInVsOut: -0.6
+  BrowsForwardVsBack: -0.8
+  LipsUpVsDown: 0.3
+  LipsInVsOut: 0.4
+  ChinNarrowVsWide: -0.3
+  ChinUpVsDown: -1
+  ChinUnderbiteVsOverbite: -0.3
+  EyesForwardVsBack: 0.4
+  Unknown: 3.4028235E+38
+FaceParts:
+  Nose: 10
+  Unknown: 4294967295
+  Eyes: 34
+  Mouth: 19
+TintLayers:
+- Index: 1
+  Color: '#00816B5A'
+  InterpolationValue: 1
+  Preset: 62
+- Index: 2
+  Color: '#002F2013'
+  InterpolationValue: 1
+  Preset: 71
+- Index: 3
+  Color: '#00430401'
+  InterpolationValue: 0.42
+  Preset: 74
+- Index: 5
+  Color: '#00500901'
+  InterpolationValue: 0.5
+  Preset: 81
+- Index: 6
+  Color: '#00A95452'
+  InterpolationValue: 0.38
+  Preset: 85
+- Index: 8
+  Color: '#00FFFFFF'
+  InterpolationValue: 0
+  Preset: 94
+- Index: 9
+  Color: '#00A95452'
+  InterpolationValue: 0.38
+  Preset: 102
+- Index: 23
+  Color: '#00000000'
+  InterpolationValue: 0
+  Preset: 484
+- Index: 52
+  Color: '#00000000'
+  InterpolationValue: 0.42
+  Preset: 489
+- Index: 53
+  Color: '#00000000'
+  InterpolationValue: 0
+  Preset: 494
