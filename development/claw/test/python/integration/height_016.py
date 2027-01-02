@@ -16,7 +16,7 @@ CONTROL = (("chin-down", 1.65, -25),)
 
 
 DEEP = (("deep", 1.65, -72), ("down-low", .88, -72), ("down-return", 1.65, -72))
-LOWER = {"pelvis": "NPC Pelvis [Pelv]", "leftFoot": "NPC L Foot [Lft ]", "rightFoot": "NPC R Foot [Rft ]"}
+LOWER = {"pelvis": "NPC Pelvis [Pelv]", "leftFoot": "NPC L Foot [Lft ]", "rightFoot": "NPC R Foot [Lft ]"}
 
 
 def scenario(control=False, with_holds=False, deep=False):
